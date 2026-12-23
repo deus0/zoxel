@@ -42,7 +42,18 @@ static byte zox_tst_menu_map_ready(ecs* world) {
             zox_tst_mm_blocks = zox_getv(zox_tst_mm_view, MapDrawnBlocks);
             zox_tst_mm_arrow_x = zox_getv(zox_tst_mm_arrow, LayoutPosition).x;
             pan_view_pan(world, zox_tst_mm_view, (int2) { -40, 0 });     // dragged left: shows what's right
-            pan_view_zoom(world, zox_tst_mm_view, -1, int2_zero);
+            // its header's - then + then - (spawned in that order): a step out in all
+            const entity header = zox_get_child_by_id(world, zox_tst_mm_window, zox_id(Header));
+            entity buttons[2];
+            const int found = zox_get_children_by_id(world, header, buttons, 2, zox_id(MapZoomButton));
+            zox_tst_check(found == 2, "the big map's header has [%i] zoom buttons", found);
+            for (int i = 0; i < 3 && found == 2; i++) {
+                const entity button = buttons[i % 2];
+                const float zoom = zox_getv(zox_tst_mm_view, ListZoom);
+                zox_getv(button, ClickEvent)(world, (ClickEventData) { .clicked = button });
+                const float now = zox_getv(zox_tst_mm_view, ListZoom);
+                zox_tst_check(i % 2 ? now > zoom : now < zoom, "zoom button [%i] took the zoom from [%f] to [%f]", i % 2, zoom, now);
+            }
             break;
         }
         case 2: {

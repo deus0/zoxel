@@ -20,16 +20,15 @@ static entity zox_tst_mk_player(ecs* world, float3 position) {
     return player;
 }
 
-static byte zox_tst_map_markers_ready(ecs* world) {
-    if (zox_tst_mk_markers[0]) {
-        return 1;
-    }
+// a bare map: its player at the origin, terrain, body and view (128 pixels across, 32 texels of 2 blocks); its body
+static entity zox_tst_mk_map(ecs* world) {
     const entity terrain = zox_new();
     zox_setv(terrain, BlockScale, zox_tst_mk_scale);
     const entity map = zox_new();
     zox_set_link(world, map, PlayerLink, zox_tst_mk_player(world, zox_tst_mk_origin));
     zox_set_link(world, map, TerrainLink, terrain);
     const entity body = zox_new();
+    zox_setv(body, Layer, 1);
     zox_set_parent(world, body, map);
     const entity view = zox_new();
     zox_add(view, MapView);
@@ -37,6 +36,14 @@ static byte zox_tst_map_markers_ready(ecs* world) {
     zox_setv(view, TextureSize, int2_single(32));
     zox_setv(view, MapBlocksPerTexel, 2);
     zox_set_parent(world, view, body);
+    return body;
+}
+
+static byte zox_tst_map_markers_ready(ecs* world) {
+    if (zox_tst_mk_markers[0]) {
+        return 1;
+    }
+    const entity body = zox_tst_mk_map(world);
     for (int i = 0; i < zox_tst_mk_count; i++) {
         const float3 at = float3_add(zox_tst_mk_origin, float3_scale(zox_tst_mk_offsets[i], zox_tst_mk_scale));
         const entity marker = zox_new();

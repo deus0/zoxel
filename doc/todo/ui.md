@@ -33,18 +33,15 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
 ## Map
 - Markers on the map and minimap (players, npcs by kind and quest givers' ! and ? are in: maps/ins/npc_marker.c):
 	- outlines so they're seen (in, each style its own colour and width; a check of them in tst map_npc_markers is left)
-	- the 3 closest towns, at the edge when off the map, the closest brightest (queued: map-town-markers)
 - A mask round the map
 - Only changed pieces update, not the whole map; the map texture apart (spawned with the map, a tunk's child,
   disabled while its ui is closed, updated as its chunks change)
-- Zoom: + and - buttons on the header (queued: map-zoom-buttons; the wheel zooms the big map)
 - Zoomed out to the whole continent ([design](../design/map.md), later the cube and space): its land and
   sea from the continent's own maps (LandMap, a cell a region), as only the tunks round you are loaded; its territories and towns over it once it has them (2026-12-23)
 - Fog of war: chunks the player explored; a region's explored share, and its name
 - Opening the map fades it in from the player, a piece at a time
 - Town names over towns: they have names now (ZoxName, 2026-12-23), the map doesn't show them
 - Heights blended into the voxel colours, for a mappier look
-- A compass showing north (queued: map-compass)
 
 ## Inputs
 - A player's target window: the last one selected

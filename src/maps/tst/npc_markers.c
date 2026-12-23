@@ -14,20 +14,7 @@ static const float3 zox_tst_nm_offsets[zox_tst_nm_count] = { { 1, 0, 0 }, { -3, 
     { 40, 0, 0 } };
 
 static void zox_tst_nm_spawn(ecs* world) {
-    const entity terrain = zox_new();
-    zox_setv(terrain, BlockScale, zox_tst_mk_scale);
-    const entity map = zox_new();
-    zox_set_link(world, map, PlayerLink, zox_tst_mk_player(world, zox_tst_mk_origin));
-    zox_set_link(world, map, TerrainLink, terrain);
-    const entity body = zox_new();
-    zox_setv(body, Layer, 1);
-    zox_set_parent(world, body, map);
-    const entity view = zox_new();
-    zox_add(view, MapView);
-    zox_setv(view, LayoutSize, int2_single(128));
-    zox_setv(view, TextureSize, int2_single(32));
-    zox_setv(view, MapBlocksPerTexel, 2);
-    zox_set_parent(world, view, body);
+    zox_tst_mk_map(world);
     for (int i = 0; i < zox_tst_nm_count; i++) {
         const entity e = zox_tst_nm_npcs[i] = zox_new();
         zox_add(e, Npc);

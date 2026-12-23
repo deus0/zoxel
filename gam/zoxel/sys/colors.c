@@ -116,6 +116,8 @@ void spawn_zoxel_style_picks(ecs* world) {
     // map markers: villagers in the base's neighbour, monsters across the wheel (they stand out), critters plain
     spawn_style_pick(world, zox_id(MapMarkerVillager), fill, analogous, mid, vivid, 230);
     spawn_style_pick(world, zox_id(MapMarkerVillager), outline, analogous, dark, muted, 233);
+    spawn_style_pick(world, zox_id(MapTownMarker), fill, analogous, light, muted, 240);
+    spawn_style_pick(world, zox_id(MapTownMarker), outline, analogous, dark, muted, 233);
     spawn_style_pick(world, zox_id(MapMarkerMonster), fill, complement, mid, vivid, 240);
     spawn_style_pick(world, zox_id(MapMarkerMonster), outline, complement, dark, muted, 233);
     spawn_style_pick(world, zox_id(MapMarkerCritter), fill, neutral, light, muted, 220);

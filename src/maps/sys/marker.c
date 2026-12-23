@@ -10,6 +10,13 @@ static inline entity map_marker_character(ecs* world, entity marker) {
     return zox_valid(player) ? zox_get_link(world, player, CharacterLink) : zox_get_link(world, marker, CharacterLink);
 }
 
+// a place off the map put on its edge, the way it is
+static inline float2 map_marker_fit(float2 at, int2 view_size, int2 marker_size) {
+    const float2 half = { view_size.x / 2.0f - marker_size.x / 2.0f, view_size.y / 2.0f - marker_size.y / 2.0f };
+    const float fit = fminf(at.x != 0 ? half.x / fabsf(at.x) : 1e9f, at.y != 0 ? half.y / fabsf(at.y) : 1e9f);
+    return fit < 1 ? (float2) { at.x * fit, at.y * fit } : at;
+}
+
 // the markers on a map (MapMarker): where their characters are from the map's player; off the map, on its edge the
 //  way they are; another player's turned as they face (as the map's arrow)
 void map_marker_system(iter* it) {
@@ -40,14 +47,7 @@ void map_marker_system(iter* it) {
         }
         float2 at = map_view_offset(world, view, terrain, zox_getv(character, Position3D),
             zox_getv(other_character, Position3D));
-        // off the map: on its edge, the way they are
-        const int2 view_size = zox_getv(view, LayoutSize);
-        const float2 half = { view_size.x / 2.0f - marker_size->value.x / 2.0f, view_size.y / 2.0f - marker_size->value.y / 2.0f };
-        const float fit = fminf(at.x != 0 ? half.x / fabsf(at.x) : 1e9f, at.y != 0 ? half.y / fabsf(at.y) : 1e9f);
-        if (fit < 1) {
-            at.x *= fit;
-            at.y *= fit;
-        }
+        at = map_marker_fit(at, zox_getv(view, LayoutSize), marker_size->value);
         const int2 next = { (int) roundf(at.x), (int) roundf(at.y) };
         if (!int2_equals(position->value, next)) {
             position->value = next;

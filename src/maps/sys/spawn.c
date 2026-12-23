@@ -68,6 +68,10 @@ void map_initialize_system(iter* it) {
                 zox_setv(view, ListZoom, 1);
                 zox_setv(view, ListScrollX, 0);
                 zox_setv(view, ListScrollY, 0);
+                const entity header = zox_get_child_by_id(world, e, zox_id(Header));
+                if (zox_valid(header)) {
+                    spawn_map_zoom_buttons(world, header);
+                }
             }
         } else
         for (int x = -zoom->value; x <= zoom->value; x++)
@@ -157,6 +161,7 @@ void map_initialize_system(iter* it) {
             zox_setv(e3, OutlineThickness, arrow_thickness);
             zox_link(world, e3, PlayerLink, player);
         }
+        spawn_map_compass(world, body, layer + 3);
         // the other local players, a marker each, its colour by player (map_marker_system places them)
         for (int j = 0; j < players_playing; j++) {
             if (zox_players[j] == player || !zox_valid(zox_players[j])) {

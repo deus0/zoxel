@@ -111,8 +111,9 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
 13. [ ] [git] old branches: which hold work master hasn't (settings-reset and the squashed ones look landed), then dropped
 
 ## 1. CI green
-1. [ ] [tests] a lint for tests no suite runs: registered under #ifndef zox_module_universe with neither zox_tst_set_full nor
-      zox_tst_set_game, the full suite leaves them to their module's and that has none (action_shortcuts, found 2026-12-23)
+1. [ ] [tests] a check for tests no suite runs: the full suite leaves headless tests and verified modules' app tests to
+      their module's build, one under #ifndef zox_module_universe is in neither. From the runner's own lists (bsh/tst.sh
+      list_tsts), a scan of the source can't tell a test's kind (tried 2026-12-23). None now but a stress test
 
 ## 2. XR wrap up
 2. [ ] [xr] blank icons: every icon draws in the simulator (tst xr_icons, GL and Vulkan), the Quest checked at the

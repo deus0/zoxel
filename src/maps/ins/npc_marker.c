@@ -6,6 +6,7 @@ void zox_styles_maps(ecs* world) {
     spawn_element_style(world, zox_id(MapMarkerVillager), (color) { 200, 200, 200, 230 }, (color) { 60, 60, 60, 233 });
     spawn_element_style(world, zox_id(MapMarkerMonster), (color) { 90, 90, 90, 240 }, (color) { 30, 30, 30, 233 });
     spawn_element_style(world, zox_id(MapMarkerCritter), (color) { 150, 150, 150, 220 }, (color) { 60, 60, 60, 233 });
+    spawn_element_style(world, zox_id(MapTownMarker), (color) { 220, 220, 220, 240 }, (color) { 50, 50, 50, 233 });
 }
 
 // an npc's marker on a map's body (map_marker_system places it), linked both ways: it goes with the npc
