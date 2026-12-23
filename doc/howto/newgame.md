@@ -9,6 +9,7 @@ The games so far, smallest first, to copy from:
 | Game | What it shows |
 |---|---|
 | [zixel](../../gam/zixel) | the least a game needs: a name, a mode, sky colours, its boot menu |
+| [zwarm](../../gam/zwarm) | zixel from above: its own land rule and camera height |
 | [zeland](../../gam/zeland) | a 3D game without voxels (the poly game mode), its own way into play, a test |
 | [zedit](../../gam/zedit) | no main menu: boots straight into the editor's windows |
 | [zoxel](../../gam/zoxel) | the whole rpg: settings, realm content (blocks, items, skills, quests), music |
@@ -143,7 +144,7 @@ Tests go in `tst/_.c`, registered with `zox_tst_add` like any module's (doc/engi
 zox_tst_game=<game> bash bsh/tst.sh <test>      # builds that game with tests, runs one
 ```
 
-Every game should have a boot test (zedit_boot, zeland_boot): it catches engine changes that assume zoxel.
+Every game should have a boot test (zedit_boot, zeland_boot, zwarm_boot): it catches engine changes that assume zoxel.
 
 ## 6. Build and run
 

@@ -1,3 +1,4 @@
+typedef byte (*Tile2At)(lint seed, int2 tile);    // a game's 2D world: the block at a tile, 0 none
 zox_tag(Chunk2);
 zox_tag(Chunk2Parent);
 zox_tag(Chunk2NeighborLink);

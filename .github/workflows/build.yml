@@ -642,7 +642,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [zixel, zeland, zedit]
+        game: [zixel, zwarm, zeland, zedit]
         target: [linux_x64_vulkan, windows_x64_vulkan]
         include:
           - target: linux_x64_vulkan
@@ -663,7 +663,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [zixel, zeland, zedit]
+        game: [zixel, zwarm, zeland, zedit]
         variant: [phone]
         backend: [vulkan]
     steps: *android_steps
@@ -678,7 +678,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        game: [zixel, zeland, zedit]
+        game: [zixel, zwarm, zeland, zedit]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
