@@ -102,13 +102,54 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # the full test program, built once for the shards (tst.sh list builds it and runs no test)
+  test_build:
+    name: tests build
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
+      # the same libs as the linux x64 build (its cache key)
+      - name: cache libs
+        uses: actions/cache@v5
+        with:
+          path: |
+            ext
+            lib
+          key: libs-linux_x64-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
+      - name: cache flecs
+        uses: actions/cache@v5
+        with:
+          path: inc/flecs
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+      - name: flecs
+        run: bash bsh/devops/flecs.sh
+      - name: build
+        run: bash bsh/tst.sh list
+      # its folder links to the libs; a tar keeps the program's x bit
+      - name: pack
+        run: tar czf test_build.tar.gz bin lib/linux_x64
+      - uses: actions/upload-artifact@v7
+        with:
+          name: test-build
+          path: test_build.tar.gz
+          retention-days: 1
+
   # native tests split in 8 by doc/stats/tests.md's times, on Linux in software (llvmpipe, OpenGL ES)
   #  lint_builds is left out, the build jobs check the same; the shard count is also in report's zox_tst_report_shards
   #  shard 8 then builds vulkan and runs its suite on lavapipe (tst.sh --vulkan-suite: gpu_restore, gpu_restore_game),
   #   tests the opengl shards also run; a step, not a job: no packages or caches set up again
   test:
     name: tests ${{ matrix.shard }}/8
-    needs: check
+    needs: [check, test_build]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
@@ -139,10 +180,15 @@ jobs:
           key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
         run: bash bsh/devops/flecs.sh
+      - uses: actions/download-artifact@v8
+        with:
+          name: test-build
+      - name: unpack the test build
+        run: tar xzf test_build.tar.gz
       - name: tests
         env:
           zox_tst_results: tst/results_${{ matrix.shard }}.tsv
-        run: bash bsh/tst.sh all --shard ${{ matrix.shard }}/8 --skip lint_builds
+        run: bash bsh/tst.sh all --nobuild --shard ${{ matrix.shard }}/8 --skip lint_builds
       - name: vulkan tests
         if: ${{ !cancelled() && matrix.shard == 8 }}
         env:

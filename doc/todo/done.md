@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [ci] the full test program is built once and its 8 shards download it (build.yml test_build)
 - 2026-12-23 [ui] a 3D ui draws all its elements, it stopped at 512 (tst ui3_many_elements)
 - 2026-12-23 [ui] a canvas resizes when its window or split does, not checked every frame (canvas_resize_event)
 - 2026-12-23 [ui] the loading bar and health bars take their colours from styles a theme can set (tst healthbar_style)

@@ -85,7 +85,7 @@ page shows each key, so the one to revoke is the one ending in those characters.
 ## CI
 - github actions, .github/workflows/build.yml, ubuntu:24.04 containers (same as docker.sh)
 - tests first: each platform's builds wait for its own tests, and nightly releases wait for all of them
-	- `test`: every test in 8 shards, `bash bsh/tst.sh all --shard <i>/8 --skip lint_builds` (the builds check what
+	- `test`: the test program built once (`test_build`, 2026-12-23), every test in 8 shards, `bash bsh/tst.sh all --nobuild --shard <i>/8 --skip lint_builds` (the builds check what
 	  lint_builds does), split by [tests.md](../stats/tests.md)'s times, on linux in software (llvmpipe, opengl es, the
 	  packages from `bash bsh/deps.sh --tests`); failed logs are the shard's tst-logs artifact. Shard 8 then builds
 	  vulkan and runs `bash bsh/tst.sh all --vulkan-suite --shard 1/1` on lavapipe (the tests marked
@@ -140,7 +140,6 @@ page shows each key, so the one to revoke is the one ending in those characters.
 ## Todo
 - nightly without a rebuild: the latest master run where every job passed, its artifacts released (it builds
   everything again now)
-- each shard builds its own test binary (~a minute or two each): one build job, the shards download it
 - the pages repo mirrored on GitHub (deus0.github.io, GitHub pages), a backup if one forge dies:
 	- each copy updates from its own forge's releases (play/ from its nightly, tests/ from its results), so neither
 	  needs the other; Codeberg's tests/ comes from GitHub's results until Codeberg runs its own tests
