@@ -11,22 +11,27 @@
 static inline void zox_gpu_render3(gsizei length) {
     if (zox_render_lines) {
         glDrawElements(GL_LINES, length, GL_UNSIGNED_INT, 0);
+        zox_gpu_drew(length, 1);
     } else {
         glDrawElements(GL_TRIANGLES, length, GL_UNSIGNED_INT, 0); // NULL);
+        zox_gpu_drew(length, 1);
     }
 }
 
 static inline void zox_gpu_render(gsizei length) {
     glDrawElements(GL_TRIANGLES, length, GL_UNSIGNED_INT, 0);
+    zox_gpu_drew(length, 1);
 }
 
 static inline void zox_gpu_render_as_lines(gsizei length) {
     glDrawElements(GL_LINES, length, GL_UNSIGNED_INT, 0);
+    zox_gpu_drew(length, 1);
 }
 
 static inline void zox_gpu_render_triangles_instanced(gsizei indicies, gsizei length) {
     // zox_gpu_render_triangles(meshIndicies->length, render_count);
     glDrawElementsInstanced(GL_TRIANGLES, indicies, GL_UNSIGNED_INT, 0, length);
+    zox_gpu_drew(indicies, length);
 }
 
 #include "buffers.c"

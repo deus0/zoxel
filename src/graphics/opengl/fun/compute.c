@@ -394,6 +394,7 @@ static inline void zox_gpu_draw_indirect(guint vao, guint command, uint direct_c
         glDrawElementsIndirect(GL_TRIANGLES, GL_UNSIGNED_INT, 0);
         glBindBuffer(GL_DRAW_INDIRECT_BUFFER, 0);
     }
+    zox_gpu_drew(direct_count, 1);
     glBindVertexArray(0);
 #endif
 }
