@@ -128,7 +128,7 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
       2026-12-22, it has no RippedCloth), and the same at 62ec5299c. Likely the same as the player's shirt not being
       one of its builds' (above): find what the combine drops it for
       - a body's colours past 255 are dropped, their voxels holes (none yet, the player's body uses 23). Agreed 2026-12-24: list
-        them all, then merge the closest two halfway till they fit (color_rgbs_merge, then combine_vox_system)
+        them all, then color_rgbs_merge to 255 (landed) in combine_vox_system (queued: combine-colors)
       - found 2026-12-24, for the shirt fitting work: nothing is dropped. The body wears its build's own model
         (part_build_model), the test looks for the item's. gear_builds_spawn gives each build another seed (seed + i * 1209),
         so its colours differ from the item's. One seed for all, and the test reading the build's model, should do it

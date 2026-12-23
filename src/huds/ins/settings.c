@@ -215,10 +215,8 @@ void on_menu_about_discord(ecs* world, const ClickEventData event) {
 
 extern entity spawn_menu_options(ecs*, entity, entity, int2, float2);
 
-// About's Reset button: every setting back to its default, the window reopened (on About) to show their values
-void on_menu_about_reset(ecs* world, const ClickEventData event) {
-    const entity player = event.clicker;
-    reset_settings(world, zox_get_parent(world, zox_get_parent(world, player)));
+// a player's options menu opened again, its values and sizes the settings' now
+void reopen_menu_options(ecs* world, entity player) {
     const entity canvas = zox_get_link(world, player, CanvasLink);
     const entity menu = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(MenuOptions)) : 0;
     if (!zox_valid(menu)) {
@@ -227,6 +225,37 @@ void on_menu_about_reset(ecs* world, const ClickEventData event) {
     close_ui_related_tooltip(world, menu);
     zox_delete(menu);
     spawn_menu_options(world, player, canvas, int2_zero, float2_half);
+}
+
+// the UI Scale slider let go (its handle's Dirty, its drag over): the menu again at the new scale, not while it's
+//  dragged, the slider would leave the pointer
+void ui_scale_released_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(DraggableState);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(DraggableState, state);
+        const entity setting = zox_get_link(world, zox_get_parent(world, e), SettingLink);
+        if (state->value || !zox_valid(setting) || !zox_has(setting, SettingUIScale)) {
+            continue;
+        }
+        entity canvas = e;
+        while (zox_valid(canvas) && !zox_has(canvas, Canvas)) {
+            canvas = zox_get_parent(world, canvas);
+        }
+        const entity player = zox_valid(canvas) ? zox_get_link(world, canvas, PlayerLink) : 0;
+        if (zox_valid(player)) {
+            reopen_menu_options(world, player);
+        }
+    }
+}
+
+// About's Reset button: every setting back to its default, the window reopened (on About) to show their values
+void on_menu_about_reset(ecs* world, const ClickEventData event) {
+    const entity player = event.clicker;
+    reset_settings(world, zox_get_parent(world, zox_get_parent(world, player)));
+    reopen_menu_options(world, player);
 }
 
 // the options menu: a window of tabs (ui/windows/ins/tabs.c), a tab's settings each, the last tab picked shown

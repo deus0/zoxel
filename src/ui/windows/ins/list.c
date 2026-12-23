@@ -62,7 +62,7 @@ static inline void window_list_fit(ecs* world, entity canvas, const char* header
     window_list_view_sizes(list_data, min_width, scrollbar_width, *scrollbar_visible, list_size, scrollview_size);
     *size = (int2) { int_max(scrollview_size->x, header_size.x), list_size->y };
     // a window is never wider than its canvas, its fonts shrink to fit instead
-    //  - ui_scale follows the screen's area, so narrow screens (phones in portrait) overflowed
+    //  - ui_scale fits its tighter side (calculate_ui_scale), a long list or header still overflows
     const int max_width = zox_getv(canvas, LayoutSize).x - 2 * (int) (4 * ui_scale);
     if (max_width > 0 && size->x > max_width) {
         const byte max_characters = calculate_list_max_characters(*list_data);

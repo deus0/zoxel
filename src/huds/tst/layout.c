@@ -1,6 +1,5 @@
 // tst: ui_layout, menus fit on the canvas at every ui scale
-//  - ui_scale follows the screen's area, so a narrow screen (a phone in portrait) gets a big
-//      scale for its width, scales 1 to 3 on the test's small canvas cover that
+//  - whatever ui_scale is, a menu too big for its canvas shrinks to it: scales 1 to 3 on the test's small canvas
 //  - per scale: opens options, every shown element is inside the canvas, then back to the
 //      main menu (respawned at that scale), the same for it
 //  - run: bash bsh/tst.sh ui_layout

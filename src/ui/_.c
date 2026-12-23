@@ -56,13 +56,6 @@ void zox_tst_ui_screen_setup(void);
 #include "canvas2/tst/_.c"
 #include "tst/_.c"
 
-static void ui_scale_boot_event(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        initialize_settings_elements(world);
-    }
-}
-
 static void process_launch_ui(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -87,7 +80,6 @@ void import_ui(ecs* world) {
     ui_style = spawn_ui_style(world);
     spawn_element_style(world, zox_id(Element), (color) { 60, 60, 64, 144 }, (color) { 120, 120, 128, 200 });
     spawn_prefabs_elements(world);
-    zox_on_add(ui_scale_boot_event, [none] core.Booted);
     zox_on_add(ui_style_dirty_event, [none] ui.UiStyle, [none] core.Dirty);
     zox_add_module(canvas2);
     zox_add_module(glyphs);

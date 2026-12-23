@@ -1,4 +1,3 @@
-// TODO: Scale UI based on screen size
 float ui_scale = 1;
 byte keyboard_navigation_mode = 0;
 #include "animations.c"
@@ -8,23 +7,11 @@ byte keyboard_navigation_mode = 0;
 #include "selection.c"
 #include "windows.c"
 
+// the biggest scale a window's uis fit it at: its tighter side over the pixels they're laid out in at scale 1
+//  (a 16:9 screen's is its height's, a phone's held upright its width's)
+#define ui_scale_side 272
 float calculate_ui_scale(int2 size) {
-    float area = (float) size.x * (float) size.y;
-    float scale = sqrtf(area / (512 * 256));
-    if (scale < 0.25f) scale = 0.25f;
-    if (scale > 4.0f) scale = 4.0f;
-    return scale;
-}
-
-void initialize_settings_elements(ecs* world) {
-    /*if (is_on_phosh()) {
-        zox_log("Phosh Detected. Small UI Enabled.");
-        ui_scale = 2;
-    }*/
-    int2 screen_size = get_screen_size();
-    float new_scale = calculate_ui_scale(screen_size);
-    ui_scale = new_scale;
-    // zox_log("Screen [%ix%i] - UI Scale set to: %i", screen_size.x, screen_size.y, new_scale);
+    return float_max(0.25f, float_min(4, int_min(size.x, size.y) / (float) ui_scale_side));
 }
 
 void key_down_toggle_keyboard_navigation(

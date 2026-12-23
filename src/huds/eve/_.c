@@ -36,6 +36,7 @@ void player_state_huds_event(iter* it) {
 }
 
 void zox_events_huds(ecs* world) {
+    zox_on_add(ui_scale_released_event, [in] interactions.DraggableState, [none] interactions.SlideEvent, [none] core.Dirty);
     zox_on_add(terminal_resize_event, [none] huds.MenuTerminal, [none] core.Dirty);
     zox_on_add(terminal_submit_event, [none] texts.TextInputSubmitted);
     zox_on_add(terminal_arg_result_event, [none] args.ArgResultReady);
