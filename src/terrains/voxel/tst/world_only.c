@@ -115,7 +115,9 @@ static entity zox_tst_world_spawn(ecs* world) {
     }
     const entity filler = zox_tst_world_block(world, biome, zox_id(BlockFiller), zox_block_material_solid, color_white);
     zox_setv(filler, BlockModel, zox_block_vox);
-    zox_tst_world_model(world, biome, zox_id(BlockFlower), block_graph_flowers, int3_single(1), 0, color_green);
+    const entity flower = zox_tst_world_model(world, biome, zox_id(BlockFlower), block_graph_flowers, int3_single(1), 0,
+        color_green);
+    zox_setv(flower, BlockCollider, zox_block_air);     // walked through, so it stands on its ground
     zox_tst_world_model(world, biome, zox_id(BlockBed), block_graph_bed, (int3) { 2, 1, 1 }, 1,
         (color) { 140, 90, 50, 255 });
     zox_tst_world_model(world, biome, zox_id(BlockDoor), block_graph_door, (int3) { 1, 2, 1 }, 1,
@@ -153,6 +155,10 @@ static entity zox_tst_world_spawn(ecs* world) {
         zox_setv(signs[i], BlockCollider, zox_block_air);
     }
     zox_link(world, signs[0], BlockSideLink, signs[1]);
+    // tall grass and a road, a biome's own in the game (gam/zoxel/blocks/sys/families.c)
+    const entity grass = zox_tst_world_model(world, biome, zox_id(BlockGrass), block_graph_flowers, int3_single(1), 0, color_green);
+    zox_setv(grass, BlockCollider, zox_block_air);
+    zox_tst_world_block(world, biome, zox_id(BlockRoad), zox_block_material_solid, (color) { 130, 125, 115, 255 });
     zox_tst_vox_blocks_add(world, zox_tst_world_realm, biome);
     const entity second = zox_ins(world, prefab_biome);
     zox_set_parent(world, second, zox_tst_world_realm);

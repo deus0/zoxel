@@ -1,5 +1,6 @@
 // tst: realm_models, zoxel's realm's generated models have the shapes they're meant to (their voxels, not the look)
-//  - every model: something filled, in one piece (6 neighbour flood fill: a chest's belly apart from its ribs fails)
+//  - every model: something filled, in one piece (6 neighbour flood fill: a chest's belly apart from its ribs fails),
+//    but those loose by what they are (flowers, rubble)
 //  - body parts mirrored left to right (solid or not, colours may differ: eyes)
 //  - Chest: no layer under 70% of the layers above and below it (the belly joined to the ribs)
 //  - Head: a neck at the bottom, centred, narrower than the head, the widest above it; eyes showing on the face
@@ -16,6 +17,9 @@ const char* zox_tst_shapes_needed[] = { "head", "chest", "cookie" };
 // mirrored left to right (the realm's body parts that are symmetric on their own, not a left or right limb's)
 const char* zox_tst_shapes_mirrored[] = { "head", "chest", "hips", "head2", "chest2" };
 #define zox_tst_shapes_mirrored_count 5
+// in pieces by what they are: flowers' stalks, rubble, a block eaten full of holes
+const char* zox_tst_shapes_loose[] = { "model_stalks", "model_debris", "model_decayed" };
+#define zox_tst_shapes_loose_count 3
 
 byte zox_tst_realm_models_ready(ecs* world) {
     zox_tst_shapes_frames++;
@@ -62,6 +66,14 @@ void zox_tst_realm_models_check(ecs* world) {
                 continue;
             }
             const char* name = zox_getn(child);
+            byte loose = 0;
+            for (int m = 0; m < zox_tst_shapes_loose_count; m++) {
+                loose |= zox_tst_shapes_named(name, zox_tst_shapes_loose[m]);
+            }
+            if (loose) {
+                free(g.voxels);
+                continue;
+            }
             byte mirrored = 0;
             for (int m = 0; m < zox_tst_shapes_mirrored_count; m++) {
                 mirrored |= zox_tst_shapes_named(name, zox_tst_shapes_mirrored[m]);

@@ -17,10 +17,11 @@ void zox_systems_biomes(ecs *world) {
         [none] biomes.GenerateBiomes
     );
     zox_on_add(tunk_biomes_generate_event, [out] core.GenerateCounter, [none] tunks.Tunk, [none] core.Generating);
-    // before what sets the lods: it removes its tag, one added the same frame would go with it
+    // a merge after what sets the lods (terrain_stream_queue_system, zoxp_spawn): it removes its tag, one added in the
+    //  same merge would go with it
     zox_system(
         region_climate_system,
-        zoxp_begin,
+        zoxp_update,
         [in] core.SimulationLod,
         [in] blocks.BlockPosition2,
         [in] blocks.BlockSize2,
