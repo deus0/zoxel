@@ -133,7 +133,7 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
 
 ## Engine bugs
 - A ray that goes into a chunk that isn't loaded keeps the last chunk's octree and reads it again from its other side, so it hits
-  ground that isn't there: aimed up from a floor, a solid block in the air at the top of the loaded chunks. All 1024 rays$
+  ground that isn't there: aimed up from a floor, a solid block in the air at the top of the loaded chunks. All 1024 rays
   aimed up did (update_chunk_for_raycast returns 0 and raycast_voxel_node, vrays/sys/chunk3_raycast.c, goes on). Found 2026-12-23 by
   perf_voxel_rays, whose rays stay in loaded chunks for it. To fix: a missing chunk is air
 - A solid block replaced in one edit by one light passes (stone to a window) leaves the far side dark until something

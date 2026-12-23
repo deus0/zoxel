@@ -13,6 +13,6 @@ void zox_systems_doors(ecs* world) {
         [out] transforms3.Position3D,
         [out] transforms3.Rotation3D,
         [out] transforms.TransformMatrix,
-        [out] physics.CollisionDisabled,
+        [out] colliders.CollisionDisabled,
     );
 }

@@ -10,6 +10,6 @@ static void zox_systems_tile_terrains(ecs* world) {
         [out] transforms2.Position2,
         [out] physics2.Velocity2D,
         [out] physics.Grounded,
-        [none] !physics.NoClip
+        [none] !colliders.NoClip
     );
 }

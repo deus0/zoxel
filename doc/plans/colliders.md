@@ -1,5 +1,5 @@
 # Colliders: one module for shapes, contacts and queries
-Proposal, 2026-12-23. Step 0 (the baseline and the recording) is built, nothing is moved yet. The rest waits for a yes.
+Steps 1 and 2 approved 2026-12-24, 3 to 5 are proposals. Step 0 (the baseline and the recording) and step 1 are built.
 
 Collision code is in five places today. The plan gives it one owner, `src/colliders`, that knows shapes and trees of
 cells and nothing of chunks, blocks or terrains. Each step lands only if it is no slower, and the voxel step only if its

@@ -1,4 +1,5 @@
 #include "settings.c"
+#include "bounds.c"
 #include "generate.c"
 #include "bone_render.c"
 #include "head_bob.c"
@@ -16,6 +17,21 @@ zoxc_system_dirty(Skeleton);
 
 void zox_systems_bones(ecs *world) {
     zoxd_system_dirty(Skeleton);
+    // NOTE: timing specific, fucks up if changes position: before every zoxp_update system that reads Bounds3D
+    zox_system(
+        bounds3_grow_system,
+        zoxp_update,
+        [in] chunks3.ChunkSize,
+        [in] blocks.BlockScale,
+        [out] transforms3.Bounds3D,
+        [none] chunks3.VoxelNodePostDirty,
+    );
+    zox_system(
+        vox_link_bounds3_grow_system,
+        zoxp_update,
+        [out] transforms3.Bounds3D,
+        [none] chunks3.VoxOwner,
+    );
     // Spawns, reuses and swaps a skeleton mesh per render depth
     zox_system_1(
         skeleton_meshes_system,

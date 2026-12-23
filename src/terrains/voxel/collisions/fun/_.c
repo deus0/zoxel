@@ -1,3 +1,5 @@
+#include "blocks.c"
+
 const BlockLinks* get_first_terrain_voxels(iter* it) {
     zox_sys_world();
     entity realm = 0;

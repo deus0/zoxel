@@ -133,7 +133,7 @@ kept current as each step lands, not a step of their own).
    - tst `poly_views`: 4 screenshots round the island; `bash bsh/tools/poly_terrain.sh` joins them in
      tst/poly/views.png
 5. [x] **poly terrain physics:**
-   - `Capsule` (collisions3), core `RadiusFloat` / `HeightFloat`, `ColliderLink` (a body to its capsule child);
+   - `Capsule` (colliders3), core `RadiusFloat` / `HeightFloat`, `ColliderLink` (a body to its capsule child);
      `spawn_capsule_collider(world, body, radius, height, offset)` makes the child and the link
    - `terrains/poly/collisions`: closest points (segment, triangle), `poly_capsule_push` over the cells under the
      capsule; `poly_capsule_collision_system` (zoxp_physics) on bodies whose `TerrainLink` is a `PolyTerrain`:

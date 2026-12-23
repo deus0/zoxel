@@ -55,9 +55,8 @@ character (characters)          gameplay, transform, LOD state, VoxLink, Rendere
 |---|---|
 | rendering | `renderer_child` prefab, `spawn_renderer_child()`, `RendererLink`, skeleton render system |
 | chunks3 | `VoxLink`, `build_vox_mesh_at_depth()`, `combine_vox_system`, `clone_vox_system` |
-| physics | `grow_bounds3()`, `vox_link_bounds3_grow_system` (bounds from a `VoxLink` child) |
 | models | `vox_data`, `vox_lods`, `vox_mesh`, `vox_combined` prefabs, `vox_children.c` helpers, `renderer_lod_system`, `get_model_bounds()` |
-| bones | `skeleton` + `skeleton_mesh` prefabs, `spawn_skeleton()`, `get_skeleton()`, skeleton mesh systems, bone weights |
+| bones | `skeleton` + `skeleton_mesh` prefabs, `spawn_skeleton()`, `get_skeleton()`, skeleton mesh systems, bone weights, `grow_bounds3()`, `vox_link_bounds3_grow_system` (bounds from a `VoxLink` child) |
 | characters | `character3` prefabs, `character_children_spawn_system` (decides which children to spawn) |
 | parts | body slots, `body_combine_system` (into the vox child), `character_bone_spawn_system` (into the skeleton) |
 

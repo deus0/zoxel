@@ -27,6 +27,7 @@ entity zox_tst_head_camera_pitch(ecs* world, entity skeleton, float pitch) {
 #include "finger_curl.c"
 #include "walk_motion.c"
 #include "render_depth_mesh.c"
+#include "bounds_unlock.c"
 
 void zox_tsts_bones(ecs* world) {
     zox_tsts_punch_motion(world);
@@ -38,4 +39,5 @@ void zox_tsts_bones(ecs* world) {
     zox_tsts_finger_curl(world);
     zox_tsts_walk_motion(world);
     zox_tsts_render_depth_mesh(world);
+    zox_tsts_bounds_unlock();
 }

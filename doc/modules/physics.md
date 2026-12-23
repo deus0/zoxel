@@ -7,7 +7,8 @@ How things move, spin, fall and hit the terrain, and the traps along the way.
 | `src/physics/` | shared tags (`Frictioned`, `Grounded`, `DisableGravity`, ...), the exact step (`fun/`), profiling, tests (`tst/`) |
 | `src/physics/physics2/` | 2D: `Velocity2D`, `Acceleration2D`, `Gravity2D`, `Torque2D` (spin), `Alpha2D`, `Bounds2D` (how far it may go from the middle) |
 | `src/physics/physics3/` | 3D: `Velocity3D`, `Acceleration3D`, `Gravity3D`, `Omega3D` (spin), `Alpha3D`, `Rolling3D`, `InitializePhysics3D` |
-| `src/physics/physics3/collisions3/` | sphere overlaps (`SphereCollider`, `OverlapEvent`), bounds growing for voxel entities |
+| `src/physics/physics3/collisions3/` | how a hit answers: bounce and grip settings, drawing what was hit |
+| `src/colliders/` | what a body is to a collision and what touches what, see [colliders.md](colliders.md) |
 | `src/terrains/tiles/` | 2D bodies on solid tiles, see Tiles |
 | `src/terrains/voxel/collisions/` | turned boxes (`obb`, src/maths/bounds/obb.c) against voxel terrain and doors: push-out along the contact, tunneling sweep, contact spin, `Grounded` |
 | `src/maths/` | vectors, quaternions (tested in `src/maths/tst`) |
@@ -310,6 +311,6 @@ khadas board: about 150ns a 2D body a frame, 470ns a 3D body (2026-11-12).
 
 - Rolling is exact at constant speed. A rolling body slowing under friction slips a little within a frame.
 - Spin about a changing axis (alpha not along omega) is very close, not exact.
-- Bodies against each other: only sphere overlap events (`sphere_collide_system`, O(n²)), no response.
+- Bodies against each other: only sphere overlap events (colliders, O(n²)), no response.
 - Npcs' turning toward a target (ai rotate_towards) and the third person camera's offset still take up as +y.
 - Tumbling: collisions never make spin, so a cube can't tip, rock or roll over its edges (in doc/todo/next.md, Physics).

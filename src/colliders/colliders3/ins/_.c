@@ -1,4 +1,3 @@
-#include "systems.c"
 // a body's capsule collider: a child (radius, total height, centre offset from the body), linked by ColliderLink;
 //  game code calls it for bodies on a poly terrain (src/terrains/poly/collisions)
 entity spawn_capsule_collider(ecs* world, entity body, float radius, float height, float3 offset) {
