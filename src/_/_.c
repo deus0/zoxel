@@ -14,7 +14,7 @@
  * |                                                          |
  * +----------------------------------------------------------+
  */
-#include "logs/_.c"
+#include "fun/logs.c"
 #include "dat/_.c"
 #include "flecs/_.c"
 #include "time/com/_.c"     // systems' times: --timings wraps every system in them, the profile's own too

@@ -66,7 +66,7 @@ void zox_tst_gr_count(ecs* world, int* counts) {
     zox_tst_gr_count_links(RenderBufferLink, link->value);
 }
 
-// live gpu objects of each kind (counted as made and let go of, src/_/logs)
+// live gpu objects of each kind (counted as made and let go of, graphics/dat/gpu_counts.c)
 void zox_tst_gr_live(int* counts) {
     const int live[zox_tst_gr_kinds] = { zox_gpu_buffers_live, zox_gpu_textures_live, zox_gpu_shaders_live,
         zox_gpu_programs_live, zox_gpu_fbos_live, zox_gpu_rbos_live };

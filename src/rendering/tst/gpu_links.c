@@ -1,4 +1,4 @@
-// tst: gpu_links, entities' gpu links give back what they hold (live counts, src/_/logs), no world
+// tst: gpu_links, entities' gpu links give back what they hold (live counts, graphics/dat/gpu_counts.c), no world
 //  - deleting an entity lets go of its buffers and texture, a disabled one's too (a hidden lod mesh)
 //  - a gpu dispose lets go of a disabled entity's links too, a restore makes them again (a system skips disabled
 //    entities: a hidden mesh kept a dead buffer through android's lost context), a prefab's stay empty

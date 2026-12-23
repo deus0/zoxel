@@ -107,7 +107,7 @@ globals src/_/flecs/mcr/children.c 2
 globals src/_/flecs/mcr/observer.c 3
 globals src/_/flecs/mcr/systems.c 2
 globals src/_/fun/identity.c 1
-globals src/_/logs/fun/_.c 1
+globals src/_/fun/logs.c 6
 globals src/_/profile/dat/phases.c 2
 globals src/_/profile/fun/export.c 6
 globals src/_/profile/fun/gpu_wait.c 5
@@ -401,7 +401,7 @@ globals src/terrains/voxel/gravity/dbg.c 1
 globals src/terrains/voxel/pre/_.c 1
 globals src/terrains/voxel/sys/stream_unload.c 1
 globals src/textures/_.c 1
-globals src/textures/dat/_.c 2
+globals src/textures/dat/_.c 1
 globals src/textures/io/_.c 1
 globals src/textures/io/fun/bmp.c 1
 globals src/textures/io/ins/files.c 2
@@ -422,7 +422,7 @@ globals src/transforms/transforms3/_.c 1
 globals src/tunks/_.c 1
 globals src/ui/_.c 1
 globals src/ui/canvas3/_.c 1
-globals src/ui/canvas3/sys/render.c 2
+globals src/ui/canvas3/sys/render.c 1
 globals src/ui/fun/prefab3.c 5
 globals src/ui/fun/style.c 1
 globals src/ui/fun/toggle.c 1
@@ -430,10 +430,8 @@ globals src/ui/glyphs/_.c 1
 globals src/ui/glyphs/io/save.c 1
 globals src/ui/glyphs/pre/_.c 2
 globals src/ui/glyphs/pre/graph.c 1
-globals src/ui/navigation/sys/gamepad_ui.c 2
 globals src/ui/texts/_.c 1
 globals src/ui/tooltips/_.c 1
-globals src/ui/widgets/_.c 2
 globals src/ui/widgets/dbg/bar.c 1
 globals src/ui/widgets/dbg/element.c 1
 globals src/ui/widgets/fun/debug.c 1
