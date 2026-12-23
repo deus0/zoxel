@@ -7,6 +7,7 @@
 byte zox_is_networking = 0; // NOTE: Disabled until its all working
 byte zox_log_network_errors = 0;
 byte zox_net_fake_sends = 0; // fake_packet_send_system's random test packets every 3s (--fake-packets), rooms send real ones
+byte zox_net_lose_percent = 0; // a share of packets never sent, a bad connection (--net-lose)
 #define zox_net_host_ports 8            // hosts bind the first free of zox_net_host_port and the 7 after it, clients ask them all
 int zox_net_host_port = SERVER_PORT;   // --net-port: the first host port (paired tests use their own)
 #define zox_net_resend_seconds 0.2      // a reliable packet not acked is sent again after this

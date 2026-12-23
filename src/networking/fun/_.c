@@ -27,6 +27,10 @@ void process_arguments_networking(ecs *world, char* args[], int count) {
             zox_log(" + Enabled [online]");
         } else if (strcmp(args[i], "--net-port") == 0 && i + 1 < count) {
             zox_net_host_port = atoi(args[++i]);
+        } else if (strcmp(args[i], "--net-lose") == 0 && i + 1 < count) {
+            const int lose = atoi(args[++i]);
+            zox_net_lose_percent = lose < 0 ? 0 : lose > 90 ? 90 : (byte) lose;
+            zox_log(" + Set [net-lose] %i percent", (int) zox_net_lose_percent);
         } else if (strcmp(args[i], "--fake-packets") == 0) {
             zox_net_fake_sends = 1;
         } else if (strcmp(args[i], "--lan") == 0) {

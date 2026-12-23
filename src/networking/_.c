@@ -46,8 +46,8 @@ void import_networking(ecs* world) {
         "        --lan               connect to the local ip\n");
     zoxd_components_networking(world);
     zoxd_systems_networking(world);
-    static const char* launch_args[] = { "-x", "--server", "--client", "--offline", "--online", "--net-port", "--fake-packets", "--lan" };
-    spawn_launch_args(world, zox_lookup(world, "networking"), launch_args, 8);
+    static const char* launch_args[] = { "-x", "--server", "--client", "--offline", "--online", "--net-port", "--net-lose", "--fake-packets", "--lan" };
+    spawn_launch_args(world, zox_lookup(world, "networking"), launch_args, 9);
     zox_on_add(process_launch_networking, [none] args.ArgInvoke);
     zox_on_add(networking_boot_event, [none] core.Booted);
     spawn_prefabs_networking(world);

@@ -1,7 +1,19 @@
+// zox_net_lose_percent of the packets, picked by a hash of the packet and the time: the same one sent again may get through
+static inline byte net_loses(const byte* data, int size) {
+    uint hash = (uint) (zox_current_time * 1000);
+    for (int i = 0; i < size; i++) {
+        hash = (hash ^ data[i]) * 16777619u;
+    }
+    return (hash >> 16) % 100 < zox_net_lose_percent;
+}
+
 // sends a packet to an address, returns the bytes sent (or socket_error_code)
 static inline int net_send_to(int sock, byte4 ip, ushort port, const byte* data, int size) {
     if (sock < 0) {
         return socket_error_code;
+    }
+    if (zox_net_lose_percent && net_loses(data, size)) {
+        return size;
     }
     struct sockaddr_in target = byte4_to_ip(ip, port);
     const int sent = sendto(sock, (const char*) data, size, 0, (struct sockaddr*) &target, sizeof(target));

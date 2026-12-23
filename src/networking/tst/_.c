@@ -5,6 +5,7 @@
 #include "room_reconnect.c"
 #include "room_rebind.c"
 #include "reliable_resend.c"
+#include "lost_packets.c"
 #include "packet_filter.c"
 #include "peers_helpers.c"
 #include "discover.c"
@@ -25,6 +26,8 @@ void zox_tsts_networking() {
         zox_tst_network_room_rebind_check, 10);
     zox_tst_add("network_reliable_resend", zox_tst_network_reliable_resend_ready,
         zox_tst_network_reliable_resend_check, 10);
+    zox_tst_add("network_lost_packets", zox_tst_network_lost_packets_ready,
+        zox_tst_network_lost_packets_check, 20);
     zox_tst_add("network_packet_filter", zox_tst_network_packet_filter_ready,
         zox_tst_network_packet_filter_check, 10);
     zox_tst_add("network_discover", zox_tst_network_discover_ready, zox_tst_network_discover_check, 10);
@@ -36,6 +39,7 @@ void zox_tsts_networking() {
     zox_tst_set_setup("network_transform_relay", NULL, 1);
     zox_tst_set_setup("network_peer_leave", NULL, 1);
     zox_tst_set_setup("network_reliable_resend", NULL, 1);
+    zox_tst_set_setup("network_lost_packets", NULL, 1);
     zox_tst_set_setup("network_packet_filter", NULL, 1);
     zox_tst_set_setup("network_ip_endpoints", NULL, 1);
     zox_tst_set_setup("network_udp_loopback", NULL, 1);
