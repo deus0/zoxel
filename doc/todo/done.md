@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [games] each game picks the ui it plays with (player_ui_zoxel), a 2D player reaches playing so it can pause; a 2D sprite's clear pixels hide nothing
 - 2026-12-23 [apps] zixel, zeland and zedit have their own icons (window, windows program, android launcher), and zoxel's windows program has its (bsh/android/icons.sh)
 - 2026-12-23 [ci] zixel, zeland and zedit are built on github for linux, windows and android, a nightly release each (bsh/devops/nightly.sh); the engine's tests and zoxel's own run apart, 37 tests that play the whole game left out of CI
 - 2026-12-23 [ci] the full test program is built once and its 8 shards download it (build.yml test_build)

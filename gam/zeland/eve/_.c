@@ -85,7 +85,14 @@ void player_state_zeland(iter* it) {
     }
 }
 
+// the player's state changed (its core Dirty): the ui it plays with
+static void player_ui_zeland(iter* it) {
+    player_state_each(it, player_state_crosshair);
+    player_state_each(it, player_state_touch_ui);
+}
+
 void zox_events_zeland(ecs* world) {
     zox_on_add(game_state_zeland, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_on_add(player_state_zeland, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
+    zox_on_add(player_ui_zeland, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
 }

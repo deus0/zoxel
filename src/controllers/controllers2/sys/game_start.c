@@ -1,10 +1,6 @@
 extern entity spawn_character2_player(ecs*, entity);
 
 void player_start_game2D_delayed(ecs *world, entity player) {
-    zox_log("Player2D Starting now");
-    zox_set(player, PlayerState, { zox_player_state_starting });
-    zox_set(player, PlayerStateDirty, { zox_dirty_trigger });
-    zox_add(player, Dirty);
     // spawn character
     entity character = spawn_character2_player(
         world,
@@ -27,6 +23,7 @@ void player_start_game2D_delayed(ecs *world, entity player) {
     zox_link(world, camera, CharacterLink, character);
     zox_set_link(world, camera, CameraTarget, character);
     zox_set_link(world, camera, Character2DLink, character);
+    zox_setv(player, PlayerStateTarget, zox_player_state_play_trigger);     // its character and camera made: it plays
 }
 
 // the 2D player's state changed (its core Dirty)

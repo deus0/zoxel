@@ -19,6 +19,11 @@ void game_state_zixel(iter* it) {
     }
 }
 
+// the player's state changed (its core Dirty): the ui it plays with
+static void player_ui_zixel(iter* it) {
+    player_state_each(it, player_state_touch_ui);
+}
+
 void zox_events_zixel(ecs* world) {
     zox_system_1(
         zixel_blocks_spawn_system,
@@ -30,4 +35,5 @@ void zox_events_zixel(ecs* world) {
     );
     zox_on_add(zixel_blocks_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);
     zox_on_add(game_state_zixel, [in] games.GameState, [none] games.Game, [none] core.Dirty);
+    zox_on_add(player_ui_zixel, [in] players.PlayerState, [none] players.Player2, [none] core.Dirty);
 }

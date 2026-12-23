@@ -56,7 +56,8 @@ void zox_systems_controllers3(ecs *world) {
         player3_rotate_system,
         zoxp_update,
         [in] players.PlayerState,
-        [none] players.Player
+        [none] players.Player,
+        [none] !players.Player2
     );
     zox_system(
         player3d_jump_system,

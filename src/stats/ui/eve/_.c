@@ -1,11 +1,6 @@
 #include "icon.c"
 #include "panel.c"
 
-// the player state changed (its core Dirty)
-void player_state_stats_event(iter* it) {
-    player_state_each(it, player_state_stats_ui);
-}
-
 void zox_events_stats_ui(ecs* world) {
     zox_on_add(
         stat_icon_label_event,
@@ -29,7 +24,6 @@ void zox_events_stats_ui(ecs* world) {
         .expr = "[inout] texts.TextData, [none] texts.Text, [none] widgets.Label, [none] ui_containers.DataUI",
         .cache_kind = EcsQueryCacheAuto
     });
-    zox_on_add(player_state_stats_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
     zox_observer(statbars_touch_open_event, EcsOnAdd, [none] huds.MenuPlayTouch);
     zox_observer(statbars_touch_close_event, EcsOnRemove, [none] huds.MenuPlayTouch);
 }

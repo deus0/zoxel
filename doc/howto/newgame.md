@@ -67,7 +67,7 @@ Other settings a game may set are globals of the engine's modules (`set/` folder
 | Mode | Starts with | Players |
 |---|---|---|
 | `zox_game_mode_3D` | the voxel terrain, streamed, and a character3 for each player | `Player3` |
-| `zox_game_mode_2D` | a 2D grid and a character2 | `Player2` |
+| `zox_game_mode_2D` | a character2 (its texture the game's own `res/textures/characters/character2.bmp`); the game spawns its tiles | `Player2` |
 | `zox_game_mode_poly` | nothing yet: the game spawns its own world (a poly terrain, doc/plans/poly_terrains.md) | neither |
 | `zox_game_mode_editor` | the default, no game play | |
 
@@ -118,8 +118,21 @@ void zox_events_<game>(ecs* world) {
 - Without `spawn_boot_menu` at `zox_game_boot` there's no main menu (zedit spawns its editor windows instead).
 - Play goes: main menu, the realm generates (`realm_generate_start`, a step a work tag: gam/zoxel/sys/_.c), the terrain spawns (by mode), players load, then
   `zox_player_state_play_trigger`, `zox_player_state_play_begin` (the game's ui spawns) and playing.
-- The game's ui at `zox_player_state_play_begin` spawns only what the player has: an actionbar, stats and a quest tracker need a
-  character (`CharacterLink`), the minimap a voxel terrain. A game without them gets none, with no errors.
+- The ui played with is the game's choice (2026-12-23): an observer on the player's state calls the pieces it wants, each
+  spawning as play begins and going as it pauses (`player_ui_zoxel`, gam/zoxel/eve). A game that calls none has none.
+
+```c
+static void player_ui_<game>(iter* it) {
+    player_state_each(it, player_state_touch_ui);       // sticks on a touchscreen
+    player_state_each(it, player_state_crosshair);
+    player_state_each(it, player_state_actionbar);      // these need a character with actions, stats, quests
+    player_state_each(it, player_state_stats_ui);
+    player_state_each(it, player_state_quest_tracker);
+    player_state_each(it, player_state_minimaps);       // needs a voxel terrain
+}
+
+    zox_on_add(player_ui_<game>, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
+```
 
 ## 5. Tests
 
