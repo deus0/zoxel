@@ -23,6 +23,7 @@ entity spawn_block_graph_flower_box(ecs* world) {
         block_graph_box(world, &last, 1, (byte3) { x, 6, 7 }, (byte3) { 1, 4, 1 }, flowerbox_leaf);
         block_graph_box(world, &last, 1, (byte3) { x - 1, 10, 6 }, (byte3) { 3, 2, 3 }, flowerbox_petal);
     }
+    block_graph_surface(world, &last, flowerbox_wood, surface_wood);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

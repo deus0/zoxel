@@ -15,6 +15,8 @@ entity spawn_block_graph_barrel(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 1, 2, 1 }, (byte3) { 14, 2, 14 }, barrel_hoop);
     block_graph_box(world, &last, 1, (byte3) { 1, 10, 1 }, (byte3) { 14, 2, 14 }, barrel_hoop);
     block_graph_box(world, &last, 1, (byte3) { 1, 14, 1 }, (byte3) { 14, 2, 14 }, barrel_wood);
+    block_graph_surface(world, &last, barrel_wood, surface_staves);
+    block_graph_surface(world, &last, barrel_hoop, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

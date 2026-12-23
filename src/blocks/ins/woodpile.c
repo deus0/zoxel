@@ -40,6 +40,8 @@ entity spawn_block_graph_woodpile(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 0, 8, 8 }, (byte3) { 16, 4, 4 }, woodpile_bark);
     block_graph_box(world, &last, 1, (byte3) { 0, 8, 8 }, (byte3) { 1, 4, 4 }, woodpile_end);
     block_graph_box(world, &last, 1, (byte3) { 15, 8, 8 }, (byte3) { 1, 4, 4 }, woodpile_end);
+    block_graph_surface(world, &last, woodpile_bark, surface_wood);
+    block_graph_surface(world, &last, woodpile_end, surface_rings);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

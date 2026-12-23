@@ -30,6 +30,10 @@ entity spawn_block_graph_weapon_rack(ecs* world) {
     block_graph_rack_sword(world, &last, 4, 9);
     block_graph_rack_sword(world, &last, 7, 11);
     block_graph_rack_sword(world, &last, 10, 9);
+    block_graph_surface(world, &last, weapon_rack_wood, surface_wood);
+    block_graph_surface(world, &last, weapon_rack_wood_dark, surface_wood);
+    block_graph_surface(world, &last, weapon_rack_steel, surface_metal);
+    block_graph_surface(world, &last, weapon_rack_hilt, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

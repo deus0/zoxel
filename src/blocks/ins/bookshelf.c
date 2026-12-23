@@ -24,6 +24,10 @@ entity spawn_block_graph_bookshelf(ecs* world) {
         block_graph_box(world, &last, 1, (byte3) { 2 + 2 * i, 2, 4 }, (byte3) { 2, 6, 10 }, books[i % 3]);
         block_graph_box(world, &last, 1, (byte3) { 2 + 2 * i, 9, 4 }, (byte3) { 2, 5, 10 }, books[(i + 1) % 3]);
     }
+    block_graph_surface(world, &last, bookshelf_wood, surface_wood);
+    block_graph_surface(world, &last, bookshelf_cloth, surface_cloth);
+    block_graph_surface(world, &last, bookshelf_leather, surface_cloth);
+    block_graph_surface(world, &last, bookshelf_dye, surface_cloth);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
