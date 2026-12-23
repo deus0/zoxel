@@ -280,7 +280,7 @@ void insert_node_before(ecs* world, entity node, entity before) {
 }
 
 // node kinds a graph editor can create, each module registering its own (models: "shape3")
-#define node_kinds_max 16
+#define node_kinds_max 32
 typedef entity (*node_kind_spawn)(ecs* world);
 typedef struct {
     const char* name;
@@ -293,6 +293,8 @@ byte node_kinds_count = 0;
 void add_graph_node_kind(const char* name, entity graph_type, node_kind_spawn spawn) {
     if (node_kinds_count < node_kinds_max) {
         node_kinds[node_kinds_count++] = (NodeKind) { name, spawn, graph_type };
+    } else {
+        zox_loge("[add_graph_node_kind] no room for [%s], over [%i] kinds", name, node_kinds_max);
     }
 }
 

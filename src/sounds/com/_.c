@@ -25,12 +25,27 @@ zox_tag(InstrumentLink);        // a generated sound to its instrument, made fro
 // sound graphs (ins/graph.c): each node makes a signal, out its "sound" output
 zox_tag(SoundGraph);
 zox_tag(OscillatorNode);        // a sine of "amplitude" at "harmonic" times the base's pitch, its "phase" in radians
+zox_tag(SawNode);               // a saw, its pins the oscillator's, no harsh overtones (band limited)
+zox_tag(PulseNode);             // a pulse, high for "pulse width" of its cycle, centred on 0
+zox_tag(SoundNoiseNode);        // noise of "amplitude" by its "seed" and the sample's index, the same each run
+zox_tag(EnvelopeNode);          // eases "from" one number "to" another, most of the way in "time" seconds, after "delay"
+zox_tag(LowPassNode);           // its "sound" below its "cutoff" (times the base's pitch), louder there by its "resonance"
+zox_tag(BandPassNode);          // its "sound" around its "cutoff", a narrower band the higher its "resonance"
+zox_tag(WobbleNode);            // a slow sine of "amplitude" at "hertz", whatever the base's pitch
 zox_tag(SoundMixNode);          // its a, b and c summed, times "amplitude"
 zox_tag(SoundOutputNode);       // a sound graph's last node: its "sound" input is the sound
 zox_tag(PinSound);
 zox_tag(PinHarmonic);
 zox_tag(PinAmplitude);
 zox_tag(PinPhase);
+zox_tag(PinPulseWidth);
+zox_tag(PinFrom);
+zox_tag(PinTo);
+zox_tag(PinTime);
+zox_tag(PinDelay);
+zox_tag(PinCutoff);
+zox_tag(PinResonance);
+zox_tag(PinHertz);
 #include "sound_data.c"
 #include "sound_data_ref.c"
 #include "mixer.c"
@@ -66,12 +81,27 @@ void zox_components_sounds(ecs* world) {
     zoxd_nf_link(InstrumentLink);
     zoxd_tag(SoundGraph);
     zoxd_tag(OscillatorNode);
+    zoxd_tag(SawNode);
+    zoxd_tag(PulseNode);
+    zoxd_tag(SoundNoiseNode);
+    zoxd_tag(EnvelopeNode);
+    zoxd_tag(LowPassNode);
+    zoxd_tag(BandPassNode);
+    zoxd_tag(WobbleNode);
     zoxd_tag(SoundMixNode);
     zoxd_tag(SoundOutputNode);
     zoxd_tag(PinSound);
     zoxd_tag(PinHarmonic);
     zoxd_tag(PinAmplitude);
     zoxd_tag(PinPhase);
+    zoxd_tag(PinPulseWidth);
+    zoxd_tag(PinFrom);
+    zoxd_tag(PinTo);
+    zoxd_tag(PinTime);
+    zoxd_tag(PinDelay);
+    zoxd_tag(PinCutoff);
+    zoxd_tag(PinResonance);
+    zoxd_tag(PinHertz);
     zoxd_float(SoundFrequency);
     zoxd_float(SoundVolume);
     zoxd_int(SoundFrequencyIndex);

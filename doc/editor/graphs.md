@@ -49,7 +49,8 @@ in white, its shape close up in yellow.
 - Point at a wave and a play symbol shows over it. Click it to play that node's sound, again to pause, again to go on.
 - One plays at a time: another node's wave clicked plays in its place.
 - An edit while one plays starts it again with the edit.
-- The create menu has oscillator, mix and output. A number's input takes a node's sound too.
+- The create menu has each kind of [sound node](../modules/audio.md#sound-graphs). A number's input takes a node's sound too.
+- A step louder than full scale (an envelope for a cutoff) is shown and played at full scale.
 
 ## A new graph
 

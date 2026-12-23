@@ -21,11 +21,12 @@ static inline float synth_saw(float phase, float dt) {
     return 2 * phase - 1 - synth_blep(phase, dt);
 }
 
-// a pulse, high for width of its cycle
+// a pulse, high for width of its cycle, centred on 0: its average (its width's offset from half) taken off, it shifted
+//  the whole mix
 static inline float synth_pulse(float phase, float dt, float width) {
     float shifted = phase + 1 - width;
     shifted -= floorf(shifted);
-    return (phase < width ? 1.0f : -1.0f) + synth_blep(phase, dt) - synth_blep(shifted, dt);
+    return (phase < width ? 1.0f : -1.0f) + synth_blep(phase, dt) - synth_blep(shifted, dt) - (2 * width - 1);
 }
 
 static inline double synth_advance(double phase, double step) {
@@ -118,8 +119,7 @@ void synth_lead_note(float frequency, float* samples, uint length) {
         const float vibrato = 1 + 0.006f * fminf(1, fmaxf(0, time - 0.25f) / 0.4f) * sinf(2 * M_PI * 5.3f * time);
         const float dt = frequency * scoop * vibrato / sample_rate_f;
         const float width = 0.5f + 0.18f * sinf(2 * M_PI * 0.6f * time);
-        // a pulse's average is its width's offset from half, taken off (it shifted the whole mix)
-        const float pulse = synth_pulse((float) phase, dt, width) - (2 * width - 1);
+        const float pulse = synth_pulse((float) phase, dt, width);
         const float value = pulse + 0.25f * sinf(2 * M_PI * octave);
         synth_filter(&filter, value, frequency * (3 + 3 * expf(-time * 4)), 0.9f);
         samples[j] = filter.low;

@@ -140,9 +140,21 @@ A base sound can be made by a node graph in place of its instrument's function. 
 | Node | Its signal |
 |---|---|
 | `OscillatorNode` | a sine of "amplitude", at "harmonic" times the base's pitch, its "phase" in radians |
+| `SawNode` | a saw, the same pins |
+| `PulseNode` | a pulse, the same pins, high for "pulse width" of its cycle (0 to 1), centred on 0 |
+| `SoundNoiseNode` | noise of "amplitude", by its "seed" |
+| `WobbleNode` | a slow sine of "amplitude" at "hertz", its "phase" in radians: vibrato, drift |
+| `EnvelopeNode` | "from" one number "to" another: 63% of the way after "time" seconds, 95% after three times that. It waits "delay" first |
+| `LowPassNode` | its "sound" below its "cutoff", in times the base's pitch. "Resonance" is how loud it is at the cutoff (0.7 flat) |
+| `BandPassNode` | its "sound" around its "cutoff", "resonance" times as loud there and as narrow |
 | `SoundMixNode` | its a, b and c summed, times "amplitude" |
 | `SoundOutputNode` | its "sound", as it is: the graph's end |
 
+- A pitch wired to a sound (a vibrato, a scoop) adds its phase up a sample at a time. A plain number's sine is worked out
+  from the time.
+- Saws, pulses and filters are the synths' own functions ([synths](#synths)). Noise comes from its seed and the sample's
+  index, so a graph always makes the same sound.
+- To multiply two sounds wire one to a mix's "amplitude".
 - The organ: three sines mixed, bending the phase of a fourth an octave up. Its "brightness" variable is how far they
   bend it (1, as `organ_sound` does).
 - In the editor each node shows its wave, a button that plays the sound as far as that node
@@ -254,6 +266,7 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 | `instrument_notes` | every note of the effects, hits and jingles from its instrument's base sound: the pitch and loudness of the old one |
 | `smash_takes` | smashes of one note use more than one take, each take's samples differ, none silent or clipped; logs what a smash costs and the takes hold |
 | `sound_graph_organ` | the organ's base sound by its graph is its function's, sample by sample, its notes too |
+| `sound_graph_nodes` | each sound node by samples worked out by hand: a saw and a pulse's cycle, the same noise twice, an envelope, filters around their cutoff, a moving pitch's cycles |
 | `sound_pause` | a tone paused and let go: silent, held at its sample, then the rest of it with no click |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |
 | `music_compose` | 20 seeds: form, key, chords, performance, writes `tst/song.wav` |
