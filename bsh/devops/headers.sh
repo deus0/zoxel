@@ -1,13 +1,46 @@
 #!/usr/bin/env bash
 # Writes each split module's _.h from its own sources (bsh/devops/header.c, split_modules in bsh/devops/objects.sh).
+# Skips the work when nothing changed: obj/headers.key line 1 is the key of the sources the headers were made from,
+# line 2 the hashes of the headers as written; when both match and every header is on disk there is nothing to do.
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 source bsh/devops/objects.sh
+export LC_ALL=C
+
+# every header this script writes: one per split module, one per game, the modules' order
+header_list() {
+    local module game
+    for module in $(split_modules); do printf 'src/%s/_.h\n' "$module"; done
+    for game in gam/*/_.c; do printf '%s/_.h\n' "${game%/_.c}"; done
+    echo src/modules.h
+}
+
+# the key of the sources: every src and gam .c file by name and content, and the scripts that make the headers
+sources_key() {
+    { find src gam -name '*.c' -type f | sort | xargs -d '\n' sha256sum
+      cat bsh/devops/header.c bsh/devops/objects.sh bsh/devops/module_deps.sh bsh/devops/headers.sh
+    } | sha256sum
+}
+
+# the hashes of the headers on disk, in header_list's order
+own_key() { xargs -d '\n' sha256sum < <(header_list) | sha256sum; }
+
+mkdir -p obj
+key=$(sources_key)
+if [[ -f obj/headers.key ]]; then
+    missing=0
+    while IFS= read -r header; do [[ -f $header ]] || missing=1; done < <(header_list)
+    old_key= old_own=
+    { read -r old_key; read -r old_own; } < obj/headers.key || true
+    if [[ $missing == 0 && $old_key == "${key%% *}" && $old_own == "$(own_key)" ]]; then
+        exit 0
+    fi
+fi
+
 # the order first: src/modules.h, from the modules' sources
 bash bsh/devops/module_deps.sh --write
 tool=obj/header
 if [[ ! -x $tool || bsh/devops/header.c -nt $tool ]]; then
-    mkdir -p obj
     "${HOST_CC:-cc}" -std=gnu99 -O2 bsh/devops/header.c -o "$tool.$$"
     mv "$tool.$$" "$tool"
 fi
@@ -21,3 +54,6 @@ done
 for game in gam/*/_.c; do
     "$tool" "${game%/_.c}" "${lower[@]}"
 done
+# the key last, and only once every header is on disk: a temp file moved in place, so two builds in one tree are safe
+{ printf '%s\n' "${key%% *}" "$(own_key)"; } > "obj/headers.key.$$"
+mv "obj/headers.key.$$" obj/headers.key
