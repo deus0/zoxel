@@ -2,13 +2,14 @@
  * +------------------------------------------------------+
  * | Zox Module: Terrains                                 |
  * |                                                      |
- * |  Voxel and poly terrains                             |
+ * |  Voxel, poly and tile terrains                       |
  * |                                                      |
  * +------------------------------------------------------+
  */
 
 #include "voxel/_.c"
 #include "poly/_.c"
+#include "tiles/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -22,6 +23,7 @@ void import_terrains(ecs* world) {
         "        --vertical <n>      terrain stream height n, the land scaled with it\n");
     zox_add_module(voxel_terrains);
     zox_add_module(poly_terrains);
+    zox_add_module(tile_terrains);
 #ifdef zox_tests
     zox_tsts_terrain_render(world);
     zox_tsts_mesh_fade(world);

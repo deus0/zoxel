@@ -11,7 +11,7 @@ void player3d_jump_system(iter* it) {
             continue;
         }
         const entity character = zox_get_link(world, get_input_action_player(world, e), CharacterLink);
-        if (!zox_valid(character) || !zox_has(character, Character3) || zox_has(character, DisableMovement) ||
+        if (!zox_valid(character) || !zox_has(character, JumpState) || zox_has(character, DisableMovement) ||
             (!zox_getv(character, CanJump) && !zox_has(character, InWater)))
         {
             continue;

@@ -290,3 +290,8 @@ void spawn_texture_graphs(ecs* world) {
         terrain_texture_outline_type);
     texture_graph_graybox = spawn_texture_graph_vary(world, "texture_graybox", 1, 0, zox_outline_type_full);
 }
+
+// how a block's plain texture shades its edge (zox_outline_type_*), a game's look: tiles drawn side by side want none
+void set_block_texture_edge(ecs* world, byte edge) {
+    zox_setv(find_node_variable(world, texture_graph_noise, "edge"), ByteValue, edge);
+}

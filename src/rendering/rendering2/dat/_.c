@@ -9,11 +9,12 @@ const int square_indicies[] = {
     //2, 3, 0
 };
 
+// a unit across: its Scale1 is its size
 const float square_mesh_verts2[] = {
-    -global_mesh_size,      -global_mesh_size,
-     -global_mesh_size,     global_mesh_size,
-     global_mesh_size,      global_mesh_size,
-    global_mesh_size,       -global_mesh_size
+    -0.5f, -0.5f,
+    -0.5f, 0.5f,
+    0.5f, 0.5f,
+    0.5f, -0.5f
 };
 
 const float square_mesh_uvs[] = {

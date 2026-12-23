@@ -1,6 +1,7 @@
 #include "swim.c"
 #include "jump_state.c"
 #include "force.c"
+#include "force2.c"
 #include "jump_begin.c"
 #include "jump_sound.c"
 #include "land_sound.c"
@@ -51,6 +52,15 @@ void zox_systems_jump(ecs* world) {
         [out] physics3.Acceleration3D,
         [out] jumps.Jump,
         [in] ?physics3.Gravity3D,
+        [none] !physics.DisableMovement
+    );
+    zox_system(
+        jump2_force_system,
+        zoxp_update,
+        [in] physics2.Gravity2D,
+        [in] physics2.Velocity2D,
+        [out] physics2.Acceleration2D,
+        [out] jumps.Jump,
         [none] !physics.DisableMovement
     );
     zox_system_1(

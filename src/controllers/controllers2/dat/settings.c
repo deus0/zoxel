@@ -1,3 +1,5 @@
-const float2 max_velocity2D = { 1.24f, 1.4f }; // 60 * 60, 160 * 60 };
-const float2 player_movement_power2D = { 17, 19 };
-const double run_speed2D = 1.8;
+const float walk_tiles2 = 8;        // a 2D character's walk, its terrain's tiles a second
+const float run_speed2 = 1.7f;      // running's, of walking's
+const float ground_grip2 = 14;      // a platformer's push toward its walk's speed, a second: on the ground, in the air
+const float air_grip2 = 6;
+const float jump_cut2 = 1.5f;       // its jump let go while it rises: this much more gravity, a shorter jump

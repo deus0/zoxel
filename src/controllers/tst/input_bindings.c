@@ -401,6 +401,7 @@ static void zox_tst_ib_check_move2(ecs* world, entity character) {
     zox_add(body, Character2D);
     zox_setv(body, Velocity2D, float2_zero);
     zox_setv(body, Acceleration2D, float2_zero);
+    zox_add(dbg_player, Player2);
     zox_set_link(world, dbg_player, CharacterLink, body);
     zox_tst_ib_key(world, zox_key_d, reader);
     const float2 walked = zox_getv(body, Acceleration2D);
@@ -410,9 +411,9 @@ static void zox_tst_ib_check_move2(ecs* world, entity character) {
     zox_tst_check(zox_getv(body, Acceleration2D).y > 0, "the stick pushed a 2D character [%.2f] up", zox_getv(body, Acceleration2D).y);
     const entity runs[] = {
         keyboard_get_key(world, zox_tst_ib_keyboard, zox_key_left_shift),
-        zox_tst_ib_button(world, zox_btn_lb), zox_tst_ib_button(world, zox_btn_rb),
+        zox_tst_ib_button(world, zox_btn_x),
     };
-    for (int i = 0; i < 3; i++) {
+    for (int i = 0; i < 2; i++) {
         zox_setm(body, Acceleration2D, float2_zero);
         zox_setm(runs[i], ZeviceButton, process_input_button(0, 1));
         zox_tst_ib_key(world, zox_key_d, reader);
@@ -420,6 +421,7 @@ static void zox_tst_ib_check_move2(ecs* world, entity character) {
         zox_tst_check(zox_getv(body, Acceleration2D).x > walked.x * 1.1f, "run [%i] pushed a 2D character [%.2f], walking [%.2f]",
             i, zox_getv(body, Acceleration2D).x, walked.x);
     }
+    zox_remove(dbg_player, Player2);
     zox_set_link(world, dbg_player, CharacterLink, character);
     zox_delete(body);
     zox_delta_time = delta_time;

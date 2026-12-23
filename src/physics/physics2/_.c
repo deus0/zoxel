@@ -3,7 +3,8 @@ zoxc_float2(Acceleration2D); //! Accelaration movement of a 2D Entity, cleared e
 zoxc_float(Torque2D);        //! Rotational velocity of a 2D Entity (radians per second)
 zoxc_float(Alpha2D);         //! Rotational acceleration of a 2D Entity, cleared every frame
 zoxc_float2(Gravity2D);      //! Constant acceleration of a 2D Entity (opt in)
-zoxc_float2(Bounds2D);       //! Bounding box of a 2D Entity
+zoxc_float2(Bounds2D);       //! How far a 2D Entity may go from the world's middle, each way
+zoxc_float2(LastPosition2);  //! Where a 2D body was before its frame's move (terrains/tiles)
 #include "fun/_.c"
 #include "sys/_.c"
 
@@ -15,5 +16,6 @@ void import_physics2(ecs* world) {
     zoxd(Gravity2D);
     zoxd(Acceleration2D);
     zoxd(Bounds2D);
+    zoxd_float2(LastPosition2);
     zox_systems_physics2(world);
 }

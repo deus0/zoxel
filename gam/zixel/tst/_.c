@@ -124,9 +124,11 @@ static void zixel_mesh_capture_check(ecs* world) {
 }
 
 #include "lifecycle.c"
+#include "play.c"
 
 void zox_tsts_zixel(void) {
     zox_tst_add("zixel_tilemap_lifecycle", zixel_lifecycle_ready, zixel_lifecycle_check, 45);
     zox_tst_add("zixel_mesh_capture", zixel_mesh_capture_ready, zixel_mesh_capture_check, 45);
     zox_tst_set_setup("zixel_mesh_capture", zixel_mesh_capture_setup, 0);
+    zox_tst_add("zixel_play", zixel_play_ready, zixel_play_check, 60);
 }

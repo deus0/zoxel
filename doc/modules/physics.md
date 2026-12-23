@@ -5,9 +5,10 @@ How things move, spin, fall and hit the terrain, and the traps along the way.
 | Where | What |
 |---|---|
 | `src/physics/` | shared tags (`Frictioned`, `Grounded`, `DisableGravity`, ...), the exact step (`fun/`), profiling, tests (`tst/`) |
-| `src/physics/physics2/` | 2D: `Velocity2D`, `Acceleration2D`, `Gravity2D`, `Torque2D` (spin), `Alpha2D`, `Bounds2D` |
+| `src/physics/physics2/` | 2D: `Velocity2D`, `Acceleration2D`, `Gravity2D`, `Torque2D` (spin), `Alpha2D`, `Bounds2D` (how far it may go from the middle) |
 | `src/physics/physics3/` | 3D: `Velocity3D`, `Acceleration3D`, `Gravity3D`, `Omega3D` (spin), `Alpha3D`, `Rolling3D`, `InitializePhysics3D` |
 | `src/physics/physics3/collisions3/` | sphere overlaps (`SphereCollider`, `OverlapEvent`), bounds growing for voxel entities |
+| `src/terrains/tiles/` | 2D bodies on solid tiles, see Tiles |
 | `src/terrains/voxel/collisions/` | turned boxes (`obb`, src/maths/bounds/obb.c) against voxel terrain and doors: push-out along the contact, tunneling sweep, contact spin, `Grounded` |
 | `src/maths/` | vectors, quaternions (tested in `src/maths/tst`) |
 
@@ -45,6 +46,15 @@ With `k = 0` they're `keep = 1, g = dt, h = dt² / 2`: constant acceleration.
 
 Spin uses the same step for `Omega3D` / `Alpha3D` / angular drag, turning by the step's rotation vector.
 That's exact when `Alpha3D` is along `Omega3D` (or zero), and very close otherwise.
+
+## Tiles
+
+`src/terrains/tiles/`: 2D bodies on a world of tiles (`Chunk2Parent`). `set_tile_body` gives a body its box (`Size2`), its
+place and its terrain; `tile_collision_system` then sweeps each frame's move from `LastPosition2`, x first and y after, up to
+the first solid tile, so nothing passes through at any speed. A block is solid by its `BlockCollider`: seen from above the
+ground walked on is `zox_block_air`. It sets `Grounded`, so the jump states (`characters/jump`) work as in 3D:
+`set_character2_jumper` adds gravity and a jump, `jump2_force_system` kicks it to `zox_jump_tiles2` tiles high.
+Tests: `tile_collision` (10, 30 and 60fps).
 
 ## The rule: add forces, never set velocity
 

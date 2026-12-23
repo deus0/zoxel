@@ -27,6 +27,7 @@ void import_zoxgame(ecs* world) {
     game_name = "zwarm";
     zox_game_type = zox_game_mode_2D;
     zox_game_camera_mode = zox_camera_state_2D;
+    set_block_texture_edge(world, zox_outline_type_none);
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(game_sky_screen_ready_event, [none] apps.ScreenReady);
     zox_events_zwarm(world);

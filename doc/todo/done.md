@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [games] zixel is a platformer: rolling hills, solid tiles, gravity, a jump over 3 tiles, cut short when let go (tst zixel_play, tile_collision); zwarm's water and rock are in the way
+- 2026-12-23 [rendering] tiles have no black outline, a 2D sprite is as big as its scale says (it was a fifth)
 - 2026-12-23 [games] zwarm, a topdown 2D game: its land by height (water, sand, grass, soil, stone), its hero walks it (tst zwarm_boot); the games listed in design/games.md
 - 2026-12-23 [games] each game picks the ui it plays with (player_ui_zoxel), a 2D player reaches playing so it can pause; a 2D sprite's clear pixels hide nothing
 - 2026-12-23 [apps] zixel, zeland and zedit have their own icons (window, windows program, android launcher), and zoxel's windows program has its (bsh/android/icons.sh)

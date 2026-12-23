@@ -32,6 +32,24 @@ static byte zwarm_tile_at(lint seed, int2 tile) {
         height < 0.61 ? zwarm_soil : zwarm_stone;
 }
 
+static byte zwarm_tile_open(byte tile) {
+    return tile == zwarm_sand || tile == zwarm_grass || tile == zwarm_soil;
+}
+
+// the first open tile found going out from the middle, a ring at a time
+static int2 zwarm_open_tile(lint seed) {
+    for (int ring = 0; ring < zwarm_chunks * chunk2_length; ring++) {
+        for (int y = -ring; y <= ring; y++) {
+            for (int x = -ring; x <= ring; x += abs(y) == ring || !ring ? 1 : 2 * ring) {
+                if (zwarm_tile_open(zwarm_tile_at(seed, (int2) { x, y }))) {
+                    return (int2) { x, y };
+                }
+            }
+        }
+    }
+    return int2_zero;
+}
+
 static void spawn_zwarm_ground(ecs* world, entity realm) {
     const entity parent = spawn_chunk2_parent(world, realm);
     spawn_chunks2(world, parent, int2_single(-zwarm_chunks), int2_single(zwarm_chunks - 1), zox_getv(realm, Seed), zwarm_tile_at);

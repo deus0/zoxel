@@ -1,7 +1,5 @@
 #include "realm.c"
 
-#define zwarm_camera_height 2.0f
-
 // the game's state changed (its core Dirty): at boot the start menu, then the realm's ground
 void game_state_zwarm(iter* it) {
     zox_sys_world();
@@ -21,7 +19,9 @@ void game_state_zwarm(iter* it) {
     }
 }
 
-// a player's in the world: its camera high enough to see what's coming
+#define zwarm_view 14           // tiles, top to bottom
+
+// a player spawned: stood on open ground by the world's middle
 void player_state_zwarm(iter* it) {
     zox_sys_world();
     zox_sys_begin();
@@ -29,12 +29,19 @@ void player_state_zwarm(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(PlayerState, state);
-        const entity camera = zox_get_link(world, e, CameraLink);
-        if (state->value == zox_player_state_playing && zox_valid(camera)) {
-            float3 at = zox_getv(camera, Position3D);
-            at.z = zwarm_camera_height;
-            zox_setv(camera, Position3D, at);
+        const entity character = zox_get_link(world, e, CharacterLink);
+        if (state->value != zox_player_state_play_trigger || !zox_valid(character) || zox_has(character, LastPosition2)) {
+            continue;
         }
+        const entity realm = zox_get_link(world, zox_get_parent(world, e), RealmLink);
+        const entity terrain = zox_get_child_by_id(world, realm, zox_id(Chunk2Parent));
+        const float2 size = float2_single(zwarm_tile_scale * 0.8f);
+        const int2 tile = zwarm_open_tile(zox_getv(realm, Seed));
+        const float2 position = { (tile.x + 0.5f) * zwarm_tile_scale, (tile.y + 0.5f) * zwarm_tile_scale };
+        set_tile_body(world, character, terrain, position, size);
+        zox_setv(character, Scale1, zwarm_tile_scale * 1.5f);     // its picture, wider than its body
+        zox_setv(character, Bounds2D, float2_single(zwarm_chunks * chunk2_length * zwarm_tile_scale - size.x));
+        set_player2_view(world, e, terrain, zwarm_view);
     }
 }
 

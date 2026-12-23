@@ -1,4 +1,4 @@
-// tst: zwarm_boot, a new game of zwarm plays: its five ground blocks, tiles all round, its player's camera above it
+// tst: zwarm_boot, a new game of zwarm plays: its five ground blocks, tiles all round, its player on open ground
 //  - W held, the character walks up the screen; a screenshot (zwarm_boot.bmp)
 //  - run: zox_tst_game=zwarm bash bsh/tst.sh zwarm_boot
 static double zwarm_test_time;
@@ -63,8 +63,8 @@ static void zwarm_boot_check(ecs* world) {
     zox_tst_check(seen[zwarm_grass] > 0, "no grass in the land");
     const float2 at = zox_getv(zox_get_link(world, player, CharacterLink), Position2);
     zox_tst_check(at.y - zwarm_test_start.y > 0.5f, "W didn't walk it up (from %f to %f)", zwarm_test_start.y, at.y);
-    const float height = zox_getv(zox_get_link(world, player, CameraLink), Position3D).z;
-    zox_tst_check(height == zwarm_camera_height, "the camera's [%f] over the ground", height);
+    const int2 tile = { (int) floorf(at.x / zwarm_tile_scale), (int) floorf(at.y / zwarm_tile_scale) };
+    zox_tst_check(zwarm_tile_open(chunk2_read_world_tile(world, parent, tile)), "it's in water or rock at [%i %i]", tile.x, tile.y);
     const uint errors = zox_log_errors_count - zox_tst_errors_start;
     zox_tst_check(!errors, "[%u] errors logged", errors);
 }

@@ -4,6 +4,7 @@ zoxc_float2(Movement2);
 #include "pre/_.c"
 #include "sys/_.c"
 #include "fun/label.c"
+#include "fun/view.c"
 
 void import_controllers2(ecs* world) {
     zox_module(controllers2);
