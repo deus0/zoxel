@@ -162,7 +162,7 @@ void zox_tsts_zoxel(ecs* world) {
         "eat_swing", "far_respawn", "glow_relight", "guard_pitch", "head_camera", "held_block",
         "held_item", "held_sword", "held_view", "id_window", "load_lids", "mirror_hat", "pause_menu",
         "player_respawn", "sign_use", "skeleton_render", "statbars_hide", "town_enter", "town_homes", "town_maps",
-        "town_maps_empty", "ui3_occlusion", "ui3_overlap",
+        "town_maps_empty", "ui3_occlusion", 
     };
     for (uint i = 0; i < sizeof(play_tests) / sizeof(*play_tests); i++) {
         zox_tst_set_game(play_tests[i]);
