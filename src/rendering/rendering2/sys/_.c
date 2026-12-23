@@ -51,6 +51,7 @@ void zox_systems_basics2D(ecs *world) {
         [in] transforms2.Position2,
         [in] transforms2.Rotation2,
         [in] transforms.Scale1,
+        [in] rendering2.FlipX,
         [in] rendering.Brightness,
         [in] rendering.MaterialGPULink,
         [in] rendering.TextureGPULink,

@@ -4,14 +4,16 @@ entity spawn_prefab_character2(ecs *world) {
     // Physics
     zox_add(e, Frictioned);
     zox_setv(e, Position2, float2_zero);
-    zox_setv(e, Rotation2, - 90 * degrees_to_radians);
+    zox_setv(e, Rotation2, - 90 * degrees_to_radians);  // its picture upright: 0 has its top to the right, clockwise
     zox_setv(e, Scale1, 1);
     zox_setv(e, Velocity2D, 0);
     zox_setv(e, Acceleration2D, 0);
     zox_setv(e, Torque2D, 0);
+    zox_setv(e, Alpha2D, 0);
     zox_setv(e, Bounds2D, float2_single(world_grid2D_size));
     // GPU
     zox_setv(e, Brightness, 1);
+    zox_setv(e, FlipX, 0);
     zox_setv(e, MaterialGPULink, 0);
     zox_setv(e, TextureGPULink, 0);
     return e;

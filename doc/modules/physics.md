@@ -122,6 +122,8 @@ Everything is in `zoxp_physics`, in this order:
   +y without one), the radius its half extent along up (`physics3_half_along`).
 - **2D spin**: `Torque2D` is the angular **velocity** (it's named before `Alpha2D` existed), `Alpha2D` the
   acceleration. `Rotation2` stays within (-2π, 2π) spinning either way.
+- **2D facing** (`controller2_move_system`): from above a character turns to where it walks by an `Alpha2D`. With a
+  `Gravity2D` (a platformer's) it stays upright and its picture flips, `FlipX`: draw it facing right.
 
 ## Terrain collision
 

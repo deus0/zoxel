@@ -8,6 +8,7 @@ typedef struct {
     gint texture;
     gint brightness;
     gint alpha;
+    gint flip;
 } MaterialTextured2D;
 zoxc_custom(MaterialTextured2D);
 
@@ -21,5 +22,6 @@ MaterialTextured2D create_MaterialTextured2D(guint material) {
         .camera_matrix = zox_gpu_get_material_property(material, "camera_matrix"),
         .texture = zox_gpu_get_material_property(material, "zexture"),
         .brightness = zox_gpu_get_material_property(material, "brightness"),
-        .alpha = zox_gpu_get_material_property(material, "alpha") };
+        .alpha = zox_gpu_get_material_property(material, "alpha"),
+        .flip = zox_gpu_get_material_property(material, "flip") };
 }

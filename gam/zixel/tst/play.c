@@ -1,4 +1,5 @@
 // tst: zixel_play, a new game's player stands on its hill, D (or A) held walks it downhill, space jumps it over 3 tiles high and it lands
+//  - its picture faces where it walked
 //  - never inside a solid tile, no errors; screenshots (zixel_play.bmp, zixel_jump.bmp)
 //  - run: zox_tst_game=zixel bash bsh/tst.sh zixel_play
 static double zixel_play_time;
@@ -85,6 +86,7 @@ static void zixel_play_check(ecs* world) {
     const float2 at = zox_getv(zox_get_link(world, dbg_player, CharacterLink), Position2);
     const float walked = zixel_play_key == zox_key_d ? at.x - zixel_play_start.x : zixel_play_start.x - at.x;
     zox_tst_check(walked > 0.1f, "%s walked it [%f]", zixel_play_key == zox_key_d ? "D" : "A", walked);
+    zox_tst_check(zox_getv(zox_get_link(world, dbg_player, CharacterLink), FlipX) == (zixel_play_key == zox_key_a), "its picture faces the other way");
     const float jumped = (zixel_play_peak - zixel_play_ground) / zixel_tile_scale;
     zox_tst_check(jumped > 3 && jumped < 3.6f, "it jumped [%f] tiles", jumped);
     zox_tst_check(float_abs(at.y - zixel_play_ground) < 0.01f, "it landed at [%f], not [%f]", at.y, zixel_play_ground);

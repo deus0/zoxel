@@ -401,14 +401,20 @@ static void zox_tst_ib_check_move2(ecs* world, entity character) {
     zox_add(body, Character2D);
     zox_setv(body, Velocity2D, float2_zero);
     zox_setv(body, Acceleration2D, float2_zero);
+    zox_setv(body, Rotation2, 0);       // facing right
+    zox_setv(body, Torque2D, 0);
+    zox_setv(body, Alpha2D, 0);
+    zox_setv(body, FlipX, 0);
     zox_add(dbg_player, Player2);
     zox_set_link(world, dbg_player, CharacterLink, body);
     zox_tst_ib_key(world, zox_key_d, reader);
     const float2 walked = zox_getv(body, Acceleration2D);
     zox_tst_check(walked.x > 0 && !walked.y, "D pushed a 2D character [%.2f %.2f]", walked.x, walked.y);
+    zox_tst_check(!zox_getv(body, Alpha2D), "D turned a 2D character facing right [%.2f]", zox_getv(body, Alpha2D));
     zox_setm(body, Acceleration2D, float2_zero);
     zox_tst_ib_push(world, zox_tst_ib_stick(world, zox_tst_ib_pad, zox_device_stick_left), (float2) { 0, 1 }, reader);
     zox_tst_check(zox_getv(body, Acceleration2D).y > 0, "the stick pushed a 2D character [%.2f] up", zox_getv(body, Acceleration2D).y);
+    zox_tst_check(zox_getv(body, Alpha2D) < 0, "the stick up turned a 2D character [%.2f], not left to face up", zox_getv(body, Alpha2D));
     const entity runs[] = {
         keyboard_get_key(world, zox_tst_ib_keyboard, zox_key_left_shift),
         zox_tst_ib_button(world, zox_btn_x),
@@ -421,6 +427,13 @@ static void zox_tst_ib_check_move2(ecs* world, entity character) {
         zox_tst_check(zox_getv(body, Acceleration2D).x > walked.x * 1.1f, "run [%i] pushed a 2D character [%.2f], walking [%.2f]",
             i, zox_getv(body, Acceleration2D).x, walked.x);
     }
+    // a platformer's: its picture flips instead
+    zox_setv(body, Gravity2D, ((float2) { 0, -1 }));
+    zox_setv(body, Grounded, ground_state_air);
+    zox_tst_ib_key(world, zox_key_a, reader);
+    zox_tst_check(zox_getv(body, FlipX), "A didn't flip a 2D character left");
+    zox_tst_ib_key(world, zox_key_d, reader);
+    zox_tst_check(!zox_getv(body, FlipX), "D didn't flip a 2D character back right");
     zox_remove(dbg_player, Player2);
     zox_set_link(world, dbg_player, CharacterLink, character);
     zox_delete(body);

@@ -21,6 +21,7 @@ void render_material2_system(iter* it) {
     zox_sys_in(Position2);
     zox_sys_in(Rotation2);
     zox_sys_in(Scale1);
+    zox_sys_in(FlipX);
     zox_sys_in(Brightness);
     zox_sys_in(MaterialGPULink);
     zox_sys_in(TextureGPULink);
@@ -28,6 +29,7 @@ void render_material2_system(iter* it) {
         zox_sys_i(Position2, position2);
         zox_sys_i(Rotation2, rotation2D);
         zox_sys_i(Scale1, scale1D);
+        zox_sys_i(FlipX, flip);
         zox_sys_i(Brightness, brightness);
         zox_sys_i(MaterialGPULink, materialGPULink);
         zox_sys_i(TextureGPULink, texture);
@@ -53,6 +55,7 @@ void render_material2_system(iter* it) {
         zox_gpu_float3(attributes.position, (float3) { position2->value.x, position2->value.y, position_z });
         zox_gpu_float(attributes.angle, rotation2D->value);
         zox_gpu_float(attributes.scale, scale1D->value);
+        zox_gpu_float(attributes.flip, flip->value);
         zox_gpu_float(attributes.brightness, brightness->value);
         zox_gpu_float(attributes.alpha, 1);
 
