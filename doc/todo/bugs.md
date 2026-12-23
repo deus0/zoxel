@@ -88,8 +88,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 ## Play test findings
 - towns/glow_light (module suite) segfaulted once in CI (2026-12-18, run 50301845324) in getv_LightOctree, before the
   flood's neighbour voxel lock (1dc3b6def); passed 3 of 3 locally since. Watch for it again
-- zeland_walk fails in software rendering ("the camera shakes", 1.3 to 2.7 degrees between frames, 2026-12-23), passes on
-  the gpu at 0.03: slow frames, so give it a fixed dt. No CI job runs the other games' own tests
+- zeland_walk (a fixed step since 2026-12-24) still fails about 1 run in 13: walking up a slope it drifts sideways, 0.85 of the
+  2.4 it goes ahead. What differs between runs is unknown
 From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to done.md.
 
 - play test 2026-12-14 evening (Quest 3, worn):

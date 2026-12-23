@@ -29,6 +29,7 @@ void zox_tst_zeland_boot_check(ecs* world) {
 //  character walks away from the orbit camera, faces that way, on the ground; the camera follows without shaking
 //  (the character still on screen frame to frame); a screenshot (zeland_walk.bmp)
 double zox_tst_zw_time = 0;
+static double zox_tst_zw_clock = 0;   // simulated seconds: the test adds 1/60 each call, not the real clock
 float3 zox_tst_zw_start;
 byte zox_tst_zw_shot = 0;
 float3 zox_tst_zw_seen;         // the character's direction in the camera's frame, the frame before
@@ -69,18 +70,22 @@ byte zox_tst_zeland_walk_ready(ecs* world) {
         !zox_getv(character, Grounded)) {
         return 0;
     }
+    // fixed step: the walk's time is counted here at 1/60 a frame, so slow frames don't shake the camera
+    zox_delta_time_override = 1.0 / 60;
+    zox_delta_time_override_count = 2;
+    zox_tst_zw_clock += 1.0 / 60;
     if (!zox_tst_zw_time) {
-        zox_tst_zw_time = zox_current_time;
+        zox_tst_zw_time = zox_tst_zw_clock;
         zox_tst_zw_start = zox_getv(character, Position3D);
     }
     zox_tst_waiting = "the character to walk";
-    if (zox_current_time - zox_tst_zw_time >= 2) {
+    if (zox_tst_zw_clock - zox_tst_zw_time >= 2) {
         zox_tst_zw_hold_w(world, 0);
     }
-    if (zox_current_time - zox_tst_zw_time < 2) {
+    if (zox_tst_zw_clock - zox_tst_zw_time < 2) {
         // the camera eased behind it after the first half second: from then it should hold the character still on screen
         const float3 seen = zox_tst_zw_on_screen(world, camera, character);
-        if (zox_current_time - zox_tst_zw_time > 0.5) {
+        if (zox_tst_zw_clock - zox_tst_zw_time > 0.5) {
             const float turn = acosf(fminf(1, float3_dot(seen, zox_tst_zw_seen))) * 180 / M_PI;
             zox_tst_zw_shake = fmaxf(zox_tst_zw_shake, turn);
             zox_tst_zw_frames++;
@@ -88,7 +93,7 @@ byte zox_tst_zeland_walk_ready(ecs* world) {
         zox_tst_zw_seen = seen;
         const float3 forward = float4_rotate_float3(zox_getv(camera, Rotation3D), (float3) { 0, 0, -1 });
         const float camera_turn = acosf(fminf(1, float3_dot(forward, zox_tst_zw_forward))) * 180 / M_PI;
-        if (zox_current_time - zox_tst_zw_time > 0.5) {
+        if (zox_tst_zw_clock - zox_tst_zw_time > 0.5) {
             zox_tst_zw_jerk = fmaxf(zox_tst_zw_jerk, fabsf(camera_turn - zox_tst_zw_turn));
         }
         zox_tst_zw_turn = camera_turn;
