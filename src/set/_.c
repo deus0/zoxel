@@ -41,6 +41,7 @@ void initialize_zoxel_settings(ecs* world) {
         player_movement_power = (float2) { 14, 14 };
         max_velocity3D = (float2) { 1.08f, 1.28f };     // the old move reached these at 60fps (tst move_feel_zoxel)
     }
+    home_smash_max = 3;     // crates, barrels and clay pots
     zoxel_settings_uis();
     // Gameplay
     // hit_terrain_color = (color) { 2, 2, 2, 255 };

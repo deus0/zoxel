@@ -3,7 +3,8 @@
 #define barrel_hoop 2
 entity block_graph_barrel = 0;
 
-// a block: round, a little wider in the middle, upright staves, two metal hoops round it, its lid set a u under its rim
+// a block: round, a little wider in the middle, upright staves, two metal hoops round it; hollow, a u thick (it's
+//  smashed), its lid set a u under its rim
 entity spawn_block_graph_barrel(ecs* world) {
     const entity graph = spawn_model_graph(world, 0, "block barrel", 0);
     entity last = graph;
@@ -29,5 +30,6 @@ entity spawn_zoxel_block_barrel(ecs* world, entity realm, lint realm_seed) {
     const entity e = spawn_home_block(world, realm, seed, "barrel", block_graph_barrel,
         vary_color(realm_color(world, realm, (theme_pick) theme_pick_wood), seed, 0.5f), zox_id(BlockBarrel),
         block_picks(barrel_picks));
+    set_smash_block(world, e, realm, (float2) { 7, 10 }, &break_sound_wood);
     return e;
 }
