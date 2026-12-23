@@ -23,14 +23,10 @@ BlockMotif block_motif(const BlockMotifs* kind, byte motif, lint seed, byte* glo
 }
 
 // a solid block's model, parent's (a realm), on a graph of its own, its child: deleted with it
-//  - its first colour fill, its second one the realm's nearest colour goes with, its third the second's partner: both the
-//    seed's picks (ColorMatchLinks), as they are; no theme, no other colours
-entity spawn_model_motif(ecs* world, const char* name, entity parent, lint seed, color fill, BlockMotif motif, byte glow) {
-    const entity primary = find_nearest_color_entity(world, parent, fill);
-    const entity second = primary ? find_color_match(world, primary, seed, 0) : 0;
-    const entity third = second && motif.third ? find_color_match(world, primary, seed, second) : 0;
-    motif.second = second ? motif.second : 0;
-    motif.third = third ? motif.third : 0;
+//  - its second and third colours as given (an ore's), those its motif has a share of
+entity spawn_model_motif_colored(ecs* world, const char* name, entity parent, lint seed, color fill, color second, color third,
+    BlockMotif motif, byte glow)
+{
     entity nodes[3];
     const entity kinds[] = { zox_id(ModelMotifNode), zox_id(ModelOutlineNode), zox_id(ModelEndNode) };
     const entity graph = block_graph(world, "block motif", kinds, 3, nodes);
@@ -40,11 +36,23 @@ entity spawn_model_motif(ecs* world, const char* name, entity parent, lint seed,
     }
     const entity model = spawn_model_soil(world, name, parent, seed, fill, 0, graph);
     zox_set_parent_non_fragment(world, graph, model);
-    if (second) {
-        zox_setv(model, SecondaryColor, zox_getv(second, Color));
+    if (motif.second) {
+        zox_setv(model, SecondaryColor, second);
     }
-    if (third) {
-        zox_setv(model, TertiaryColor, zox_getv(third, Color));
+    if (motif.third) {
+        zox_setv(model, TertiaryColor, third);
     }
     return model;
+}
+
+// as above, its first colour fill, its second one the realm's nearest colour goes with, its third the second's partner:
+//  both the seed's picks (ColorMatchLinks), as they are; no theme, no other colours
+entity spawn_model_motif(ecs* world, const char* name, entity parent, lint seed, color fill, BlockMotif motif, byte glow) {
+    const entity primary = motif.second ? find_nearest_color_entity(world, parent, fill) : 0;
+    const entity second = primary ? find_color_match(world, primary, seed, 0) : 0;
+    const entity third = second && motif.third ? find_color_match(world, primary, seed, second) : 0;
+    motif.second = second ? motif.second : 0;
+    motif.third = third ? motif.third : 0;
+    return spawn_model_motif_colored(world, name, parent, seed, fill, second ? zox_getv(second, Color) : fill,
+        third ? zox_getv(third, Color) : fill, motif, glow);
 }

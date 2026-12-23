@@ -121,6 +121,33 @@ static MotifSpot motif_weave_at(float2 p, float size, uint salt) {
         .roll = motif_roll(salt, x, y, floorf(across / strip)), .edge = float_min(motif_box_edge(across, strip), motif_box_edge(along, size)), .up = 0 };
 }
 
+// crystals set in what's behind them (plain): cut diamonds, or cubes, a facet lit and a facet dark
+static MotifSpot motif_gems_at(float3 p, float size, uint salt, byte side, byte cubes) {
+    float3 at;
+    MotifSpot spot = motif_cells(p, float3_single(size), salt, side, 0, &at);
+    const float x = side == 0 ? 0 : fabsf(at.x), y = side == 1 ? 0 : fabsf(at.y), z = side == 2 ? 0 : fabsf(at.z);
+    const float r = motif_unit(spot.id >> 4), out = cubes ? float_max(x, float_max(y, z)) : x + y + z;
+    spot.edge = ((cubes ? 0.2f + 0.12f * r : 0.34f + 0.16f * r) - out) * size;
+    spot.plain = spot.edge < 0;
+    spot.up = at.x + at.z - at.y * 1.5f > 0 ? 1 : -1;
+    return spot;
+}
+
+// straight cracks through the whole block, a side of each its own tone
+static MotifSpot motif_fractures_at(float3 p, float size, uint salt, byte side) {
+    MotifSpot spot = { .edge = motif_far };
+    for (byte i = 0; i < 5; i++) {
+        const uint h = motif_hash(salt, i, 0, 0), h2 = motif_hash(salt, i, 1, 0);
+        const float3 n = float3_normalize((float3) { motif_unit(h) - 0.5f, motif_unit(h >> 8) - 0.5f, motif_unit(h2) - 0.5f });
+        const float d = (p.x - 8) * n.x + (p.y - 8) * n.y + (p.z - 8) * n.z - (motif_unit(h2 >> 8) - 0.5f) * 12 * size;
+        const float along = sqrtf(1 - (side == 0 ? n.x * n.x : side == 1 ? n.y * n.y : n.z * n.z));
+        spot.id = spot.id * 2 + (d > 0);
+        spot.edge = along < 0.3f ? spot.edge : float_min(spot.edge, fabsf(d) / along);     // flat along the side: no line
+    }
+    spot.id = motif_hash(salt, spot.id, 2, 0);
+    return spot;
+}
+
 // a smooth field of waves, about -1 to 1
 static inline float motif_waves(float3 p, float3 phase) {
     return (sinf(p.x * 0.32f + phase.x + sinf(p.z * 0.31f + phase.y)) + sinf(p.y * 0.38f + phase.y + sinf(p.x * 0.27f + phase.z)) +
@@ -184,6 +211,23 @@ static MotifSpot motif_at(motif_type motif, float3 p, float size, uint salt) {
             return spot;
         case motif_weave:
             return motif_weave_at(flat, 5.34f * size, salt);
+        case motif_gems:
+        case motif_cubes:
+            return motif_gems_at(p, 8 * size, salt, side, motif == motif_cubes);
+        case motif_seams: {
+            // two seams or so a side, a shard missing here and there
+            const float wide = 12 * size, v = (flat.y + flat.x * 0.7f) / wide, in = (v - floorf(v)) * wide, shard = 2.6f * size;
+            const int s = floorf((flat.x - flat.y * 0.4f) / shard);
+            spot = (MotifSpot) { .id = motif_hash(salt, floorf(v), s, 0), .roll = motif_roll(salt, floorf(v), s, 0) };
+            spot.edge = float_min(float_min(in, 3.4f * size - in), motif_box_edge(flat.x - flat.y * 0.4f, shard) + 0.3f);
+            spot.plain = in > 3.4f * size || spot.id % 7 == 0;
+            spot.up = spot.id & 8 ? 1 : -1;
+            return spot;
+        }
+        case motif_drifts:
+            return (MotifSpot) { .up = motif_waves(float3_scale(p, 0.8f / size), phase), .edge = motif_far };
+        case motif_fractures:
+            return motif_fractures_at(p, size, salt, side);
         default: {
             // a tile, or four in its place
             const float tile = 5.34f * size;
@@ -203,36 +247,55 @@ static MotifSpot motif_at(motif_type motif, float3 p, float size, uint salt) {
 
 // a voxel's place in the palette
 static byte motif_voxel(const BlockMotif* m, float3 p, uint salt, uint* random) {
-    MotifSpot spot = motif_at(m->motif, p, m->size / 100.0f, salt);
+    const float size = m->size / 100.0f;
+    MotifSpot spot = motif_at(m->motif, p, size, salt);
+    const byte second = motif_gap + 2, third = second + motif_accents;      // their mid shades
+    byte motif = m->motif;
+    if (motif == motif_drifts) {
+        const float soft = 4 + spot.up * 4 + motif_unit(noise_rand(random)) - 0.5f;
+        return noise_rand(random) % 100 < 7 ? (m->second ? second : motif_shades) : int_clamp((int) roundf(soft), 1, motif_shades);
+    }
+    if (motif == motif_fractures) {
+        return spot.edge < 0.5f ? (m->second ? second : motif_shades) : 2 + spot.id % 4;
+    }
+    if (motif == motif_gems || motif == motif_cubes || motif == motif_seams) {
+        // most of its gems there, more the greater its share
+        if (!spot.plain && (motif == motif_seams || spot.roll < 40 + m->second)) {
+            return spot.edge < 0.6f ? motif_gap : (m->third && spot.id % 4 == 0 ? third : second) + (int) spot.up;
+        }
+        motif = motif_flakes;       // the stone they're in
+        spot = motif_at(motif, p, size, salt + 1);
+        spot.roll = 99;
+        spot.edge = motif_far;      // no gaps between them, so its crystals stand out
+    }
     if (!m->hard) {
         spot.edge += (motif_unit(noise_rand(random)) - 0.5f) * m->grain * 0.04f;
     }
     const int speck = noise_rand(random) % 100 < m->grain ? (noise_rand(random) & 1) * 2 - 1 : 0;
     // stripes light and dark by turns, others a tone each
-    const byte striped = m->motif == motif_ripples || m->motif == motif_swirls || m->motif == motif_zigzags;
+    const byte striped = motif == motif_ripples || motif == motif_swirls || motif == motif_zigzags;
     // enough that one of a block's features takes it: stripes and crystals are few
-    const byte share = m->second ? int_max(m->second, striped || m->motif == motif_crystals ? 26 : 18) : 0;
+    const byte share = m->second ? int_max(m->second, striped || motif == motif_crystals ? 26 : 18) : 0;
     // the spots few and small: every one coloured
-    const byte colored = m->motif == motif_spots && m->second ? 1 + (m->third && spot.roll < 35) :
+    const byte colored = motif == motif_spots && m->second ? 1 + (m->third && spot.roll < 35) :
         spot.roll < share ? 1 : spot.roll < share + m->third ? 2 : 0;
-    const byte second = motif_gap + 2, third = second + motif_accents;      // their mid shades
-    if (m->motif == motif_web) {    // its threads the second's, some of its cells the third's
+    if (motif == motif_web) {    // its threads the second's, some of its cells the third's
         return !spot.plain ? (m->second ? second : 1) : colored == 2 ? third : 5 + speck;
     }
     if (spot.plain) {
         return 5 + speck;
     }
-    if (m->motif == motif_spots && spot.edge < 0.6f) {
+    if (motif == motif_spots && spot.edge < 0.6f) {
         return 1;       // its rim
     }
-    const byte turns = striped || m->motif == motif_weave;
+    const byte turns = striped || motif == motif_weave;
     if (spot.edge * 100 < (turns ? m->gap / 2 : m->gap)) {
         return motif_gap;
     }
-    const int light = m->motif == motif_crystals ? spot.up : m->hard && spot.edge < 1.6f ? (spot.up > 0.25f) - (spot.up < -0.25f) : 0;
+    const int light = motif == motif_crystals ? spot.up : m->hard && spot.edge < 1.6f ? (spot.up > 0.25f) - (spot.up < -0.25f) : 0;
     if (colored) {
         return (colored == 1 ? second : third) + light;
     }
-    const int tone = m->motif == motif_spots ? 2 : turns ? (spot.id & 1 ? 5 : 2) + (int) ((spot.id >> 3) % 2) : 3 + (int) ((spot.id >> 3) % 3);
+    const int tone = motif == motif_spots ? 2 : turns ? (spot.id & 1 ? 5 : 2) + (int) ((spot.id >> 3) % 2) : 3 + (int) ((spot.id >> 3) % 3);
     return int_clamp(tone + light + speck, 1, motif_shades);
 }

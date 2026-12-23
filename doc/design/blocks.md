@@ -11,6 +11,8 @@
 * Soil crumbles: clods, pebbles, roots, scales. Speckled, ragged edges, soft gaps
 * Stone is hard: slabs, columns, crystals, tiles, plates, a weave. Straight, deep dark gaps, lit edges
 * Sand flows: ripples, zigzags, swirls. No gaps, a fine grain
+* Ore is something set in plain rock: gems, cubes or seams. An ore's rarity is its colour, how much there is and its glow
+* Snow lies in soft drifts with a few glints. Ice is clear with cracks through it
 * No two kinds share a pattern, and it shows on every side, at half detail too
 * A realm's soils each take another of soil's until all are used, its stones and sands too. The seed picks which, its
   size and its colours

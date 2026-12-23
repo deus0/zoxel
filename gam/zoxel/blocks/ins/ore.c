@@ -5,7 +5,7 @@ static inline color ore_color(ecs* world, entity realm, byte rarity, lint seed) 
 }
 
 // ores: the realm's seed picks 3 to 6, each a rarity (common the likeliest), named by its seed (its type the BlockOre
-//  tag), its colour its rarity's (ore_color), veins in the theme's stone; in the ground's stone (heights/sys/landfill.c)
+//  tag), its colour its rarity's (ore_color), crystals of a shape of their own (motifs_ore) in the theme's stone; in the ground's stone (heights/sys/landfill.c)
 void spawn_zoxel_block_ores(ecs* world, entity realm, lint realm_seed) {
     uint random = (uint) (seed_of(realm_seed, "ores", 0));
     const color stone = realm_color(world, realm, (theme_pick) theme_pick_stone);
@@ -17,7 +17,10 @@ void spawn_zoxel_block_ores(ecs* world, entity realm, lint realm_seed) {
         const color ore = ore_color(world, realm, rarity, seed);
         char name[32];
         generate_name((uint) seed, name);
-        const entity model = spawn_model_ore(world, realm, seed, stone, ore, rarity_tag(rarity));
+        byte glow;
+        BlockMotif look = block_motif(&motifs_ore, block_motif_turn(&motifs_ore, realm_seed, j), seed, &glow);
+        look.second = 15 + rarity * 12;     // more of it the rarer, and brighter
+        const entity model = spawn_model_motif_colored(world, "ore", realm, seed, stone, ore, ore, look, 50 + rarity * 30);
         const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, name, ore, model, 0);
         zox_add(e, BlockOre);
         zox_add_id(e, rarity_tag(rarity));

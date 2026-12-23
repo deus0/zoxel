@@ -118,6 +118,12 @@ typedef enum {
     motif_web,          // threads round big cells
     motif_weave,        // strips over and under
     motif_mosaic,       // square tiles, big and small
+    // set in a stone's plates
+    motif_gems,         // cut diamonds
+    motif_cubes,        // square crystals
+    motif_seams,        // a slanted seam of shards
+    motif_drifts,       // soft mounds, glinting here and there
+    motif_fractures,    // straight cracks right through, as glass
     motif_end
 } motif_type;
 // a motif node's look: which pattern, and how it's drawn

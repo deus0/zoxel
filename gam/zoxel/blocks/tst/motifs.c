@@ -1,6 +1,6 @@
 // tst: zoxel_block_motifs, the game's grounds and their motifs (blocks/fun/motifs.c, families.c)
 //  - no motif twice in a kind's list; a realm's blocks of a kind share one only once all are used
-//  - no motif in two kinds, so a shape says soil, stone or sand
+//  - no motif in two kinds, so a shape says soil, stone, sand, ore, snow or ice
 //  - run: bash bsh/tst.sh zoxel_block_motifs
 static void zox_tst_zoxel_motifs_kind(const char* name, const BlockMotifs* kind, int blocks) {
     int listed = 0;
@@ -25,9 +25,9 @@ void zox_tst_zoxel_motifs_check(ecs* world) {
     zox_tst_zoxel_motifs_kind("stone", &motifs_stone, zoxel_stones);
     zox_tst_zoxel_motifs_kind("sand", &motifs_sand, zoxel_sands);
     // a kind's shapes are its own: soil is told from stone by them
-    const BlockMotifs* kinds[] = { &motifs_soil, &motifs_stone, &motifs_sand };
+    const BlockMotifs* kinds[] = { &motifs_soil, &motifs_stone, &motifs_sand, &motifs_ore, &motifs_snow, &motifs_ice };
     int owned = 0;
-    for (byte i = 0; i < 3; i++) for (byte j = 0; j < kinds[i]->count; j++) {
+    for (byte i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) for (byte j = 0; j < kinds[i]->count; j++) {
         zox_tst_check(!(owned & 1 << kinds[i]->motifs[j]), "kind [%i]'s motif [%i] is another kind's too", i, kinds[i]->motifs[j]);
         owned |= 1 << kinds[i]->motifs[j];
     }
