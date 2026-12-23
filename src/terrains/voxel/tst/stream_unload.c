@@ -57,7 +57,7 @@ byte zox_tst_stream_unload_ready(ecs* world) {
     zox_tst_progress(zox_tst_unload_stage * 1000 + zox_tst_unload_unloaded);
     zox_tst_unload_frames++;
     if (zox_tst_unload_stage == 0) {
-        zox_tst_unload_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk, chunk * 0.5f });
+        zox_tst_unload_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk * 1.5f, chunk * 0.5f });
         zox_setv(zox_tst_unload_streamer, StreamerLevel, stream_level_tunk);
         zox_tst_unload_stage = 1;
         return 0;

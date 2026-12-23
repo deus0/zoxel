@@ -45,7 +45,7 @@ byte zox_tst_two_streamers_ready(ecs* world) {
         zox_tst_streamers_loaded(world, terrain, first) + zox_tst_streamers_loaded(world, terrain, second));
     if (zox_tst_streamers_stage == 0) {
         for (byte i = 0; i < 2; i++) {
-            zox_tst_streamers[i] = spawn_streamer(world, prefab_streamer, terrain, (float3) { i * 20 * chunk, chunk, 0 });
+            zox_tst_streamers[i] = spawn_streamer(world, prefab_streamer, terrain, (float3) { (i * 20 + 0.5f) * chunk, chunk * 1.5f, chunk * 0.5f });
             zox_setv(zox_tst_streamers[i], StreamerLevel, stream_level_tunk);
         }
         zox_tst_streamers_stage = 1;

@@ -23,6 +23,13 @@ void stream_position_system(iter* it) {
         byte ndepth = zox_getv(terrain, NodeDepth);
         short length = octree_size(ndepth);
         int3 npoint = real_position_to_chunk_position(position->value, length, tscale);
+        // half a block past an edge it keeps its old chunk, each axis: walking to and fro on one streams nothing again
+        const float3 margin = float3_single(0.5f * tscale);
+        const int3 lower = real_position_to_chunk_position(float3_sub(position->value, margin), length, tscale);
+        const int3 upper = real_position_to_chunk_position(float3_add(position->value, margin), length, tscale);
+        npoint.x = point3->value.x == lower.x || point3->value.x == upper.x ? point3->value.x : npoint.x;
+        npoint.y = point3->value.y == lower.y || point3->value.y == upper.y ? point3->value.y : npoint.y;
+        npoint.z = point3->value.z == lower.z || point3->value.z == upper.z ? point3->value.z : npoint.z;
         if (int3_equals(npoint, point3->value)) {
             continue;
         }

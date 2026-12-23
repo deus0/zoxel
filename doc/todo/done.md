@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [streaming] a streamer keeps its chunk till half a block past its edge, so walking along or to and fro on one streams nothing again (tst streamer_margin)
+- 2026-12-23 [particles] walking through tall grass throws bits in the grass's own colours, not a hard coded green (tst grass_burst)
 - 2026-12-23 [touch] touching the screen could end the game: the joystick was spawned on a worker, a finger now asks for it by a tag and a main thread system spawns it (tst touch_play)
 - 2026-12-23 [xr] two game windows open at once: closing them all (resume, death) left their taskbar frames on, so the next one opened brought the old one back (tst xr_one_window_closed)
 - 2026-12-23 [ci] the online run after the seeded biomes: tests lived on the game's grass, flowers and roads spawned with a fixture's biome (ground_removed, home_ground, placement_preview), the fixture has its own; region_climate_system splits no main thread run (pipeline_syncs, 16 merges to 14); realm_models leaves out plants and rubble

@@ -109,7 +109,7 @@ byte zox_tst_vode_links_stream_ready(ecs* world) {
     zox_tst_vls_frames++;
     zox_tst_progress(zox_tst_vls_stage * 10000 + zox_tst_vls_frames);
     if (zox_tst_vls_stage == 0) {
-        zox_tst_vls_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { 0, chunk, chunk * 0.5f });
+        zox_tst_vls_streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { chunk * 0.5f, chunk * 1.5f, chunk * 0.5f });
         zox_setv(zox_tst_vls_streamer, StreamerLevel, stream_level_tunk);
         zox_tst_vls_stage = 1;
         return 0;

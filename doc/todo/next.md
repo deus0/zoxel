@@ -109,7 +109,7 @@ Previews are visual reports and marketing in one: screenshots and gifs of what t
   no streaming components on cameras; a head moving over a chunk edge (XR) no longer steps the whole stream
   (block placement lag, doc/engine/experiments.md)
 - the streamer keeps its chunk until it's half a block past the edge (its own margin, in the streamer's position
-  system), so walking along an edge doesn't step the stream back and forth (queued: streamer-margin)
+  system), so walking along an edge doesn't step the stream back and forth (done 2026-12-23, tst streamer_margin)
 
 ## Vulkan XR (Vulkan is the flagship)
 
