@@ -1,7 +1,7 @@
 // tst: perf_tile_queries, perf_tile_bodies, 2D bodies on tiles (sys/collision.c): what a tile's read and a crowd cost
 //  - the world: a floor 2 tiles deep with a wall a tile high every 12 tiles, chunks of 32 tiles at half a metre each
-//  - perf_tile_queries: is a tile solid, read in one chunk, and in turns either side of a chunk's side (each a search
-//      for its chunk) in worlds of 4 and 64 chunks; and what's read once for a terrain (tile_ground_read)
+//  - perf_tile_queries: is a tile solid, read in one chunk, and in turns either side of a chunk's side (each looked up
+//      among the terrain's) in worlds of 4 and 64 chunks; and what's read once a run for a terrain (tile_ground)
 //  - perf_tile_bodies: 4096 bodies walk the floor, turned back by the walls, in worlds of 4 and 64 chunks; and fall
 //      6 tiles a frame onto it; a frame's average, its slowest run and slowest frame; bytes a body
 //  - checks the bodies stand on the floor's top and the reads say what the world is
@@ -34,7 +34,7 @@ static byte zox_tst_tiles_ready(ecs* world) {
     return 1;
 }
 
-static void zox_tst_tiles_read(tile_ground* ground, const char* what, int2 a, int2 b, int solid) {
+static void zox_tst_tiles_read(collider_grid2* ground, const char* what, int2 a, int2 b, int solid) {
     zox_tst_bench bench = { 0 };
     int found = 0;
     for (int run = 0; run < zox_tst_tiles_runs; run++) {
@@ -42,7 +42,7 @@ static void zox_tst_tiles_read(tile_ground* ground, const char* what, int2 a, in
         const double begin = get_time_ms();
         for (int i = 0; i < zox_tst_tiles_reads; i++) {
             const int2 tile = i % 2 ? a : b;
-            found += tile_solid(ground, tile.x + (i / 2) % 4, tile.y);
+            found += collider_grid2_solid(ground, tile.x + (i / 2) % 4, tile.y);
         }
         zox_tst_bench_add(&bench, get_time_ms() - begin, zox_tst_tiles_reads);
     }
@@ -54,21 +54,23 @@ static void zox_tst_perf_tile_queries_check(ecs* world) {
     const int sides[] = { 2, 8 };
     for (int w = 0; w < 2; w++) {
         const entity terrain = zox_tst_tiles_world(world, sides[w]);
-        tile_ground ground = { 0 };
+        static collider_tree2 trees[64 + 1];
+        collider_grid2 ground = { 0 };
         zox_tst_bench reads = { 0 };
         for (int run = 0; run < zox_tst_tiles_runs; run++) {
             const double begin = get_time_ms();
             for (int i = 0; i < 1000; i++) {
-                tile_ground_read(&ground, world, terrain);
+                ground = tile_ground(world, terrain, trees);
             }
             zox_tst_bench_add(&reads, get_time_ms() - begin, 1000);
         }
+        char what[48];
+        snprintf(what, sizeof(what), "terrain_read_%i_chunks", sides[w] * sides[w]);
+        zox_tst_bench_log(&reads, what, "terrain");
         if (!w) {
-            zox_tst_bench_log(&reads, "terrain_read", "terrain");
             zox_tst_tiles_read(&ground, "tile_solid", (int2) { 1, -1 }, (int2) { 9, -2 }, 1);
             zox_tst_tiles_read(&ground, "tile_air", (int2) { 1, 5 }, (int2) { 9, 9 }, 0);
         }
-        char what[48];
         snprintf(what, sizeof(what), "tile_next_chunk_of_%i", sides[w] * sides[w]);
         zox_tst_tiles_read(&ground, what, (int2) { -5, -1 }, (int2) { 1, -1 }, 1);
         zox_delete(zox_get_parent(world, terrain));
@@ -128,7 +130,7 @@ static void zox_tst_perf_tile_bodies_check(ecs* world) {
     zox_tst_tiles_crowd(world, "walk_64_chunks", 8, 0);
     zox_tst_tiles_crowd(world, "fall_4_chunks", 2, 180);
     zox_tst_perf("body_bytes", sizeof(Size2) + sizeof(LastPosition2) + sizeof(Grounded), "bytes a body, its box, last place and ground");
-    zox_tst_perf("scratch_bytes", sizeof(tile_ground), "bytes on a worker's stack, no heap");
+    zox_tst_perf("scratch_bytes", sizeof(collider_grid2), "bytes on a worker's stack and 16 a chunk, no heap");
 }
 
 static void zox_tsts_perf_tiles(void) {

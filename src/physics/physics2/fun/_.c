@@ -9,3 +9,11 @@ static inline float physics2_wrap_angle(float angle) {
     }
     return angle;
 }
+
+// a body's answer to where a sweep stopped it (colliders2): no speed left into what it hit, on the ground if it isn't
+//  rising off it
+static inline void physics2_land(Velocity2D* velocity, Grounded* grounded, byte2 hit, byte stands) {
+    velocity->value.x = hit.x ? 0 : velocity->value.x;
+    velocity->value.y = hit.y ? 0 : velocity->value.y;
+    grounded->value = stands && velocity->value.y <= 0 ? ground_state_grounded : ground_state_air;
+}

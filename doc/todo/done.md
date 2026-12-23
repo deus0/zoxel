@@ -5,7 +5,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [editor] a music editor, a tab over the scene view: a song as a piano roll with play, pause and stop, opened from the inspector on a music or a note (tst music_editor window_tabs, bsh/tool.sh view_music)
+- 2026-12-24 [music] a realm has a style of its own, one of seven, each of its songs composed from it by its own seed (tst music_styles)
 - 2026-12-24 [sounds] saw, pulse, noise, wobble, envelope and filter nodes, and the five synths' base sounds made by graphs of them: bass, glass, pad and wind the same samples as their functions, the lead the same pitch and loudness. 1.2 to 2 times as slow to make, once a realm ([stats](../stats/sounds.md), tst sound_graph_nodes sound_graph_synths perf_sound_graphs)
+- 2026-12-24 [colliders] a module of its own for shapes and contacts: physics no longer uses chunks or blocks, voxel collisions the same bit for bit; 2D bodies on tiles are swept through quadtrees of cells it knows nothing else of, 4 times quicker in a world of 4 chunks and 12 in one of 64 (tst collider_grid2, perf_tile_bodies)
 
 ## 2026-12-23
 - 2026-12-23 [2D] zixel's hero has its own picture and flips to face where it walks, zwarm's turns to it

@@ -11,6 +11,7 @@
  *
  * */
 
+#include "fun/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
 #ifdef zox_tests

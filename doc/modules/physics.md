@@ -51,8 +51,8 @@ That's exact when `Alpha3D` is along `Omega3D` (or zero), and very close otherwi
 ## Tiles
 
 `src/terrains/tiles/`: 2D bodies on a world of tiles (`Chunk2Parent`). `set_tile_body` gives a body its box (`Size2`), its
-place and its terrain; `tile_collision_system` then sweeps each frame's move from `LastPosition2`, x first and y after, up to
-the first solid tile, so nothing passes through at any speed. A block is solid by its `BlockCollider`: seen from above the
+place and its terrain; `tile_collision_system` then sweeps each frame's move from `LastPosition2` ([colliders](colliders.md),
+Cells) and `physics2_land` answers it. A block is solid by its `BlockCollider`: seen from above the
 ground walked on is `zox_block_air`. It sets `Grounded`, so the jump states (`characters/jump`) work as in 3D:
 `set_character2_jumper` adds gravity and a jump, `jump2_force_system` kicks it to `zox_jump_tiles2` tiles high.
 Tests: `tile_collision` (10, 30 and 60fps).
