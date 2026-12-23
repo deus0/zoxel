@@ -36,7 +36,7 @@ fi
 
 shopt -s nullglob
 browsers=("${root}"/web/playwright/chromium-*/chrome-linux*/chrome)
-browser="${browsers[-1]:-$(command -v chromium || command -v google-chrome || true)}"
+browser="${browsers[*]: -1}"; browser="${browser:-$(command -v chromium || command -v google-chrome || true)}"
 [[ -n "${browser}" ]] || { echo "!! no chromium, bash bsh/tests/web_tst.sh gets one"; exit 2; }
 
 mkdir -p "${out}"
