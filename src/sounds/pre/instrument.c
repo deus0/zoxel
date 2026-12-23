@@ -3,6 +3,8 @@
 //  (InstrumentLink) and is read from that base sound (mix/note.c)
 //  - a realm's, spawned at its music step (musics), sound_instruments points to the playing realm's holder; without
 //      one (the main menu) sounds generate by their instrument's functions
+//  - one with takes (the smashes) is an Instrument child a take, each with its own base sound: a sound links the one it
+//      picks as it spawns (pick_instrument), so what it reads and its peak are of the same take
 //  - spawned by spawn_instruments (bop/instrument_entities.c)
 entity sound_instruments;
 
@@ -26,12 +28,13 @@ entity spawn_prefab_instrument_sound(ecs *world) {
     zox_prefab_name("instrument_sound");
     zox_add(e, Sound);
     zox_set(e, InstrumentType, { 0 });
+    zox_set(e, SoundFrequency, { 0 });     // what it's made at
     zox_set(e, SoundData, { 0 });
     zox_set(e, SoundPeaks, { 0 });
     return e;
 }
 
-// the holder's instrument of a type, 0 if it has none
+// the holder's instrument of a type (its first take), 0 if it has none
 entity find_instrument(ecs* world, entity holder, byte type) {
     if (!zox_valid(holder)) {
         return 0;
@@ -50,6 +53,25 @@ entity find_instrument(ecs* world, entity holder, byte type) {
         zox_children_end(it);
     }
     return found;
+}
+
+// the holder's instrument a sound plays: any of its takes, as likely each, 0 if it has none
+entity pick_instrument(ecs* world, entity holder, byte type) {
+    if (!zox_valid(holder)) {
+        return 0;
+    }
+    entity picked = 0;
+    int takes = 0;
+    iter it = zox_children(world, holder);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has(e, Instrument) && zox_getv(e, InstrumentType) == type && (!takes++ || zox_rand() % takes == 0)) {
+                picked = e;
+            }
+        }
+    }
+    return picked;
 }
 
 // an instrument's base sound once generated, 0 before

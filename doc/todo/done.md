@@ -6,6 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-23
 - 2026-12-23 [editor] nodegraph_values clicks by event, no mouse and no frame counts: it stalled now and then and held up the nightlies
+- 2026-12-23 [sounds] smashed wood and clay have base sounds, 4 takes each, one picked a smash: starting one 14 to under 0.01ms in debug, 1.1mb more a realm (tst smash_takes)
 - 2026-12-23 [games] zixel is a platformer: rolling hills, solid tiles, gravity, a jump over 3 tiles, cut short when let go (tst zixel_play, tile_collision); zwarm's water and rock are in the way
 - 2026-12-23 [rendering] a 2D sprite is as big as its scale says (it was a fifth)
 - 2026-12-23 [textures] a block texture's outline is a node of its own (border: any colour and width), the Outlines setting turns it on and off in play, a game sets its default (tst texture_border)

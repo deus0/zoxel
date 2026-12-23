@@ -101,7 +101,7 @@ A realm spawns its instruments as entities at its music step, and a note is read
 ```text
 realm
 └ instruments (spawn_instruments, sound_instruments is the playing realm's)
-  └ instrument (InstrumentType), one a type
+  └ instrument (InstrumentType), one a type (one a take)
     └ its base sound: a Sound, generated once (GenerateInstrument, instrument_generate_system)
 generated sound → InstrumentLink → its instrument
 ```
@@ -117,6 +117,9 @@ generated sound → InstrumentLink → its instrument
 - Its realm gone as it plays, what it had made ready fades out.
 - `instrument_generate_system` has a frame budget (`zox_instrument_budget_ms`). Until a base sound is ready, without a
   realm (the main menu), or for a note longer than its base sound, the instrument's function makes the note's own samples.
+- An instrument can keep several takes (`.takes`, the smashes 4): an instrument entity each, its base sound made 0.1% higher
+  than the last (`SoundFrequency`), so everything rolled by the frequency (when and how high each bit breaks) comes out
+  another way. A sound picks one as it spawns (`pick_instrument`) and links it to its end.
 - Resampled formants move with the note: the choir's vowel changes most, high notes up to 4db quieter and some low ones
   up to 4db louder than their old ones.
 - What it costs, before and after: [stats](../stats/sounds.md).
@@ -249,6 +252,7 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 | `sound_balance` | every effect and voice over the realm's song, through a small speaker filter |
 | `sound_instruments` | every instrument generates, writes `tst/instruments/*.wav` |
 | `instrument_notes` | every note of the effects, hits and jingles from its instrument's base sound: the pitch and loudness of the old one |
+| `smash_takes` | smashes of one note use more than one take, each take's samples differ, none silent or clipped; logs what a smash costs and the takes hold |
 | `sound_graph_organ` | the organ's base sound by its graph is its function's, sample by sample, its notes too |
 | `sound_pause` | a tone paused and let go: silent, held at its sample, then the rest of it with no click |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |

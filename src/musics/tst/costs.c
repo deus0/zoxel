@@ -114,19 +114,21 @@ static inline void zox_tst_costs(ecs* world, entity holder, const char* prefix, 
             float* base = malloc(length * sizeof(float));
             struct timespec t0, t1;
             clock_gettime(CLOCK_MONOTONIC, &t0);
-            instrument_base_samples(instrument, base, length);
+            for (byte take = 0; take < instrument_takes(instrument); take++) {
+                instrument_base_samples(instrument, instrument_take_frequency(instrument, take), base, length);
+            }
             clock_gettime(CLOCK_MONOTONIC, &t1);
             free(base);
             const double ms = (t1.tv_sec - t0.tv_sec) * 1000.0 + (t1.tv_nsec - t0.tv_nsec) / 1000000.0;
             total += ms;
-            slowest = fmax(slowest, ms);
-            samples_total += length;
+            slowest = fmax(slowest, ms / instrument_takes(instrument));
+            samples_total += length * instrument_takes(instrument);
         }
         // the organ's, by its function and by its graph
         const uint length = instrument_base_length(instrument_organ);
         const float frequency = instrument_base_frequency(instrument_organ);
         double t = get_time_ms();
-        instrument_base_samples(instrument_organ, samples, length);
+        instrument_base_samples(instrument_organ, frequency, samples, length);
         zox_tst_perf("base_organ_function", get_time_ms() - t, "ms");
         t = get_time_ms();
         sound_graph_samples(world, sound_graph_organ, frequency, samples, length);

@@ -56,7 +56,7 @@ entity link_break_sound(ecs* world, entity e, entity parent, const SoundEffect* 
     return sound;
 }
 
-// a block kind breaking at a place: its own sound, each note another break (bop/impacts.c), or the chime
+// a block kind breaking at a place: its own sound, one of its takes (pre/instrument.c), or the chime
 entity spawn_break_sound_at(ecs* world, entity block, float3 position) {
     const entity sound = zox_valid(block) ? zox_get_link(world, block, BreakSoundLink) : 0;
     if (!zox_valid(sound)) {

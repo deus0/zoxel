@@ -155,7 +155,7 @@ float gulp_sound(float time, float frequency) {
 }
 
 // Things breaking apart (smashed blocks): a first crack, then bits of them, when and how high each picked by the note's
-//  frequency, so another note breaks another way
+//  frequency, so another note, or another take of its instrument, breaks another way
 
 // a bit's own roll, 0 to 1
 static inline float smash_roll(float frequency, int bit, int salt) {

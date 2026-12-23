@@ -28,6 +28,7 @@ typedef struct {
     // how fast a struck one's ring dies (a second): resampled, it'd die faster the higher the note, put back
     float base_decay;
     const entity* graph;    // optional, makes its base sound in place of its functions (ins/graph.c)
+    byte takes;             // base sounds it keeps, each rolled its own way, one picked a note (0: 1)
 } InstrumentData;
 
 const InstrumentData instruments[instrument_end] = {
@@ -60,9 +61,8 @@ const InstrumentData instruments[instrument_end] = {
     [instrument_clink] = { "clink", clink_sound, 0.001f, 0.3f, 1, .base_seconds = 1.5f, .base_note = 74, .base_decay = 14 },
     [instrument_gulp] = { "gulp", gulp_sound, 0.004f, 0.35f, 1, .base_seconds = 1, .base_note = 40, .base_decay = 9 },
     [instrument_ethereal] = { "ethereal", ethereal_sound, 0.03f, 0.4f, 1, .base_seconds = 1, .base_note = 55 },
-    // no base sound: each note is broken its own way
-    [instrument_smash_wood] = { "smash_wood", smash_wood_sound, 0.001f, 0.3f, 1 },
-    [instrument_smash_clay] = { "smash_clay", smash_clay_sound, 0.001f, 0.3f, 1 },
+    [instrument_smash_wood] = { "smash_wood", smash_wood_sound, 0.001f, 0.3f, 1, .base_seconds = 0.85f, .base_note = 45, .base_decay = 8, .takes = 4 },
+    [instrument_smash_clay] = { "smash_clay", smash_clay_sound, 0.001f, 0.3f, 1, .base_seconds = 0.85f, .base_note = 51, .base_decay = 8, .takes = 4 },
     [instrument_synth_pad] = { "synth_pad", NULL, 0.6f, 0.4f, 1, synth_pad_note, .base_seconds = 5, .base_note = 46 },
     [instrument_synth_glass] = { "synth_glass", NULL, 0.002f, 0.15f, 1, synth_glass_note, .base_seconds = 7.5f, .base_note = 65, .base_decay = 2.4f },
     [instrument_synth_bass] = { "synth_bass", NULL, 0.006f, 0.2f, 1, synth_bass_note, .base_seconds = 5 },
@@ -181,9 +181,22 @@ static inline uint instrument_base_length(byte instrument) {
     return (uint) (instruments[instrument].base_seconds * sound_sample_rate);
 }
 
-// generates its base sound, once: the raw note at its base frequency
-void instrument_base_samples(byte instrument, float* samples, uint length) {
+// how many base sounds it keeps, an instrument entity each
+static inline byte instrument_takes(byte instrument) {
+    return instruments[instrument].takes ? instruments[instrument].takes : 1;
+}
+
+// a take's base sound is made this much higher than the one before: too little to hear (2 cents), but what's rolled by
+//  the frequency (bop/impacts.c) all comes out another way
+#define instrument_take_step 0.001f
+
+static inline float instrument_take_frequency(byte instrument, byte take) {
+    return instrument_base_frequency(instrument) * (1 + take * instrument_take_step);
+}
+
+// generates a base sound, once: the raw note at its take's frequency
+void instrument_base_samples(byte instrument, float frequency, float* samples, uint length) {
     if (instrument_has_base(instrument) && samples && length) {
-        instrument_raw_samples(&instruments[instrument], instrument_base_frequency(instrument), samples, length);
+        instrument_raw_samples(&instruments[instrument], frequency, samples, length);
     }
 }

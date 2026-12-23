@@ -10,7 +10,7 @@ static char* zox_tst_organ_graph_text;
 byte zox_tst_sound_graph_organ_ready(ecs* world) {
     if (!zox_tst_organ) {
         zox_tst_organ_graph_text = zox_tst_graph_text(world, sound_graph_organ, "graph_before.txt");
-        zox_tst_organ = spawn_instrument(world, zox_new(), instrument_organ);
+        zox_tst_organ = spawn_instrument(world, zox_new(), instrument_organ, 0);
         return 0;
     }
     zox_tst_waiting = "the organ's base sound";
@@ -25,7 +25,7 @@ void zox_tst_sound_graph_organ_check(ecs* world) {
     float* made = malloc(sound_sample_rate * sizeof(float));
     zox_tst_check(sound_graph_samples(world, sound_graph_organ, instrument_base_frequency(instrument_organ), made,
         base->length), "the graph didn't run");
-    instrument_base_samples(instrument_organ, old, base->length);
+    instrument_base_samples(instrument_organ, instrument_base_frequency(instrument_organ), old, base->length);
     float differ = 0, unmade = 0;
     for (uint j = 0; j < base->length; j++) {
         differ = fmaxf(differ, fabsf(base->value[j] - old[j]));

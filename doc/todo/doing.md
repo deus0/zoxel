@@ -13,7 +13,6 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 
 ## Workers
 - a colliders module, one owner for shapes, detection and queries (approved 2026-12-23): baseline benchmarks and the layout first
-- base sounds for smashed wood and clay, a few takes each, one picked a smash (approved 2026-12-23)
 - biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound

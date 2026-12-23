@@ -126,6 +126,8 @@ void zox_tst_play_effects(zox_tst_played_notes* played, int nudge) {
     for (int note = coin_clink.note_min; note < notes_max; note += 4) {
         zox_tst_play_note(played, coin_clink.instrument, note, coin_clink.seconds_max);
     }
+    zox_tst_play_effect(played, &break_sound_wood, nudge);
+    zox_tst_play_effect(played, &break_sound_clay, nudge);
     // items' eating and drinking
     const SoundEffect gulp = { "gulp", instrument_gulp, 38, 42, 0.22f, 0.26f, 1.6f, 1.8f };
     zox_tst_play_effect(played, &gulp, 0);
@@ -161,7 +163,7 @@ void zox_tst_compare_notes(ecs* world, entity holder, const zox_tst_played_notes
     int compared = 0;
     for (byte type = instrument_none + 1; type < instrument_end; type++) {
         if (!instrument_has_base(type)) {
-            continue;       // each of its notes is made its own way
+            continue;
         }
         const char* name = instruments[type].name;
         const entity base = instrument_base_entity(world, find_instrument(world, holder, type));
@@ -220,15 +222,20 @@ void zox_tst_compare_notes(ecs* world, entity holder, const zox_tst_played_notes
     free(old);
 }
 
-// are all of a holder's base sounds generated
+// are all of a holder's base sounds generated, every take
 byte zox_tst_instruments_generated(ecs* world, entity holder) {
     zox_tst_waiting = "every instrument's base sound";
+    int left = 0;
     for (byte type = instrument_none + 1; type < instrument_end; type++) {
-        if (instrument_has_base(type) && !instrument_base_sound(world, find_instrument(world, holder, type))) {
-            return 0;
+        left += instrument_has_base(type) ? instrument_takes(type) : 0;
+    }
+    iter it = zox_children(world, holder);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            left -= instrument_base_entity(world, it.entities[i]) != 0;
         }
     }
-    return 1;
+    return !left;
 }
 
 byte zox_tst_instrument_notes_ready(ecs* world) {

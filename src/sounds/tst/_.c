@@ -412,6 +412,7 @@ void zox_tst_jingles_check(ecs* world) {
 #include "hits.c"
 #include "trigger.c"
 #include "instruments.c"
+#include "smash.c"
 #include "graph.c"
 #include "file_processing.c"
 #include "voice_lifecycle.c"
@@ -432,6 +433,7 @@ void zox_tsts_sounds() {
     zox_tsts_hits();
     zox_tsts_sound_trigger();
     zox_tsts_instrument_notes();
+    zox_tsts_smash_takes();
     zox_tsts_sound_graphs();
     zox_tsts_mixer_costs();
     zox_tsts_mixing();
