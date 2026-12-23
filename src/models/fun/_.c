@@ -64,6 +64,7 @@ static inline void shift_node_transform(byte model_depth, byte3* position, byte3
 
 // Models
 #include "vox.c"
+#include "bounds.c"
 #include "outlines.c"
 #include "io.c"
 #include "voronoi3.c"

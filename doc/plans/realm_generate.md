@@ -56,7 +56,7 @@ The longest chain (theme, stats, skills, gear, chicken head, characters, quests,
 ## 3. Readers of "realm done" (Generating is non fragmenting, src/_/com/_.c:15: checked in code)
 - Done, engine 4: src/games/sys/state.c:57, src/sky/sys/spawn.c:67, src/stats/sys/character.c:21 and 26,
   src/chunks/chunks3/io/sys/block_table.c:87 (its query's GenerateRealm, io/sys/_.c:10, goes). Tools 3:
-  src/debug/tol/realm_blocks.c:192, block_views.c:224, src/towns/dbg/maps_dump.c:210. Tests 12 (each its module's
+  src/debug/dbg/realm_blocks.c, block_views.c:224, src/towns/dbg/maps_dump.c:210. Tests 12 (each its module's
   tst): void_player.c:56, editor realm.c:31, model_views.c:256, parts _.c:59, outline_views.c:132, body_views.c:99,
   world_only.c:195, zixel lifecycle.c:104, zoxel _.c:80-81, graph_view.c:56, realm_models.c:35, poly_character.c:39.
   All become `zox_has(realm, Generating)`.

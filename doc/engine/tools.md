@@ -442,6 +442,24 @@ depth (4, 5, 6: 16, 32, 64 voxels a side), a column an angle (4 corners, from ab
 right naming its kind and depth. The kinds are tst block_vox_graphs'. Tool `block_views`
 ([src/debug/tol](../../src/debug/tol/block_views.c)), the graphs: [block_vox_nodes.md](../plans/block_vox_nodes.md).
 
+## view_realm_blocks: a realm's blocks or items
+
+```bash
+bash bsh/tool.sh view_realm_blocks                              # the ground's, from 4 realms
+bash bsh/tool.sh view_realm_blocks all --realms 4               # every block, a picture a realm
+bash bsh/tool.sh view_realm_blocks "crate,block_dirt_2,snow"    # these, a second of a name by its ID
+bash bsh/tool.sh view_realm_blocks items --out out/items        # its items, into another folder
+```
+
+Each block as the game generates it, in its realm's colours, from a corner so three sides show, labelled with its name and
+its realm's seed. Use it after a change to a block's graph, a motif or the colours: the shapes of a kind should stay the
+same down the realms, the colours change ([blocks.md](../design/blocks.md)). Seeds are 1 to `--realms`, so a picture before
+and one after a change compare.
+
+- Writes `realm_<seed>.png`, 7 a row, into `tst/realm_blocks`, and `realms.png` with all of them when each is one row
+- About 20 seconds a realm for all, `--nobuild` for the last build
+- The game does it, hidden, with `--blocks` ([src/debug/dbg](../../src/debug/dbg/realm_blocks.c)) and quits
+
 ## poly_terrain: a poly terrain's heights as an image
 
 ```bash

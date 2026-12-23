@@ -94,8 +94,7 @@ engine test is `block_vox_graphs`.
 ## 6. Inspect realm colors
 
 ```sh
-zox_tst_realms=2 zox_tst_blocks="weapon rack,crate,snow,sand" bash bsh/tool.sh view_realm_blocks
+bash bsh/tool.sh view_realm_blocks "weapon rack,crate,snow,sand" --realms 2
 ```
 
-Open `tst/debug/realm_blocks/realms.png`. Each row shows a different realm seed and up to seven named
-blocks. Compare the silhouette and the contrast between wood, steel and hilts across both palettes.
+Open `tst/realm_blocks/realms.png`. Each row is a realm seed ([tools.md](../engine/tools.md)). Compare the silhouette and the contrast between wood, steel and hilts across both palettes.

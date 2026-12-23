@@ -1,8 +1,10 @@
 
 // TODO: Remove this module, just use module dbg folders
+#include "com/_.c"
 #include "fun/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "dbg/_.c"
 #ifdef zox_tests
 #include "ins/visual_tests_tst.c"
 #include "ins/gizmos_tst.c"
@@ -21,18 +23,21 @@ static void process_launch_debug(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         char* argv[3];
-        if (launch_argument(world, it->entities[i], zox_lookup(world, "debug"), argv) &&
-            !strcmp(argv[1], "--camera-gizmos")) {
+        if (!launch_argument(world, it->entities[i], zox_lookup(world, "debug"), argv)) {
+            continue;
+        }
+        if (!strcmp(argv[1], "--camera-gizmos")) {
             zox_camera_gizmos = 1;
-        } else if (launch_argument(world, it->entities[i], zox_lookup(world, "debug"), argv) &&
-            !strcmp(argv[1], "--control") && argv[2][0]) {
+        } else if (!strcmp(argv[1], "--control") && argv[2][0]) {
             control_pipe_open(world, argv[2]);
         }
+        realm_blocks_view_argument(world, argv[1], argv[2]);
     }
 }
 
 void import_debug(ecs* world) {
     zox_module(debug);
+    zox_components_debug(world);
     spawn_launch_arg(world, zox_lookup(world, "debug"), "--camera-gizmos");
     spawn_launch_arg(world, zox_lookup(world, "debug"), "--control");
     zox_on_add(process_launch_debug, [none] args.ArgInvoke);
@@ -45,6 +50,7 @@ void import_debug(ecs* world) {
         [in] raycasts.RaycastOrigin,
         [in] raycasts.RaycastNormal
     );
+    spawn_realm_blocks_view(world);
     zoxd_systems_light3_debug(world);
     zox_systems_tunks_debug(world);
     initialize_amd();

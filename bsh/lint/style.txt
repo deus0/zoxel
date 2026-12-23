@@ -200,7 +200,6 @@ globals src/debug/ins/split_huds_tst.c 1
 globals src/debug/ins/tests.c 1
 globals src/debug/ins/visual_tests_tst.c 4
 globals src/debug/tol/block_views.c 13
-globals src/debug/tol/realm_blocks.c 13
 globals src/dialogues/dbg/raw.c 3
 globals src/dungeons/dbg/map.c 2
 globals src/editor/_.c 7

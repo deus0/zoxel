@@ -12,7 +12,6 @@
 #define dbg_block_views_angles 4
 #define dbg_block_views_count (dbg_block_views_depths * dbg_block_views_angles)
 const byte dbg_block_views_depth_values[dbg_block_views_depths] = { 4, 5, 6 };
-const float3 dbg_block_views_spot = { 0, 0, 0 };   // its cameras draw only their copies (CameraFilter)
 byte dbg_block_views_stage = 0;
 int dbg_block_views_kind = -1;
 byte dbg_block_views_variant = 0;   // a kind's seed: its case's, then others (zox_tst_variants, 3)
@@ -133,13 +132,6 @@ static entity dbg_block_views_mesh(ecs* world, byte d) {
     return zox_valid(mesh) && !zox_has(mesh, BuildMesh) && mesh_index_count(world, mesh) ? mesh : 0;
 }
 
-// a label on a dark panel, over the views (layer 10)
-static entity dbg_block_views_spawn_label(ecs* world, entity canvas, int2 at, const char* text, byte alignment) {
-    return spawn_label(world, prefab_label2t, canvas, at, float2_zero, byte2_single(3 * ui_scale), text, 7 * ui_scale,
-        alignment, 10, (color) { 24, 24, 28, 230 }, (color) { 70, 70, 80, 255 }, color_white, (color) { 0, 0, 0, 255 });
-}
-
-const float dbg_block_views_fov = 50;
 const float3 dbg_block_views_directions[dbg_block_views_angles] = { { 1, 0.8f, 1 }, { -1, 0.8f, 1 }, { -1, 0.8f, -1 },
     { 1, 0.8f, -1 } };
 
@@ -154,19 +146,19 @@ static void dbg_block_views_spawn_views(ecs* world, int kind) {
         const entity mesh = dbg_block_views_mesh(world, d);
         float3 centre;
         float radius;
-        zox_tst_model_views_bounds(world, mesh, &centre, &radius);
+        mesh_bounds(world, mesh, &centre, &radius);
         const entity clone = spawn_mesh3_clone(world, mesh);
         zox_add(clone, VoxMesh);
         zox_set_unique_name(clone, "block_views_model");
-        zox_setv(clone, Position3D, float3_subtract(dbg_block_views_spot, centre));
+        zox_setv(clone, Position3D, float3_subtract(dbg_view_spot, centre));
         zox_setv(clone, Rotation3D, quaternion_identity);
         zox_setv(clone, Scale1, 1);
         const entity camera = dbg_block_views_cameras[i];
-        const float distance = radius / sinf(dbg_block_views_fov * 0.5f * degreesToRadians) * 1.1f;
-        const float3 position = float3_add(dbg_block_views_spot,
+        const float distance = radius / sinf(dbg_view_fov * 0.5f * degreesToRadians) * 1.1f;
+        const float3 position = float3_add(dbg_view_spot,
             float3_scale(float3_normalize(dbg_block_views_directions[i % dbg_block_views_angles]), distance));
         zox_setv(camera, Position3D, position);
-        zox_setv(camera, Rotation3D, camera_look_at(position, dbg_block_views_spot));
+        zox_setv(camera, Rotation3D, camera_look_at(position, dbg_view_spot));
         zox_setv(camera, CameraNearDistance, distance - radius * 1.2f);    // its depth's precision on the model
         zox_setv(camera, CameraFarDistance, distance + radius * 1.2f);
         zox_link(world, clone, CameraRenderer, camera);
@@ -178,10 +170,10 @@ static void dbg_block_views_spawn_views(ecs* world, int kind) {
         snprintf(depth, sizeof(depth), "depth %i", dbg_block_views_vox_depth(kind, d) - dbg_block_views_extra(kind));
         const int column = i % dbg_block_views_angles, row = dbg_block_views_depths - 1 - d;
         const int half = 7 * ui_scale;  // to a label's middle
-        dbg_block_views_labels[i] = dbg_block_views_spawn_label(world, canvas,
-            (int2) { (column + 1) * cell.x - margin, row * cell.y + margin + half }, name, zox_alignment_right);
-        dbg_block_views_depth_labels[i] = dbg_block_views_spawn_label(world, canvas,
-            (int2) { column * cell.x + margin, (row + 1) * cell.y - margin - half }, depth, zox_alignment_left);
+        dbg_block_views_labels[i] = spawn_view_label(world, canvas,
+            (int2) { (column + 1) * cell.x - margin, row * cell.y + margin + half }, name, 7 * ui_scale, zox_alignment_right);
+        dbg_block_views_depth_labels[i] = spawn_view_label(world, canvas,
+            (int2) { column * cell.x + margin, (row + 1) * cell.y - margin - half }, depth, 7 * ui_scale, zox_alignment_left);
     }
 }
 
@@ -235,9 +227,9 @@ byte dbg_block_views_ready(ecs* world) {
         // a camera a view, a grid of depths (rows) by angles (columns), each looking at the spot from a corner above
         //  (placed to fit each kind's model as it's shown, dbg_block_views_spawn_views)
         for (int i = 0; i < dbg_block_views_count; i++) {
-            const float3 position = float3_add(dbg_block_views_spot, dbg_block_views_directions[i % dbg_block_views_angles]);
-            const entity camera = spawn_viewport_camera(world, main_app, position, camera_look_at(position, dbg_block_views_spot),
-                dbg_block_views_fov, viewport_grid_cell(i, dbg_block_views_angles, dbg_block_views_depths));
+            const float3 position = float3_add(dbg_view_spot, dbg_block_views_directions[i % dbg_block_views_angles]);
+            const entity camera = spawn_viewport_camera(world, main_app, position, camera_look_at(position, dbg_view_spot),
+                dbg_view_fov, viewport_grid_cell(i, dbg_block_views_angles, dbg_block_views_depths));
             zox_add(camera, CameraFilter);
             zox_setv(camera, Color, ((color) { 96, 96, 96, 255 }));
             dbg_block_views_cameras[i] = camera;
@@ -330,9 +322,6 @@ void dbg_block_views_setup() {
     window_size_override = (int2) { 1600, 1200 };
 }
 
-byte dbg_realm_blocks_ready(ecs* world);
-void dbg_realm_blocks_setup();
-
 void zox_tols_debug(ecs* world) {
     (void) world;
 #ifndef zox_module_universe
@@ -340,9 +329,5 @@ void zox_tols_debug(ecs* world) {
     zox_tst_set_setup("block_views", dbg_block_views_setup, 0);
     zox_tst_set_app("block_views");
     zox_tst_set_tool("block_views");    // bsh/tools/view_blocks.sh
-    zox_tst_add("realm_blocks", dbg_realm_blocks_ready, NULL, 600);
-    zox_tst_set_setup("realm_blocks", dbg_realm_blocks_setup, 0);
-    zox_tst_set_app("realm_blocks");
-    zox_tst_set_tool("realm_blocks");   // bsh/tools/view_realm_blocks.sh
 #endif
 }

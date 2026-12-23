@@ -38,7 +38,7 @@ static void zox_tst_face_clone(ecs* world, entity mesh, float3 lower, float3 off
 static void zox_tst_face_spawn_views(ecs* world, entity mesh) {
     float3 centre;
     float radius;
-    zox_tst_model_views_bounds(world, mesh, &centre, &radius);
+    mesh_bounds(world, mesh, &centre, &radius);
     zox_tst_face_side = radius * 2 / sqrtf(3);
     const float half = zox_tst_face_side * 0.5f;
     const float3 lower = float3_subtract(centre, (float3) { half, half, half });
