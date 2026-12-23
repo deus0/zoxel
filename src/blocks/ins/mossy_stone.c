@@ -2,15 +2,14 @@
 //  over its faces in patches
 entity block_graph_mossy_stone = 0;
 
-// stone's graph (layered, cracked into regions, lit from above), then the moss's shades in veins over its faces
+// stone's slabs (motifs_stone), then the moss's shades in veins over its faces
 entity spawn_block_graph_mossy_stone(ecs* world) {
     entity last = 0;
-    const entity first = block_graph_node(world, &last, zox_id(ModelShadesNode));
-    block_graph_node(world, &last, zox_id(ModelVoronoiNode));
-    block_graph_node(world, &last, zox_id(ModelNoiseNode));
-    block_graph_node(world, &last, zox_id(ModelStrataNode));
-    block_graph_node(world, &last, zox_id(ModelGrainNode));
-    block_graph_node(world, &last, zox_id(ModelSunNode));
+    const entity first = block_graph_node(world, &last, zox_id(ModelMotifNode));
+    byte glow;
+    BlockMotif slabs = block_motif(&motifs_stone, motif_slabs, 1, &glow);
+    slabs.second = slabs.third = 0;     // its other colour is the moss
+    zox_setv(first, NodeMotif, slabs);
     const entity moss = block_graph_node(world, &last, zox_id(ModelShadesNode));
     zox_add(moss, ShadeSecondary);
     const entity veins = block_graph_node(world, &last, zox_id(ModelVeinsNode));
@@ -25,7 +24,6 @@ entity spawn_zoxel_block_mossy_stone(ecs* world, entity realm, lint set_seed) {
     const color fill = block_stone_color(world, realm, set_seed);
     const color moss = vary_color(realm_color(world, realm, (theme_pick) theme_pick_grass), seed, 0.3f);
     const entity model = spawn_model_soil(world, "mossy stone", realm, seed, fill, 0, block_graph_mossy_stone);
-    zox_setv(model, VRegions, 80);
     zox_setv(model, VoxColorRange, 0.15f);
     zox_setv(model, SecondaryColor, moss);
     const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, "mossy stone", fill, model, 0);

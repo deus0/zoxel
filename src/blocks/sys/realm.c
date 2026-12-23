@@ -20,7 +20,7 @@ void blocks_realm_spawn_system(iter* it) {
         const lint s = seed->value;
         spawn_zoxel_block_obsidian(world, e, s);
         spawn_zoxel_block_bricks(world, e, s);
-        spawn_zoxel_block_rose(world, e);
+        spawn_zoxel_block_rose(world, e, s);
         spawn_dungeon_blocks(world, e);
         spawn_zoxel_block_glow_stone(world, e, s);
         spawn_zoxel_block_bed(world, e, s);         // models bigger than a block (doc/plans/multi_block_vox.md)

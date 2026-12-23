@@ -1,5 +1,5 @@
 // ice, a realm's high water's top, frozen (heights/sys/landfill.c, BlockIce): the realm's coolest light colour, its snow
-//  mixed in (pale blue-white), a few close shades in smooth waves, streaked, no grain (glassy), slippery
+//  mixed in (pale blue-white), straight cracks right through it (glassy), slippery
 //  (BlockFriction), harder than snow
 entity block_graph_ice = 0;
 
@@ -20,10 +20,8 @@ entity spawn_block_graph_ice(ecs* world) {
 entity spawn_zoxel_block_ice(ecs* world, entity realm, lint set_seed) {
     const lint seed = seed_of(set_seed, "ice", 0);
     const color fill = vary_color(color_mix(realm_cool_color(world, realm, zox_id(ColorLight), zox_id(ColorVivid)),
-        realm_color(world, realm, (theme_pick) theme_pick_snow), 0.4f), seed, 0.2f);
-    const entity model = spawn_model_soil(world, "ice", realm, seed, fill, 0, block_graph_ice);
-    zox_setv(model, VoxUniqueColors, 6);
-    zox_setv(model, VoxColorRange, 0.1f);
+        realm_color(world, realm, (theme_pick) theme_pick_snow), 0.4f), seed, 0.6f);
+    const entity model = spawn_realm_model_motif(world, "ice", realm, seed, fill, &motifs_ice, motif_fractures);
     const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, "ice", fill, model, 0);
     zox_add(e, BlockIce);
     zox_setv(e, BlockFriction, 0.15f);
