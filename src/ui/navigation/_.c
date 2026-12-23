@@ -7,6 +7,7 @@
 #ifdef zox_tests
 #include "tst/spatial.c"
 #include "tst/close_nav.c"
+#include "tst/slider_dpad.c"
 #include "tst/selection.c"
 #endif
 

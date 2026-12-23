@@ -12,6 +12,11 @@ static inline float navigator_stick_right(ecs* world, entity navigator) {
         if (zox_has(zevices[k], ZeviceStick) && !zox_has(zevices[k], Disabled)) {
             x += zox_getv(zevices[k], ZeviceStick).x;
         }
+        if (zox_has(zevices[k], ZeviceButton) && zox_has(zevices[k], DeviceButtonType) && !zox_has(zevices[k], Disabled) &&
+            devices_get_pressed(zox_getv(zevices[k], ZeviceButton))) {
+            const byte type = zox_getv(zevices[k], DeviceButtonType);
+            x += (type == zox_btn_dpad_left) - (type == zox_btn_dpad_right);
+        }
     }
     return -x;
 }
