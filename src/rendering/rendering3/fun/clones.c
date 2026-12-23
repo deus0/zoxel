@@ -238,7 +238,6 @@ void mesh_clones_move(ecs* world, entity from, entity to) {
     }
     for (int j = 0; j < count; j++) {
         if (zox_valid(clones[j])) {
-            zox_unlink(world, clones[j], MeshCloneLink, from);
             zox_link(world, clones[j], MeshCloneLink, to);
         }
     }

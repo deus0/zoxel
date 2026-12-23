@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [tools] lint_links: an exclusive link unlinked then linked in one go is found; one was, a mesh's clones moving to its rebuilt one
 - 2026-12-23 [rendering] the grain over the picture has its own slider (Noise, Video tab, down to off, tst noise_setting)
 - 2026-12-23 [ui] a selected slider steps by a held dpad (tst slider_dpad)
 - 2026-12-23 [pickups] taking a pickup tells its taker: PickupTaken for observers, the item in PickupItemLink (tst pickup_taken)
