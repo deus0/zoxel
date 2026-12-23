@@ -45,7 +45,7 @@ float4 viewport_grid_cell(
 }
 
 // the pixel size a camera draws at for its part of the window
-//  - render cameras draw to a texture, scaled down by viewport_downscale (web), the ui stretches it back
+//  - render cameras draw to a texture, scaled down by viewport_downscale (a setting), the ui stretches it back
 //  - cameras drawing straight to the screen keep the full size (else they'd fill only a corner of it)
 int2 camera_viewport_size(
     ecs* world,

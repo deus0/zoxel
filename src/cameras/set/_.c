@@ -1,10 +1,6 @@
 byte zox_game_camera_mode = 0;
 float orbit_distance = 6;          // how far an orbit camera starts from its target (its OrbitDistance), metres
-#ifdef zox_web
-byte viewport_downscale = 4;
-#else
-byte viewport_downscale = 1;
-#endif
+byte viewport_downscale = 1;       // the game view drawn this many times smaller (the Downscale setting)
 float3 main_menu_camera_position = (float3) { 0, 0, 3 };
 float4 main_menu_camera_rotation = (float4) { 0, 0, 0, 1 };
 

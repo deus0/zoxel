@@ -2,6 +2,9 @@
 Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is in [next.md](next.md).
 
 ## Rendering, Lights and Cameras
+- Settings that suit the device (2026-12-24): on a first run the game times a few seconds of play, then sets Downscale and the
+  view distance by it. A slider moved by hand stays as it was put. Slow phones on web need it most, web draws at full
+  resolution now
 - Clouds a bit lighter
 - Dust particles floating round the terrain (Ergo Proxy, dystopian vibes)
 - Vulkan (handover: [vulkan.md](../engine/vulkan.md)): every part of [Vulkan rollout](../features/vulkan.md) is in; untried

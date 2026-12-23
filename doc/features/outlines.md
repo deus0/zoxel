@@ -49,7 +49,7 @@ the Camera Outlines setting (unsupported, greyed: gles2, web (webgl in software,
 - **Every vox draw path**: `vox_render_system`, `vox_transparent_render_system`, `vox_instance_render_system`
   (minivoxes, instanced characters), `skeleton3_render_system` (boned characters), gpu meshed voxes (`gpu_mesher_draw`)
   and vox lods.
-- **Both backends** (gl, vulkan; gles and webgl 2 too), split screen, xr (two eyes), web's `viewport_downscale` 4.
+- **Both backends** (gl, vulkan; gles and webgl 2 too), split screen, xr (two eyes), any `viewport_downscale`.
 - **An engine feature**, a setting with an off switch (`--outlines` / `--nooutlines`), off costs nothing.
 
 ## Where things are now
