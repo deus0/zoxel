@@ -11,6 +11,7 @@
 #include "vox_export.c"
 #include "grass_tufts.c"
 #include "block_vox_graphs.c"
+#include "surfaces.c"
 #include "block_motif.c"
 #include "gravity_cube_model.c"
 #include "vox_see_through.c"
@@ -62,6 +63,7 @@ void zox_tsts_models() {
     zox_tst_add("block_vox_graphs", zox_tst_block_vox_graphs_ready, zox_tst_block_vox_graphs_check, 30);
     zox_tst_set_args("block_vox_graphs", "--window 128x128");
     zox_tst_add("block_motif", zox_tst_block_motif_ready, zox_tst_block_motif_check, 30);
+    zox_tst_add("furniture_surfaces", zox_tst_furniture_surfaces_ready, zox_tst_furniture_surfaces_check, 30);
     zox_tst_add("vox_see_through", zox_tst_vox_see_through_ready, zox_tst_vox_see_through_check, 30);
     zox_tst_add("slime_view", zox_tst_slime_view_ready, zox_tst_model_views_check, 60);
     zox_tst_set_args("slime_view", "--window 128x128");

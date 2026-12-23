@@ -19,6 +19,8 @@ entity spawn_block_graph_lantern_post(ecs* world) {
         block_graph_box(world, &last, 1, (byte3) { i & 1 ? 10 : 5, 12, i & 2 ? 10 : 5 }, (byte3) { 1, 3, 1 }, lantern_metal);
     }
     block_graph_box(world, &last, 1, (byte3) { 5, 15, 5 }, (byte3) { 6, 1, 6 }, lantern_metal);
+    block_graph_surface(world, &last, lantern_post, surface_wood);
+    block_graph_surface(world, &last, lantern_metal, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

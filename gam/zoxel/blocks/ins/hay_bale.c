@@ -12,6 +12,7 @@ entity spawn_block_graph_hay_bale(ecs* world) {
     block_graph_box(world, &last, 1, byte3_zero, (byte3) { 16, 14, 16 }, hay_straw);
     block_graph_box(world, &last, 1, (byte3) { 4, 0, 0 }, (byte3) { 1, 14, 16 }, hay_twine);
     block_graph_box(world, &last, 1, (byte3) { 11, 0, 0 }, (byte3) { 1, 14, 16 }, hay_twine);
+    block_graph_surface(world, &last, hay_straw, surface_straw);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

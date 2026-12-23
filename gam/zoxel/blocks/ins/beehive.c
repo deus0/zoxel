@@ -22,6 +22,8 @@ entity spawn_block_graph_beehive(ecs* world) {
     // the roof over it all, the entrance slot at its front
     block_graph_box(world, &last, 1, (byte3) { 1, 14, 1 }, (byte3) { 14, 2, 14 }, hive_wood);
     block_graph_box(world, &last, 1, (byte3) { 6, 3, 1 }, (byte3) { 4, 1, 1 }, hive_dark);
+    block_graph_surface(world, &last, hive_wood, surface_wood);
+    block_graph_surface(world, &last, hive_box, surface_wood);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

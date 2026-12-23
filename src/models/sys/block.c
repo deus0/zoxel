@@ -82,17 +82,25 @@ static void block_node_tint(ecs* world, ModelRun* run, entity node, entity vox) 
     block_node_color(world, run, node, vox, c);
 }
 
-// a box of NodeVoxel, its Shape3Position and Shape3Size in u: a 16th of a block, the cube
-//  NodeBlocks blocks a side; clipped to the cube (furniture_fill)
-static void block_node_box(ecs* world, entity node, entity vox) {
-    const byte depth = zox_getv(vox, NodeDepth);
+// a box node's voxels, lower up to upper, clipped to the cube: its Shape3Position and Shape3Size in u, a 16th of a
+//  block, the cube NodeBlocks blocks a side; returns a block's voxels a side
+static int block_box_bounds(ecs* world, entity node, byte depth, int3* lower, int3* upper) {
     const int blocks = zox_has(node, NodeBlocks) ? int_max(1, zox_getv(node, NodeBlocks)) : 1;
-    const int block = octree_size(depth) / blocks;
+    const int length = octree_size(depth), block = length / blocks;
     const byte3 p = zox_getv(node, Shape3Position), s = zox_getv(node, Shape3Size);
     // u in voxels, scaled down under 16 voxels a block (depth 4's door, 8 a block), each side at least a voxel
-    const int3 lower = { p.x * block / 16, p.y * block / 16, p.z * block / 16 };
-    const int3 upper = { int_max(lower.x + 1, (p.x + s.x) * block / 16), int_max(lower.y + 1, (p.y + s.y) * block / 16),
-        int_max(lower.z + 1, (p.z + s.z) * block / 16) };
+    *lower = (int3) { p.x * block / 16, p.y * block / 16, p.z * block / 16 };
+    *upper = (int3) { int_min(length, int_max(lower->x + 1, (p.x + s.x) * block / 16)),
+        int_min(length, int_max(lower->y + 1, (p.y + s.y) * block / 16)),
+        int_min(length, int_max(lower->z + 1, (p.z + s.z) * block / 16)) };
+    return block;
+}
+
+// a box of NodeVoxel
+static void block_node_box(ecs* world, entity node, entity vox) {
+    const byte depth = zox_getv(vox, NodeDepth);
+    int3 lower, upper;
+    block_box_bounds(world, node, depth, &lower, &upper);
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
     furniture_fill(zox_getm(vox, VoxelNode), depth, lower, upper, zox_getv(node, NodeVoxel));

@@ -59,6 +59,8 @@ zox_tag(ShadeSecondary);        // a shades node: of the vox's SecondaryColor (a
 zox_tag(ModelTintNode);         // a colour: the vox's Color times its Brightness (HueComplement: the wood's complement)
 zox_tag(ModelSwatchNode);       // a colour: its input (PinColor), a graph variable its model sets its own of
 zox_tag(ModelBlockBoxNode);     // a box of NodeVoxel, Shape3Position and Shape3Size in u (a 16th of a block)
+zox_tag(ModelSurfaceNode);      // the voxels seen of a colour (NodeVoxel) drawn as a material (NodeSurface), in shades of it
+zoxc_byte(NodeSurface);         // a surface node's material (surface_type)
 zoxc_byte(NodeBlocks);          // a block box node's cube: its blocks a side (1 if none: a bed's 2, a lamp's 4)
 zoxc_byte(NodeGlow);            // a tint, swatch or shades node: its colours' glow (ColorGlows)
 zox_tag(EndCubeSize);           // an end node: its vox's ChunkSize the whole cube, not its voxels' bounds (furniture
@@ -139,6 +141,16 @@ typedef struct {
     byte hard;      // its features' edges lit from above, stone's
 } BlockMotif;
 zoxc(NodeMotif, BlockMotif);
+// what a surface node draws a box as (gen/surfaces.c)
+typedef enum {
+    surface_wood,       // planks across a wide side, a grain along them, a knot here and there
+    surface_staves,     // wood, its planks upright (a barrel)
+    surface_rings,      // a log's cut end: rings, a dark rim
+    surface_metal,      // a lit rim, a few dents and scratches, rivets along a hoop
+    surface_cloth,      // a weave, a stitched hem
+    surface_straw,      // short strands
+    surface_end
+} surface_type;
 zoxc_byte(PlaceType);
 zoxc_byte(NodeVoxel);
 zoxc_byte(NodeThickness);
@@ -228,6 +240,8 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelTintNode);
     zoxd_tag(ModelSwatchNode);
     zoxd_tag(ModelBlockBoxNode);
+    zoxd_tag(ModelSurfaceNode);
+    zoxd_byte(NodeSurface);
     zoxd_byte(NodeBlocks);
     zoxd_byte(NodeGlow);
     zoxd_tag(EndCubeSize);

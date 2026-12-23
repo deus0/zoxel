@@ -8,6 +8,7 @@
 #include "end.c"
 #include "block.c"
 #include "block_patterns.c"
+#include "surface.c"
 #include "settings.c"
 #include "renderer_lod.c"
 #include "crack.c"

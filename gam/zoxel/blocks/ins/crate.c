@@ -33,6 +33,8 @@ entity spawn_block_graph_crate(ecs* world) {
         block_graph_box(world, &last, 1, (byte3) { a, 0, a }, (byte3) { 3, 1, 3 }, crate_plank);
         block_graph_box(world, &last, 1, (byte3) { a, 15, a }, (byte3) { 3, 1, 3 }, crate_plank);
     }
+    block_graph_surface(world, &last, crate_wood, surface_wood);
+    block_graph_surface(world, &last, crate_plank, surface_wood);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

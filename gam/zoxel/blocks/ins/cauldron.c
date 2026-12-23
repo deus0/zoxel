@@ -18,6 +18,7 @@ entity spawn_block_graph_cauldron(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 1, 4, 1 }, (byte3) { 14, 4, 14 }, cauldron_iron);
     block_graph_box(world, &last, 1, (byte3) { 2, 10, 2 }, (byte3) { 12, 1, 12 }, cauldron_iron);
     block_graph_box(world, &last, 1, (byte3) { 3, 10, 3 }, (byte3) { 10, 1, 10 }, cauldron_brew);   // in the rim, after it: the rim a ring
+    block_graph_surface(world, &last, cauldron_iron, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

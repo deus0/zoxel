@@ -14,7 +14,8 @@ byte zox_tst_furniture_models_ready(ecs* world) {
     return !zox_has(zox_tst_furniture_bed, Generating) && !zox_has(zox_tst_furniture_door, Generating);
 }
 
-// a model's solid voxels: their count, their bounds (max is the last voxel + 1), which colours are used
+// a model's solid voxels: their count, their bounds (max is the last voxel + 1), which of furniture's colours are used
+//  (their surfaces' shades left out: tst furniture_surfaces)
 static int zox_tst_furniture_bounds(ecs* world, entity model, int3* min, int3* max, int* kinds) {
     const byte depth = zox_getv(model, NodeDepth);
     const int length = octree_size(depth);
@@ -34,7 +35,7 @@ static int zox_tst_furniture_bounds(ecs* world, entity model, int3* min, int3* m
         max->x = x + 1 > max->x ? x + 1 : max->x; max->y = y + 1 > max->y ? y + 1 : max->y; max->z = z + 1 > max->z ? z + 1 : max->z;
     }
     *kinds = 0;
-    for (int i = 1; i < 256; i++) {
+    for (int i = 1; i <= furniture_metal; i++) {
         *kinds += used[i];
     }
     return solid;

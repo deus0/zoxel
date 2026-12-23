@@ -12,13 +12,16 @@ static inline entity sign_graph_begin(ecs* world, entity parent, const char* nam
     return graph;
 }
 
-// its board, 16 x 10 with its low back corner at y and z, its frame a voxel past it
+// its board, 16 x 10 with its low back corner at y and z, its frame a voxel past it. The board has no grain: its words
+//  are read on it
 static inline void sign_graph_board(ecs* world, entity* last, byte y, byte z) {
     block_graph_box(world, last, 1, (byte3) { 1, y + 1, z }, (byte3) { 14, 8, 2 }, sign_panel);
     block_graph_box(world, last, 1, (byte3) { 0, y, z }, (byte3) { 16, 1, 3 }, sign_wood_dark);
     block_graph_box(world, last, 1, (byte3) { 0, y + 9, z }, (byte3) { 16, 1, 3 }, sign_wood_dark);
     block_graph_box(world, last, 1, (byte3) { 0, y + 1, z }, (byte3) { 1, 8, 3 }, sign_wood_dark);
     block_graph_box(world, last, 1, (byte3) { 15, y + 1, z }, (byte3) { 1, 8, 3 }, sign_wood_dark);
+    block_graph_surface(world, last, sign_wood, surface_wood);
+    block_graph_surface(world, last, sign_wood_dark, surface_wood);
 }
 
 // a sign stood on the ground: its board (front +z) on a stick

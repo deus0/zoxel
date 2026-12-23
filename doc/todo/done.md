@@ -7,6 +7,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 ## 2026-12-23
 - 2026-12-23 [ai] `/summon <kind> [count]` spawns a realm's characters ahead of the player, from the terminal or the control pipe (tst summon)
 - 2026-12-23 [tools] pictures of any realm's blocks or items from many seeds are a launch argument of the game, `--blocks`, out of the test runner ([tools.md](../engine/tools.md))
+- 2026-12-23 [blocks] furniture shows what it's made of: planks and grain on wood, rings on cut logs, rims and rivets on metal, a weave on cloth, strands on straw, one surface node in shades of each colour (tst furniture_surfaces)
 - 2026-12-23 [tests] off bugs.md, two that failed at times: npc_flee_hurt runs on fixed steps and a given seed, sky_clouds waits for its clouds drawn
 - 2026-12-23 [blocks] signs: on a stick on the ground or hung on a block's side, reworded with the alternative trigger, and one by each town house's door with its name ([signs.md](../features/signs.md), tst sign_place, sign_words, sign_use, home_signs)
 - 2026-12-23 [ui] forgetting a realm asks first: Forget opens a menu with Keep and Forget (tst realm_forget)

@@ -215,6 +215,13 @@ void block_graph_box(ecs* world, entity* last, byte blocks, byte3 position, byte
     zox_setv(e, NodeVoxel, voxel);
 }
 
+// what a palette colour is made of (surface_type: gen/surfaces.c), its boxes before this drawn so
+void block_graph_surface(ecs* world, entity* last, byte voxel, byte surface) {
+    const entity e = block_graph_node(world, last, zox_id(ModelSurfaceNode));
+    zox_setv(e, NodeVoxel, voxel);
+    zox_setv(e, NodeSurface, surface);
+}
+
 // a bed's and a door's: the wood, its dark, a sheet, a pillow (inputs), a blanket the wood's complement, a metal
 static void block_graph_wood_palette(ecs* world, entity graph, entity* last) {
     block_graph_node(world, last, zox_id(ModelTintNode));
@@ -224,6 +231,13 @@ static void block_graph_wood_palette(ecs* world, entity graph, entity* last) {
     const entity blanket = block_graph_node(world, last, zox_id(ModelTintNode));
     zox_add(blanket, HueComplement);
     block_graph_swatch(world, graph, last, "metal", 0);
+}
+
+// block_graph_wood_palette's wood and metal
+static void block_graph_wood_surfaces(ecs* world, entity* last) {
+    block_graph_surface(world, last, furniture_wood, surface_wood);
+    block_graph_surface(world, last, furniture_wood_dark, surface_wood);
+    block_graph_surface(world, last, furniture_metal, surface_metal);
 }
 
 // 2 x 1 x 1 blocks along x: legs, frame, headboard, footboard, mattress, pillow, blanket and its fold
@@ -241,6 +255,10 @@ entity spawn_block_graph_bed(ecs* world) {
     block_graph_box(world, &last, 2, (byte3) { 2, 8, 3 }, (byte3) { 5, 2, 10 }, furniture_pillow);
     block_graph_box(world, &last, 2, (byte3) { 9, 8, 1 }, (byte3) { 22, 1, 14 }, furniture_blanket);
     block_graph_box(world, &last, 2, (byte3) { 9, 9, 1 }, (byte3) { 2, 1, 14 }, furniture_sheet);
+    block_graph_wood_surfaces(world, &last);
+    block_graph_surface(world, &last, furniture_sheet, surface_cloth);
+    block_graph_surface(world, &last, furniture_pillow, surface_cloth);
+    block_graph_surface(world, &last, furniture_blanket, surface_cloth);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
@@ -258,6 +276,7 @@ entity spawn_block_graph_door(ecs* world) {
         block_graph_box(world, &last, 2, (byte3) { 0, braces[i], 1 }, (byte3) { 16, 2, 4 }, furniture_wood_dark);
     }
     block_graph_box(world, &last, 2, (byte3) { 12, 11, 0 }, (byte3) { 2, 2, 6 }, furniture_metal);
+    block_graph_wood_surfaces(world, &last);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
@@ -280,6 +299,8 @@ entity spawn_block_graph_lamp(ecs* world) {
     }
     block_graph_box(world, &last, 4, (byte3) { 4, 46, 4 }, (byte3) { 8, 1, 8 }, lamp_metal_dark);
     block_graph_box(world, &last, 4, (byte3) { 6, 47, 6 }, (byte3) { 4, 1, 4 }, lamp_metal_dark);
+    block_graph_surface(world, &last, lamp_metal_dark, surface_metal);
+    block_graph_surface(world, &last, lamp_metal, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
@@ -304,6 +325,9 @@ entity spawn_block_graph_chest(ecs* world) {
         block_graph_box(world, &last, 1, (byte3) { i & 1 ? 14 : 0, 0, i & 2 ? 13 : 1 }, byte3_single(2), chest_gold);
     }
     block_graph_box(world, &last, 1, (byte3) { 7, 6, 14 }, (byte3) { 2, 4, 1 }, chest_gold);
+    block_graph_surface(world, &last, chest_wood, surface_wood);
+    block_graph_surface(world, &last, chest_wood_dark, surface_wood);
+    block_graph_surface(world, &last, chest_gold, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
@@ -319,6 +343,7 @@ entity spawn_block_graph_table(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 3, 9, 3 }, (byte3) { 10, 5, 11 }, furniture_wood_dark);
     block_graph_box(world, &last, 1, (byte3) { 1, 14, 1 }, (byte3) { 14, 2, 14 }, furniture_wood);
     block_graph_box(world, &last, 1, (byte3) { 7, 11, 14 }, (byte3) { 2, 1, 1 }, furniture_metal);
+    block_graph_wood_surfaces(world, &last);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
@@ -335,6 +360,8 @@ entity spawn_block_graph_table_lamp(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 7, 1, 7 }, (byte3) { 2, 5, 2 }, lamp_metal);
     block_graph_box(world, &last, 1, (byte3) { 4, 6, 4 }, (byte3) { 8, 6, 8 }, lamp_glow);
     block_graph_box(world, &last, 1, (byte3) { 5, 12, 5 }, (byte3) { 6, 1, 6 }, lamp_metal_dark);
+    block_graph_surface(world, &last, lamp_metal_dark, surface_metal);
+    block_graph_surface(world, &last, lamp_metal, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
@@ -348,6 +375,7 @@ entity spawn_block_graph_stairs(ecs* world) {
     block_graph_box(world, &last, 1, byte3_zero, (byte3) { 16, 16, 8 }, furniture_wood);
     block_graph_box(world, &last, 1, (byte3) { 0, 7, 8 }, (byte3) { 16, 1, 8 }, furniture_wood_dark);
     block_graph_box(world, &last, 1, (byte3) { 0, 15, 0 }, (byte3) { 16, 1, 8 }, furniture_wood_dark);
+    block_graph_wood_surfaces(world, &last);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
@@ -365,6 +393,7 @@ entity spawn_block_graph_window(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 2, 2, 7 }, (byte3) { 12, 12, 2 }, furniture_glass);
     block_graph_box(world, &last, 1, (byte3) { 7, 2, 6 }, (byte3) { 2, 12, 4 }, furniture_wood_dark);
     block_graph_box(world, &last, 1, (byte3) { 2, 7, 6 }, (byte3) { 12, 2, 4 }, furniture_wood_dark);
+    block_graph_wood_surfaces(world, &last);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

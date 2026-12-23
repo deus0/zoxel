@@ -25,6 +25,12 @@ A swatch names a separate input that defaults to white until the realm supplies 
 a corner and a size in sixteenths. Keep the result within 0–16 on each axis. Factor repeated shapes such as
 swords into a local helper. See the [node catalogue](../howto/nodes.md) and [graph pattern](nodes.md).
 
+Then say what each colour is made of, with a `block_graph_surface` each after the boxes. The flat colour gets planks and
+grain (`surface_wood`), upright planks (`surface_staves`), a log's cut end (`surface_rings`), a lit rim, scratches and
+rivets on a hoop (`surface_metal`), a weave (`surface_cloth`) or strands (`surface_straw`), all in shades of itself
+([surfaces.c](../../src/models/gen/surfaces.c)). Each box is one piece of it, so draw a plank or a post as its own box.
+Leave a colour out to keep it flat: soil, petals, glowing or see through glass, a sign's board under its words.
+
 ```c
 entity spawn_block_graph_weapon_rack(ecs* world) {
     const entity graph = spawn_model_graph(world, 0, "block weapon rack", 0);
@@ -36,6 +42,10 @@ entity spawn_block_graph_weapon_rack(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 0, 0, 2 }, (byte3) { 16, 2, 9 }, weapon_rack_wood_dark);    // the base
     // Remaining posts, bars and outer swords omitted from this excerpt.
     block_graph_rack_sword(world, &last, 7, 11);
+    block_graph_surface(world, &last, weapon_rack_wood, surface_wood);
+    block_graph_surface(world, &last, weapon_rack_wood_dark, surface_wood);
+    block_graph_surface(world, &last, weapon_rack_steel, surface_metal);
+    block_graph_surface(world, &last, weapon_rack_hilt, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }

@@ -18,6 +18,16 @@
   size and its colours
 * Named grounds keep theirs in every realm (basalt columns, slate flakes, limestone slabs), in the realm's colours
 
+## Furniture
+* Its material reads at a glance
+- Wood: planks with dark seams, a grain along them, a knot here and there. A barrel's stand upright, a cut log shows rings
+- Metal: a lit rim, a few scratches and dents, rivets along a hoop
+- Cloth: a weave, a stitched hem
+- Straw: short strands, light and dark
+* All shades of the piece's own colour, so a realm's palette holds
+* The grain follows the longer way of each piece, and is gentle enough that the shape still comes first
+* What you read or see through stays plain: a sign's board, glass
+
 ## Transparent Blocks
 * Liquid blocks that render over the solids
 * See-through: what's under them shows (water's sand bed, a fish in it)

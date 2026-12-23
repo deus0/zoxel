@@ -3,3 +3,4 @@
 #include "orientation.c"
 #include "furniture.c"
 #include "motifs.c"
+#include "surfaces.c"

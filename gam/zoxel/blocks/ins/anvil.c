@@ -14,6 +14,8 @@ entity spawn_block_graph_anvil(ecs* world) {
     block_graph_box(world, &last, 1, (byte3) { 0, 8, 4 }, (byte3) { 16, 4, 8 }, anvil_iron);    // the top
     block_graph_box(world, &last, 1, (byte3) { 13, 10, 12 }, (byte3) { 3, 2, 4 }, anvil_iron);  // the horn
     block_graph_box(world, &last, 1, (byte3) { 1, 11, 5 }, (byte3) { 14, 1, 6 }, anvil_face);   // the face, its rim iron
+    block_graph_surface(world, &last, anvil_iron, surface_metal);
+    block_graph_surface(world, &last, anvil_face, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
