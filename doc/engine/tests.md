@@ -27,7 +27,7 @@ measurement. One run at a time in a worktree, its builds share a folder.
 
 - Exit code 0 is a pass. A failed run's log is kept: `tst/<name>_failed_*.log`.
 - `bash bsh/tst.sh all --shard 2/8` runs the second of eight even parts (by the times in [tests.md](../stats/tests.md)),
-  `--skip <name>` leaves one out. `all` writes each result to `tst/results.tsv`: name, seconds, PASSED or FAILED,
+  `--skip <name>` leaves one out. `--engine-suite` and `--game-suite` are its two halves: src/'s tests, and gam/<game>/'s own. `all` writes each result to `tst/results.tsv`: name, seconds, PASSED or FAILED,
   and why a failure failed (its timeout or stall, else its first error, else how it was killed).
 - `bash bsh/tst.sh lint_builds` checks compilation and linking. On Windows it checks OpenGL and Vulkan.
   On Linux it checks headless, OpenGL, and Vulkan for each available Linux architecture, plus Windows
@@ -172,7 +172,7 @@ void zox_tsts_my_module() {
   headless test with no app; `zox_tst_renderer_set_app` an app test needing only a gpu context
   (rendering/tst/fixture.c); `zox_tst_ui_set_app` one on a canvas (ui/tst/fixtures.c); `zox_tst_huds_set_app` one on
   the game's menus (huds/tst/fixture.c); `zox_tst_set_full` one only the full game can run, kept in its shards;
-  `zox_tst_set_vulkan` one run on vulkan too (`--vulkan-suite`, CI's shard 8: gpu_restore, gpu_restore_game);
+  `zox_tst_set_vulkan` one run on vulkan too (`--vulkan-suite`, CI's last engine shard: gpu_restore, gpu_restore_game);
   `zox_tst_air_chunk` one empty chunk, `zox_tst_world_ready` a world with no player, `zox_tst_player_spawn_ready` a
   spawned player (controllers/tst/_.c). `zox_tst_views_only` hides the hud and the menu camera's view for a test's
   own viewports. Pick the lowest that has what the test checks.

@@ -116,8 +116,11 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - perf_terrain has the same culling problem: its viewport camera isn't a streamer, so the menu's camera culls chunks
 - Tests in their own place (2026-11-22): the game tests in gam/zoxel/tst back to their modules one at a time, each
   on a fixture of what it uses (doc/plans/module_tests.md: sky, models, pickups, maps, items, quests done 2026-12-19)
-  - ready on branch gtests1's worktree, not merged: stat_icon_overlays (stats fixture), ui3_overlap (ui canvas3);
-    each to be checked to fail with its code broken; statbars_hide failed on the stats fixture, kept in the game
+  - few are needed (2026-12-23): `bash bsh/tst.sh list --game-suite` keeps the 15 of zoxel's own content (its realm, block
+    graphs, sky, guards, clothes, boot menu, music). The 37 in play_tests (gam/zoxel/tst/_.c) check engine features by
+    playing the game, so they are game tests, out of CI: each moves to its module on a small fixture, or goes once an
+    engine test checks the same
+  - each one moved is checked to fail with its code broken; statbars_hide failed on the stats fixture
   - tests that span modules sit where the build order lets them, a tst module last in the build: mirror_hat (now in
     gam/zoxel/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
 - Thread safety (doc/engine/thread_safety.md, tst pipeline_syncs):

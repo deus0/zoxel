@@ -9,6 +9,8 @@
 #   bash bsh/tst.sh <list|all> --xr-suite   (native XR simulator checks; its game flows are game tests, bsh/game_tests/run.sh)
 #   bash bsh/tst.sh <list|all> --vulkan-suite   (the tests marked zox_tst_set_vulkan, on the vulkan build: gpu_restore,
 #     gpu_restore_game; opengl's suite runs them too, so both backends are tested)
+#   bash bsh/tst.sh <list|all> --engine-suite, --game-suite   (all's two halves: the engine's tests, src/, and the game's own,
+#     gam/<game>/, so CI builds the other games without waiting for zoxel's)
 #   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
 #     a module-owned test (one its module's suite runs, as CI does) runs by name in its module build by default,
 #     --unity runs it in the full (unified) app instead
@@ -58,6 +60,7 @@ fi
 module_name=""
 xr_suite=0
 vulkan_suite=0
+half=""    # engine or game: only that half of the suite
 test_args=()
 while (( $# )); do
     if [[ $1 == --module ]]; then
@@ -75,6 +78,10 @@ while (( $# )); do
         vulkan_suite=1
         test_args+=(--vulkan)
         shift
+    elif [[ $1 == --engine-suite || $1 == --game-suite ]]; then
+        half=${1#--}
+        half=${half%-suite}
+        shift
     else
         test_args+=("$1")
         shift
@@ -89,6 +96,10 @@ if (( xr_suite )) && [[ -n $module_name || ( $name != all && $name != list ) ]];
 fi
 if (( vulkan_suite )) && [[ -n $module_name || $xr_suite == 1 || ( $name != all && $name != list ) ]]; then
     echo "Expected list or all with --vulkan-suite, without --module or --xr-suite" >&2
+    exit 2
+fi
+if [[ -n $half && ( -n $module_name || $xr_suite == 1 || ( $name != all && $name != list ) ) ]]; then
+    echo "Expected list or all with --${half}-suite, without --module or --xr-suite" >&2
     exit 2
 fi
 # code_stats: src's size per module, no game run (bsh/stats/code.sh)
@@ -183,6 +194,7 @@ if [[ "${name}" == "all" && -z $shard ]]; then
         suite_args=(--vulkan-suite)
         export zox_tst_out="${zox_tst_out:-tst_vulkan}"
     fi
+    [[ -n $half ]] && suite_args+=("--${half}-suite")
     exec bash bsh/tests/all.sh "$@" "${suite_args[@]}"
 fi
 
@@ -749,7 +761,7 @@ list_tsts() {
                 grep -aoP "\[tst\] (perf|stress): \K\S+" "${log_dir}/list.log"
                 list_xr_tsts
                 grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-                    awk '$3 == "headless" { print $2 }'
+                    awk '$3 == "headless" && $1 != "zoxgame" { print $2 }'    # a game's have no module build
                 for module in "${verified_modules[@]}"; do
                     owners="$(module_owners "$module")"
                     owners=${owners//$'\n'/ }
@@ -767,7 +779,12 @@ list_suite_tsts() {
     for paired in "${paired_tests[@]}"; do
         excluded+=("${paired}_client")
     done
-    { printf '%s\n' "${lints[@]}"; cat "$registered"; } |
+    # a game's tests are its zoxgame module's (gam/<game>/_.c), the lints the engine half's
+    local games="${log_dir}/games.list" keep=(cat)
+    { echo; grep -aoP "\[tst\] module-test: zoxgame \K\S+" "${log_dir}/list.log"; } > "$games"
+    [[ $half == game ]] && keep=(grep -xF -f "$games")
+    [[ $half == engine ]] && keep=(grep -vxF -f "$games")
+    { printf '%s\n' "${lints[@]}"; cat "$registered"; } | "${keep[@]}" |
         grep -vxF -f <(printf '%s\n' "${excluded[@]}") || [[ $? == 1 ]]
 }
 
