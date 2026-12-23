@@ -7,6 +7,8 @@
 	- opengl: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
 - the other games of gam/ ([games.md](../design/games.md)): a github release each, "zixel-nightly" and so on (tag the same), vulkan
   for windows x64, linux x64 and android arm (2026-12-23); not on itch.io or codeberg yet
+	- in Obtainium each game needs its release title filter (`zixel-nightly`) and prereleases on: all share one page, without
+	  it every game installs the top release's apk
 - any commit or branch: github actions, its build run, artifacts (kept 14 days)
 
 ## Build locally
