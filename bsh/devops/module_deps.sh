@@ -183,4 +183,10 @@ fi
     for module in "${order[@]}"; do printf '    zox_add_module(%s);\n' "${import_names[$module]}"; done
     printf '}\n'
 } > "$temporary/generated"
-cmp -s "$temporary/generated" src/modules.h || mv "$temporary/generated" src/modules.h
+# moved within the folder, so builds side by side each see a whole one
+if ! cmp -s "$temporary/generated" src/modules.h; then
+    beside=$(mktemp src/modules.XXXXXX)
+    cat "$temporary/generated" > "$beside"
+    chmod 644 "$beside"
+    mv -f "$beside" src/modules.h
+fi
