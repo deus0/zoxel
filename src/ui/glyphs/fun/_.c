@@ -1,7 +1,4 @@
 #include "default.c"
-#include "flood.c"
-#include "lines.c"
 #include "shapes.c"
-#include "font.c"
 #include "ttf.c"
 #include "draw.c"

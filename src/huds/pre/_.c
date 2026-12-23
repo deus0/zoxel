@@ -6,7 +6,6 @@ entity prefab_crosshair;
 entity prefab_menu_terminal;
 entity prefab_hold_particle2;
 
-#include "tooltip.c"
 #include "crosshair.c"
 #include "play_touch.c"
 #include "play.c"

@@ -3,7 +3,6 @@
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
-#include "dbg/_.c"
 
 void import_canvas2(ecs* world) {
     zox_module(canvas2);

@@ -1,6 +1,5 @@
 #include "texture_size.c"
 #include "texture_size_generate.c"
-#include "element_begin.c"
 #include "settings.c"
 #include "auto_hide.c"
 

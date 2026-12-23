@@ -5,7 +5,6 @@
 #include "pop.c"
 #include "toggle.c"
 #include "resize.c"
-#include "layers.c"
 #include "set_children.c"
 #include "arguments.c"
 

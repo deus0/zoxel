@@ -1,4 +1,3 @@
-#include "state.c"
 #include "spawn.c"
 #include "text_panel.c"
 #include "text_panel_child.c"

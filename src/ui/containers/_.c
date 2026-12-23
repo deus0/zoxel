@@ -2,7 +2,6 @@
 #include "dat/_.c"
 #include "pre/_.c"
 #include "fun/_.c"
-#include "ins/_.c"
 #include "sys/_.c"
 #ifdef zox_tests
 #include "tst/transfer.c"
