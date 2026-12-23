@@ -48,8 +48,8 @@ entity3 spawn_frame(
             zox_alignment_bottom_right,
             label_padding,
             "",
-            icon_label_fill,
-            icon_label_outline);
+            style_font(world, zox_id(IconLabel)),
+            style_font_outline(world, zox_id(IconLabel)));
         zox_set_unique_name(text, "icon_text");
         zox_setv(text, OutlineThickness, 1);
     }

@@ -4,6 +4,8 @@ zox_tag(MapText);       // the input map on while a text field is focused (fun/i
 zox_tag(Label);
 zox_tag(Button);
 zox_tag(ButtonDisabled);    // a button that can't be clicked, its style (a list's disabled rows)
+zox_tag(IconLabel);         // an icon's count, its style
+zox_tag(Popup3);            // a popup in the world, its style (its fill is its caller's)
 zox_tag(ElementHandle);     // a slider's or scrollbar's handle, its style
 zox_tag(Elementbar);
 zox_tag(BarFront);
@@ -89,6 +91,8 @@ void zox_components_widgets(ecs *world) {
     zoxd_tag(Label);
     zoxd_tag(Button);
     zoxd_tag(ButtonDisabled);
+    zoxd_tag(IconLabel);
+    zoxd_tag(Popup3);
     zoxd_tag(ElementHandle);
     zoxd_tag(Icon);
     zoxd_tag(Frame);

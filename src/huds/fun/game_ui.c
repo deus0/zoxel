@@ -148,7 +148,7 @@ void spawn_player_screen(
             zox_add(e2, Icon);
             const entity label = spawn_text(world, prefab_label2, e2, int2_zero, float2_bottom_right,
                 5 * ui_scale, zox_alignment_bottom_right, (byte2) { ui_scale * 2, ui_scale }, "",
-                icon_label_fill, icon_label_outline);
+                style_font(world, zox_id(IconLabel)), style_font_outline(world, zox_id(IconLabel)));
             zox_set_unique_name(label, "held_item_quantity");
             zox_setv(label, Layer, max_layers2D - 2);
             zox_add(label, DataUI);

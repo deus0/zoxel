@@ -1,6 +1,3 @@
-color icon_label_fill = color_white;
-color icon_label_outline = color_gray;
-
 #include "set/_.c"
 #include "com/_.c"
 #include "dat/_.c"

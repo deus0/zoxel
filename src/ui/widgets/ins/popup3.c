@@ -12,7 +12,7 @@ entity spawn_popup3(ecs *world, const char* text, byte font_size, color font_fil
 }
 
 entity spawn_popup3_easy(ecs *world, const char *text, color font_fill, float3 position, float scale, float lifetime) {
-    color font_outline = (color) { 15, 15, 15, 255 };
+    const color font_outline = style_font_outline(world, zox_id(Popup3));
     byte font_size = text3D_resolution;
     entity e = spawn_popup3(world, text, font_size, font_fill, font_outline, position, scale, lifetime);
     if (lifetime) {

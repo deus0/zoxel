@@ -5,6 +5,10 @@ void zox_styles_widgets(ecs* world) {
     set_style_selected(world, button, (color) { 43, 44, 53, 255 }, (color) { 43, 44, 53, 255 }, (color) { 70, 70, 80, 255 });
     const entity disabled = spawn_element_style(world, zox_id(ButtonDisabled), (color) { 30, 30, 34, 255 }, (color) { 155, 155, 155, 255 });
     set_style_fonts(world, disabled, (color) { 80, 80, 80, 255 }, (color) { 5, 5, 5, 255 });
+    const entity icon_label = spawn_element_style(world, zox_id(IconLabel), color_clear, color_clear);
+    set_style_fonts(world, icon_label, color_white, color_gray);
+    const entity popup = spawn_element_style(world, zox_id(Popup3), color_clear, color_clear);
+    set_style_fonts(world, popup, color_white, (color) { 15, 15, 15, 255 });
     spawn_element_style(world, zox_id(Frame), color_white, color_black);
     spawn_element_style(world, zox_id(ElementHandle), color_black, color_white);
     spawn_element_style(world, zox_id(IconOverlay), (color) { 120, 120, 128, 144 }, (color) { 0, 0, 0, 144 });
