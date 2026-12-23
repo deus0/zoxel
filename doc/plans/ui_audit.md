@@ -20,7 +20,6 @@ their owner, the 2D canvas spread over ui's folders, the 3D widgets apart from t
 - cancel_menu_system and keyboard_cancel_menu_system (windows/sys/cancel.c): one close_menu_of(target)
 - prefab_button3 (widgets/pre/button3.c) and the 3D twin of prefab_button (windows/pre/twins.c) are both 3D buttons; only an
   xr test uses the first
-- datagrid.c and datagrid3.c (huds/ins) set up a cell the same but for its link (data or slot): one cell function
 
 ## Polled every frame
 - Every slot ui looks its links up three times a frame for a DataUpdate (containers/sys/icon.c:28, state.c:24,53): the slot

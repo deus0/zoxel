@@ -15,10 +15,7 @@ static entity spawn_datagrid_slot_cell_sized(ecs* world, entity grid, entity pre
         zox_setv(frame, ChildIndex, index);
     }
     if (icon) {
-        zox_add(icon, DataUI);
         zox_setv(icon, ClickEvent, on_click.value);
-        zox_add(icon, NavigationElement);
-        zox_add(icon, ClickOnPress);
         zox_add(icon, HoldToClick);
         if (silent_hold) {
             zox_add(icon, SilentHold);
@@ -26,21 +23,8 @@ static entity spawn_datagrid_slot_cell_sized(ecs* world, entity grid, entity pre
         if (zox_has(slot, ClickOnTap) || zox_has(zox_get_parent(world, slot), ClickOnTap)) {
             zox_add(icon, ClickOnTap);
         }
-        zox_add(icon, SlotUser);
-        zox_add(icon, DataDirty);
-        zox_set_link(world, icon, DataLink, dat);
-        zox_link(world, icon, SlotLink, slot);
-        zox_link(world, slot, ElementLinks, icon);
-        if (icon_id) {
-            zox_add_id(icon, icon_id);
-        }
     }
-    if (text) {
-        zox_add(text, DataUI);
-        zox_add(text, SlotUser);
-        zox_add(text, DataDirty);
-        zox_link(world, text, SlotLink, slot);
-    }
+    datagrid_cell_setup(world, icon, text, dat, slot, icon_id);
     if (active_states && index == selected) {
         zox_setv(frame, ActiveState, 1);
         zox_add(frame, ActiveStateDirty);

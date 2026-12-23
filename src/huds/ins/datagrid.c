@@ -13,6 +13,35 @@ int2 datagrid_measure(uint length, byte label_font_size, byte2* cells_out) {
     return calculate_grid_size(cells_size, frame_size.x, byte2_single(2 * ui_scale), byte2_single(4 * ui_scale));
 }
 
+// a cell's icon and text: linked to its slot (and the slot to its icon), without one the text to its data
+static void datagrid_cell_setup(ecs* world, entity icon, entity text, entity dat, entity slot, entity icon_id) {
+    if (icon) {
+        zox_add(icon, DataUI);
+        zox_add(icon, NavigationElement);
+        zox_add(icon, ClickOnPress);
+        zox_add(icon, SlotUser);
+        zox_add(icon, DataDirty);
+        zox_set_link(world, icon, DataLink, dat);
+        if (icon_id) {
+            zox_add_id(icon, icon_id);
+        }
+        if (slot) {
+            zox_link(world, icon, SlotLink, slot);
+            zox_link(world, slot, ElementLinks, icon);
+        }
+    }
+    if (text) {
+        zox_add(text, DataUI);
+        zox_add(text, SlotUser);
+        zox_add(text, DataDirty);
+        if (slot) {
+            zox_link(world, text, SlotLink, slot);
+        } else {
+            zox_set_link(world, text, DataLink, dat);
+        }
+    }
+}
+
 void spawn_datagrid_cells(ecs* world, entity grid, entity character, const entity* datas, uint dlength,
     entity prefab_frame, entity prefab_icon, entity prefab_label, byte label_font_size, byte2 cells_size, entity icon_id)
 {
@@ -33,24 +62,10 @@ void spawn_datagrid_cells(ecs* world, entity grid, entity character, const entit
             const entity icon = spawn.y;
             const entity text = spawn.z;
             if (icon) {
-                zox_add(icon, DataUI);
-                zox_add(icon, NavigationElement);
-                zox_add(icon, ClickOnPress);
-                zox_add(icon, SlotUser);
                 zox_add(icon, PickupDisabled);
                 zox_add(icon, SilentHold);
-                zox_add(icon, DataDirty);
-                zox_set_link(world, icon, DataLink, dat);
-                if (icon_id) {
-                    zox_add_id(icon, icon_id);
-                }
             }
-            if (text) {
-                zox_add(text, DataUI);
-                zox_add(text, SlotUser);
-                zox_add(text, DataDirty);
-                zox_set_link(world, text, DataLink, dat);
-            }
+            datagrid_cell_setup(world, icon, text, dat, 0, icon_id);
             if (active_states && array_index == 0) {
                 zox_setv(spawn.x, ActiveState, 1);
                 zox_add(spawn.x, ActiveStateDirty);
