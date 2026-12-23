@@ -50,7 +50,8 @@ void experience_system(iter* it) {
             popup_position,
             zox_popup_scale * 2,
             7 + zox_rand() % 3);
-        // zox_log(" + [%s] has gained [%f] xp", zox_get_name(attacker), experience_gain)
+        snprintf(popup_text, sizeof(popup_text), "You gained %i xp", (int) ceil(experience_gain));
+        game_log_add(world, attacker, zox_id(GameLogLevel), popup_text, e);
     }
     zox_sys_on_end();
 } zoxd_system(experience_system);

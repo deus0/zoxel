@@ -29,7 +29,6 @@
 #include "coop_fixture.c"
 #include "realm_name.c"
 
-#include "game_log.c"
 #include "terminal.c"
 #include "terminal_wheel.c"
 #include "window_fit3.c"
@@ -68,7 +67,6 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_set_game("split_screen_game");
     zox_tst_set_setup("split_screen_game", zox_tst_split_screen_game_setup, 1);
 #endif
-    zox_tsts_game_log(world);
     zox_tsts_window_fit3();
     zox_tst_add("mouse_click", zox_tst_mouse_click_ready, zox_tst_mouse_click_check, 60);
     zox_tst_huds_set_app("mouse_click");

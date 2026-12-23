@@ -23,7 +23,9 @@ void level_up_system(iter* it) {
         experience_max->value = (int) ( experience_max->value * experience_max_multiplier);
         level->value++;
         zox_add(e, DataDirty);
-        // zox_log_name(" + [%s] has leveled up", userLink->value)
+        char text[64];
+        snprintf(text, sizeof(text), "You reached level %i", (int) level->value);
+        game_log_add(world, parent, zox_id(GameLogLevel), text, e);
         // reward currencies, ie stat point and skill point
         iter it2 = zox_children(world, parent);
         while (zox_children_next(it2)) {

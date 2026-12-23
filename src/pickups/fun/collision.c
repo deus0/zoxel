@@ -13,28 +13,17 @@ void pickup_ending(
     byte quantity = zox_has(pickup, Quantity) ?
         zox_getv(pickup, Quantity) : 1;
     // Try add to actionbar first
-    entity actionbar = zox_get_child_by_id(world, user, zox_id(Actionbar));
-    if (add_item_to_slot_manager(
-        world,
-        actionbar,
-        user,
-        base_item,
-        quantity))
+    const entity actionbar = zox_get_child_by_id(world, user, zox_id(Actionbar));
+    const entity inventory = zox_get_child_by_id(world, user, zox_id(Inventory));
+    if (add_item_to_slot_manager(world, actionbar, user, base_item, quantity) ||
+        add_item_to_slot_manager(world, inventory, user, base_item, quantity))
     {
+        char format[32] = "You got %s";
+        if (quantity > 1) {
+            snprintf(format, sizeof(format), "You got %i %%s", quantity);
+        }
+        game_log_add_name(world, user, zox_id(GameLogItem), format, base_item);
         // its link first, so what observes PickupTaken reads the item
-        zox_set_link(world, user, PickupItemLink, base_item);
-        zox_add(user, PickupTaken);
-        zox_delete(pickup);
-        return;
-    }
-    entity inventory = zox_get_child_by_id(world, user, zox_id(Inventory));
-    if (add_item_to_slot_manager(
-        world,
-        inventory,
-        user,
-        base_item,
-        quantity))
-    {
         zox_set_link(world, user, PickupItemLink, base_item);
         zox_add(user, PickupTaken);
         zox_delete(pickup);

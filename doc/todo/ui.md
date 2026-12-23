@@ -16,8 +16,12 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - Glyphs for keys and buttons
 - Loading screen: a cancel button (queued: loading-cancel), what the realm is doing (queued: loading-realm-stage)
 - A confirm screen before deleting a realm (huds/eve/realm_load.c has a TODO for it)
-- The game log (bottom left, lines fading: GameLogLine): a line on level up; a log window in the game menu with
-  older lines (game_log keeps none yet)
+- The game log ([logs.md](../modules/logs.md)), to decide or do (2026-12-24):
+  - only kills, items, levels and quests come up on screen, every hit stays in the window (a big fight pushes the rest out)
+  - a kill and its xp as one line, a warmer colour for damage taken
+  - lines for accepted quests, items given (shops, chests), damage over time as one line when it ends
+  - a line wider than its row wraps in the window, a phone's letters larger, saved with the character
+  - tried with a gamepad, in vr and in split screen
 - An item's quantity label as the icon's child, held by the mouse too
 - Tooltips on empty part slot frames
 - A selected icon's frame outline updated; a selected text option's glyph colours

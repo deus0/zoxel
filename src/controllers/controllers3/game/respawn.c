@@ -71,6 +71,7 @@ void player3_respawn_event(iter* it) {
         }
         camera_detach(world, camera);
         if (zox_valid(character)) {
+            game_log_keep(world, character, e);
             zox_add(character, CharacterJournalUnload);
             // a failed save keeps the body a while: not the player's now, nor has it a camera to take back
             zox_set_link(world, e, CharacterLink, 0);

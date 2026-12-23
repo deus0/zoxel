@@ -16,11 +16,10 @@ static void give_quest_reward(ecs* world, entity character, entity quest) {
     if (!zox_valid(item) || !count || !give_item(world, character, item, count)) {
         return;
     }
-    // the player's log says so
-    char text[96], name[64];
-    name_text(zox_has(item, ZoxName) ? zox_getv(item, ZoxName) : "?", name, sizeof(name));
-    snprintf(text, sizeof(text), "Reward: %i %s", count, name);
-    game_log(world, zox_get_link(world, character, PlayerLink), text);
+    // its log says so
+    char format[32];
+    snprintf(format, sizeof(format), "Reward: %i %%s", count);
+    game_log_add_name(world, character, zox_id(GameLogQuest), format, item);
 }
 
 // a character's quest pays its xp and coins (its realm quest's), its log says so
@@ -39,16 +38,8 @@ static void give_quest_pay(ecs* world, entity character, entity quest) {
     if (paid_xp || paid_coins) {
         char text[64];
         snprintf(text, sizeof(text), "Reward: %i xp, %i coins", paid_xp ? (int) xp : 0, paid_coins ? coins : 0);
-        game_log(world, zox_get_link(world, character, PlayerLink), text);
+        game_log_add(world, character, zox_id(GameLogQuest), text, quest);
     }
-}
-
-// the player's log: a quest done (handed in)
-static void log_quest_done(ecs* world, entity character, entity user_quest) {
-    char text[96], name[64];
-    name_text(zox_has(user_quest, ZoxName) ? zox_getv(user_quest, ZoxName) : "?", name, sizeof(name));
-    snprintf(text, sizeof(text), "Quest done: %s", name);
-    game_log(world, zox_get_link(world, character, PlayerLink), text);
 }
 
 byte request_quest_handin(ecs* world, entity character, entity user_quest) {
@@ -70,7 +61,7 @@ static void hand_in_quest(ecs* world, entity user_quest) {
     if (zox_has(user_quest, CollectQuest)) {
         take_user_items(world, character, get_quest_item(world, user_quest), zox_getv(user_quest, QuestTarget));
     }
-    log_quest_done(world, character, user_quest);
+    game_log_add_name(world, character, zox_id(GameLogQuest), "Quest done: %s", user_quest);
     const entity quest = zox_get_prefab(world, user_quest);
     if (zox_valid(quest)) {
         give_quest_reward(world, character, quest);

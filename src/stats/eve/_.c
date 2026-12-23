@@ -10,8 +10,20 @@ void stat_saved_event(iter* it) {
     }
 }
 
+// a character died: its killer's log and its own say so, a player's
+static void death_log_event(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity e = it->entities[i];
+        const entity attacker = zox_get_link(world, e, AttackerLink);
+        game_log_add_name(world, attacker, zox_id(GameLogCombat), "You killed %s", e);
+        game_log_add_name(world, e, zox_id(GameLogCombat), "%s killed you", attacker);
+    }
+}
+
 void zox_events_stats(ecs* world) {
     zox_on_add(stat_saved_event, [none] stats.Stat, [none] slots.DataDirty);
+    zox_on_add(death_log_event, [none] characters.Character, [none] core.DeathDirty);
     // attributes boost their linked stats
     zox_on_add(
         attribute_bonus_event,

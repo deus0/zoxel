@@ -159,7 +159,7 @@ static void on_click_visual_test(ecs* world, ClickEventData click) {
     }
     const char* unavailable = visual_test_unavailable(world, test, click.clicker);
     if (unavailable) {
-        game_log(world, click.clicker, unavailable);
+        spawn_game_log_line(world, click.clicker, zox_id(Header), unavailable);
         return;
     }
     run_visual_test(world, test, click.clicker);

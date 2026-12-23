@@ -22,6 +22,20 @@ float get_skill_damage(
     return damage;
 }
 
+// a player's log hears of its hits, dealt and taken (whole as their popups are, under 1 its tenths)
+static void log_damage(ecs* world, entity user, entity hit, float damage) {
+    if (zox_has(hit, Dead)) {
+        return;
+    }
+    char amount[16], format[64];
+    snprintf(amount, sizeof(amount), damage < 1 ? "%.1g" : "%.0f",
+        damage < 1 ? damage : floor(damage));
+    snprintf(format, sizeof(format), "You hit %%s for %s", amount);
+    game_log_add_name(world, user, zox_id(GameLogCombat), format, hit);
+    snprintf(format, sizeof(format), "%%s hit you for %s", amount);
+    game_log_add_name(world, hit, zox_id(GameLogCombat), format, user);
+}
+
 // Damages a character, with defence, hit sound, knockback and a damage popup
 //  - skill is used for the defence stat, it can be 0 (i.e. a projectile whose skill is gone)
 //  - returns 0 if the character couldn't be damaged
@@ -56,6 +70,7 @@ byte damage_character(
     zox_add(health, Dirty);
     zox_add(health, DataDirty);
     combat_present_hit(world, hit, user, damage, knockback_normal);
+    log_damage(world, user, hit, damage);
     return 1;
 }
 

@@ -30,6 +30,7 @@ void attach_character3_player(
     movement_lock(world, e, movement_lock_chunk | movement_lock_bounds);
     // Player
     zox_link(world, e, PlayerLink, player);
+    spawn_game_log(world, e, player);
     // camera
     zox_setv(camera, Target, e);
     zox_add(camera, AttachDirty);
