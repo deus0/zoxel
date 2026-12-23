@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# CI's packages (.github/workflows/build.yml, every job): apt's update and install, each stopped after 5 minutes and tried
+#  again, 3 times in all (a download at a trickle held a job for 1h44m, 2026-12-22)
+#  - in the ubuntu containers (root) azure's mirror first, github's runners are in azure (archive.ubuntu.com went down on
+#    2026-11-29); a second try goes back to archive.ubuntu.com. Arm's ports.ubuntu.com is kept
+#  - bash bsh/devops/ci_packages.sh <packages..>
+set -euo pipefail
+sources=/etc/apt/sources.list.d/ubuntu.sources
+sudo=()
+(( EUID )) && sudo=(sudo)
+mirrored=0
+if (( ! EUID )) && [[ -f $sources ]]; then
+    sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' "$sources"
+    mirrored=1
+fi
+
+apt_try() {
+    local n
+    for n in 1 2 3; do
+        echo "[ci_packages] apt-get $1, try $n"
+        "${sudo[@]}" timeout --kill-after=20 300 apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=20 "$@" && return 0
+        # a stopped install left half done
+        "${sudo[@]}" dpkg --configure -a || true
+        if (( mirrored )); then
+            sed -i 's#http://azure.archive.ubuntu.com#http://archive.ubuntu.com#g' "$sources"
+            "${sudo[@]}" timeout --kill-after=20 300 apt-get update || true
+        fi
+    done
+    echo "[ci_packages] apt-get $1 failed 3 times"
+    return 1
+}
+
+apt_try update
+apt_try install -y "$@"

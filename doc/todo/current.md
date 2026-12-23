@@ -111,8 +111,6 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
 13. [ ] [git] old branches: which hold work master hasn't (settings-reset and the squashed ones look landed), then dropped
 
 ## 1. CI green
-1. [ ] [ci] a package download at a trickle held one job for 1h44m (2026-12-22, azure.archive.ubuntu.com). About nine jobs
-      repeat the same apt lines: one script for them that stops a slow download and tries again
 1. [ ] [tests] a lint for tests no suite runs: registered under #ifndef zox_module_universe with neither zox_tst_set_full nor
       zox_tst_set_game, the full suite leaves them to their module's and that has none (action_shortcuts, found 2026-12-23)
 

@@ -19,8 +19,9 @@ concurrency:
   group: build-${{ github.ref }}
   cancel-in-progress: true
 
-# packages: apt in the ubuntu containers uses azure's mirror (github's runners are in azure): archive.ubuntu.com
-#  and security.ubuntu.com went down on 2026-11-29 and every job failed installing; arm's ports.ubuntu.com is kept
+# packages: bsh/devops/ci_packages.sh does the apt for every job, a slow download is retried; the ubuntu
+#  containers use azure's mirror (github's runners are in azure): archive.ubuntu.com and security.ubuntu.com
+#  went down on 2026-11-29 and every job failed installing; arm's ports.ubuntu.com is kept
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -78,8 +79,7 @@ jobs:
       - name: prepare rendered module dependencies
         run: |
           if bash bsh/tst.sh module_builds --module "${{ matrix.module }}" | grep -qx rendered; then
-            sudo apt-get -o Acquire::Retries=3 update
-            sudo apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --tests)
+            bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
           fi
       - name: run isolated suite
         env:
@@ -123,9 +123,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' /etc/apt/sources.list.d/ubuntu.sources
-          apt-get -o Acquire::Retries=3 update
-          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --tests ${{ matrix.shard == 8 && '--vulkan' || '' }})
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests ${{ matrix.shard == 8 && '--vulkan' || '' }})
       # the same libs as the linux x64 build (its cache key)
       - name: cache libs
         uses: actions/cache@v5
@@ -188,9 +186,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' /etc/apt/sources.list.d/ubuntu.sources
-          apt-get -o Acquire::Retries=3 update
-          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --tests)
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests)
       - name: cache libs
         uses: actions/cache@v5
         with:
@@ -240,9 +236,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' /etc/apt/sources.list.d/ubuntu.sources
-          apt-get -o Acquire::Retries=3 update
-          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --web)
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --web)
       - name: cache emsdk
         uses: actions/cache@v5
         with:
@@ -287,8 +281,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get -o Acquire::Retries=3 update
-          sudo apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --android)
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --android)
       - name: cache sdk
         uses: actions/cache@v5
         with:
@@ -434,9 +427,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' /etc/apt/sources.list.d/ubuntu.sources
-          apt-get -o Acquire::Retries=3 update
-          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh ${{ matrix.deps }})
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh ${{ matrix.deps }})
       - name: cache libs
         uses: actions/cache@v5
         with:
@@ -479,9 +470,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' /etc/apt/sources.list.d/ubuntu.sources
-          apt-get -o Acquire::Retries=3 update
-          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --android)
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --android)
       - name: cache sdk
         uses: actions/cache@v5
         with:
@@ -586,9 +575,7 @@ jobs:
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' /etc/apt/sources.list.d/ubuntu.sources
-          apt-get -o Acquire::Retries=3 update
-          apt-get -o Acquire::Retries=3 install -y $(bash bsh/deps.sh --web)
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --web)
       # emscripten's sdk (with its sdl3 port) and playwright's chromium, both in web/
       - name: cache emsdk
         uses: actions/cache@v5
