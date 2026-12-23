@@ -29,6 +29,7 @@ Then say what each colour is made of, with a `block_graph_surface` each after th
 grain (`surface_wood`), upright planks (`surface_staves`), a log's cut end (`surface_rings`), a lit rim, scratches and
 rivets on a hoop (`surface_metal`), a weave (`surface_cloth`) or strands (`surface_straw`), all in shades of itself
 ([surfaces.c](../../src/models/gen/surfaces.c)). Each box is one piece of it, so draw a plank or a post as its own box.
+A barrel is round: `block_graph_round` in place of a box.
 Leave a colour out to keep it flat: soil, petals, glowing or see through glass, a sign's board under its words.
 
 ```c

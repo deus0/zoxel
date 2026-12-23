@@ -62,6 +62,7 @@ zox_tag(ModelBlockBoxNode);     // a box of NodeVoxel, Shape3Position and Shape3
 zox_tag(ModelSurfaceNode);      // the voxels seen of a colour (NodeVoxel) drawn as a material (NodeSurface), in shades of it
 zoxc_byte(NodeSurface);         // a surface node's material (surface_type)
 zoxc_byte(NodeBlocks);          // a block box node's cube: its blocks a side (1 if none: a bed's 2, a lamp's 4)
+zoxc_byte(NodeBulge);           // a block box node drawn round, up its box (a barrel): its ends this many u narrower all round, 0 straight
 zoxc_byte(NodeGlow);            // a tint, swatch or shades node: its colours' glow (ColorGlows)
 zox_tag(EndCubeSize);           // an end node: its vox's ChunkSize the whole cube, not its voxels' bounds (furniture
                                 //  sits in its cube's low corner, its mesh placed by the cube)
@@ -243,6 +244,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelSurfaceNode);
     zoxd_byte(NodeSurface);
     zoxd_byte(NodeBlocks);
+    zoxd_byte(NodeBulge);
     zoxd_byte(NodeGlow);
     zoxd_tag(EndCubeSize);
     zoxd_tag(ModelHueNode);

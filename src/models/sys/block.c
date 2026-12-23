@@ -96,14 +96,37 @@ static int block_box_bounds(ecs* world, entity node, byte depth, int3* lower, in
     return block;
 }
 
-// a box of NodeVoxel
+// a box node's round shape (NodeBulge), up its box: is a voxel in it, its middle wider than its ends by its bulge (voxels)
+static inline byte block_round_has(float bulge, int3 lower, int3 upper, int3 p) {
+    const float up = 2 * (p.y + 0.5f - lower.y) / (upper.y - lower.y) - 1, narrow = bulge * up * up;
+    const float x = (p.x + 0.5f - (lower.x + upper.x) * 0.5f) / fmaxf(0.5f, (upper.x - lower.x) * 0.5f - narrow);
+    const float z = (p.z + 0.5f - (lower.z + upper.z) * 0.5f) / fmaxf(0.5f, (upper.z - lower.z) * 0.5f - narrow);
+    return x * x + z * z <= 1;
+}
+
+// its bulge in voxels, block a block's voxels a side, -1 for a box
+static inline float block_box_bulge(ecs* world, entity node, int block) {
+    return zox_has(node, NodeBulge) ? zox_getv(node, NodeBulge) * block / 16.0f : -1;
+}
+
+// a box of NodeVoxel, or a round one (NodeBulge)
 static void block_node_box(ecs* world, entity node, entity vox) {
     const byte depth = zox_getv(vox, NodeDepth);
     int3 lower, upper;
-    block_box_bounds(world, node, depth, &lower, &upper);
+    const float bulge = block_box_bulge(world, node, block_box_bounds(world, node, depth, &lower, &upper));
     spinlock* write_lock = zox_octree_lock(world, vox);
     zox_octree_lock_begin(write_lock);
-    furniture_fill(zox_getm(vox, VoxelNode), depth, lower, upper, zox_getv(node, NodeVoxel));
+    VoxelNode* voxels = zox_getm(vox, VoxelNode);
+    const byte voxel = zox_getv(node, NodeVoxel);
+    if (bulge < 0) {
+        furniture_fill(voxels, depth, lower, upper, voxel);
+    } else {
+        for (int x = lower.x; x < upper.x; x++) for (int y = lower.y; y < upper.y; y++) for (int z = lower.z; z < upper.z; z++) {
+            if (block_round_has(bulge, lower, upper, (int3) { x, y, z })) {
+                set_VoxelNode(voxels, depth, (byte3) { x, y, z }, voxel);
+            }
+        }
+    }
     zox_octree_lock_end(write_lock);
 }
 

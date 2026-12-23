@@ -62,6 +62,58 @@ static void surface_box(VoxelNode* voxels, byte depth, byte colour, surface_type
     }
 }
 
+// a round box's (NodeBulge) voxels of colour, seen from outside it, in its surface's shades: its side's pattern runs round
+//  it, measured at a block's width, so the staves of rounds over each other line up; staves run on up the whole block
+static void surface_round(VoxelNode* voxels, byte depth, byte colour, surface_type surface, const byte* shades, uint salt,
+    int3 lower, int3 upper, float bulge, float u)
+{
+    const float round = (float) M_PI * 16;
+    const byte staves = surface == surface_staves;
+    const float3 middle = { (lower.x + upper.x) * 0.5f, 0, (lower.z + upper.z) * 0.5f };
+    for (int x = lower.x; x < upper.x; x++) for (int y = lower.y; y < upper.y; y++) for (int z = lower.z; z < upper.z; z++) {
+        const byte3 place = { x, y, z };
+        if (!block_round_has(bulge, lower, upper, (int3) { x, y, z }) || getv_VoxelNode(voxels, depth, place) != colour) {
+            continue;
+        }
+        // out of it: its top or bottom, else away from its middle, the longer way first
+        const float dx = x + 0.5f - middle.x, dz = z + 0.5f - middle.z;
+        const byte along_x = fabsf(dx) >= fabsf(dz);
+        const int3 out_x = { dx > 0 ? 1 : -1, 0, 0 }, out_z = { 0, 0, dz > 0 ? 1 : -1 };
+        const int3 ways[4] = { { 0, 1, 0 }, { 0, -1, 0 }, along_x ? out_x : out_z, along_x ? out_z : out_x };
+        const int length = octree_size(depth);
+        byte way = 0;
+        for (; way < 4; way++) {
+            const int3 out = int3_add((int3) { x, y, z }, ways[way]);
+            const byte outside = out.x < 0 || out.y < 0 || out.z < 0 || out.x >= length || out.y >= length || out.z >= length;
+            if ((way > 1 || out.y < lower.y || out.y >= upper.y) &&
+                (outside || !getv_VoxelNode(voxels, depth, int3_to_byte3(out)))) {
+                break;
+            }
+        }
+        if (way == 4) {
+            continue;
+        }
+        const byte wall = way > 1;
+        const float from = staves && wall ? 0 : lower.y;
+        const float3 at = wall ? (float3) { (atan2f(dz, dx) / (2 * (float) M_PI) + 0.5f) * round, (y + 0.5f - from) * u, 0 } :
+            (float3) { (x - lower.x + 0.5f) * u, 0, (z - lower.z + 0.5f) * u };
+        const float3 size = wall ? (float3) { round, staves ? 16 : (upper.y - lower.y) * u, 0 } :
+            (float3) { (upper.x - lower.x) * u, 0, (upper.z - lower.z) * u };
+        const SurfaceSpot spot = surface_spot(surface, at, size, wall ? 2 : 1, u);
+        const byte shade = shades[surface_shade(surface, &spot, motif_hash(salt, wall, 0, 0))];
+        if (shade == colour) {
+            continue;
+        }
+        set_VoxelNode(voxels, depth, place, shade);
+        // the one under it the same, for half detail
+        const int3 under = int3_sub((int3) { x, y, z }, ways[way]);
+        if (block_round_has(bulge, lower, upper, under) && under.y >= lower.y && under.y < upper.y &&
+            getv_VoxelNode(voxels, depth, int3_to_byte3(under)) == colour) {
+            set_VoxelNode(voxels, depth, int3_to_byte3(under), shade);
+        }
+    }
+}
+
 // colour's shades added to the palette (voxels: their places in it, colour itself the plain one)
 static void surface_colors(ColorRGBs* colors, byte colour, surface_type surface, byte* voxels) {
     const color_rgb fill = colors->value[colour - 1];
@@ -99,7 +151,12 @@ static void model_surface_step(ecs* world, ModelRun* run, const StackRun* s, ent
         const entity box = s->stack->steps[i].node;
         if (zox_has(box, ModelBlockBoxNode) && zox_getv(box, NodeVoxel) == colour) {
             int3 lower, upper;
-            const float u = 16.0f / block_box_bounds(world, box, depth, &lower, &upper);
+            const int block = block_box_bounds(world, box, depth, &lower, &upper);
+            const float u = 16.0f / block, bulge = block_box_bulge(world, box, block);
+            if (bulge >= 0) {
+                surface_round(voxels, depth, colour, surface, shades, salt, lower, upper, bulge, u);
+                continue;
+            }
             surface_box(voxels, depth, colour, surface, shades, motif_hash(salt, i, 0, 0),
                 (int[3]) { lower.x, lower.y, lower.z }, (int[3]) { upper.x, upper.y, upper.z }, u);
         }

@@ -215,6 +215,12 @@ void block_graph_box(ecs* world, entity* last, byte blocks, byte3 position, byte
     zox_setv(e, NodeVoxel, voxel);
 }
 
+// a box of voxel drawn round, up it: its ends bulge u narrower all round than its middle (a barrel), 0 straight
+void block_graph_round(ecs* world, entity* last, byte blocks, byte3 position, byte3 size, byte bulge, byte voxel) {
+    block_graph_box(world, last, blocks, position, size, voxel);
+    zox_setv(*last, NodeBulge, bulge);
+}
+
 // what a palette colour is made of (surface_type: gen/surfaces.c), its boxes before this drawn so
 void block_graph_surface(ecs* world, entity* last, byte voxel, byte surface) {
     const entity e = block_graph_node(world, last, zox_id(ModelSurfaceNode));
