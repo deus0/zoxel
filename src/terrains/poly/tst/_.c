@@ -73,6 +73,7 @@ static void zox_tst_poly_heights_check(ecs* world) {
 #include "views.c"
 #include "capsule_maths.c"
 #include "capsule_motion.c"
+#include "perf_capsules.c"
 
 void zox_tsts_poly_terrains(void) {
     zox_tst_add("capsule_maths", zox_tst_poly_heights_ready, zox_tst_capsule_maths_check, 30);
@@ -95,4 +96,5 @@ void zox_tsts_poly_terrains(void) {
     zox_tst_set_args("poly_views", "--window 128x128");
     zox_tst_set_setup("poly_views", zox_tst_ui_screen_setup_or(NULL), 1);  // a game camera as the menu's
     zox_tst_set_app("poly_views");
+    zox_tsts_perf_poly();
 }

@@ -80,9 +80,12 @@ static void zox_tst_tile_check(ecs* world) {
     zox_tst_check(zox_log_errors_count == zox_tst_errors_start, "errors logged during tile_collision");
 }
 
+#include "perf_tiles.c"
+
 static void zox_tsts_tile_terrains(void) {
     zox_tst_add_physics("tile_collision", zox_tst_tile_ready, zox_tst_tile_check, 30);
     zox_tst_set_setup("tile_collision", NULL, 1);
     zox_tst_set_setup("tile_collision_10fps", zox_tst_physics_10fps, 1);
     zox_tst_set_setup("tile_collision_30fps", zox_tst_physics_30fps, 1);
+    zox_tsts_perf_tiles();
 }

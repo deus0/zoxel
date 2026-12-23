@@ -13,20 +13,24 @@ static float3 zox_tst_rays_direction(int i) {
     return float3_normalize(float3_subtract(zox_tst_rays_targets[i], zox_tst_rays_positions[i]));
 }
 
+// a camera at a place, looking at another
+static entity zox_tst_rays_camera(ecs* world, float3 position, float3 target) {
+    const entity e = zox_new();
+    zox_setv(e, TransformMatrix, float4x4_transform(position, camera_look_at(position, target)));
+    zox_setv(e, FieldOfView, zox_tst_rays_fov);
+    zox_setv(e, CameraNearDistance, zox_tst_rays_near);
+    zox_setv(e, PixelSize, ((int2) { 1280, 720 }));
+    zox_setv(e, RaycastOrigin, float3_zero);
+    zox_setv(e, RaycastNormal, float3_zero);
+    return e;
+}
+
 static byte zox_tst_camera_rays_ready(ecs* world) {
     if (zox_tst_rays_cameras[0]) {
         return 1;   // a frame for camera_ray_system
     }
     for (int i = 0; i < zox_tst_rays_count; i++) {
-        const float3 position = zox_tst_rays_positions[i];
-        const entity e = zox_new();
-        zox_setv(e, TransformMatrix, float4x4_transform(position, camera_look_at(position, zox_tst_rays_targets[i])));
-        zox_setv(e, FieldOfView, zox_tst_rays_fov);
-        zox_setv(e, CameraNearDistance, zox_tst_rays_near);
-        zox_setv(e, PixelSize, ((int2) { 1280, 720 }));
-        zox_setv(e, RaycastOrigin, float3_zero);
-        zox_setv(e, RaycastNormal, float3_zero);
-        zox_tst_rays_cameras[i] = e;
+        zox_tst_rays_cameras[i] = zox_tst_rays_camera(world, zox_tst_rays_positions[i], zox_tst_rays_targets[i]);
     }
     return 0;
 }
@@ -53,7 +57,12 @@ static void zox_tst_camera_rays_check(ecs* world) {
     }
 }
 
+#include "perf_camera_rays.c"
+
 void zox_tsts_raycasts() {
     zox_tst_add("camera_rays", zox_tst_camera_rays_ready, zox_tst_camera_rays_check, 10);
     zox_tst_set_setup("camera_rays", NULL, 1);
+    zox_tst_add("perf_camera_rays", zox_tst_perf_camera_rays_ready, zox_tst_perf_camera_rays_check, 60);
+    zox_tst_set_setup("perf_camera_rays", NULL, 1);
+    zox_tst_set_perf("perf_camera_rays");
 }

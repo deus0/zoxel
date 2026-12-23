@@ -7,6 +7,8 @@
 //  - terrain_hole: a body in a hole a block wide, a part sticking out of its box, walks to its side and jumps out (hole.c)
 //  - terrain_friction: a body slides further on slippery blocks (BlockFriction) than normal ones (friction.c)
 //  - grass_burst: a burst on a vox with a palette takes its colours, not the fallback (grass_burst.c)
+//  - terrain_recording: a fixed script of bodies, each step written down, to compare bit for bit (recording.c)
+//  - performance: perf_voxel_queries, perf_voxel_bodies, perf_voxel_doors (perf_queries.c, perf_bodies.c)
 //  - run: bash bsh/tst.sh terrain_collisions (or _10fps, _30fps, _up, _x, _z), terrain_low_lod,
 //      terrain_ledges (or _10fps, _30fps, _x), terrain_stairs (or _10fps, _30fps, _x), terrain_hole, terrain_friction,
 //      grass_burst
@@ -19,6 +21,9 @@
 #include "hole.c"
 #include "friction.c"
 #include "grass_burst.c"
+#include "recording.c"
+#include "perf_queries.c"
+#include "perf_bodies.c"
 
 void zox_tsts_terrain_collisions() {
     zox_tsts_terrain_low_lod();
@@ -39,4 +44,7 @@ void zox_tsts_terrain_collisions() {
     zox_tst_set_setup("terrain_stairs_x", zox_tst_tc_frame_x_setup, 0);
     zox_tst_add("terrain_hole", zox_tst_terrain_hole_ready, zox_tst_terrain_hole_check, 40);
     zox_tst_add_physics("terrain_friction", zox_tst_terrain_friction_ready, zox_tst_terrain_friction_check, 40);
+    zox_tst_add("terrain_recording", zox_tst_tr_ready, zox_tst_tr_check, 60);
+    zox_tst_set_setup("terrain_recording", NULL, 1);
+    zox_tsts_perf_voxel();
 }

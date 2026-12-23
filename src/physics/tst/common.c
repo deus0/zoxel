@@ -132,3 +132,60 @@ static inline float zox_tst_median(double* values, const int count) {
     }
     return (float) values[count / 2];
 }
+
+// one step of the physics phase now, on this thread: every system of zoxp_physics, in the order they were added
+//  - a test names no collision system, so one moved to another module or split in two is still run and timed
+//  - returns the ms it took; *moves_ms: the part the bodies' own moves took (forces, linear and spin steps), the rest
+//    is their collisions
+//  - set zox_delta_time first
+static inline double zox_tst_physics_phase(ecs* world, double* moves_ms) {
+    const entity moves[] = { zox_id(gravity2d_system), zox_id(acceleration2d_system), zox_id(gravity3_system),
+        zox_id(acceleration3_system), zox_id(friction3_system), zox_id(balance3_system), zox_id(spin3_system),
+        zox_id(spin3_damped_system) };
+    double total = 0;
+    *moves_ms = 0;
+    for (int i = 0; i < zox_systems_count; i++) {
+        const entity system = zox_systems[i];
+        if (!zox_has_id(system, zoxp_physics)) {
+            continue;
+        }
+        const double begin = get_time_ms();
+        zox_run(world, system);
+        const double ms = get_time_ms() - begin;
+        total += ms;
+        for (int m = 0; m < (int) (sizeof(moves) / sizeof(moves[0])); m++) {
+            if (moves[m] == system) {
+                *moves_ms += ms;
+            }
+        }
+    }
+    return total;
+}
+
+// a crowd's collisions a frame, over several runs: the average, the slowest run and the slowest frame, ns a body
+typedef struct {
+    zox_tst_bench runs;
+    zox_tst_bench frames;
+    double run_ms;
+    int run_frames;
+} zox_tst_crowd;
+
+// runs a frame of the physics phase for a crowd, a run every `frames` of them
+static inline void zox_tst_crowd_step(ecs* world, zox_tst_crowd* crowd, const int bodies, const int frames) {
+    double moves_ms;
+    const double ms = zox_tst_physics_phase(world, &moves_ms) - moves_ms;
+    zox_tst_bench_add(&crowd->frames, ms, bodies);
+    crowd->run_ms += ms;
+    if (++crowd->run_frames == frames) {
+        zox_tst_bench_add(&crowd->runs, crowd->run_ms, (double) bodies * frames);
+        crowd->run_ms = 0;
+        crowd->run_frames = 0;
+    }
+}
+
+static inline void zox_tst_crowd_log(const zox_tst_crowd* crowd, const char* what, const int bodies) {
+    char unit[128];
+    snprintf(unit, sizeof(unit), "ns a body, slowest run [%.1f], slowest frame [%.1f], [%i] bodies [%.2fms] a frame",
+        crowd->runs.slowest, crowd->frames.slowest, bodies, zox_tst_bench_average(&crowd->runs) * bodies / 1000000.0);
+    zox_tst_perf(what, zox_tst_bench_average(&crowd->runs), unit);
+}

@@ -4,7 +4,7 @@
 //      physics3_rolling_gravity (gravity in any direction)
 //      each also as _10fps and _30fps
 //  - the exact step on its own: physics_steps
-//  - performance: physics2_perf, physics3_perf
+//  - performance: physics2_perf, physics3_perf, perf_sphere_pairs
 //  - terrain collisions are tested in src/terrains/voxel/collisions/tst
 //  - run: bash bsh/tst.sh <name>
 #include "common.c"
@@ -15,6 +15,7 @@
 #include "steps.c"
 #include "long_frame.c"
 #include "movement_locks.c"
+#include "perf_spheres.c"
 
 // adds an accuracy test at 60fps, and at 10fps (the biggest dt the engine lets through,
 // max_zox_delta_time) and 30fps, its tolerances scale with dt
@@ -40,4 +41,5 @@ void zox_tsts_physics() {
     zox_tst_add_physics("physics3_rolling_gravity", zox_tst_physics3_rolling_gravity_ready, zox_tst_physics3_rolling_gravity_check, 30);
     zox_tst_add("physics2_perf", zox_tst_physics2_perf_ready, zox_tst_physics2_perf_check, 60);
     zox_tst_add("physics3_perf", zox_tst_physics3_perf_ready, zox_tst_physics3_perf_check, 60);
+    zox_tsts_perf_spheres();
 }
