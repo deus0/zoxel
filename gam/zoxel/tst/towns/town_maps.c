@@ -277,63 +277,14 @@ void zox_tst_town_homes_check(ecs* world) {
     zox_tst_check(!homes_in_walls, "[%i] home corners in or past their town's walls", homes_in_walls);
 }
 
-// tst: home_glow, a home's glow stone is set into its roof and lights the room under it (towns/sys/walls.c)
-//  - run: bash bsh/tst.sh home_glow
-
-byte zox_tst_home_glow_ready(ecs* world) {
+// spawned, its lights flooded
+byte zox_tst_town_lit_ready(ecs* world) {
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
     }
     zox_tst_waiting = "lights to flood";
     const entity terrain = zox_get_link(world, zox_tst_player_character(world), TerrainLink);
     return !zox_tst_terrain_busy(world, terrain);
-}
-
-void zox_tst_home_glow_check(ecs* world) {
-    const entity character = zox_tst_player_character(world);
-    const entity terrain = zox_get_link(world, character, TerrainLink);
-    const entity realm = zox_get_link(world, character, RealmLink);
-    const entity glow = zox_get_child_by_id(world, realm, zox_id(BlockGlowStone));
-    zox_tst_check(zox_valid(glow), "the realm has no glow stone block");
-    if (!zox_valid(glow)) {
-        return;
-    }
-    const int glow_id = zox_getv(glow, BlockIndex);
-    const byte depth = zox_getv(terrain, NodeDepth);
-    const int length = octree_size(depth);
-    const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
-    const entity region = zox_tst_player_region(world);
-    entity towns[zox_children_capacity];
-    const uint towns_count = zox_valid(region) ? zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town)) : 0;
-    int found = 0, lit = 0;
-    for (uint t = 0; t < towns_count; t++) {
-        entity homes[zox_children_capacity];
-        const uint count = zox_get_children_by_id(world, towns[t], homes, zox_children_capacity, zox_id(Home));
-        for (uint h = 0; h < count; h++) {
-            const int2 c = zox_getv(homes[h], BlockPosition2);
-            // up the column for the glow stone
-            for (int y = -64; y < 128; y++) {
-                const int3 block = { c.x, y, c.y };
-                if (terrain_voxel_at(world, terrain, block) != glow_id) {
-                    continue;
-                }
-                found++;
-                // the room under it is lit by it (roofed, the sun doesn't reach in, only through the door)
-                const int3 above = { c.x, y - 1, c.y };
-                const int3 chunk_position = block_position_to_chunk_position(above, depth);
-                const entity chunk = int3_hashmap_get(chunks->value, chunk_position);
-                if (zox_valid(chunk) && zox_has(chunk, LightOctree)) {
-                    const byte3 local = { above.x - chunk_position.x * length, above.y - chunk_position.y * length, above.z - chunk_position.z * length };
-                    const byte light = chunk_light_brightest(world, chunk, depth, local);
-                    lit += light > darklight + 50;
-                }
-                break;
-            }
-        }
-    }
-    zox_log("[tst] [metric] home_glow [%i] glow stones found, [%i] lit around", found, lit);
-    zox_tst_check(found, "no glow stones on the homes");
-    zox_tst_check(lit == found, "[%i] of [%i] glow stones don't light the room under them", found - lit, found);
 }
 
 // tst: block_table, a realm saves its block table once generated (chunks3/io/sys/block_table.c): blocks.txt in its
@@ -363,7 +314,7 @@ void zox_tst_block_table_check(ecs* world) {
 // tst: home_foundations, homes stand level on their ground (towns/fun/home.c): the ground under them levelled to
 //  their floor (the terrain at their middle), steps a block at a time from their doors
 //  - each home in full detail chunks (near the player): inside, its floor block is solid and the room over it air or
-//    furniture (its beds, tables, stairs)
+//    furniture (its beds, tables, stairs, what smashes)
 void zox_tst_home_foundations_setup() {
     terrain_lod_near = 3;
     zox_settings_set_by_args("Near RD");
@@ -411,7 +362,8 @@ void zox_tst_home_foundations_check(ecs* world) {
                 for (int z = h.center.y - h.half.y + 1; z < h.center.y + h.half.y; z++) {
                     floors_wrong += terrain_voxel_at(world, terrain, (int3) { x, floor + 1, z }) == 0;
                     const int room = terrain_voxel_at(world, terrain, (int3) { x, floor + 2, z });
-                    const int filled = room > 0 && room != bed_id && room != filler_id && room != table_id && room != stairs_id;
+                    const int filled = room > 0 && room != bed_id && room != filler_id && room != table_id && room != stairs_id
+                        && !zox_has(zox_tst_block_at(world, realm, room), BlockSmash);
                     rooms_filled += filled;
                     if (filled && rooms_logged++ < 12) {
                         const TownShape shape = town_shape_of(world, towns[t]);

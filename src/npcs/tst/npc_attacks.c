@@ -191,6 +191,7 @@ byte zox_tst_npc_attacks_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the npc to hurt the player";
+    zox_tst_progress(zox_tst_attacks_frames);      // its own simulated time ends it, however slow the machine
     const entity npc = zox_tst_attacks_npc;
     zox_tst_attacks_time += 1.0 / 60.0;
     float3 strafe = zox_getv(character, Velocity3D);

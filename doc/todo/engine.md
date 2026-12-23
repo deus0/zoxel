@@ -71,7 +71,6 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   not completed optimizations):
   - `highways`: deterministic town/region links from every gate, without procedural region selection
   - `lakes`: lake bowls and water levels from hand-built height maps, without a generated world
-  - `home_glow`: a generated home's roof glow placement together with the room's light (not just glow lighting alone)
   - `town_furniture`: generated home furniture placement rules and variants (not just multi-block geometry)
   - `menu_flow`: the complete menu lifecycle without starting and ending two full realms
   - `npcs_after_load`: loaded npc spawn zones and their characters, without streaming a distant wild area

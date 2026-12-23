@@ -207,7 +207,7 @@ npc, talk it through). They're slow and broad, so they're kept out of `bash bsh/
   tests and ordinary startup keep it. The decision uses stable test metadata, not the transient test-name string
 - `bash bsh/game_tests/run.sh` runs them all, `run.sh list` lists them, `run.sh <name> [tst.sh options]` runs one
 - the logic under each keeps its own small tests in the regular suite (a game test finds a bug, a small test pins it)
-- examples: `npc_talk` and the procedural `stream_seams_world` soak; the broader `lakes`, `home_glow`,
+- examples: `npc_talk` and the procedural `stream_seams_world` soak; the broader `lakes`,
   `town_furniture`, `menu_flow`, `npcs_after_load`, `navigator_inventory`, `coop_navigator` and
   `coop_respawn_navigator` scenarios; `run.sh list` is the current list
 

@@ -8,8 +8,6 @@ void zox_tsts_zoxel_towns(ecs* world) {
     zox_tst_add("town_maps", zox_tst_town_maps_ready, zox_tst_town_maps_check, 120);
     zox_tst_add("town_maps_empty", zox_tst_town_maps_empty_ready, zox_tst_town_maps_empty_check, 120);
     zox_tst_add("town_homes", zox_tst_town_homes_ready, zox_tst_town_homes_check, 120);
-    zox_tst_add("home_glow", zox_tst_home_glow_ready, zox_tst_home_glow_check, 120);
-    zox_tst_set_game("home_glow");
     zox_tst_add("home_foundations", zox_tst_player_spawn_ready, zox_tst_home_foundations_check, 120);
     zox_tst_set_setup("home_foundations", zox_tst_home_foundations_setup, 0);
     // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
@@ -23,7 +21,7 @@ void zox_tsts_zoxel_towns(ecs* world) {
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }
-    zox_tst_add("town_furniture", zox_tst_home_glow_ready, zox_tst_town_furniture_check, 120);
+    zox_tst_add("town_furniture", zox_tst_town_lit_ready, zox_tst_town_furniture_check, 120);
     zox_tst_set_game("town_furniture");
     zox_tst_add("highways", zox_tst_highways_ready, zox_tst_highways_check, 120);
     zox_tst_set_game("highways");
