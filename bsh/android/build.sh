@@ -454,7 +454,7 @@ cp -a "${sdl_android}/." "${staging_path}/"
 echo "- SDL Android project copied"
 
 # the game's launcher icons (gam/<game>/android/res/mipmap-*/ic_launcher.png) over sdl's,
-#  made from res/textures/game.bmp (the window icon) by bsh/android/icons.sh
+#  made from the game's window icon by bsh/android/icons.sh
 if [[ -d "${gam_path}/android/res" ]]; then
     cp -a "${gam_path}/android/res/." "${staging_path}/app/src/main/res/"
     echo "- Game icons copied"
@@ -758,9 +758,11 @@ mkdir -p "${assets_path}"
 
 mkdir -p "${assets_path}/res"
 cp -a "${root}/res/." "${assets_path}/res"
+# the game's own over the shared ones (its icon, its textures)
+[[ -d "${gam_path}/res" ]] && cp -a "${gam_path}/res/." "${assets_path}/res"
 # the folders android copies out of the apk at first launch (src/saves/pathing/and/android.c): every res folder
 #  holding files, made here so a new one is never left out
-( cd "${root}/res" && find . -mindepth 2 -type f ! -name '.*' -printf '%h\n' | sed 's|^\./||' | sort -u ) > "${assets_path}/res/assets.txt"
+( cd "${assets_path}/res" && find . -mindepth 2 -type f ! -name '.*' -printf '%h\n' | sed 's|^\./||' | sort -u ) > "${assets_path}/res/assets.txt"
 
 echo "- Resources copied"
 

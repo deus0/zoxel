@@ -506,6 +506,15 @@ build_engine() {
         $compiler $flags -Isrc $sources $(write_split_units "$cache/units")
         return
     fi
+    # the windows program's icon (bsh/android/icons.sh), linked in with the libs: after the key, they're shared by every game
+    local libs="${libs}"
+    if [[ ${os} == "windows" && -z $module_name && -f "gam/${game_name}/icon.ico" ]]; then
+        mkdir -p "$target"
+        if [[ ! "$target/icon.res.o" -nt "gam/${game_name}/icon.ico" ]]; then
+            echo "1 ICON \"gam/${game_name}/icon.ico\"" | x86_64-w64-mingw32-windres -o "$target/icon.res.o"
+        fi
+        libs+=" $target/icon.res.o"
+    fi
     compile_engine_objects
     local staged="${bin_path}.tmp.$$"
     cp "${target}/engine" "${staged}"

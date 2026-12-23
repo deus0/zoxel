@@ -130,8 +130,9 @@ page shows each key, so the one to revoke is the one ending in those characters.
 - android.sh patches SDL's android-project (copied to and/<game>/) for each build:
 	- app id org.<game> (org.zoxel), xr builds org.zoxel.xr, debug builds .debug on the end, the java namespace stays org.libsdl.app
 	- versionCode is the build date (20261118), versionName 2026.11.18, so a newer apk updates an older one
-	- launcher icons: gam/<game>/android/res/mipmap-*/ic_launcher.png replace sdl's, made from res/textures/game.bmp
-	  (the window icon) with a clear background, after changing it: bash bsh/android/icons.sh (needs imagemagick)
+	- icons: a game's window icon is gam/<game>/res/textures/game.bmp (zoxel's the shared res/textures/game.bmp), 64x64 on black.
+	  After changing it `bash bsh/android/icons.sh <game>` (needs imagemagick) makes its android launcher icons
+	  (gam/<game>/android/res/mipmap-*, over sdl's) and its windows program's (gam/<game>/icon.ico, linked in by build.sh)
 - codeberg: forgejo actions, .forgejo/workflows/build.yml, daily at 06:17 utc (after github's), skipped if master
   didn't change, or start it by hand (actions, build, run workflow)
 	- builds windows x64 vulkan, linux x64 vulkan and windows x64 opengl there, copies the rest from github's nightly release, then swaps

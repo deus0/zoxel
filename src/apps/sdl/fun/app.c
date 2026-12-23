@@ -166,19 +166,28 @@ static inline byte load_app_icon(
 
 // extern byte load_app_icon(SDL_Window*, const char*);
 
+// a file in a resources folder's textures, NULL if there's no path (the caller frees it)
+static inline char* texture_file_path(const char* resources, const char* texture_name) {
+    char* path_textures = concat_file_path(resources, "textures");
+    char* path = path_textures ? concat_file_path(path_textures, texture_name) : NULL;
+    free(path_textures);
+    return path;
+}
+
 byte spawn_window_icon(ecs *world, entity app, const char* texture_name) {
     if (!zox_valid(app) || !zox_has(app, SDLWindow)) {
         zox_loge("App not spawned");
         return 1;
     }
-    // Shaders
-    char* path_textures = concat_file_path(resources_path, "textures");
-    if (!path_textures) {
-        zox_loge("Textures Path not found.");
-        return 1;
+    // the game's own (gam/<game>/res, a dev run; packages have it over the shared one), else the shared one
+    char* icon_filepath = resources_path_game ? texture_file_path(resources_path_game, texture_name) : NULL;
+    if (icon_filepath && !path_exists(icon_filepath)) {
+        free(icon_filepath);
+        icon_filepath = NULL;
     }
-    char* icon_filepath = concat_file_path(path_textures, texture_name);
-    free(path_textures);
+    if (!icon_filepath) {
+        icon_filepath = texture_file_path(resources_path, texture_name);
+    }
     if (!icon_filepath) {
         zox_loge("Icon Path not found.");
         return 1;
