@@ -31,6 +31,15 @@ void player_terminal_system(iter* it) {
             escape |= keyboard_key_pressed(world, e2, zox_key_escape);
             scroll += keyboard_key_pressed(world, e2, zox_key_up) - keyboard_key_pressed(world, e2, zox_key_down);
         }
+        entity mice[zox_children_capacity];
+        const uint mice_length = zox_get_children_by_id(world, e, mice, zox_children_capacity, zox_id(Mouse));
+        for (uint j = 0; j < mice_length; j++) {
+            entity zevices[zox_children_capacity];
+            const uint count = zox_get_children_by_id(world, mice[j], zevices, zox_children_capacity, zox_id(ZeviceWheel));
+            for (uint k = 0; k < count; k++) {
+                scroll += zox_getv(zevices[k], ZeviceWheel).y;
+            }
+        }
         if (menu) {
             const byte hidden = zox_has(menu, Invisible);
             if (hidden && (!toggle || !in_game)) {

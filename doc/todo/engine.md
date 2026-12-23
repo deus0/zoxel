@@ -33,7 +33,7 @@ module of the module that owns it, with a two process test (network_pair) where 
 
 ## Args
 Design and examples are in [Engine arguments and terminal commands](../engine/args.md).
-- Finish the terminal HUD: a vertical scroll area and scrollbar for its logs, long output wrapped in the log's view. Its keys scroll now, the wheel next (queued: terminal-wheel)
+- Finish the terminal HUD: a vertical scroll area and scrollbar for its logs, long output wrapped in the log's view. Its keys and the wheel scroll it
 - After the keyboard input refactor: the terminal test drives the physical key binding and checks gameplay input is
   captured and looked up across realm changes (`terminal_args` covers app ownership, help, reply isolation,
   scrollback, Fog validation, rendering and persistence; `options_tabs` the migrated Options link)

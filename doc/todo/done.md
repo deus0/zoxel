@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [huds] the wheel scrolls the in game terminal and new output leaves a reader where they are (tst terminal_wheel)
 - 2026-12-23 [maps] the map shows north (an N), the 3 closest towns loaded (on its edge when off it, the closest solid) and has + and - on its header (tst map_compass, map_town_markers, menu_map)
 - 2026-12-23 [towns] a town has a name from its seed (tst town_name)
 - 2026-12-23 [ci] every job installs its packages by one script: a slow download stopped after 5 minutes and tried again (bsh/devops/ci_packages.sh)

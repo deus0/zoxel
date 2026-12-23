@@ -181,7 +181,12 @@ static void terminal_output(ecs* world, entity panel, const char* text) {
         used -= drop;
     }
     snprintf(history->value + used, sizeof(history->value) - used, "%s%s", used ? "\n" : "", text);
-    terminal_show_history(world, panel, 0);
+    int lines = 1;
+    for (const char* c = text; *c; c++) {
+        lines += *c == '\n';
+    }
+    const int offset = zox_getv(panel, TerminalScroll);
+    terminal_show_history(world, panel, offset ? offset + lines : 0);
 }
 
 // a command line's arg (/name argument, /set <setting> <value>), its argument trimmed; 0 and why if none (the terminal's
