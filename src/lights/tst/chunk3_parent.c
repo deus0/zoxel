@@ -11,6 +11,7 @@ entity zox_tst_chunks_realm = 0;
 //  deep too); NULL all terrain_depth
 byte (*zox_tst_chunks_depth)(int3 position) = NULL;
 entity zox_tst_chunks_parent = 0;
+byte zox_tst_chunks_gate = 0;    // the gate block's BlockIndex (BlockLightPass block_light_pass_open, light_pass)
 int zox_tst_chunks_frames = 0;
 int zox_tst_chunks_y_min = -1;
 int zox_tst_chunks_y_max = 1;
@@ -120,6 +121,10 @@ entity zox_tst_chunk3_parent_ready(ecs* world) {
         const entity window = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_cyan);
         zox_add(window, BlockWindow);
         zox_setv(window, BlockLightPass, 1);
+        // a gate, as a door's parts: solid, its BlockLightPass switched on in its chunk's ActiveOctree (light_pass)
+        const entity gate = zox_tst_blocks_add(world, zox_tst_chunks_realm, zox_block_material_solid, color_white);
+        zox_setv(gate, BlockLightPass, block_light_pass_open);
+        zox_tst_chunks_gate = zox_getv(gate, BlockIndex);
         zox_tst_blocks_tilemap(world, zox_tst_chunks_realm);
         return 0;
     }

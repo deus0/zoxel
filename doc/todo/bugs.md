@@ -141,6 +141,9 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- A solid block replaced in one edit by one light passes (stone to a window) leaves the far side dark until something
+  near it changes: a placed block never lets light in (lights3/sys/editing.c, the placing branch). Breaking it first is
+  fine, as tst light_pass does (2026-12-23)
 - flecs: unlinking a target that was linked before and isn't now aborts in debug for a link to many that doesn't fragment
   (`zoxd_nf_links`), i.e. unlinked twice in one merge: `flecs_sparse_remove_id` returns true for an id already removed
   (`flecs.c`, `type->count != old_type_count`). Found 2026-12-23 by the input maps, theirs fragments instead. To fix: a

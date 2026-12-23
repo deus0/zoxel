@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [lights] a block's light passing tested on made up blocks, not a door: solid stops it, a window passes it, a gate only while it's on (tst light_pass)
 - 2026-12-23 [ai] `/summon <kind> [count]` spawns a realm's characters ahead of the player, from the terminal or the control pipe (tst summon)
 - 2026-12-23 [tools] pictures of any realm's blocks or items from many seeds are a launch argument of the game, `--blocks`, out of the test runner ([tools.md](../engine/tools.md))
 - 2026-12-23 [blocks] furniture shows what it's made of: planks and grain on wood, rings on cut logs, rims and rivets on metal, a weave on cloth, strands on straw, one surface node in shades of each colour (tst furniture_surfaces)

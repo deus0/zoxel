@@ -1,6 +1,7 @@
 #include "sides.c"
 #include "chunk3_parent.c"
 #include "water_light.c"
+#include "light_pass.c"
 #include "chunk_uvs.c"
 #include "block_sides.c"
 #include "edit_neighbours.c"
@@ -656,6 +657,7 @@ void zox_tst_gpu_mesh_plan_check(ecs* world) {
 void zox_tsts_lights() {
     zox_tst_add("dark_last_step", zox_tst_dark_last_step_ready, zox_tst_dark_last_step_check, 10);
     zox_tst_add("water_light", zox_tst_water_light_ready, zox_tst_water_light_check, 60);
+    zox_tst_add("light_pass", zox_tst_light_pass_ready, zox_tst_light_pass_check, 60);
     zox_tst_add("chunk_uvs", zox_tst_chunk_uvs_ready, zox_tst_chunk_uvs_check, 60);
     zox_tst_set_setup("chunk_uvs", zox_tst_chunk_uvs_setup, 1);
     zox_tst_set_app("chunk_uvs");
@@ -674,7 +676,7 @@ void zox_tsts_lights() {
     zox_tst_add("gpu_mesh_plan", zox_tst_gpu_mesh_plan_ready, zox_tst_gpu_mesh_plan_check, 10);
     zox_tst_add("smooth_lights", zox_tst_smooth_lights_ready, zox_tst_smooth_lights_check, 30);
     // chunks meshed and drawn, or a compute context, no game: the renderer fixture in lights' own build
-    static const char* app_tests[] = { "water_light", "block_sides", "edit_neighbours", "gpu_compute_minimal", "gpu_mesh_minimal",
+    static const char* app_tests[] = { "water_light", "light_pass", "block_sides", "edit_neighbours", "gpu_compute_minimal", "gpu_mesh_minimal",
         "gpu_liquid_minimal", "gpu_lod_borders", "gpu_lod_depths" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
