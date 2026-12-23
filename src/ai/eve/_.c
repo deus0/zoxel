@@ -1,4 +1,5 @@
 #include "settings.c"
+#include "summon.c"
 
 static void ai_settings_event(iter* it) {
     zox_sys_world();
@@ -9,6 +10,8 @@ static void ai_settings_event(iter* it) {
 
 void zox_events_ai(ecs* world) {
     zox_on_add(ai_settings_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(summon_app_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(summon_arg_event, [none] args.ArgInvoke);
     zox_on_add(
         ai_settings_on_dirty,
         [in] core.ZoxName,

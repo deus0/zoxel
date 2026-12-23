@@ -1,4 +1,5 @@
 #include "prefabs.c"
+#include "request.c"
 
 static inline entity get_player_character(ecs *world, entity player) {
     return zox_get_link(world, player, CharacterLink);

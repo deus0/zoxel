@@ -21,6 +21,7 @@ Commands start with `/`:
 - `/toggle <setting>` switches a boolean setting.
 - `/give skill me <skill>`, `/give item me <item> [count]` give the player's character a realm skill or item
   (`play_dead`: `_` for a space), as play gives them ([skills.md](../modules/skills.md)).
+- `/summon <kind> [count]` spawns up to 8 of a realm character (`villager`, `slime`) in a row ahead of the player.
 
 ## Developer panels
 

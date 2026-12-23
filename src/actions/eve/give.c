@@ -10,19 +10,6 @@ entity spawn_give_arg(ecs* world, entity manager) {
     return arg;
 }
 
-// me: the player the reply goes to (a terminal's), else the first player (the control pipe's)
-static entity give_character(ecs* world, entity request, const char* who) {
-    if (strcmp(who, "me")) {
-        return 0;
-    }
-    const entity reply = zox_get_link(world, request, ArgReplyLink);
-    entity player = zox_valid(reply) ? zox_get_link(world, reply, PlayerLink) : 0;
-    if (!zox_valid(player)) {
-        player = zox_players[0];
-    }
-    return zox_valid(player) ? zox_get_link(world, player, CharacterLink) : 0;
-}
-
 static byte character_knows(ecs* world, entity character, entity rskill) {
     byte knows = 0;
     iter it = zox_children(world, character);
@@ -75,7 +62,7 @@ static const char* give_run(ecs* world, entity request) {
     if (!skill && strcmp(kind, "item")) {
         return give_usage;
     }
-    const entity character = give_character(world, request, who);
+    const entity character = strcmp(who, "me") ? 0 : request_character(world, request);
     if (!zox_valid(character)) {
         return "No such character (me)";
     }

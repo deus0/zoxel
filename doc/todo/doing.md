@@ -7,7 +7,6 @@ Work running or queued now, and who has it. Finished items go to [done.md](done.
 Every task taken from a doc/todo file, its file named (decided 2026-12-22); done ones go to done.md.
 | task | item | state |
 |---|---|---|
-| summon-build | [summon.md](../plans/summon.md) goal 1 | queued, resumes |
 | test-windows-g1 to g4 | current.md 3, item 5: render tests' windows | queued |
 | lint-relinks, lint-unrun-tests, ci-packages | current.md 1: CI green | queued |
 | streamer-margin | next.md Streaming: a margin at chunk edges | queued |
@@ -28,5 +27,5 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 - zoxai: the speed bench and research (its doc/research), the slot scheduler
 
 ## Next up
-- summon goals 2-3, test_windows goals 3-4, player_shirt goal 2, tests_tidy goal 4: once their earlier goal is in
+- test_windows goals 3-4, player_shirt goal 2, tests_tidy goal 4: once their earlier goal is in
 - the Quest walk's lowest lows after the combine (tst/vr/perf_walk.txt)
