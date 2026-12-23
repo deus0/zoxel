@@ -294,6 +294,7 @@ extern char zox_screenshot_request[256];
 #include "physics_turn.c"
 #include "physics_turn_gravity.c"
 #include "physics_turn_steps.c"
+#include "orbit_drag.c"
 #include "spawn_gate.c"
 
 byte zox_tst_player_spawn_stand_ready(ecs* world) {
@@ -531,6 +532,8 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("physics_turn_gravity", NULL, 1);
     zox_tst_add("physics_turn_steps", zox_tst_physics_turn_steps_ready, zox_tst_physics_turn_steps_check, 30);
     zox_tst_set_setup("physics_turn_steps", NULL, 1);
+    zox_tst_add("orbit_drag", zox_tst_orbit_drag_ready, zox_tst_orbit_drag_check, 30);
+    zox_tst_set_setup("orbit_drag", NULL, 1);
     zox_tst_add("stick_deadzone", zox_tst_stick_deadzone_ready, zox_tst_stick_deadzone_check, 30);
     zox_tst_set_setup("stick_deadzone", NULL, 1);
 #ifndef zox_module_universe
