@@ -77,6 +77,15 @@ static inline int zox_tst_gcm_count(ecs* world, entity model, byte voxel) {
     return count;
 }
 
+// a fingerprint of a model's voxels: a refactor keeps it (logged, a design change moves it)
+static inline uint zox_tst_gcm_hash(ecs* world, entity model, uint hash) {
+    const int length = octree_size(zox_getv(model, NodeDepth));
+    for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
+        hash = (hash ^ zox_tst_gcm_voxel(world, model, x, y, z)) * 16777619u;
+    }
+    return hash;
+}
+
 static inline byte zox_tst_gcm_colors_equal(ecs* world, entity a, entity b) {
     const ColorRGBs* ca = zox_get(a, ColorRGBs);
     const ColorRGBs* cb = zox_get(b, ColorRGBs);
@@ -152,6 +161,11 @@ void zox_tst_gravity_cube_model_check(ecs* world) {
     }
     zox_tst_check(!same && zox_tst_gcm_colors_equal(world, a[0], zox_tst_gcm_models[1][0]), "the same seed made other frames, [%i] voxels differ", same);
     zox_tst_check(!zox_tst_gcm_colors_equal(world, a[0], zox_tst_gcm_models[2][0]), "another seed made the same colours");
+    uint hash = 2166136261u;
+    for (byte f = 0; f < zox_tst_gcm_frames; f++) {
+        hash = zox_tst_gcm_hash(world, zox_tst_gcm_models[2][f], zox_tst_gcm_hash(world, a[f], hash));
+    }
+    zox_log("[tst] gravity cube: voxels hash [%08x]", hash);
     // the lights chase: frame f + 1's along the edge are frame f's a step back (k + frame lit), round to the start
     for (byte f = 0; f < gravity_cube_frames; f++) {
         const uint now = zox_tst_gcm_edge_lights(world, a[f]);
