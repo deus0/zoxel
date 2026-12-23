@@ -296,7 +296,7 @@ byte zox_tst_ui_scale_ready(ecs* world) {
                 zox_tst_scale_glyphs++;
                 const float4x4 matrix = zox_getv(glyph, TransformMatrix);
                 const float2 offset = float2_sub(zox_getv(glyph, Position2), origin);
-                const float2 expected = float2_multiply1(zox_getv(glyph, LocalPosition2), 0.5f);
+                const float2 expected = float2_multiply_float(zox_getv(glyph, LocalPosition2), 0.5f);
                 zox_tst_scale_wrong += fabsf(zox_getv(glyph, Scale1) - 0.5f) > 0.001f || fabsf(matrix.x.x - 0.5f) > 0.001f ||
                     float2_distance(offset, expected) > 0.0001f;
             }

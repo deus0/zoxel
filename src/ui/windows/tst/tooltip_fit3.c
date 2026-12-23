@@ -43,7 +43,7 @@ static void zox_tst_tooltip_fit3_check(ecs* world) {
     const float metres = zox_getv(window, Scale1) / zox_getv(window, LayoutSize).y;
     const float4 turn = quaternion_inverse(zox_getv(window, Rotation3D));
     const float3 centre = float4_rotate_float3(turn, zox_getv(tooltip, Position3D));
-    const float2 half = float2_multiply1(int2_to_float2(zox_getv(tooltip, LayoutSize)), 0.5f * metres);
+    const float2 half = float2_multiply_float(int2_to_float2(zox_getv(tooltip, LayoutSize)), 0.5f * metres);
     int glyphs = 0, outside = 0;
     iter it = zox_children(world, tooltip);
     while (zox_children_next(it)) {
@@ -54,7 +54,7 @@ static void zox_tst_tooltip_fit3_check(ecs* world) {
             }
             glyphs++;
             const float3 at = float3_sub(float4_rotate_float3(turn, zox_getv(glyph, Position3D)), centre);
-            const float2 size = float2_multiply1(int2_to_float2(zox_getv(glyph, LayoutSize)), 0.5f * metres);
+            const float2 size = float2_multiply_float(int2_to_float2(zox_getv(glyph, LayoutSize)), 0.5f * metres);
             if (at.x - size.x < -half.x - metres || at.x + size.x > half.x + metres ||
                 at.y - size.y < -half.y - metres || at.y + size.y > half.y + metres) {
                 outside++;

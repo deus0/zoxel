@@ -30,15 +30,15 @@ static inline float2 character3_top_speed(ecs* world, entity e) {
     const byte crouching = character3_crouching(world, e);
     const byte running = zox_has(e, Running) && !crouching;
     const byte flying = zox_has(e, FlyMode) && zox_getv(e, FlyMode);
-    float2 top = float2_multiply1(max_velocity3D, character3_speed_scale(world, e));
+    float2 top = float2_multiply_float(max_velocity3D, character3_speed_scale(world, e));
     if (crouching) {
-        top = float2_multiply1(top, crouch_speed);
+        top = float2_multiply_float(top, crouch_speed);
     }
     if (running) {
-        top = float2_multiply1(top, flying ? fly_run_speed : run_speed);
+        top = float2_multiply_float(top, flying ? fly_run_speed : run_speed);
     }
     if (zox_has(e, InWater)) {
-        top = float2_multiply1(top, swim_speed);
+        top = float2_multiply_float(top, swim_speed);
     }
     return top;
 }

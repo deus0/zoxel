@@ -11,10 +11,6 @@ static inline float2 float2_multiply(float2 a, float2 b) {
     return (float2) { a.x * b.x, a.y * b.y };
 }
 
-static inline float2 float2_multiply1(float2 a, float b) {
-    return (float2) { a.x * b, a.y * b };
-}
-
 static inline void float2_multiply_float_p(float2 *input, const float mul) {
     input->x *= mul;
     input->y *= mul;
@@ -40,10 +36,6 @@ static inline void float2_divide_p(float2 *v, const float d) {
 static inline void float2_add_float2_p(float2 *input, const float2 add) {
     input->x += add.x;
     input->y += add.y;
-}
-
-static inline float2 float2_mul1(float2 input, float mul) {
-    return (float2) { input.x * mul, input.y * mul };
 }
 
 static inline float2 float2_multiply_float(const float2 input, const float mul) {
@@ -115,10 +107,6 @@ static inline float float2_distance(float2 a, float2 b) {
 
 static inline float2 float2_single(float v) {
     return (float2) { v, v };
-}
-
-static inline float2 float2_mulf(float2 a, float m) {
-    return (float2) { a.x * m, a.y * m };
 }
 
 static inline float2 float2_rotate(float2 v, float angle) {

@@ -109,24 +109,24 @@ void tilemap_uv_system(iter* it) {
                 uvs->value[uv_index + 0] =
                     float2_add(
                         tile_uv,
-                        float2_mul1(
+                        float2_multiply_float(
                             voxel_face_uvs[uv_face][0], unit_sizef));
                 uvs->value[uv_index + 1] =
                     float2_add(
                         tile_uv,
-                        float2_mul1(
+                        float2_multiply_float(
                             voxel_face_uvs[uv_face][1],
                             unit_sizef));
                 uvs->value[uv_index + 2] =
                     float2_add(
                         tile_uv,
-                        float2_mul1(
+                        float2_multiply_float(
                             voxel_face_uvs[uv_face][2],
                             unit_sizef));
                 uvs->value[uv_index + 3] =
                     float2_add(
                         tile_uv,
-                        float2_mul1(
+                        float2_multiply_float(
                             voxel_face_uvs[uv_face][3],
                             unit_sizef));
                 uv_index += uvs_per_face;
