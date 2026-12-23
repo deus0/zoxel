@@ -11,10 +11,11 @@
 //    wedged, or got through by luck)
 //  - doorway_wedged: turned 45 degrees, its corner between the doorway's edges, its front faces on them at right angles
 //    (a slow approach turns it there: short frames, one edge met first and its contact's spin), turned to fit the same
+//  - the 5 second timeout counts only while stuck: the farthest x so far (zox_tst_doorway_best) resets it, time by distance
 //  - run: bash bsh/tst.sh doorway (and with your settings, Block Res 5: zox_tst_settings=~/.config/zoxel/settings.cfg)
 byte zox_tst_doorway_stage = 0;
 double zox_tst_doorway_time = 0;
-float zox_tst_doorway_x = 0, zox_tst_doorway_start_x = 0;
+float zox_tst_doorway_x = 0, zox_tst_doorway_start_x = 0, zox_tst_doorway_best = 0;
 float zox_tst_doorway_yaw = 0;  // degrees the body's turned off its walk (doorway_turned)
 float zox_tst_doorway_speed = 2;
 float zox_tst_doorway_off = 7;  // the doorway's middle (block 7), zox_tst_doorway_off=<blocks> walks up off it
@@ -80,6 +81,7 @@ byte zox_tst_doorway_ready(ecs* world) {
         position.z = zox_tst_air_position(world, chunk, (float3) { 0, 0, zox_tst_doorway_off }).z;   // off the middle, as a player walks up
         zox_setv(e, Position3D, position);
         zox_tst_doorway_start_x = zox_tst_doorway_x;
+        zox_tst_doorway_best = zox_tst_doorway_start_x;
         zox_setv(e, Rotation3D, quaternion_from_euler((float3) { 0, (zox_tst_doorway_yaw - 90) * degreesToRadians, 0 }));
         zox_tst_doorway_stage = 3;
         zox_tst_doorway_time = zox_current_time;
@@ -94,6 +96,11 @@ byte zox_tst_doorway_ready(ecs* world) {
     //  frame's contacts turn it past what fits (it squeezes through), its facing turns it back after
     const float4 facing = quaternion_from_euler((float3) { 0, (zox_tst_doorway_yaw - 90) * degreesToRadians, 0 });
     zox_setv(e, FaceDirection, float4_rotate_float3(facing, (float3) { 0, 0, is_camera_positive_z ? 1 : -1 }));
+    // the 5 seconds count only while stuck: a new far x resets the time
+    if (zox_tst_doorway_x > zox_tst_doorway_best + 0.05) {
+        zox_tst_doorway_best = zox_tst_doorway_x;
+        zox_tst_doorway_time = zox_current_time;
+    }
     return zox_tst_doorway_x > 11 || zox_current_time - zox_tst_doorway_time > 5;
 }
 
