@@ -5,6 +5,8 @@
   later); vulkan is the flagship, opengl the fallback:
 	- vulkan: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
 	- opengl: windows x64, linux x64 and linux arm zips, android arm apks (phone and xr)
+- the other games of gam/ (zixel, zeland, zedit): a github release each, "zixel-nightly" and so on (tag the same), vulkan
+  for windows x64, linux x64 and android arm (2026-12-23); not on itch.io or codeberg yet
 - any commit or branch: github actions, its build run, artifacts (kept 14 days)
 
 ## Build locally
@@ -85,17 +87,21 @@ page shows each key, so the one to revoke is the one ending in those characters.
 ## CI
 - github actions, .github/workflows/build.yml, ubuntu:24.04 containers (same as docker.sh)
 - tests first: each platform's builds wait for its own tests, and nightly releases wait for all of them
-	- `test`: the test program built once (`test_build`, 2026-12-23), every test in 8 shards, `bash bsh/tst.sh all --nobuild --shard <i>/8 --skip lint_builds` (the builds check what
-	  lint_builds does), split by [tests.md](../stats/tests.md)'s times, on linux in software (llvmpipe, opengl es, the
-	  packages from `bash bsh/deps.sh --tests`); failed logs are the shard's tst-logs artifact. Shard 8 then builds
+	- `test`: the test program built once (`test_build`, 2026-12-23), the engine's tests in 6 shards,
+	  `bash bsh/tst.sh all --engine-suite --nobuild --shard <i>/6 --skip lint_builds` (the builds check what
+	  lint_builds does), split by [tests.md](../stats/tests.md)'s times, on linux in software (llvmpipe, opengl es, the packages
+	  from `bash bsh/deps.sh --tests`); failed logs are the shard's tst-logs artifact. Its last shard then builds
 	  vulkan and runs `bash bsh/tst.sh all --vulkan-suite --shard 1/1` on lavapipe (the tests marked
 	  `zox_tst_set_vulkan`, which the opengl shards run too), reported as vulkan/<test>
+	- `game_test`: zoxel's own content (gam/zoxel) the same way in one job, `--game-suite` (2026-12-23): short, about 15 tests;
+	  those that play the whole game stay out (bash bsh/game_tests/run.sh, before a release). Only zoxel's builds wait for
+	  it, the other games' wait for the engine's
 	- `web_test`: bsh/tests/web_tst.sh's default set in chromium, including the geometry and chunk render smokes
 	- `android_test`: an x86_64 test apk on a headless Android emulator, provisioned by the SDK and shell
 	  (bsh/android/emulator_tst.sh); bsh/android/tst.sh checks native rendering, then Home/minimize and
 	  relaunch/restore. The Android release builds wait for it
 	- shards stay as the tests get faster ([plans/tests.md](../plans/tests.md)): more tests keep coming
-- `report` (also when tests failed): the shards' results (tst/results_<i>.tsv) merged by bsh/tools/tst_report.sh, a
+- `report` (also when tests failed): the shards' results (tst/results_<i>_<suite>.tsv) merged by bsh/tools/tst_report.sh, a
   summary on the run's page (failures, slowest tests); on master, its files on the `tests` release (results.tsv,
   badge.json, slow.json, meta.json), replaced each run, red days included
 	- the readme's badges show them through the pages site: its update workflow pulls them into
@@ -106,6 +112,11 @@ page shows each key, so the one to revoke is the one ending in those characters.
   natively), android arm and android xr (--xr --vulkan); then opengl, windows x64, linux x64, linux arm, android arm and
   android xr (--xr, OpenXR from bsh/devops/xr.sh);
   uploads the zips and apks as artifacts, and on master replaces the nightly release
+	- the other games (jobs `games` and `games_android`) build with the same steps, and `games_nightly` replaces a game's
+	  release once all three of its builds are there; zoxel's nightly never waits for them. A new game is a name in their
+	  three lists
+	- every release is made by bsh/devops/nightly.sh
+	- their apks are signed with zoxel's key (`zox_key=zoxel`, bsh/android/build.sh), the one CI has
 	- pull requests from forks run the same; one from this repo's own branch is skipped, its pushes already run
 - weekly on Monday at 03:17 utc: tests and builds master, then `itch` pushes the nightly's builds to itch.io with
   `bash bsh/devops/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)

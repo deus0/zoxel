@@ -851,14 +851,14 @@ echo "${libs}"
 # ============================================================
 
 keystore_dir="${HOME}/.config/zox_keys"
-keystore_path="${keystore_dir}/${game_name}.keystore"
-keystore_password_file="${keystore_dir}/${game_name}.password"
-keystore_alias="${game_name}"
+keystore_alias="${zox_key:-${game_name}}"    # another game's key: zox_key=zoxel (CI has the one)
+keystore_path="${keystore_dir}/${keystore_alias}.keystore"
+keystore_password_file="${keystore_dir}/${keystore_alias}.password"
 
 if [[ "${profile}" == "release" && "${signed}" == "1" ]]; then
 
     # makes the keystore and password once (bsh/android/keys.sh), then reuses them
-    bash "${root}/bsh/android/keys.sh" "${game_name}"
+    bash "${root}/bsh/android/keys.sh" "${keystore_alias}"
     keystore_password="$(head -n 1 "${keystore_password_file}")"
 
     # --------------------------------------------------------

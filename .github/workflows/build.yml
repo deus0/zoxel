@@ -1,6 +1,6 @@
 # builds vulkan first (the flagship): windows x64, linux x64, linux arm, android arm (phone and xr); then opengl (the fallback): windows x64,
-#  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); in ubuntu 24.04, the same as bsh/devops/docker.sh (packages from bsh/deps.sh)
-#   tests first, the builds wait for them (doc/engine/devops.md, CI): bsh/tst.sh in 8 shards, web tests in chromium
+#  linux x64, linux arm, android arm (phone and xr); web (webgl 2, tested in a headless browser); the other games of gam/ (jobs games, games_android); in ubuntu 24.04, the same as bsh/devops/docker.sh (packages from bsh/deps.sh)
+#   tests first, the builds wait for them (doc/engine/devops.md, CI): bsh/tst.sh in shards, the engine's and zoxel's own apart, web tests in chromium
 #   push / pull request: tests, then builds, zips are artifacts on the run's page; a report of the tests on the run's
 #     page, and on master the results as the tests release's files (the readme's badges, through deus.codeberg.page)
 #   every successful master push: replaces the nightly release; weekly on Monday: also pushes it to itch.io
@@ -143,12 +143,14 @@ jobs:
           path: test_build.tar.gz
           retention-days: 1
 
-  # native tests split in 8 by doc/stats/tests.md's times, on Linux in software (llvmpipe, OpenGL ES)
-  #  lint_builds is left out, the build jobs check the same; the shard count is also in report's zox_tst_report_shards
-  #  shard 8 then builds vulkan and runs its suite on lavapipe (tst.sh --vulkan-suite: gpu_restore, gpu_restore_game),
-  #   tests the opengl shards also run; a step, not a job: no packages or caches set up again
+  # native tests on Linux in software (llvmpipe, OpenGL ES), the engine's here and zoxel's own in game_test (gam/zoxel, tst.sh
+  #   --engine-suite and --game-suite): the other games' builds wait for the engine's only, zoxel's for both
+  #  each split by doc/stats/tests.md's times; the shard counts are also in report's zox_tst_report_shards
+  #  lint_builds is left out, the build jobs check the same
+  #  the engine's last shard then builds vulkan and runs its suite on lavapipe (tst.sh --vulkan-suite: gpu_restore,
+  #   gpu_restore_game), tests the opengl shards also run; a step, not a job: no packages or caches set up again
   test:
-    name: tests ${{ matrix.shard }}/8
+    name: engine tests ${{ matrix.shard }}/${{ matrix.shards }}
     needs: [check, test_build]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
@@ -157,14 +159,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8]
-    steps:
+        suite: [engine]
+        shards: [6]
+        shard: [1, 2, 3, 4, 5, 6]
+    steps: &test_steps
       - uses: actions/checkout@v7
       - name: packages
         env:
           DEBIAN_FRONTEND: noninteractive
         run: |
-          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests ${{ matrix.shard == 8 && '--vulkan' || '' }})
+          bash bsh/devops/ci_packages.sh $(bash bsh/deps.sh --tests ${{ matrix.suite == 'engine' && matrix.shard == matrix.shards && '--vulkan' || '' }})
       # the same libs as the linux x64 build (its cache key)
       - name: cache libs
         uses: actions/cache@v5
@@ -187,10 +191,10 @@ jobs:
         run: tar xzf test_build.tar.gz
       - name: tests
         env:
-          zox_tst_results: tst/results_${{ matrix.shard }}.tsv
-        run: bash bsh/tst.sh all --nobuild --shard ${{ matrix.shard }}/8 --skip lint_builds
+          zox_tst_results: tst/results_${{ matrix.shard }}_${{ matrix.suite }}.tsv
+        run: bash bsh/tst.sh all --${{ matrix.suite }}-suite --nobuild --shard ${{ matrix.shard }}/${{ matrix.shards }} --skip lint_builds
       - name: vulkan tests
-        if: ${{ !cancelled() && matrix.shard == 8 }}
+        if: ${{ !cancelled() && matrix.suite == 'engine' && matrix.shard == matrix.shards }}
         env:
           zox_tst_results: tst/results_vulkan.tsv
         run: bash bsh/tst.sh all --vulkan-suite --shard 1/1
@@ -198,21 +202,37 @@ jobs:
       - if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
-          name: tst-results-${{ matrix.shard }}
+          name: tst-results-${{ matrix.suite }}-${{ matrix.shard }}
           path: |
-            tst/results_${{ matrix.shard }}.tsv
+            tst/results_${{ matrix.shard }}_${{ matrix.suite }}.tsv
             tst/results_vulkan.tsv
           if-no-files-found: ignore
           retention-days: 14
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: tst-logs-${{ matrix.shard }}
+          name: tst-logs-${{ matrix.suite }}-${{ matrix.shard }}
           path: |
             tst/**/*_failed_*.log
             tst/build.log
           if-no-files-found: ignore
           retention-days: 14
+
+  # short ones only: those that play the game are game tests (zox_tst_set_game), out of CI
+  game_test:
+    name: zoxel tests
+    needs: [check, test_build]
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [game]
+        shards: [1]
+        shard: [1]
+    steps: *test_steps
 
   # XR simulator apps and game flows use their own shards. XR maths still run in module isolation.
   xr_sim_test:
@@ -386,7 +406,7 @@ jobs:
   # the shards' results merged (bsh/tools/tst_report.sh): a summary on the run's page, and on master the tests release's
   #  files, which the pages site (codeberg.org/deus/pages) serves for the readme's badges, red days included
   report:
-    needs: [check, test, module_isolation, xr_sim_test, web_test, android_test]
+    needs: [check, test, game_test, module_isolation, xr_sim_test, web_test, android_test]
     if: ${{ !cancelled() && needs.check.outputs.changed == 'true' }}
     runs-on: ubuntu-latest
     permissions:
@@ -400,7 +420,7 @@ jobs:
           merge-multiple: true
       - name: report
         env:
-          zox_tst_report_shards: 12
+          zox_tst_report_shards: 11
           zox_tst_report_sha: ${{ github.sha }}
           zox_tst_report_url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
@@ -428,7 +448,7 @@ jobs:
 
   build:
     name: ${{ matrix.target }}
-    needs: [check, module_isolation, test]
+    needs: [check, module_isolation, test, game_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ${{ matrix.runner }}
     container: ubuntu:24.04
@@ -441,33 +461,33 @@ jobs:
           - target: windows_x64_vulkan
             runner: ubuntu-latest
             deps: --windows --vulkan
-            build: bash bsh/devops/windows.sh --release --vulkan
+            args: --windows --x64 --package --release --vulkan
           # linux's libs as their opengl twin's (vulkan and shaderc are the system's)
           - target: linux_x64_vulkan
             libs: linux_x64
             runner: ubuntu-latest
             deps: --vulkan
-            build: bash bsh/build.sh --release --package --x64 --docker --vulkan
+            args: --release --package --x64 --docker --vulkan
           # github's arm runner, built natively
           - target: linux_arm_vulkan
             libs: linux_arm
             runner: ubuntu-24.04-arm
             deps: --vulkan
-            build: bash bsh/build.sh --release --package --arm --docker --vulkan
+            args: --release --package --arm --docker --vulkan
           # then opengl, the fallback
           - target: windows_x64
             runner: ubuntu-latest
             deps: --windows
-            build: bash bsh/devops/windows.sh --release --opengl
+            args: --windows --x64 --package --release --opengl
           - target: linux_x64
             runner: ubuntu-latest
             deps: ''
-            build: bash bsh/build.sh --release --package --x64 --docker --opengl
+            args: --release --package --x64 --docker --opengl
           - target: linux_arm
             runner: ubuntu-24.04-arm
             deps: ''
-            build: bash bsh/build.sh --release --package --arm --docker --opengl
-    steps:
+            args: --release --package --arm --docker --opengl
+    steps: &build_steps
       - uses: actions/checkout@v7
       - name: packages
         env:
@@ -489,7 +509,7 @@ jobs:
       - name: flecs
         run: bash bsh/devops/flecs.sh
       - name: build
-        run: ${{ matrix.build }}
+        run: bash bsh/build.sh ${{ matrix.game || 'zoxel' }} ${{ matrix.args }}
       # the zip as it is (archive: false), not zipped again, named by its file
       - uses: actions/upload-artifact@v7
         with:
@@ -501,7 +521,7 @@ jobs:
   # android phone builds; the Quest's (android_xr) share its steps (an anchor) and also wait on the xr tests
   android:
     name: android ${{ matrix.variant }} ${{ matrix.backend }}
-    needs: [check, module_isolation, test, android_test]
+    needs: [check, module_isolation, test, game_test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
@@ -565,40 +585,42 @@ jobs:
           printf '%s\n' "${KEYSTORE_PASSWORD}" > ~/.config/zox_keys/zoxel.password
       # one backend and variant a job; vulkan builds the ndk's shaderc too (XR_KHR_vulkan_enable2 on xr)
       - name: build
-        run: bash bsh/android/build.sh zoxel --release --signed ${{ matrix.backend == 'vulkan' && '--vulkan' || '' }} ${{ matrix.variant == 'xr' && '--xr' || '' }}
+        env:
+          zox_key: zoxel    # every game with the repo's key
+        run: bash bsh/android/build.sh ${{ matrix.game || 'zoxel' }} --release --signed ${{ matrix.backend == 'vulkan' && '--vulkan' || '' }} ${{ matrix.variant == 'xr' && '--xr' || '' }}
       # each apk as it is (archive: false uploads one file)
       - if: matrix.variant == 'phone' && matrix.backend == 'vulkan'
         uses: actions/upload-artifact@v7
         with:
-          path: zip/zoxel_android_arm_vulkan_*.apk
+          path: zip/${{ matrix.game || 'zoxel' }}_android_arm_vulkan_*.apk
           archive: false
           if-no-files-found: error
           retention-days: 14
       - if: matrix.variant == 'xr' && matrix.backend == 'vulkan'
         uses: actions/upload-artifact@v7
         with:
-          path: zip/zoxel_android_arm_xr_vulkan_*.apk
+          path: zip/${{ matrix.game || 'zoxel' }}_android_arm_xr_vulkan_*.apk
           archive: false
           if-no-files-found: error
           retention-days: 14
       - if: matrix.variant == 'phone' && matrix.backend == 'opengl'
         uses: actions/upload-artifact@v7
         with:
-          path: zip/zoxel_android_arm_2*.apk
+          path: zip/${{ matrix.game || 'zoxel' }}_android_arm_2*.apk
           archive: false
           if-no-files-found: error
           retention-days: 14
       - if: matrix.variant == 'xr' && matrix.backend == 'opengl'
         uses: actions/upload-artifact@v7
         with:
-          path: zip/zoxel_android_arm_xr_2*.apk
+          path: zip/${{ matrix.game || 'zoxel' }}_android_arm_xr_2*.apk
           archive: false
           if-no-files-found: error
           retention-days: 14
 
   android_xr:
     name: android ${{ matrix.variant }} ${{ matrix.backend }}
-    needs: [check, module_isolation, test, xr_sim_test, android_test]
+    needs: [check, module_isolation, test, game_test, xr_sim_test, android_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
@@ -609,9 +631,71 @@ jobs:
         backend: [opengl, vulkan]
     steps: *android_steps
 
+  # the other games of gam/ (vulkan, no itch yet): a release each when all three of a game's built, they wait for the engine's tests,
+  #  not zoxel's, and zoxel's builds don't wait for them
+  games:
+    name: ${{ matrix.game }} ${{ matrix.target }}
+    needs: [check, module_isolation, test]
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [zixel, zeland, zedit]
+        target: [linux_x64_vulkan, windows_x64_vulkan]
+        include:
+          - target: linux_x64_vulkan
+            libs: linux_x64
+            deps: --vulkan
+            args: --release --package --x64 --docker --vulkan
+          - target: windows_x64_vulkan
+            deps: --windows --vulkan
+            args: --windows --x64 --package --release --vulkan
+    steps: *build_steps
+
+  games_android:
+    name: ${{ matrix.game }} android ${{ matrix.backend }}
+    needs: [check, module_isolation, test, android_test]
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    container: ubuntu:24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [zixel, zeland, zedit]
+        variant: [phone]
+        backend: [vulkan]
+    steps: *android_steps
+
+  games_nightly:
+    name: ${{ matrix.game }} nightly
+    needs: [check, games, games_android]
+    if: ${{ !cancelled() && github.ref == 'refs/heads/master' && needs.check.outputs.changed == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [zixel, zeland, zedit]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ${{ matrix.game }}_*
+          path: zips
+          skip-decompress: true
+          merge-multiple: true
+      - name: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: bash bsh/devops/nightly.sh ${{ matrix.game }} zips 3
+
   # web (webgl 2, emscripten): the zip, after the tests (web_test runs bsh/tests/web_tst.sh)
   web:
-    needs: [check, module_isolation, test, web_test]
+    needs: [check, module_isolation, test, game_test, web_test]
     if: needs.check.outputs.changed == 'true'
     runs-on: ubuntu-latest
     container: ubuntu:24.04
@@ -653,6 +737,7 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
       # skip-decompress: the zips stay zips (it unzipped our game zips into zips/); only the builds (zoxel_*), not
       #  the tests' results and logs
       - uses: actions/download-artifact@v8
@@ -661,23 +746,11 @@ jobs:
           path: zips
           skip-decompress: true
           merge-multiple: true
-      # one release (tag nightly) with the newest builds, its files swapped: uploads first, then the old ones go,
-      #  never deleted, a failed upload leaves the last builds there (versioned releases come later)
       - name: release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: |
-          sha="${{ github.sha }}"
-          gh release view nightly > /dev/null 2>&1 || \
-            gh release create nightly --prerelease --target "${sha}" --title "zoxel-nightly" --notes "first build"
-          gh release upload nightly zips/* --clobber
-          new=" $(cd zips && echo *) "
-          gh release view nightly --json assets --jq '.assets[].name' | while read -r name; do
-            [[ "${new}" == *" ${name} "* ]] || gh release delete-asset nightly "${name}" --yes
-          done
-          gh api -X PATCH "repos/${GH_REPO}/git/refs/tags/nightly" -f sha="${sha}" -F force=true > /dev/null
-          gh release edit nightly --title "zoxel-nightly" --notes "daily build of master, $(date -u +%Y-%m-%d), at ${sha}"
+        run: bash bsh/devops/nightly.sh zoxel zips
 
   # the nightly's builds to itch.io (bsh/devops/itch.sh, every channel), skipped without the BUTLER_API_KEY secret
   #  (doc/engine/devops.md, The itch API key)
