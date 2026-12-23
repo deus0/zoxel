@@ -45,6 +45,19 @@ void draw_texture_fill_region(color* data, const TextureRegion* region, color c,
     }
 }
 
+// its region under c, as much of it as its alpha (255 all, 128 half)
+void draw_texture_border(color* data, const TextureRegion* region, color c) {
+    const int length = region->size.x * region->size.y;
+    const int under = c.a == 255 ? 0 : 256 - c.a;
+    for (int i = 0; i < length; i++) {
+        if (texture_region_has(region, i)) {
+            data[i].r = (data[i].r * under + c.r * (256 - under)) / 256;
+            data[i].g = (data[i].g * under + c.g * (256 - under)) / 256;
+            data[i].b = (data[i].b * under + c.b * (256 - under)) / 256;
+        }
+    }
+}
+
 // its region's first ring (inset deep) raised: lighter where its outside is above or left of it, else darker
 void draw_texture_bevel(color* data, const TextureRegion* region, float light, float dark) {
     const int2 size = region->size;
@@ -81,17 +94,8 @@ void draw_texture_noise(color* data, const TextureRegion* region, int amount, in
     }
 }
 
-// a pixel on the texture's edge shaded: black (zox_outline_type_full), half or five sixths as bright
-static inline void texture_edge_shade(color* c, byte edge) {
-    const int num = edge == zox_outline_type_half ? 1 : edge == zox_outline_type_faded ? 5 : 0;
-    const int den = edge == zox_outline_type_half ? 2 : 6;
-    c->r = c->r * num / den;
-    c->g = c->g * num / den;
-    c->b = c->b * num / den;
-}
-
-// each pixel's channels varied up to amount either side of its own (clamped), by seed; its edge shaded (edge)
-void draw_texture_vary(color* data, int2 size, int amount, int seed, byte edge) {
+// each pixel's channels varied up to amount either side of its own (clamped), by seed
+void draw_texture_vary(color* data, int2 size, int amount, int seed) {
     zox_srand(seed);
     for (int x = 0; x < size.x; x++) {
         for (int y = 0; y < size.y; y++) {
@@ -100,9 +104,6 @@ void draw_texture_vary(color* data, int2 size, int amount, int seed, byte edge) 
             for (int i = 0; i < 3; i++) {
                 const int low = int_max(*channels[i] - amount, 0), high = int_min(*channels[i] + amount, 255);
                 *channels[i] = low + (high != low ? zox_rand() % (high - low) : 0);
-            }
-            if (edge && (x == 0 || y == 0 || x == size.x - 1 || y == size.y - 1)) {
-                texture_edge_shade(c, edge);
             }
         }
     }

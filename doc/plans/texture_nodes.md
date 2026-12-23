@@ -102,7 +102,7 @@ drawing, `texture_stack_budget`: tst texture_stack_budget).
 - Cracks: drawn from a block's `VoxCracks` as it's hit, not a blueprint
 - Tilemaps: packing other textures, then their uvs
 - Noise textures (`NoiseTexture`, blocks' fallback): its "none" type is a debug diamond, not a generated look
-- Noise (a block's plain texture, dirt): its fill varied by its seed, its edge shaded (VaryNode), the old generator's
+- Noise (a block's plain texture, dirt): its fill varied by its seed (VaryNode), then its border (BorderNode), the old generator's
   pixels exactly (tst texture_noise_graph)
 - Glyphs: one graph for every glyph (ui/glyphs/ins/graph.c), its glyph node drawing the character from its font, a
   mask coloured as it's drawn (TextureMask)

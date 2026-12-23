@@ -1,8 +1,7 @@
 // tst: texture_noise_graph, the noise graph's drawing (a block's plain texture) pixel for pixel as the old generator
 //  drew it (gen/noise.c, removed: its pixels' hashes below, taken from it with zox_srand(seed))
 //  - fills dark, mid and bright, three seeds: its graph's stack run on a texture (its edge black, the default)
-//  - each edge shading (none, black, half) drawn by the vary step alone; faded not compared: the old one's channels
-//    wrapped (times 5 in a byte), now five sixths of each
+//  - each border (none, black, half) drawn by the vary step and the border's alone
 //  - run: bash bsh/tst.sh texture_noise_graph
 static uint zox_tst_noise_hash(const color* data, int length) {
     uint hash = 2166136261u;
@@ -19,6 +18,9 @@ void zox_tst_texture_noise_graph_check(ecs* world) {
     const uint before[3][3] = { { 537250325u, 4004531261u, 3187369003u }, { 4280033811u, 122481738u, 2561687936u },
         { 2948239646u, 2537251896u, 3013524274u } };
     color vary[16 * 16];
+    int depth[16 * 16];
+    shape2_depth_whole(size, 0, depth);
+    const TextureRegion border = { size, depth, 0, 1 };
     for (int f = 0; f < 3; f++) {
         const int seed = 7 + f * 1000;
         const entity e = zox_new();
@@ -27,13 +29,16 @@ void zox_tst_texture_noise_graph_check(ecs* world) {
         zox_setv(e, Seed, seed);
         TextureData data = { 0 };
         texture_stack_run(world, e, texture_graph_noise, &data, size);
-        zox_tst_check(data.length == length && zox_tst_noise_hash(data.value, length) == before[f][zox_outline_type_full],
+        zox_tst_check(data.length == length && zox_tst_noise_hash(data.value, length) == before[f][1],
             "fill [%i] its graph's pixels differ from the old generator's", f);
         free(data.value);
         zox_delete(e);
-        for (byte edge = zox_outline_type_none; edge <= zox_outline_type_half; edge++) {
+        // no border, black, half black
+        const byte alphas[] = { 0, 255, 128 };
+        for (byte edge = 0; edge < 3; edge++) {
             generate_texture_fill(vary, size, fills[f]);
-            draw_texture_vary(vary, size, texture_noise_amount, seed, edge);
+            draw_texture_vary(vary, size, texture_noise_amount, seed);
+            draw_texture_border(vary, &border, (color) { 0, 0, 0, alphas[edge] });
             zox_tst_check(zox_tst_noise_hash(vary, length) == before[f][edge], "fill [%i] edge [%i] pixels differ", f, edge);
         }
     }

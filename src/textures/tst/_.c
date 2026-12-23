@@ -1,5 +1,5 @@
 // tst: texture_noise, the vary step (the noise graph's) stays within its fill colour's range, dark and bright fills don't wrap around
-//  - each channel within fill -24 to +24 (clamped to 0 to 255), a full outline makes the border black
+//  - each channel within fill -24 to +24 (clamped to 0 to 255), a black border makes the edge black
 //  - run: bash bsh/tst.sh texture_noise
 // tst: texture_outline, add_texture_outline rings a shape with one pixel (8 sides), the rest stays
 //  - run: bash bsh/tst.sh texture_outline
@@ -16,7 +16,7 @@ void zox_tst_texture_noise_check(ecs* world) {
     for (int f = 0; f < 3; f++) {
         const color fill = fills[f];
         generate_texture_fill(data, size, fill);
-        draw_texture_vary(data, size, texture_noise_amount, 1 + f, zox_outline_type_none);
+        draw_texture_vary(data, size, texture_noise_amount, 1 + f);
         int outside = 0;
         for (int i = 0; i < size.x * size.y; i++) {
             const byte channels[3][2] = { { data[i].r, fill.r }, { data[i].g, fill.g }, { data[i].b, fill.b } };
@@ -28,7 +28,10 @@ void zox_tst_texture_noise_check(ecs* world) {
         zox_tst_check(!outside, "fill [%i,%i,%i] [%i] channels out of its noise range", fill.r, fill.g, fill.b, outside);
     }
     generate_texture_fill(data, size, fills[1]);
-    draw_texture_vary(data, size, texture_noise_amount, 1, zox_outline_type_full);
+    draw_texture_vary(data, size, texture_noise_amount, 1);
+    int depth[16 * 16];
+    shape2_depth_whole(size, 0, depth);
+    draw_texture_border(data, &(TextureRegion) { size, depth, 0, 1 }, color_black);
     int border = 0;
     for (int i = 0; i < size.x; i++) {
         const int sides[4] = { i, (size.y - 1) * size.x + i, i * size.x, i * size.x + size.x - 1 };
@@ -69,6 +72,7 @@ void zox_tst_texture_outline_check(ecs* world) {
 #include "crack.c"
 #include "water.c"
 #include "graybox.c"
+#include "border.c"
 #include "voronoi.c"
 #include "bmp.c"
 #include "restore.c"
@@ -98,6 +102,7 @@ static void zox_tst_texture_large_frame_check(ecs* world) {
 void zox_tsts_textures() {
     zox_tst_add("texture_large_frame", zox_tst_textures_ready, zox_tst_texture_large_frame_check, 30);
     zox_tst_add("texture_noise", zox_tst_textures_ready, zox_tst_texture_noise_check, 30);
+    zox_tst_add("texture_border", zox_tst_texture_border_ready, zox_tst_texture_border_check, 30);
     zox_tst_add("texture_noise_graph", zox_tst_textures_ready, zox_tst_texture_noise_graph_check, 30);
     zox_tst_add("texture_outline", zox_tst_textures_ready, zox_tst_texture_outline_check, 30);
     zox_tst_add("texture_crack", zox_tst_textures_ready, zox_tst_texture_crack_check, 30);

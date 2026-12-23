@@ -28,8 +28,8 @@ zox_tag(FillShape2Node);     // its "color" over its region: its "shape" (shapes
 zox_tag(BevelNode);          // its region's first ring raised: "light", "dark"
 zox_tag(NoiseNode);          // its region brightened by up to its "amount", by its "seed"
 zox_tag(OutlineNode);        // its "fill" coloured shape's edge, "thickness" wide, its "color"
-zox_tag(VaryNode);           // each pixel's channels varied up to its "amount" either side, by its "seed"; its "edge"
-                             //  shaded (zox_outline_type_*)
+zox_tag(VaryNode);           // each pixel's channels varied up to its "amount" either side, by its "seed"
+zox_tag(BorderNode);         // its region's border, "width" wide, its "color" over it by its alpha
 zox_tag(WaterNode);          // ripple frames over its "color", by its "seed", animated (gen/water.c)
 zox_tag(TextureOutputNode);  // a texture graph's last node: its "texture" input drawn, uploaded
 // pin roles of texture nodes (nodes' common ones: PinColor, PinShape, PinSeed)
@@ -43,7 +43,6 @@ zox_tag(PinDark);
 zox_tag(PinAmount);
 zox_tag(PinFill);
 zox_tag(PinThickness);
-zox_tag(PinEdge);
 zox_tag(TilemapTextureLinks); // links a tilemap to all its block textures, in order
 zoxc_arrayd(TextureData, color)
 zoxc_arrayd(TilemapUVs, float2)
@@ -95,6 +94,7 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(NoiseNode);
     zoxd_tag(OutlineNode);
     zoxd_tag(VaryNode);
+    zoxd_tag(BorderNode);
     zoxd_tag(WaterNode);
     zoxd_tag(TextureOutputNode);
     zoxd_tag(PinTexture);
@@ -107,7 +107,6 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(PinAmount);
     zoxd_tag(PinFill);
     zoxd_tag(PinThickness);
-    zoxd_tag(PinEdge);
     zoxd_nf_links(TilemapTextureLinks);
     zoxd_arrayd(TextureData);
     zoxd_arrayd(TilemapUVs);

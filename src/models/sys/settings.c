@@ -22,6 +22,12 @@ void block_depth_set(ecs* world, byte depth) {
     zox_set(prefab_block_vox, ChunkSize, { size3 });
 }
 
+// Outlines: every block's, its model's dark edges and its plain texture's border; a game sets its default (import_zoxgame)
+void block_outlines_set(ecs* world, byte on) {
+    zox_block_outlines = on;
+    set_block_texture_outline(world, on);
+}
+
 // a setting changed (its Dirty, added again each frame it changes: a slider dragged)
 void models_settings_on_dirty(iter* it) {
     byte dbg_log = 0;
@@ -37,7 +43,7 @@ void models_settings_on_dirty(iter* it) {
                 zox_log("Byte Setting [%s] Set [%i]", name->value, value);
             }
             if (zox_has(e, SettingOutlines)) {
-                zox_block_outlines = value;
+                block_outlines_set(world, value);
             } else if (zox_has(e, SettingBlockRes)) {
                 block_depth_set(world, value);
             } else if (zox_has(e, SettingTerrainRes)) {

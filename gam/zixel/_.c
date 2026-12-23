@@ -31,6 +31,5 @@ void import_zoxgame(ecs* world) {
 #endif
     zox_game_type = zox_game_mode_2D;
     zox_game_camera_mode = zox_camera_state_2D;
-    set_block_texture_edge(world, zox_outline_type_none);
     // set_prefab_debug_label(world, &get_label_character2_player);
 }

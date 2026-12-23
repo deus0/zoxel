@@ -12,8 +12,8 @@ Every task taken from a doc/todo file, its file named (decided 2026-12-22); done
 | inputs, one action layer | [inputs.md](../plans/inputs.md) | steps 1 to 6.4 landed (2026-12-23), 7 and 10 agreed, their core change shown first |
 
 ## Workers
-- Mesh particles 2D and 3D (quad, cube, any mesh), instanced, and smashed blocks' chips as real size cubes (approved 2026-12-23)
-- biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)
+- Mesh particles 2D and 3D: done, its review waits on a core link macro's approval
+- a colliders module, one owner for shapes, detection and queries (approved 2026-12-23): baseline benchmarks and the layout first- biomes ([refactors.md](refactors.md) Blocks): their node graphs from the seed too. How they work now: [biomes.md](../features/biomes.md)
 - sounds (doc/plans/sounds.md): the length made ahead from how long recent frames took (100ms at least, about 500 at most: less work in
   play, no gaps while a world loads), then step 5, noise, vibrato and breath as effects on a playing sound
 - roads and highways ([world.md](world.md) Towns): ways compared ([highways.md](../plans/highways.md)), waiting on whether they grow in a

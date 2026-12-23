@@ -76,7 +76,9 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
     }
     if (zox_has(node, FillNode)) {
         generate_texture_fill(data->value, size, texture_input_color(run, zox_id(PinColor), color_white));
-    } else if (zox_has(node, FillShape2Node) || zox_has(node, BevelNode) || zox_has(node, NoiseNode)) {
+    } else if (zox_has(node, FillShape2Node) || zox_has(node, BevelNode) || zox_has(node, NoiseNode) ||
+        zox_has(node, BorderNode))
+    {
         TextureRegion region = texture_step_region(run, size);
         if (zox_has(node, FillShape2Node)) {
             draw_texture_fill_region(data->value, &region, texture_input_color(run, zox_id(PinColor), color_white),
@@ -84,6 +86,8 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
         } else if (zox_has(node, BevelNode)) {
             draw_texture_bevel(data->value, &region, texture_input_float(run, zox_id(PinLight), 1.25f),
                 texture_input_float(run, zox_id(PinDark), 0.75f));
+        } else if (zox_has(node, BorderNode)) {
+            draw_texture_border(data->value, &region, texture_input_color(run, zox_id(PinColor), color_black));
         } else {
             draw_texture_noise(data->value, &region, texture_input_byte(run, zox_id(PinAmount), 0),
                 texture_input_int(run, zox_id(PinSeed), 0));
@@ -94,7 +98,7 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
             texture_input_color(run, zox_id(PinColor), color_black), texture_input_byte(run, zox_id(PinThickness), 1));
     } else if (zox_has(node, VaryNode)) {
         draw_texture_vary(data->value, size, texture_input_byte(run, zox_id(PinAmount), 0),
-            texture_input_int(run, zox_id(PinSeed), 0), texture_input_byte(run, zox_id(PinEdge), 0));
+            texture_input_int(run, zox_id(PinSeed), 0));
     } else if (zox_has(node, WaterNode) && zox_has(e, TextureFrames)) {
         // its frames, the first shown (texture_animate_system plays them)
         TextureFrames* frames = zox_getm(e, TextureFrames);

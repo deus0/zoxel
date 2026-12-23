@@ -97,10 +97,16 @@ static entity spawn_texture_vary_default(ecs* world) {
     const entity node = spawn_texture_graph_step(world, zox_id(VaryNode), 0);
     const entity amount = spawn_node_input(world, node, zox_id(PinAmount), 0, 0);
     const entity seed = spawn_node_input(world, node, zox_id(PinSeed), 0, 0);
-    const entity edge = spawn_node_input(world, node, zox_id(PinEdge), 0, 0);
     zox_setv(amount, ByteValue, 24);
     zox_setv(seed, IntValue, 0);
-    zox_setv(edge, ByteValue, 1);
+    return node;
+}
+
+static entity spawn_texture_border_default(ecs* world) {
+    const entity node = spawn_texture_graph_step(world, zox_id(BorderNode), 0);
+    texture_node_color(world, node, zox_id(PinColor), color_black);
+    const entity width = spawn_node_input(world, node, zox_id(PinWidth), 0, 0);
+    zox_setv(width, ByteValue, 1);
     return node;
 }
 
@@ -234,13 +240,14 @@ entity spawn_texture_graph_water(ecs* world) {
     return graph;
 }
 
-// its "fill" (graybox: its own grey), each pixel's channels varied up to amount (by its seed), its edge shaded
-//  (terrain_texture_outline_type; graybox: black)
-static entity spawn_texture_graph_vary(ecs* world, const char* name, byte graybox, byte amount, byte edge) {
+// its "fill" (graybox: its own grey), each pixel's channels varied up to amount (by its seed), then its border:
+//  "outline" coloured, "outline_width" wide (set_block_texture_outline)
+static entity spawn_texture_graph_vary(ecs* world, const char* name, byte graybox, byte amount) {
     const entity graph = texture_graph(world, name);
     texture_graph_color(world, graph, "fill", color_white);
     texture_graph_int(world, graph, "seed", 0);
-    texture_graph_byte(world, graph, "edge", edge);
+    texture_graph_color(world, graph, "outline", color_black);
+    texture_graph_byte(world, graph, "outline_width", 1);
     entity last = 0;
     const entity fill = texture_graph_node(world, graph, &last, zox_id(FillNode));
     if (graybox) {
@@ -252,7 +259,9 @@ static entity spawn_texture_graph_vary(ecs* world, const char* name, byte graybo
     const entity amount_input = spawn_node_input(world, vary, zox_id(PinAmount), 0, 0);
     zox_setv(amount_input, ByteValue, amount);
     texture_node_wire(world, graph, vary, zox_id(PinSeed), "seed");
-    texture_node_wire(world, graph, vary, zox_id(PinEdge), "edge");
+    const entity border = texture_graph_node(world, graph, &last, zox_id(BorderNode));
+    texture_node_wire(world, graph, border, zox_id(PinColor), "outline");
+    texture_node_wire(world, graph, border, zox_id(PinWidth), "outline_width");
     texture_graph_node(world, graph, &last, zox_id(TextureOutputNode));
     return graph;
 }
@@ -279,6 +288,7 @@ void spawn_texture_graphs(ecs* world) {
     add_node_preview(spawn_texture_preview);
     add_graph_node_kind("fill", zox_id(TextureGraph), spawn_texture_fill_default);
     add_graph_node_kind("vary", zox_id(TextureGraph), spawn_texture_vary_default);
+    add_graph_node_kind("border", zox_id(TextureGraph), spawn_texture_border_default);
     add_graph_node_kind("output", zox_id(TextureGraph), spawn_texture_output_default);
     texture_graph_fill = spawn_texture_graph_fill(world);
     texture_graph_frame = spawn_texture_graph_frame(world);
@@ -286,12 +296,23 @@ void spawn_texture_graphs(ecs* world) {
     texture_graph_arrow = spawn_texture_graph_arrow(world);
     texture_graph_plus = spawn_texture_graph_plus(world);
     texture_graph_water = spawn_texture_graph_water(world);
-    texture_graph_noise = spawn_texture_graph_vary(world, "texture_noise", 0, texture_noise_amount,
-        terrain_texture_outline_type);
-    texture_graph_graybox = spawn_texture_graph_vary(world, "texture_graybox", 1, 0, zox_outline_type_full);
+    texture_graph_noise = spawn_texture_graph_vary(world, "texture_noise", 0, texture_noise_amount);
+    texture_graph_graybox = spawn_texture_graph_vary(world, "texture_graybox", 1, 0);
 }
 
-// how a block's plain texture shades its edge (zox_outline_type_*), a game's look: tiles drawn side by side want none
-void set_block_texture_edge(ecs* world, byte edge) {
-    zox_setv(find_node_variable(world, texture_graph_noise, "edge"), ByteValue, edge);
+// blocks' plain textures' outline, width pixels wide (0 none): the ones made drawn again, then the tilemaps they're on
+void set_block_texture_outline(ecs* world, byte width) {
+    zox_setv(find_node_variable(world, texture_graph_noise, "outline_width"), ByteValue, width);
+    zox_defer_begin();
+    zox_each_linked(world, NodeGraphLink, texture_graph_noise, texture) {
+        texture_generate(world, texture);
+    }
+    zox_defer_end();
+    entity_array_d* tilemaps = zox_each_collect(world, zox_id(Tilemap));
+    for (size_t i = 0; i < tilemaps->size; i++) {
+        if (zox_has(tilemaps->data[i], TilemapSize)) {
+            generate_begin(world, tilemaps->data[i], zox_id(GenerateTilemap));
+        }
+    }
+    dispose_entity_array_d(tilemaps);
 }
