@@ -153,10 +153,7 @@ void player_town_finder_system(iter* it) {
             const int2 town_position2 = zox_getv(town, BlockPosition2);
             town_position.x = town_position2.x;
             town_position.z = town_position2.y;
-            entity homes[zox_children_capacity];
-            const uint homes_length = zox_get_children_by_id(world, town, homes, zox_children_capacity, zox_id(Home));
-            home = homes_length ? homes[player_index % homes_length] : 0;
-            shared_home = homes_length ? player_index / homes_length : 0;
+            home = town_home_for(world, town, player_index, &shared_home);
         }
         float terrain_block_scale = zox_getv(terrain, BlockScale);
         float3 spawn_position = block_position_to_real_position(town_position, terrain_block_scale);

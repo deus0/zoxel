@@ -128,6 +128,15 @@ static inline float3 home_bed_respawn(ecs* world, entity home, float scale, floa
     return (float3) { (at.x + 0.5f) * scale, at.y * scale + half_height, (at.z + 0.5f) * scale };
 }
 
+// a player's home in a town, by their index: its homes in order, round again past the last (shared: how many had it
+//  before them), 0 if it has none
+static inline entity town_home_for(ecs* world, entity town, byte player_index, byte* shared) {
+    entity homes[zox_children_capacity];
+    const uint count = zox_get_children_by_id(world, town, homes, zox_children_capacity, zox_id(Home));
+    *shared = count ? player_index / count : 0;
+    return count ? homes[player_index % count] : 0;
+}
+
 // the homes of a chunk's region whose columns, or their signs a block out of them, cross the chunk (x from, to
 //  inclusive, z too)
 static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, TownHome* homes) {
