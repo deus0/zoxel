@@ -1,5 +1,6 @@
 // The realm's in game music (generated): the overworld's (track 0), played when the player's character spawns, and
-//  a town's own, made as it's first walked into (town_music_entered): in the realm's style, each from its own seed
+//  a town's own, made as it's first walked into (character_music_event): in the realm's style, each from its own seed
+//  - its battles' (song_track_battle) while a foe fights the character, over either of those
 //  - the main menu's music is on the game (spawn_menu_music), it lasts from boot
 
 void music_realm_spawn_system(iter* it) {
@@ -15,6 +16,7 @@ void music_realm_spawn_system(iter* it) {
         generate_step_end(world, e, zox_id(GeneratePlaylists), counter);
         const entity playlist = spawn_playlist(world, e);
         spawn_realm_song(world, playlist, seed->value, 0, 0);
+        spawn_battle_song(world, playlist, seed->value);
         zox_logv("Realm [musics] [X] spawned.");
     }
     zox_sys_on_end();
@@ -52,26 +54,28 @@ static byte town_song_calm(byte2 size) {
     return side < town_song_village ? song_calm_max : side < town_song_city ? 2 : 1;
 }
 
-// a player's character entering a town (InTown, in_town_system) plays the town's song, leaving it the overworld's
-void town_music_entered(iter* it) {
-    zox_sys_world();
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        const entity town = zox_get_link(world, e, TownLink);
-        const entity realm = zox_get_link(world, e, RealmLink);
-        if (!zox_valid(town) || !zox_valid(realm)) {
-            continue;
-        }
-        crossfade_music(world, zox_get_link(world, realm, GameLink),
+// what suits where a player's character is: its realm's battle song in one, a town's inside it, else the overworld's
+static void play_character_music(ecs* world, entity e) {
+    const entity realm = zox_get_link(world, e, RealmLink);
+    if (!zox_valid(realm)) {
+        return;
+    }
+    const entity game = zox_get_link(world, realm, GameLink);
+    const entity town = zox_has(e, InTown) ? zox_get_link(world, e, TownLink) : 0;
+    if (zox_has(e, InBattle)) {
+        strike_music(world, game, get_realm_track(world, realm, song_track_battle));
+    } else if (zox_valid(town)) {
+        crossfade_music(world, game,
             place_song(world, town, zox_getv(realm, Seed), town_song_calm(zox_getv(town, TownSize))));
+    } else {
+        play_realm_music(world, realm);
     }
 }
 
-// a player's character walking out of a town (TownLeft) plays the overworld's music
-void town_music_left(iter* it) {
+// a player's character walked into a town or out of it, a battle began or is over
+void character_music_event(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        play_realm_music(world, zox_get_link(world, e, RealmLink));
+        play_character_music(world, it->entities[i]);
     }
 }
