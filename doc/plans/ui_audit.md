@@ -28,7 +28,6 @@ their owner, the 2D canvas spread over ui's folders, the 3D widgets apart from t
   or data tells its uis (ElementLinks) as it changes. The most work of these, a grid is 40 of them
 - elementbar_system finds every bar's front each frame (widgets/sys/bar.c:1), statbar_system sets every level
   (stats/ui/sys/statbar.c:1): a dirty BarLevel
-- canvas_resize_system compares the window's size (canvas2/sys/resize.c:27, its own TODO): the window's resize says so
 - text_fit_system (texts/sys/fit.c:7), tooltip_deselect_system (tooltips/sys/deselect.c:8), device_mode_ui_system
   (huds/sys/device_mode_ui.c:41, a dirty byte checked by value), element_selected_* by state byte (interaction/sys/selected.c)
 - slide_event_system fires each frame while held, moved or not (widgets/sys/slide_event.c:33)

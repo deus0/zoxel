@@ -90,7 +90,7 @@ void layout_player_screens(
         ui_cameras[i] = 0;
     }
     set_main_cameras(count);
-    // the viewports follow (viewport_resize_system), canvases resize themselves (canvas_resize_system)
+    // the viewports and the canvases follow (viewport_resize_event, canvas_resize_event)
     if (zox_valid(app)) {
         zox_add(app, WindowSizeDirty);
     }

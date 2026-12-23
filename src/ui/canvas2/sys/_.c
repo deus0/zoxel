@@ -2,14 +2,7 @@
 #include "resize.c"
 
 void zox_systems_canvas2(ecs* world) {
-    zox_system(
-        canvas_resize_system,
-        zoxp_update,
-        [in] cameras.ScreenToCanvas,
-        [out] layouts.LayoutPosition,
-        [out] layouts.LayoutSize,
-        [none] layouts.Canvas
-    );
+    zox_on_add(canvas_resize_event, [in] apps.WindowSize, [none] apps.App, [none] apps.WindowSizeDirty);
     zox_system(
         layout_mesh_begin_system,
         zoxp_initialize,
