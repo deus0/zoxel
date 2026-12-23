@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [tests] glow_views waits for drawn frames, not updates, before each picture and checks what it was drawn with: a CI run took its first with bloom still on
 - 2026-12-23 [tests] block_smash steps a fixed frame, player_game_saves waits for its last writes before it measures an idle journal: both failed on slow machines
 - 2026-12-23 [editor] nodegraph_values clicks by event, no mouse and no frame counts: it stalled now and then and held up the nightlies
 - 2026-12-23 [sounds] smashed wood and clay have base sounds, 4 takes each, one picked a smash: starting one 14 to under 0.01ms in debug, 1.1mb more a realm (tst smash_takes)

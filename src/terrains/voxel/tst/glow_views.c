@@ -25,14 +25,18 @@ byte zox_tst_gviews_view_index = 0;
 int zox_tst_gviews_frames = 0;
 int zox_tst_gviews_settled = 0;
 int zox_tst_gviews_mesh_settled = 0;
-int zox_tst_gviews_post_settled = 0;
+uint zox_tst_gviews_passes[2] = { 0 };     // the camera's and the ui's, when the view's target was last not ready
 
+// is the view drawn with its settings: its target made, then two draws of the camera and of the pass (an update may draw none)
 static inline byte zox_tst_gviews_post_ready(ecs* world) {
     const entity texture = zox_valid(main_cameras[0]) ? zox_get_link(world, main_cameras[0], RenderTextureLink) : 0;
     const byte ready = zox_valid(texture) && zox_getv(texture, TextureGPULink) && !zox_has(texture, RenderTextureDirty) &&
         !zox_has(texture, Initialize) && !zox_has(texture, PreInitialize);
-    zox_tst_gviews_post_settled = ready ? zox_tst_gviews_post_settled + 1 : 0;
-    return zox_tst_gviews_post_settled >= 2;
+    if (!ready || zox_tst_gviews_frames == 1) {
+        zox_tst_gviews_passes[0] = zox_tst_camera_render_passes;
+        zox_tst_gviews_passes[1] = zox_tst_ui_render_passes;
+    }
+    return zox_tst_camera_render_passes >= zox_tst_gviews_passes[0] + 2 && zox_tst_ui_render_passes >= zox_tst_gviews_passes[1] + 2;
 }
 
 void zox_tst_gviews_setup() {
@@ -162,12 +166,14 @@ byte zox_tst_gviews_ready(ecs* world, byte lamp) {
     if (++zox_tst_gviews_frames == 1) {
         zox_set_tonemap(world, view->tonemap);
         zox_set_bloom(world, view->bloom);
-        zox_tst_gviews_post_settled = 0;
+        zox_tst_gviews_post_ready(world);
         return 0;
     }
     if (!zox_tst_gviews_post_ready(world)) {
         return 0;
     }
+    zox_tst_check(zox_bloom == view->bloom && zox_tonemap == view->tonemap, "[%s] is drawn with bloom [%i] and tonemap [%i]",
+        view->file, zox_bloom, zox_tonemap);
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(view->file));
     zox_tst_gviews_view_index++;
     zox_tst_gviews_frames = 0;
