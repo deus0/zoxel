@@ -97,6 +97,8 @@ Ways marked weak as a menu:
 
 ## Order of building
 
+Decided 2026-12-24: old saves need not keep their land, a seed may make another world after each step.
+
 Each step lands alone and the land is whole after it. Costs marked ~ are guesses, the others measured at full detail ([Costs](#costs)).
 
 | | Step | Gives | Ready | Cost |
@@ -188,7 +190,6 @@ layer. One that is only a height is free there; an arch needs a mesh of its own.
 - Plates or something plainer? Two slow noises could give uplift and coast, but not which side of a range is steep, nor
   cones, nor rifts.
 - One wind for a planet, or by latitude?
-- Any of this changes the world a seed gives. Do existing saves keep today's land?
 
 ## Sources
 
