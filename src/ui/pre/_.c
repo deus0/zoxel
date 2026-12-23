@@ -5,14 +5,6 @@ entity prefab_element;      // has a texture and renderer, good for setting
 entity prefab_element_frame;   // rename to element_frame
 
 
-// Player -> Devices (move this to device module)
-void prefabs_add_to_player_inputs(ecs *world, entity e) {
-    zox_set(e, DeviceMode, { 0 });
-    zox_set(e, LastDeviceMode, { 0 });
-    zox_set(e, DeviceModeDirty, { 0 });
-}
-
-
 // this is all UI interaction
 void prefab_add_navigator(ecs *world, entity e) {
     zox_add(e, DeviceNavigator);
@@ -25,8 +17,4 @@ void spawn_prefabs_elements(ecs *world) {
     prefab_element = spawn_prefab_element(world, prefab_layout2);
     prefab_element_frame = spawn_prefab_ui_textured(world, prefab_element);
     prefab_add_navigator(world, prefab_gamepad);
-    // linking
-    if (prefab_player) {
-        prefabs_add_to_player_inputs(world, prefab_player);
-    }
 }

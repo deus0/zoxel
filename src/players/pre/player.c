@@ -6,5 +6,8 @@ entity spawn_prefab_player(ecs *world) {
     zox_setv(e, PlayerStateDirty, 0);
     zox_setv(e, PlayerStateTimer, 0);
     zox_setv(e, PlayerRespawn, 0);
+    zox_setv(e, DeviceMode, 0);
+    zox_setv(e, LastDeviceMode, 0);
+    zox_setv(e, DeviceModeDirty, 0);
     return e;
 }
