@@ -70,7 +70,7 @@ Approved (2026-12-22): steps 1 and 2 first, then a review before the graphs.
 
 ## Decided
 
-- Realms vary music first; effects (`sound_effects` rows) keep their instrument and note ranges for now, realms can
+- Realms vary music first ([styles](../modules/audio.md#styles)); effects (`sound_effects` rows) keep their instrument and note ranges for now, realms can
   vary them later (2026-12-22).
 
 ### Playing sounds are mixed in ecs (2026-12-22)

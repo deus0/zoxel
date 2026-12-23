@@ -1,6 +1,6 @@
 // tst: music_instruments, music's notes made from instrument entities' base sounds sound as the old generated ones
 //  - a realm spawns its instruments as it generates (instruments_realm_spawn_system), its children
-//  - every note of 20 songs (both leads, the realm's and its towns') and 20 menu themes, as long as they're played:
+//  - every note of 80 realm songs (theirs and their towns', every style's leads) and 20 menu themes, as long as they're played:
 //      its pitch and level against the same note by its instrument's function (zox_tst_compare_notes, sounds/tst)
 //  - run: bash bsh/tst.sh music_instruments
 static entity zox_tst_music_instruments_realm;
@@ -26,10 +26,12 @@ void zox_tst_music_instruments_check(ecs* world) {
     static zox_tst_played_notes played;
     static Song song;
     for (uint i = 0; i < 20; i++) {
-        compose_song(i ? i * 7919 : 666, instrument_soft_piano, &song);
-        zox_tst_play_song(&played, &song);
-        compose_song(i ? i * 7919 : 4242, instrument_flute, &song);
-        zox_tst_play_song(&played, &song);
+        for (uint track = 0; track < 4; track++) {
+            const byte style = (i * 2 + track / 2) % song_styles_count, calm = track % 2;
+            const lint seed = realm_song_seed(i * 2 + track / 2, calm);
+            compose_song((uint) seed, song_style_lead(style, seed, calm), style, calm, &song);
+            zox_tst_play_song(&played, &song);
+        }
         compose_menu_theme(i + 1, &song);
         zox_tst_play_song(&played, &song);
     }

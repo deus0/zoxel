@@ -75,9 +75,9 @@ static inline void zox_tst_costs(ecs* world, entity holder, const char* prefix, 
         zox_tst_perf(what, zox_tst_cost_ms(world, holder, instrument, 220, 1, 1, samples), "ms");
     }
     static Song song;
-    compose_song(666, instrument_soft_piano, &song);
+    compose_song(666, instrument_soft_piano, 0, 0, &song);
     zox_tst_cost_song(world, holder, prefix, "realm_song", &song, samples);
-    compose_song(4242, instrument_flute, &song);
+    compose_song(4242, instrument_flute, 0, 0, &song);
     zox_tst_cost_song(world, holder, prefix, "town_song", &song, samples);
     compose_menu_theme(1, &song);
     zox_tst_cost_song(world, holder, prefix, "menu_theme", &song, samples);
@@ -246,7 +246,7 @@ static inline void zox_tst_costs_notes(ecs* world, entity holder, float* samples
     static Song song;
     double resampling = 0, shaping = 0;
     for (int s = 0; s < 2; s++) {
-        compose_song(s ? 4242 : 666, s ? instrument_flute : instrument_soft_piano, &song);
+        compose_song(s ? 4242 : 666, s ? instrument_flute : instrument_soft_piano, 0, 0, &song);
         for (uint i = 0; i < song.events_count; i++) {
             const SongEvent event = song.events[i];
             zox_tst_play_note(&songs, event.instrument, event.note, event.seconds);
@@ -260,7 +260,7 @@ static inline void zox_tst_costs_notes(ecs* world, entity holder, float* samples
         zox_tst_playing_cost cost = { 0 };
         double seconds = 0;
         for (int s = 0; s < 2; s++) {
-            compose_song(s ? 4242 : 666, s ? instrument_flute : instrument_soft_piano, &song);
+            compose_song(s ? 4242 : 666, s ? instrument_flute : instrument_soft_piano, 0, 0, &song);
             const zox_tst_playing_cost one = zox_tst_cost_playing(world, holder, &song, copied, samples);
             cost.total += one.total;
             cost.slowest = fmax(cost.slowest, one.slowest);

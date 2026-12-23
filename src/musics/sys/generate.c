@@ -1,6 +1,6 @@
 // Generates a music's notes (core Generate) from its seed (compose_song, like a dungeon from its seed, or compose_menu_theme)
 //  - its notes are the performed song's events, each with its own start and length (they overlap)
-//  - its lead instrument is the music's InstrumentType, it loops after the song's length
+//  - its lead instrument is the music's InstrumentType, its style its MusicStyle, it loops after the song's length
 void music_generate_system(iter* it) {
     zox_sys_on_begin();
     if (nomusic) {
@@ -10,11 +10,13 @@ void music_generate_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(Seed);
     zox_sys_in(InstrumentType);
+    zox_sys_in(MusicStyle);
     zox_sys_out(MusicSpeed);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Seed, seed);
         zox_sys_i(InstrumentType, instrument);
+        zox_sys_i(MusicStyle, style);
         zox_sys_o(MusicSpeed, speed);
         // NOTE: Clear old notes, they are children
         ordered_children old_notes = zox_get_ordered_children(world, e);
@@ -25,7 +27,7 @@ void music_generate_system(iter* it) {
         if (zox_has(e, MenuTheme)) {
             compose_menu_theme((uint) seed->value, &song);
         } else {
-            compose_song((uint) seed->value, instrument->value, &song);
+            compose_song((uint) seed->value, instrument->value, style->value, zox_has(e, MusicCalm), &song);
         }
         speed->value = song.step_seconds;
         zox_set(e, MusicLength, { song.seconds });

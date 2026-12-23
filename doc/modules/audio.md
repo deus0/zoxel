@@ -227,7 +227,7 @@ Short tunes for moments: `spawn_jingle(world, jingle_level_up)`. Level up, quest
 - A music's notes are its ordered children. Each note has a start (`NoteStart`, seconds) and a length.
 - `music_play_system` moves the playhead (`MusicTime`) and plays every note it passes, so chords and
   overlapping notes play as they come. It loops after `MusicLength`.
-- The main menu plays its synth theme (below). The realm plays generated songs, and they crossfade
+- The main menu plays its synth theme (below). The realm plays generated songs ([styles](#styles)), and they crossfade
   (`crossfade_music`). The imported song (`res/music`, made with `make convert`) is kept: `menu_music_from_file`.
 
 ### The menu theme
@@ -262,6 +262,22 @@ Songs are composed like dungeons are generated:
 Then `perform_song` plays the grid like a player would, into timed notes: strummed chords, grace notes,
 swing on some seeds, a few milliseconds of looseness. The same seed always composes the same song.
 
+### Styles
+
+[src/musics/dat/song_styles.c](../../src/musics/dat/song_styles.c)
+
+A realm's music is its own. Its seed picks a style (`realm_song_style`) all its songs share (`MusicStyle`), and each song
+its own seed (`realm_song_seed`), which picks the rest from the style: key, mode, tempo, instruments, form and tunes.
+
+- A style is a row of the `song_styles` table: weights of modes and forms, a tempo range, instruments for each part, the
+  melody's note lengths, rests and swing, the bass and arpeggio patterns. The composer only reads it.
+- ballad (melancholic), voyage (bright, marching), desert (plucked, a three three two beat), frost (slow, glassy),
+  dance (quick, swinging), dusk (synths, a pulsing bass), hymn (sung slowly).
+- Track 0 is the overworld's, track 1 its towns': `MusicCalm`, slower than its style's slowest and sparser, played by
+  the style's calm leads.
+- A new style: a row, then `tst music_styles` for its `.volume` (styles are as loud as each other) and `music_compose`.
+- To listen: `zox_tst_listen=1 bash bsh/tst.sh music_styles` writes the songs of each style's first realm beside its log.
+
 ## Volumes
 
 [src/sounds/set/volume.c](../../src/sounds/set/volume.c)
@@ -285,9 +301,10 @@ swing on some seeds, a few milliseconds of looseness. The same seed always compo
 | `sound_graph_nodes` | each sound node by samples worked out by hand: a saw and a pulse's cycle, the same noise twice, an envelope, filters around their cutoff, a moving pitch's cycles |
 | `sound_pause` | a tone paused and let go: silent, held at its sample, then the rest of it with no click |
 | `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |
-| `music_compose` | 20 seeds: form, key, chords, performance, writes `tst/song.wav` |
+| `music_compose` | 20 seeds in each style: form, key, chords, performance, writes `tst/song.wav` |
+| `music_styles` | 40 realms use every style, a realm's two songs differ, its towns' calmer; styles as loud as each other |
 | `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song, writes `tst/menu_theme.wav` |
-| `music_instruments` | a realm spawns its instruments, every note of 40 songs and 20 menu themes from their base sounds: the pitch and loudness of the old one |
+| `music_instruments` | a realm spawns its instruments, every note of 80 songs and 20 menu themes from their base sounds: the pitch and loudness of the old one |
 | `music_timing` | notes play on their starts, chords together, looping |
 | `music_plays` | the menu theme on a holder of its own (`spawn_menu_music_on`) steps through its notes, spawning sounds |
 | `sound_costs` | perf, logged: ms a second of each instrument, the slowest frames of songs and jingles, each effect, by function then from the base sounds ([stats](../stats/sounds.md)) |

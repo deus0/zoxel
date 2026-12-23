@@ -109,7 +109,7 @@ void zox_tst_music_theme_check(ecs* world) {
     zox_tst_check(tempos >= 15, "20 themes only changed tempo [%i] times", tempos);
     // as loud as the realm's song
     static Song realm;
-    compose_song(666, instrument_soft_piano, &realm);
+    compose_song(666, instrument_soft_piano, 0, 0, &realm);
     compose_menu_theme(1, &song);
     uint theme_length, realm_length;
     float* theme_mix = zox_tst_mix_song(&song, 1, &theme_length);

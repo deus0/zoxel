@@ -4,11 +4,11 @@
 //  - chord progressions are the corridors: a walk through a chord graph, each section ending
 //      on a cadence (the last one on the tonic)
 //  - layers are the decoration: melody, bass, arpeggio and pad, by the section's role
+//  - its style (dat/song_styles.c) is what it all picks from: modes, tempo, instruments, rhythms, forms
 //  - then it's performed (perform_song): the grid becomes timed notes (events), each with its own start
 //      and length, so they overlap freely: strummed chords, grace notes, a player's looseness, swing
 //  - deterministic from its seed, steps are eighth notes, bars 8 steps
 #define song_max_steps 640
-#define song_max_sections 14
 #define song_steps_per_bar 8
 #define song_voices 4
 #define song_voice_melody 0
@@ -19,12 +19,6 @@
 #define song_max_motifs 4
 #define song_max_events 3072     // the menu theme's echoes take the most
 #define song_max_note_seconds 2.8f   // a sound's longest (MAX_SOUND_DATA)
-
-#define song_role_intro 0
-#define song_role_theme 1
-#define song_role_contrast 2
-#define song_role_climax 3
-#define song_role_outro 4
 
 typedef struct {
     byte note;          // note_frequencies index, 0 is a rest
@@ -68,6 +62,7 @@ typedef struct {
     float step_seconds;
     byte tonic;             // melody octave tonic, note index
     byte mode;
+    byte style;             // song_styles
     byte sections_count;
     SongSection sections[song_max_sections];
     SongMotif motifs[song_max_motifs];
@@ -85,48 +80,6 @@ typedef struct {
     SongEvent events[song_max_events];
 } Song;
 
-// modes, as semitones per scale degree
-#define song_modes_count 6
-const byte song_modes[song_modes_count][7] = {
-    { 0, 2, 3, 5, 7, 8, 10 },   // aeolian (minor)
-    { 0, 2, 3, 5, 7, 9, 10 },   // dorian
-    { 0, 1, 3, 5, 7, 8, 10 },   // phrygian
-    { 0, 2, 3, 5, 7, 8, 11 },   // harmonic minor
-    { 0, 2, 4, 5, 7, 9, 11 },   // major
-    { 0, 2, 4, 6, 7, 9, 11 },   // lydian
-};
-// melancholic modes are likelier
-const byte song_mode_weights[song_modes_count] = { 5, 4, 2, 2, 2, 1 };
-
-// forms (floor plans), roles with motifs, 255 ends it
-typedef struct {
-    byte role;
-    byte motif;
-    byte variation;
-    byte bars;
-} SongFormSection;
-#define song_forms_count 3
-const SongFormSection song_forms[song_forms_count][song_max_sections] = {
-    {   // a ballad: intro A A' B A' C B' A outro
-        { song_role_intro, 0, 0, 4 }, { song_role_theme, 0, 0, 4 }, { song_role_theme, 0, 1, 4 },
-        { song_role_contrast, 1, 0, 4 }, { song_role_theme, 0, 1, 4 }, { song_role_climax, 2, 0, 4 },
-        { song_role_contrast, 1, 1, 4 }, { song_role_theme, 0, 0, 4 }, { song_role_outro, 0, 2, 4 },
-        { 255 }
-    },
-    {   // a journey: intro A B A' B' C C' A B outro
-        { song_role_intro, 0, 0, 2 }, { song_role_theme, 0, 0, 4 }, { song_role_contrast, 1, 0, 4 },
-        { song_role_theme, 0, 1, 4 }, { song_role_contrast, 1, 1, 4 }, { song_role_climax, 2, 0, 4 },
-        { song_role_climax, 2, 1, 4 }, { song_role_theme, 0, 0, 4 }, { song_role_contrast, 1, 0, 4 },
-        { song_role_outro, 0, 2, 2 }, { 255 }
-    },
-    {   // a wander: A A' B A C A' B' C' A outro
-        { song_role_theme, 0, 0, 4 }, { song_role_theme, 0, 1, 4 }, { song_role_contrast, 1, 0, 4 },
-        { song_role_theme, 0, 0, 4 }, { song_role_climax, 2, 0, 4 }, { song_role_theme, 0, 1, 4 },
-        { song_role_contrast, 1, 1, 4 }, { song_role_climax, 2, 1, 4 }, { song_role_theme, 0, 0, 4 },
-        { song_role_outro, 0, 2, 2 }, { 255 }
-    },
-};
-
 // chord graph (corridors), from a chord degree to the next ones, weighted
 const byte song_chord_next[7][4] = {
     { 3, 5, 6, 4 },     // i -> iv VI VII v
@@ -141,6 +94,31 @@ const byte song_chord_next[7][4] = {
 static inline uint song_rand(uint* state) {
     *state = *state * 1103515245u + 12345u;
     return (*state >> 16) & 0x7fff;
+}
+
+// one of a style's picks (ended by 0)
+static inline byte song_pick(uint* rng, const byte* picks) {
+    byte count = 0;
+    while (count < song_style_picks && picks[count]) {
+        count++;
+    }
+    return picks[song_rand(rng) % count];
+}
+
+// an index, each as likely as its weight
+static inline byte song_pick_weighted(uint* rng, const byte* weights, byte count) {
+    int total = 0;
+    for (int i = 0; i < count; i++) {
+        total += weights[i];
+    }
+    int pick = song_rand(rng) % total;
+    for (int i = 0; i < count; i++) {
+        pick -= weights[i];
+        if (pick < 0) {
+            return i;
+        }
+    }
+    return 0;
 }
 
 // a scale degree (any octave) to a note index, from the tonic
@@ -175,14 +153,13 @@ static inline int song_snap_to_chord(int degree, byte chord) {
 }
 
 // a motif (room template): a two bar rhythm and a mostly stepwise contour
-void compose_motif(uint* rng, SongMotif* motif, byte busy) {
+void compose_motif(uint* rng, const SongStyle* style, SongMotif* motif, byte busy) {
     memset(motif, 0, sizeof(SongMotif));
     int step = 0;
     int degree = (int) (song_rand(rng) % 3) * 2;    // root, third or fifth
     while (step < song_motif_steps) {
         // longer notes on strong beats, the last one held
-        static const byte lengths[] = { 1, 2, 2, 3, 4 };
-        byte length = lengths[song_rand(rng) % (busy ? 3 : 5)];
+        byte length = style->lengths[song_rand(rng) % (busy ? 3 : 5)];
         if (step % 4 == 0 && song_rand(rng) % 3 == 0) {
             length = 4;
         }
@@ -190,7 +167,7 @@ void compose_motif(uint* rng, SongMotif* motif, byte busy) {
             length = song_motif_steps - step;
         }
         // rests now and then, never on the first step
-        const byte rest = step > 0 && song_rand(rng) % 7 == 0;
+        const byte rest = step > 0 && song_rand(rng) % style->rests == 0;
         if (!rest) {
             motif->onset[step] = 1;
             motif->degree[step] = degree;
@@ -283,13 +260,14 @@ void song_sort_events(Song* song) {
 
 // plays the composed grid like a player would, into timed notes (events)
 //  - a few milliseconds loose and a touch louder or softer, the first note right on time
-//  - a third of songs swing: off beats a little late
+//  - some songs swing (its style's swings): off beats a little late
 //  - grace notes lead into some leaps on strong beats, from the next note in the key
 //  - pads are full chords (root, third, fifth), strummed upward
 //  - held notes (not the melody) ring a little past their steps
 void perform_song(uint* rng, Song* song) {
     const float step_seconds = song->step_seconds;
-    song->swing = song_rand(rng) % 3 == 0;
+    const byte swings = song_styles[song->style].swings;
+    song->swing = song_rand(rng) % int_max(1, swings) == 0 && swings;
     const float swing = song->swing ? 0.12f * step_seconds : 0;
     song->events_count = 0;
     int last_melody = 0;
@@ -330,38 +308,38 @@ void perform_song(uint* rng, Song* song) {
     song->seconds = song->steps_count * step_seconds;
 }
 
-void compose_song(uint seed, byte lead_instrument, Song* song) {
+// a bar's bass, a style's pattern over its chord's root, a high one an octave down (under the melody)
+static void compose_bass(Song* song, const SongBassNote* pattern, int bar_step, byte chord, float loudness) {
+    for (int i = 0; i < 5 && pattern[i].steps; i++) {
+        const SongBassNote note = pattern[i];
+        const int degree = chord + note.degree;
+        song_set_note(song, bar_step + note.step, song_voice_bass, song_degree_note(song, degree > 8 ? degree - 7 : degree) - 24,
+            song->bass, note.steps, (note.degree ? 0.45f : 0.5f) * loudness);
+    }
+}
+
+// a song in a style (song_styles), its theme played by lead_instrument
+//  - calm (a town's): past its style's slowest, its busy sections as sparse as the rest
+void compose_song(uint seed, byte lead_instrument, byte style_index, byte calm, Song* song) {
     memset(song, 0, sizeof(Song));
     uint rng = seed ? seed : 1;
-    // key and mode
-    int weight_total = 0;
-    for (int i = 0; i < song_modes_count; i++) {
-        weight_total += song_mode_weights[i];
-    }
-    int pick = song_rand(&rng) % weight_total;
-    for (int i = 0; i < song_modes_count; i++) {
-        pick -= song_mode_weights[i];
-        if (pick < 0) {
-            song->mode = i;
-            break;
-        }
-    }
+    const SongStyle* style = &song_styles[style_index];
+    song->style = style_index;
+    // key, mode and tempo
+    song->mode = song_pick_weighted(&rng, style->modes, song_modes_count);
     song->tonic = 52 + song_rand(&rng) % 8;     // E4 to B4
-    song->step_seconds = 0.26f + 0.12f * (song_rand(&rng) % 100) / 100.0f;
+    const float2 tempo = calm ? (float2) { style->step_seconds.y, style->step_seconds.y * 1.1f } : style->step_seconds;
+    song->step_seconds = tempo.x + (tempo.y - tempo.x) * (song_rand(&rng) % 100) / 100.0f;
     // the ensemble, the contrast lead always differs from the theme's
-    static const byte contrast_leads[] = { instrument_harp, instrument_music_box, instrument_cello, instrument_choir };
-    static const byte basses[] = { instrument_cello, instrument_cello, instrument_soft_piano };
-    static const byte arpeggios[] = { instrument_harp, instrument_music_box, instrument_soft_piano };
-    static const byte pads[] = { instrument_choir, instrument_choir, instrument_cello };
     song->theme_lead = lead_instrument;
     do {
-        song->contrast_lead = contrast_leads[song_rand(&rng) % 4];
+        song->contrast_lead = song_pick(&rng, style->contrast_leads);
     } while (song->contrast_lead == song->theme_lead);
-    song->bass = basses[song_rand(&rng) % 3];
-    song->arpeggio = arpeggios[song_rand(&rng) % 3];
-    song->pad = pads[song_rand(&rng) % 3];
+    song->bass = song_pick(&rng, style->basses);
+    song->arpeggio = song_pick(&rng, style->arpeggios);
+    song->pad = song_pick(&rng, style->pads);
     // floor plan
-    const SongFormSection* form = song_forms[song_rand(&rng) % song_forms_count];
+    const SongFormSection* form = song_forms[song_pick_weighted(&rng, style->forms, song_forms_count)];
     int bar = 0;
     for (int i = 0; i < song_max_sections && form[i].role != 255; i++) {
         if ((bar + form[i].bars) * song_steps_per_bar > song_max_steps) {
@@ -374,7 +352,7 @@ void compose_song(uint seed, byte lead_instrument, Song* song) {
     song->steps_count = bar * song_steps_per_bar;
     // room templates, contrast and climax motifs are busier
     for (int m = 0; m < song_max_motifs; m++) {
-        compose_motif(&rng, &song->motifs[m], m > 0);
+        compose_motif(&rng, style, &song->motifs[m], m > 0 && !calm);
     }
     // corridors
     for (int s = 0; s < song->sections_count; s++) {
@@ -386,10 +364,10 @@ void compose_song(uint seed, byte lead_instrument, Song* song) {
         const SongMotif* motif = &song->motifs[section->motif];
         const byte role = section->role;
         // as loud as the menu's imported song (its piano notes peak near 0.75)
-        const float loudness =
+        const float loudness = style->volume * (
             role == song_role_climax ? 1.0f :
             role == song_role_contrast ? 0.95f :
-            role == song_role_intro || role == song_role_outro ? 0.75f : 0.9f;
+            role == song_role_intro || role == song_role_outro ? 0.75f : 0.9f);
         // contrast sections and varied themes change instrument (the melody's register suits a cello too)
         const byte lead = role == song_role_contrast || section->variation == 1 ? song->contrast_lead : song->theme_lead;
         // the variation shifts the motif's second half, or thins it (outro)
@@ -423,21 +401,16 @@ void compose_song(uint seed, byte lead_instrument, Song* song) {
                         lead, steps, loudness * (i % 4 == 0 ? 1.0f : 0.85f));
                 }
             }
-            // bass: the chord's root held, the fifth halfway in busier sections
-            const int bass = song_degree_note(song, chord) - 24;
-            const byte busy = role == song_role_contrast || role == song_role_climax;
-            song_set_note(song, bar_step, song_voice_bass, bass, song->bass, busy ? 4 : 8, 0.5f * loudness);
-            if (busy) {
-                song_set_note(song, bar_step + 4, song_voice_bass, song_degree_note(song, chord + 4) - 24,
-                    song->bass, 4, 0.45f * loudness);
-            }
+            const byte full = role == song_role_contrast || role == song_role_climax;
+            compose_bass(song, full && !calm ? style->busy_bass : style->bass, bar_step, chord, loudness);
             // arpeggio: music box in the intro, the ensemble's in the contrast and climax
-            if (role == song_role_intro || busy) {
+            if (role == song_role_intro || full || (style->arpeggio_always && role == song_role_theme && !calm)) {
                 const byte instrument = role == song_role_intro ? instrument_music_box : song->arpeggio;
-                static const byte pattern[] = { 0, 2, 4, 7, 4, 2, 0, 2 };
-                for (int i = 0; i < song_steps_per_bar; i += 1 + (role == song_role_intro)) {
-                    song_set_note(song, bar_step + i, song_voice_arpeggio,
-                        song_degree_note(song, chord + pattern[i]) - 12, instrument, 2, 0.35f * loudness);
+                for (int i = 0; i < song_steps_per_bar; i += 1 + (role == song_role_intro || calm)) {
+                    if (style->arpeggio[i] != song_rest) {
+                        song_set_note(song, bar_step + i, song_voice_arpeggio,
+                            song_degree_note(song, chord + style->arpeggio[i]) - 12, instrument, 2, 0.35f * loudness);
+                    }
                 }
             }
             // pad: a quiet chord under the theme every other bar

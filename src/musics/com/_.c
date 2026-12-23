@@ -7,6 +7,8 @@ zoxc_byte(MusicEnabled);
 zoxc_double(MusicLength);    // seconds, then it loops (0: when its last note ends)
 zoxc_double(MusicTime);      // the playhead, seconds from its start
 zoxc_double(MusicSpeed);     // seconds per step, its tempo
+zoxc_byte(MusicStyle);       // what it's composed from (song_styles, dat/song_styles.c)
+zox_tag(MusicCalm);          // composed slower and sparser than its style
 // crossfading: the volume eases to its target, and switches the music off once it's silent
 zoxc_float(MusicVolume);
 zoxc_float(MusicVolumeTarget);
@@ -35,6 +37,8 @@ void zox_components_musics(ecs* world) {
     zoxd_byte(MusicEnabled);
     zoxd_double(MusicTime);
     zoxd_double(MusicSpeed);
+    zoxd_byte(MusicStyle);
+    zoxd_tag(MusicCalm);
     zoxd_double(MusicLength);
     zoxd_float(MusicVolume);
     zoxd_float(MusicVolumeTarget);

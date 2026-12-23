@@ -74,6 +74,7 @@ void zox_systems_zoxel(ecs *world) {
     zox_system_1(
         music_realm_spawn_system,
         zoxp_spawn,
+        [in] core.Seed,
         [out] core.GenerateCounter,
         [none] realms.Realm,
         [none] musics.GeneratePlaylists

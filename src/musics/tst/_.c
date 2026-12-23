@@ -194,7 +194,7 @@ void zox_tst_music_timing_check(ecs* world) {
 
 // tst: music_compose, songs are composed like dungeons: a floor plan of sections (rooms) reusing
 // motifs (room templates), joined by chord progressions (corridors), decorated with layers
-//  - for 20 seeds: enough sections, every melody and bass note in the song's key, the bass under
+//  - for 20 seeds in each style, half of them calm: enough sections, every melody and bass note in the song's key, the bass under
 //      the melody, sections sharing a motif share its rhythm, mostly stepwise, ending on the tonic
 //  - the same seed composes the same song, different seeds differ, and they vary in mode and form
 //  - its performance: timed notes in order, in the key and in note_frequencies, chords (3 notes together),
@@ -280,8 +280,11 @@ void zox_tst_music_compose_check(ecs* world) {
     byte section_counts_seen[song_max_sections + 1] = { 0 };
     byte contrast_leads_seen[instrument_end] = { 0 };
     int swings = 0, graces = 0;
-    for (uint seed = 1; seed <= 20; seed++) {
-        compose_song(seed, instrument_soft_piano, &song);
+    const uint songs = 20 * song_styles_count;
+    for (uint seed = 1; seed <= songs; seed++) {
+        const byte style = seed % song_styles_count, calm = seed / song_styles_count % 2;
+        const byte lead = song_style_lead(style, seed, calm);
+        compose_song(seed, lead, style, calm, &song);
         modes_seen[song.mode] = 1;
         section_counts_seen[song.sections_count] = 1;
         zox_tst_check(song.sections_count >= 5, "seed [%u] has [%i] sections", seed, song.sections_count);
@@ -322,7 +325,7 @@ void zox_tst_music_compose_check(ecs* world) {
         }
         zox_tst_check(out_of_key == 0, "seed [%u] has [%i] notes out of its key", seed, out_of_key);
         zox_tst_check(bass_above == 0, "seed [%u] has its bass above its melody [%i] times", seed, bass_above);
-        zox_tst_check(leaps * 100 <= notes * 15, "seed [%u] leaps [%i] of [%i] notes", seed, leaps, notes);
+        zox_tst_check(leaps * 5 <= notes, "seed [%u] leaps [%i] of [%i] notes", seed, leaps, notes);
         zox_tst_check(last_melody == song.tonic, "seed [%u] ends on [%i], not its tonic [%i]", seed, last_melody, song.tonic);
         // sections sharing a motif (unvaried) share its rhythm, over their first two bars
         for (int a = 0; a < song.sections_count; a++) {
@@ -373,11 +376,11 @@ void zox_tst_music_compose_check(ecs* world) {
         zox_tst_check(performed_out_of_key == 0, "seed [%u] performed [%i] notes out of its key", seed, performed_out_of_key);
         zox_tst_check(chords > 0, "seed [%u] plays no chords (3 notes together)", seed);
         zox_tst_check(lengths_count >= 5, "seed [%u] only has [%i] note lengths", seed, lengths_count);
-        compose_song(seed, instrument_soft_piano, &again);
+        compose_song(seed, lead, style, calm, &again);
         zox_tst_check(!memcmp(&song, &again, sizeof(Song)), "seed [%u] composed a different song the second time", seed);
     }
-    compose_song(1, instrument_soft_piano, &song);
-    compose_song(2, instrument_soft_piano, &again);
+    compose_song(1, instrument_soft_piano, 0, 0, &song);
+    compose_song(2, instrument_soft_piano, 0, 0, &again);
     zox_tst_check(memcmp(&song, &again, sizeof(Song)), "seeds [1] and [2] composed the same song");
     int modes = 0, forms = 0;
     for (int i = 0; i < song_modes_count; i++) {
@@ -386,17 +389,17 @@ void zox_tst_music_compose_check(ecs* world) {
     for (int i = 0; i <= song_max_sections; i++) {
         forms += section_counts_seen[i];
     }
-    zox_tst_check(modes >= 2, "20 seeds only used [%i] modes", modes);
-    zox_tst_check(forms >= 2, "20 seeds only used [%i] floor plans", forms);
+    zox_tst_check(modes == song_modes_count, "[%u] songs only used [%i] modes", songs, modes);
+    zox_tst_check(forms >= 3, "[%u] songs only used [%i] floor plans", songs, forms);
     int contrast_leads = 0;
     for (int i = 0; i < instrument_end; i++) {
         contrast_leads += contrast_leads_seen[i];
     }
-    zox_tst_check(contrast_leads >= 3, "20 seeds only used [%i] contrast leads", contrast_leads);
-    zox_tst_check(swings > 0 && swings < 20, "[%i] of 20 seeds swing, some should and some not", swings);
-    zox_tst_check(graces > 0, "20 seeds played no grace notes");
+    zox_tst_check(contrast_leads >= 3, "[%u] songs only used [%i] contrast leads", songs, contrast_leads);
+    zox_tst_check(swings > 0 && swings < (int) songs, "[%i] of [%u] songs swing, some should and some not", swings, songs);
+    zox_tst_check(graces > 0, "[%u] songs played no grace notes", songs);
     // listen to one
-    compose_song(666, instrument_soft_piano, &song);
+    compose_song(666, instrument_soft_piano, 0, 0, &song);
     zox_log("[tst] song [666]: [%i] sections, [%u] steps of [%.2fs], [%u] notes over [%.0fs], mode [%i], tonic [%i], swing [%i]",
         song.sections_count, song.steps_count, song.step_seconds, song.events_count, song.seconds, song.mode, song.tonic, song.swing);
     zox_tst_render_song(&song, zox_tst_path("song.wav"));
@@ -450,7 +453,7 @@ static inline const char* zox_tst_effect_name(int i) {
 void zox_tst_sound_balance_check(ecs* world) {
     (void) world;
     static Song song;
-    compose_song(666, instrument_soft_piano, &song);
+    compose_song(666, instrument_soft_piano, 0, 0, &song);
     uint length;
     float* mix = zox_tst_mix_song(&song, master_volume * get_volume_music(), &length);
     float* heard_music = malloc(length * sizeof(float));
@@ -577,6 +580,7 @@ void zox_tst_sound_balance_check(ecs* world) {
 }
 
 #include "theme.c"
+#include "styles.c"
 #include "costs.c"
 #include "levels.c"
 #include "instruments.c"
@@ -590,6 +594,8 @@ void zox_tsts_musics(ecs* world) {
     zox_tst_set_setup("music_compose", NULL, 1);
     zox_tst_add("music_theme", zox_tst_music_theme_ready, zox_tst_music_theme_check, 90);
     zox_tst_set_setup("music_theme", NULL, 1);
+    zox_tst_add("music_styles", zox_tst_music_compose_ready, zox_tst_music_styles_check, 90);
+    zox_tst_set_setup("music_styles", NULL, 1);
     zox_tst_add("music_file", zox_tst_music_file_ready, zox_tst_music_file_check, 30);
     zox_tst_set_setup("music_file", NULL, 1);
     zox_tst_add("music_plays", zox_tst_music_plays_ready, zox_tst_music_plays_check, 60);

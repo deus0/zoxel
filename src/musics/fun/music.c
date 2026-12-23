@@ -96,8 +96,7 @@ void play_menu_music(ecs* world, entity game) {
 entity spawn_menu_music_on(ecs* world, entity holder) {
     entity music = menu_music_from_file ? load_music_file(world, prefab_music_file, prefab_note, music_file_path) : 0;
     if (!music) {
-        music = spawn_music_generated(world, prefab_music_generated, menu_theme_seed(), instrument_synth_lead,
-            (float2) { 0.2f, 0.2f });
+        music = spawn_music_generated(world, prefab_music_generated, menu_theme_seed(), instrument_synth_lead, 0);
         zox_add(music, MenuTheme);
     }
     zox_set_parent(world, music, holder);
