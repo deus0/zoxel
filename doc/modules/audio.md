@@ -1,3 +1,5 @@
+| `sound_graph_synths` | each synth's base sound by its graph is its function's, sample by sample, the lead's by pitch and level; writes both as wavs |
+| `perf_sound_graphs` | perf, logged: a base sound by its function and by its graph, and the memory its graph holds |
 # Audio
 
 How sound works in Zoxel: from an effect, a voice or a song's note to your speakers.
@@ -128,10 +130,11 @@ generated sound → InstrumentLink → its instrument
 
 [src/sounds/ins/graph.c](../../src/sounds/ins/graph.c), [src/sounds/sys/graph.c](../../src/sounds/sys/graph.c)
 
-A base sound can be made by a node graph in place of its instrument's function. The organ is the first
-(`sound_graph_organ`). One graph is shared by every realm's organ and never written.
+A base sound can be made by a node graph in place of its instrument's function: the organ's and the five
+[synths](#synths)'. One graph is shared by every realm's instrument and never written.
 
-- An instrument names its graph in its row (`.graph`). Its base sound links it (`NodeGraphLink`) and gets
+- An instrument's row names what spawns its graph (`.graph`). Each is spawned once at boot, and the instruments' prefab
+  links them all (`InstrumentGraphLinks`, `instrument_graph` finds one). Its base sound links it (`NodeGraphLink`) and gets
   `GenerateInstrumentGraph` in place of `GenerateInstrument`. `instrument_graph_system` runs it whole on a worker, under
   the same frame budget.
 - Each node makes a signal, a number a sample. An input holds one number, or is wired to a graph variable or to another
@@ -176,6 +179,19 @@ filter's state through the note.
 | `instrument_synth_bass` | a saw and a sine, a resonant filter plucked open then closing |
 | `instrument_synth_lead` | a hollow pulse, its width moving, scooping into its note, vibrato fading in |
 | `instrument_synth_wind` | noise whistling through a narrow band at its note |
+
+- A realm's are made by graphs ([src/sounds/ins/synth_graphs.c](../../src/sounds/ins/synth_graphs.c)). The main menu has no
+  realm, so it plays the functions. The lead's vibrato fades in along a curve in its graph, a straight line in its
+  function: its samples differ, its pitch and loudness don't.
+- What a realm could set, each a variable of its graph, its default today's sound:
+
+| Graph | Variables |
+|---|---|
+| pad | "brightness" (where its filter opens to), "detune_up" and "detune_down" (its outer saws' pitch) |
+| glass | "brightness" (how hard it's struck) |
+| bass | "brightness" (how far its filter is plucked open) |
+| lead | "brightness" (where its filter starts), "vibrato" (its depth) |
+| wind | "whistle" (how narrow its band is, a clearer note the higher) |
 
 - Saws and pulses are band limited (polyblep), the filter is a state variable one (`synth_filter`, low and band pass).
 - A pulse's offset from its width is taken off: it put the whole mix off centre.

@@ -14,6 +14,13 @@ entity spawn_sound_graph(ecs* world, const char* name) {
     return graph;
 }
 
+// a number a realm could set, its default
+static entity sound_graph_variable(ecs* world, entity graph, const char* name, float value) {
+    const entity e = spawn_node_variable(world, graph, name);
+    zox_setv(e, FloatValue, value);
+    return e;
+}
+
 static entity spawn_sound_graph_step(ecs* world, entity tag, const char* name) {
     const entity e = spawn_node_leaf(world, prefab_node);
     zox_add_id(e, tag);
@@ -186,8 +193,7 @@ static entity spawn_sound_output_default(ecs* world) {
 //  - "brightness": how far they bend it, its overtones
 entity spawn_sound_graph_organ(ecs* world) {
     const entity graph = spawn_sound_graph(world, "sound_organ");
-    const entity brightness = spawn_node_variable(world, graph, "brightness");
-    zox_setv(brightness, FloatValue, 1);
+    const entity brightness = sound_graph_variable(world, graph, "brightness", 1);
     entity last = 0;
     const entity a = sound_graph_oscillator(world, graph, &last, 1, 1, 0);
     const entity b = sound_graph_oscillator(world, graph, &last, 1, 0.5f, 0.25f);
@@ -213,5 +219,4 @@ void spawn_sound_graphs(ecs* world) {
     add_graph_node_kind("band pass", zox_id(SoundGraph), spawn_band_pass_default);
     add_graph_node_kind("mix", zox_id(SoundGraph), spawn_sound_mix_default);
     add_graph_node_kind("output", zox_id(SoundGraph), spawn_sound_output_default);
-    sound_graph_organ = spawn_sound_graph_organ(world);
 }

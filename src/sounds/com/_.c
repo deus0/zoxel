@@ -24,6 +24,7 @@ zox_tag(GenerateInstruments);  // a realm's instruments to make: its work
 zox_tag(InstrumentLink);        // a generated sound to its instrument, made from its base sound
 // sound graphs (ins/graph.c): each node makes a signal, out its "sound" output
 zox_tag(SoundGraph);
+zox_tag(InstrumentGraphLinks);  // the instruments' prefab to every graph an instrument has, each with its InstrumentType
 zox_tag(OscillatorNode);        // a sine of "amplitude" at "harmonic" times the base's pitch, its "phase" in radians
 zox_tag(SawNode);               // a saw, its pins the oscillator's, no harsh overtones (band limited)
 zox_tag(PulseNode);             // a pulse, high for "pulse width" of its cycle, centred on 0
@@ -80,6 +81,7 @@ void zox_components_sounds(ecs* world) {
     zoxd_tag_event(GenerateInstruments);
     zoxd_nf_link(InstrumentLink);
     zoxd_tag(SoundGraph);
+    zoxd_nf_links(InstrumentGraphLinks);
     zoxd_tag(OscillatorNode);
     zoxd_tag(SawNode);
     zoxd_tag(PulseNode);

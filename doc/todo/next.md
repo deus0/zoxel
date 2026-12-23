@@ -33,7 +33,6 @@ First: lit blocks then mossy dirt (doc/plans/lit_blocks.md), xr hands and contro
 - all vox block models by graphs: models/gen furniture, rubble, tiles, noisey, the same way
 - sounds by node graphs ([sounds.md](../plans/sounds.md) step 3 on; the realm's instruments done 2026-12-22): an
   instrument's base sound made by a graph
-  - saw, pulse, noise, envelope, filter and wobble nodes, then the 5 synths as graphs (running, 2026-12-24)
   - sounds as node graphs, with seeds and variables: sound and math nodes reused, sound nodes generated
   - better isolated tests (the sounds module's own, small fixtures)
   - the realm's sounds referenced from here (doc/modules/audio.md)

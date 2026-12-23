@@ -15,6 +15,7 @@
 #include "pre/_.c"
 #include "ins/file.c"
 #include "ins/graph.c"
+#include "ins/synth_graphs.c"
 #include "io/_.c"
 #include "wav/_.c"
 #include "fun/_.c"
@@ -53,6 +54,7 @@ void import_sounds(ecs* world) {
 #endif
     spawn_prefabs_sounds(world);
     spawn_sound_graphs(world);
+    spawn_instrument_graphs(world);
     spawn_file_type_sounds(world);
     zox_on_add(sound_file_register_event, [none] sounds.SoundFile, [none] saves.Loaded);
 }

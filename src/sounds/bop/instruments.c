@@ -27,14 +27,14 @@ typedef struct {
     byte base_note;
     // how fast a struck one's ring dies (a second): resampled, it'd die faster the higher the note, put back
     float base_decay;
-    const entity* graph;    // optional, makes its base sound in place of its functions (ins/graph.c)
+    node_kind_spawn graph;  // optional, spawns the graph that makes its base sound in its functions' place (instrument_graph)
     byte takes;             // base sounds it keeps, each rolled its own way, one picked a note (0: 1)
 } InstrumentData;
 
 const InstrumentData instruments[instrument_end] = {
     [instrument_piano] = { "piano", piano_sound, .steady = 1 },
     [instrument_piano_square] = { "piano_square", piano_square_sound, .steady = 1 },
-    [instrument_organ] = { "organ", organ_sound, .steady = 1, .graph = &sound_graph_organ },
+    [instrument_organ] = { "organ", organ_sound, .steady = 1, .graph = spawn_sound_graph_organ },
     [instrument_edm] = { "edm", edm_sound, .steady = 1 },
     [instrument_guitar] = { "guitar", guitar_sound, .steady = 1 },
     [instrument_flute] = { "flute", flute_sound, .base_seconds = 5 },
@@ -63,11 +63,11 @@ const InstrumentData instruments[instrument_end] = {
     [instrument_ethereal] = { "ethereal", ethereal_sound, 0.03f, 0.4f, 1, .base_seconds = 1, .base_note = 55 },
     [instrument_smash_wood] = { "smash_wood", smash_wood_sound, 0.001f, 0.3f, 1, .base_seconds = 0.85f, .base_note = 45, .base_decay = 8, .takes = 4 },
     [instrument_smash_clay] = { "smash_clay", smash_clay_sound, 0.001f, 0.3f, 1, .base_seconds = 0.85f, .base_note = 51, .base_decay = 8, .takes = 4 },
-    [instrument_synth_pad] = { "synth_pad", NULL, 0.6f, 0.4f, 1, synth_pad_note, .base_seconds = 5, .base_note = 46 },
-    [instrument_synth_glass] = { "synth_glass", NULL, 0.002f, 0.15f, 1, synth_glass_note, .base_seconds = 7.5f, .base_note = 65, .base_decay = 2.4f },
-    [instrument_synth_bass] = { "synth_bass", NULL, 0.006f, 0.2f, 1, synth_bass_note, .base_seconds = 5 },
-    [instrument_synth_lead] = { "synth_lead", NULL, 0.04f, 0.25f, 1, synth_lead_note, .base_seconds = 5.5f, .base_note = 60 },
-    [instrument_synth_wind] = { "synth_wind", NULL, 0.8f, 0.45f, 1, synth_wind_note, .base_seconds = 5, .base_note = 45 },
+    [instrument_synth_pad] = { "synth_pad", NULL, 0.6f, 0.4f, 1, synth_pad_note, .base_seconds = 5, .base_note = 46, .graph = spawn_sound_graph_synth_pad },
+    [instrument_synth_glass] = { "synth_glass", NULL, 0.002f, 0.15f, 1, synth_glass_note, .base_seconds = 7.5f, .base_note = 65, .base_decay = 2.4f, .graph = spawn_sound_graph_synth_glass },
+    [instrument_synth_bass] = { "synth_bass", NULL, 0.006f, 0.2f, 1, synth_bass_note, .base_seconds = 5, .graph = spawn_sound_graph_synth_bass },
+    [instrument_synth_lead] = { "synth_lead", NULL, 0.04f, 0.25f, 1, synth_lead_note, .base_seconds = 5.5f, .base_note = 60, .graph = spawn_sound_graph_synth_lead },
+    [instrument_synth_wind] = { "synth_wind", NULL, 0.8f, 0.45f, 1, synth_wind_note, .base_seconds = 5, .base_note = 45, .graph = spawn_sound_graph_synth_wind },
 };
 
 static inline byte is_instrument(byte instrument) {

@@ -118,6 +118,24 @@ The organ's, release, by its function and by its graph (2026-12-22), the same sa
 | `organ_sound` | 0.2 |
 | its graph (`sound_graph_organ`) | 0.2 |
 
+The instruments made by graphs (2026-12-24), `bash bsh/tst.sh perf_sound_graphs --release`, the quickest of 5 runs, some
+other work running:
+
+| | Its function, ms | Its graph, ms | Times as slow | Nodes | Memory as it runs, mb |
+|---|---|---|---|---|---|
+| organ | 0.36 | 0.36 | 1.0 | 6 | 0.1 |
+| synth_pad | 25.3 | 31.2 | 1.2 | 11 | 9.3 |
+| synth_glass | 16.5 | 32.6 | 2.0 | 7 | 8.8 |
+| synth_bass | 15.5 | 24.9 | 1.6 | 7 | 5.9 |
+| synth_lead | 32.1 | 45.3 | 1.4 | 13 | 12.0 |
+| synth_wind | 15.6 | 18.5 | 1.2 | 6 | 5.0 |
+
+- Every synth goes over the 3ms budget (`zox_instrument_budget_ms`) by itself, and did by its function: a base sound is
+  made whole, so it holds its worker for one frame, 45ms at most. That's under the slowest one above. It's once a realm.
+- All five add 48ms of work a realm, 105 to 153.
+- A graph holds every node's samples until it's done, then frees them. The lead's take the most, 12mb. All five at once,
+  each on its own worker, take 41mb.
+
 ## Instruments keeping their notes (2026-12-22, step 4 of [the plan](../plans/sounds.md)), before building it
 
 A note is its base sound resampled to its frequency, then shaped (envelope, volume, clip guard or normalizing). A kept
