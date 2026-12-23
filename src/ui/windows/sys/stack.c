@@ -69,6 +69,23 @@ byte get_highest_window_layer(ecs* world, entity e) {
     return layer;
 }
 
+// a layer no window holds yet: layer or the next one free under it, going round from 1 to count. 0 if none in max_checks tries
+static byte window_free_layer(int_hashmap* windows, byte layer, byte count, int max_checks) {
+    int checks = 0;
+    while (int_hashmap_has(windows, layer)) {
+        if (layer == 1) {
+            layer = count;
+        } else {
+            layer--;
+        }
+        checks++;
+        if (checks > max_checks) {
+            return 0;
+        }
+    }
+    return layer;
+}
+
 // Reorders windows on a stack, moves all previous ones up the stack when a new one is placed
 // TODO: Just check children instead and use a CanvasDirty flag
 void canvas_stack_system(iter* it) {
@@ -139,24 +156,12 @@ void canvas_stack_system(iter* it) {
                 byte child_window_layer = zox_getv(e2, WindowLayer);
                 // if on top
                 if (child_window_layer == 0) {
-                    byte new_layer = not_assigned_index;
-                    int checks = 0;
-                    while (int_hashmap_has(windows, new_layer)) {
-                        if (new_layer == 1) {
-                            new_layer = old_windows_count;
-                        } else {
-                            new_layer--;
-                        }
-                        if (dbg_log) {
-                            zox_log("Issue with index, lowering [%i]", new_layer);
-                        }
-                        checks++;
-                        if (checks > max_checks) {
-                            zox_log("FAILED CANVAS STACKING 1\n")
-                            int_hashmap_dispose(windows);
-                            add_window->value = 0;
-                            return; // failure!
-                        }
+                    byte new_layer = window_free_layer(windows, not_assigned_index, old_windows_count, max_checks);
+                    if (!new_layer) {
+                        zox_log("FAILED CANVAS STACKING 1\n")
+                        int_hashmap_dispose(windows);
+                        add_window->value = 0;
+                        return; // failure!
                     }
                     if (!int_hashmap_has(windows, new_layer)) {
                         int_hashmap_add(windows, new_layer, e2);
@@ -174,23 +179,12 @@ void canvas_stack_system(iter* it) {
                     if (new_layer > windows_count - 1) {
                         new_layer = windows_count - 1;
                     }
-                    int checks = 0;
-                    while (int_hashmap_has(windows, new_layer)) {
-                        if (new_layer == 1) {
-                            new_layer = old_windows_count;
-                        } else {
-                            new_layer--;
-                        }
-                        if (dbg_log) {
-                            zox_log("Issue with index, lowering [%i]", new_layer);
-                        }
-                        checks++;
-                        if (checks > max_checks) {
-                            zox_logw("FAILED CANVAS STACKING 2\n")
-                            int_hashmap_dispose(windows);
-                            add_window->value = 0;
-                            return; // failure!
-                        }
+                    new_layer = window_free_layer(windows, new_layer, old_windows_count, max_checks);
+                    if (!new_layer) {
+                        zox_logw("FAILED CANVAS STACKING 2\n")
+                        int_hashmap_dispose(windows);
+                        add_window->value = 0;
+                        return; // failure!
                     }
                     if (!int_hashmap_has(windows, new_layer)) {
                         int_hashmap_add(windows, new_layer, e2);
@@ -204,24 +198,12 @@ void canvas_stack_system(iter* it) {
                     }
                 } else {
                     if (int_hashmap_has(windows, child_window_layer)) {
-                        byte new_layer = child_window_layer;
-                        int checks = 0;
-                        while (int_hashmap_has(windows, new_layer)) {
-                            if (new_layer == 1) {
-                                new_layer = old_windows_count;
-                            } else {
-                                new_layer--;
-                            }
-                            if (dbg_log) {
-                                zox_log("   ! issue with index, lowering [%i]", new_layer);
-                            }
-                            checks++;
-                            if (checks > max_checks) {
-                                zox_logw("FAILED CANVAS STACKING 3");
-                                int_hashmap_dispose(windows);
-                                add_window->value = 0;
-                                return; // failure!
-                            }
+                        byte new_layer = window_free_layer(windows, child_window_layer, old_windows_count, max_checks);
+                        if (!new_layer) {
+                            zox_logw("FAILED CANVAS STACKING 3");
+                            int_hashmap_dispose(windows);
+                            add_window->value = 0;
+                            return; // failure!
                         }
                         if (!int_hashmap_has(windows, new_layer)) {
                             int_hashmap_add(windows, new_layer, e2);
