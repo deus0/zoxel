@@ -1,0 +1,215 @@
+# Colliders: one module for shapes, contacts and queries
+Proposal, 2026-12-23. Step 0 (the baseline and the recording) is built, nothing is moved yet. The rest waits for a yes.
+
+Collision code is in five places today. The plan gives it one owner, `src/colliders`, that knows shapes and trees of
+cells and nothing of chunks, blocks or terrains. Each step lands only if it is no slower, and the voxel step only if its
+results are the same bit for bit.
+
+## Where it is now
+| Files | Lines | What it is | Goes to |
+|---|---|---|---|
+| maths/bounds (aabb, obb) | 198 | maths: box, turned box, ray to box | stays |
+| physics/com | 34 | components: `CollisionDisabled` `DynamicCollider` `ColliderOffset` `NoClip` are colliders', the rest bodies' | those 4 to colliders |
+| physics3/collisions3/com, fun/_.c | 32 | components, `spawn_capsule_collider` | colliders3 |
+| physics3/collisions3/sys/spheres.c | 58 | sphere pairs: query and event | colliders3 |
+| physics3/collisions3/sys/bounds.c | 76 | a body's box from its vox: neither, and why physics uses chunks | bones (uses both already) |
+| physics3/collisions3/fun/systems.c | 28 | block colliders and sounds of 8 voxels, why physics uses blocks | terrains/voxel/collisions, its only user |
+| physics3/collisions3/dat, sys/friction.c, sys/response.c | 117 | response | stays |
+| physics3/collisions3 debug lines | 132 | drawing | stays (needs geometry) |
+| terrains/tiles/sys/collision.c | 130 | tile lookup, sweep, response in one | split 3 ways (step 2) |
+| terrains/poly/collisions/fun | 148 | shape: capsule, segment and triangle, a height field | colliders3 (step 3) |
+| terrains/poly/collisions/sys | 121 | moves a capsule in steps, response | split (step 3) |
+| terrains/voxel/collisions/sys/intersect2.c | 1095 | voxel lookup, contacts, sweep, step up, slide, squeeze, parts, feet, doors, response | split (step 4) |
+| terrains/voxel/collisions: inside.c, eve | 215 | which block a body is in, its sounds and splashes | stays |
+| terrains/voxel/collisions: debug.c, unstuck.c | 312 | drawing, an unused way out | stays |
+| terrains/voxel/collisions: detect*, intersect.c | 1342 | earlier code nothing uses | untouched |
+| vrays, raycasts | 1505 | aiming (what a ray means), a camera's ray | stays, its walk down a tree is a later step |
+
+## What it becomes
+```
+src/colliders            the components every collider has
+  colliders2             boxes, a sweep of one
+    chunks2              a quadtree of cells as a shape
+  colliders3             box, sphere, capsule, triangle, height field (smooth terrain)
+    chunks3              an octree of cells as a shape
+```
+- **Colliders** finds: shapes, contacts, sweeps. It changes no position and no speed.
+- **Physics** answers: slide, bounce, spin, friction, `Grounded`.
+- **Terrains** joins them: it knows which trees are under a body, so its three thin systems stay where they are, in the
+  same order in `zoxp_physics`. Parts and feet stay there too, they need bones.
+
+### The tree shape
+```c
+typedef struct {            // one tree of cells
+    const void* root;       // an octree's node, its children found by type_offset (collections' octree_children)
+    const void* actives;    // a second tree of the same cells that lets some through, NULL for none
+    byte type_offset, depth;
+    int3 place;             // its first cell, in cells of the grid
+} collider_tree3;
+typedef struct {            // the trees round a body
+    const collider_tree3* trees;
+    int3 from, size;        // the block of trees it holds
+    const byte* solids;     // 256 bytes, what each value is
+    float scale;            // a cell's size
+    byte depth;             // of the grid: a tree may be coarser
+} collider_grid3;
+```
+The 2D one is the same with quadtrees and `int2`.
+
+**The hand over** is one function in each owner: `terrain_collider_trees(world, terrain, box, trees)` in terrains, looks up
+the chunks under the box, one cell wider, and fills an array on its caller's stack, as long as that range needs. So no
+loop (terrains already uses both), no table to keep by hand (it is read from `ChunkLinks` each time), and no call through a pointer: the
+loop over cells is inside colliders. A chunk is then looked up once a body, not each time a query crosses a side (73ns
+a time in 3D, 420ns in 2D with 64 chunks, against 25ns for a read).
+
+**1. How solid reaches it.** A cell's value is looked up in 256 bytes of flags: `solid`, `open` (solid unless the second
+tree has it on), `step` (a body may be lifted a whole cell onto it). Doors, stairs and water stay blocks' words.
+
+| Way | Cost measured | For and against |
+|---|---|---|
+| read the block's entity per voxel (today) | 104ns a character, 330ns over 4 blocks | colliders would use blocks |
+| **a table on the realm, made when its blocks are indexed** | 86ns, 255ns | 256 bytes once, a new component |
+| a table made on the stack each run | the same, and 1000ns a time for 64 blocks | nothing new, slower for a few bodies |
+| a solid bit in each voxel | not measured | grows every octree, blocks change it |
+
+Recommended: the second. `realm_blocks_dirty_system` fills it where it numbers the blocks. Tiles read the same one.
+
+**2. Seams.** The buried face rule asks for a block's neighbour, which may be in the next tree. The trees handed over reach
+a cell past the box, so the neighbour is always there; a missing tree is air, as a missing chunk is today.
+
+**3. Whole nodes.** A walk down the tree that leaves out nodes of air and nodes past the box, against the table read cell by cell:
+
+| Box | Cell by cell | Walk |
+|---|---|---|
+| a character in the middle of a block (3 cells) | 86ns | 187ns |
+| a character over 4 blocks (12 cells) | 255ns | 246ns |
+| 2.5m a side (150 cells) | 2240ns | 450ns |
+
+So a character gains nothing and a large box 5 times. Recommended: cell by cell in this work, the walk for ranges over 12
+cells after it. A walk also meets blocks in another order, and the first of two equally deep contacts wins, so it has to
+settle ties by the block's place to give the same result.
+
+**4. Who uses whom.**
+
+| Module | Before | After |
+|---|---|---|
+| colliders | none | core, maths, collections, transforms |
+| physics | core, maths, transforms, timing, geometry, blocks, chunks | core, maths, transforms, timing, geometry, colliders |
+| blocks | 9 modules | the same and colliders (it fills the table) |
+| chunks | 15 modules | the same |
+| characters, controllers, debug, pickups, terrains, vodes | physics and others | the same and colliders |
+
+**Another way to cut it:** the shape takes a small block of cells copied out of the chunks, not trees. It would know even
+less, but each body copies dozens of cells first and a large box hundreds. The trees are better. A third, colliders using
+chunks directly, is the shortest code but puts it above blocks, textures and saves, and physics with it.
+
+### Two passes, and more shapes later
+1. **Box pass.** The body's box, stretched over the frame's move, gives what it might touch: blocks (the grid's range),
+   doors and later other bodies.
+2. **Exact pass.** Only those are tested by the body's own shape.
+
+Between them passes a list on the stack: `{ entity or 0 for the ground, box }`. After them, contacts:
+`{ normal, depth, point, entity }`, which is all physics needs. Voxel bodies do this today, as one function; here it
+gets its two names.
+
+- **Adding a shape** is one component, one function (the shape against a box) and one system over bodies with that
+  component. Cells, trees and doors are all boxes, so that one function gives it all of them. No switch, and no pointer.
+- **Two bodies of different shapes** would need a function a pair. One general function on each shape's furthest point in
+  a direction covers all rounded and boxed ones. Later.
+- **A tree on a moving thing** (a barrel, a door by its real voxels, a character's part): the same shape with a turn. The other body's
+  box is turned into the tree's space, and the normals back. The shape takes a turn from the start only when something
+  uses it. Later.
+- **Bodies in pairs:** the owner hands over the bodies as it does the trees, from the chunks under the box
+  (`ChunkEntities`, which rays read already), so each body meets only those in its chunks, once a pair. Later. Today every sphere is
+  tested against every sphere, and every body against every door.
+
+| In this work | Later, each its own yes |
+|---|---|
+| components, box, sphere, capsule, triangle, height field | bodies blocking bodies |
+| quadtree and octree shapes, still and not turned | trees that turn: models by their real voxels |
+| the table of solids | whole nodes left out, rays down the same tree |
+| physics' response as functions of its own | capsules on voxels, a quicker test for boxes that aren't turned |
+
+## Components (these need a yes first)
+- Moved, the names kept: from physics `CollisionDisabled` `DynamicCollider` `ColliderOffset` `NoClip`; from collisions3
+  `Capsule` `ColliderLink` `SphereCollider` `SphereRadius` `OverlapEvent` `Collision` `CollisionDistance` `BasicCollider`. 14 query
+  terms name their module (`physics.NoClip`), none is in a save.
+- New: `ColliderSolids` on a realm, 256 bytes.
+- Staying in physics: `Grounded` `GroundFriction` `Bounce` `Mass`, all of the move. `Bounds3D` stays in transforms.
+- Nothing in core changes.
+
+## Steps
+Each lands alone, with the `perf_` tests run in turns before and after on one machine in release, and `terrain_recording` compared.
+1. `src/colliders`: the components, shapes and sphere pairs move, bounds.c goes to bones. Physics no longer uses chunks or blocks.
+2. Tiles: the quadtree shape and sweep, `ColliderSolids`, the response to physics2. Quicker with many chunks.
+3. Smooth terrain: capsule, triangle and height field shapes, the response to physics3.
+4. Voxels: the octree shape, then lookup, contacts, sweep and doors move one at a time, compared after each; last the response
+   to physics3. The order of blocks, axes and contacts is kept.
+5. Docs: doc/modules/colliders.md, physics.md shortened to the response.
+
+## Baseline
+Ryzen 9 7940HS, release, one thread, 36dd82ed8. An average of 10 to 20 runs, with the slowest run and, for crowds, the slowest frame.
+
+| Crowds (a frame) | ns a body | slowest run | slowest frame | All of them |
+|---|---|---|---|---|
+| 4096 voxel bodies still | 5488 | 5660 | 6718 | 22.5ms |
+| walking over steps | 5649 | 5805 | 6685 | 23.1ms |
+| thrown at 40 m/s, swept | 6128 | 6276 | 7077 | 25.1ms |
+| tumbling | 2827 | 3147 | 3425 | 11.6ms |
+| 512 with 16 parts each | 8491 | 9611 | 12587 | 4.4ms |
+| 1024 beside 64 doors, 65,536 pairs | 9552 | 10336 | 12431 | 9.8ms, 63ns a pair |
+| 4096 tile bodies walking, 4 chunks | 287 | 317 | 550 | 1.2ms |
+| the same, 64 chunks | 1136 | 1233 | 1932 | 4.7ms |
+| falling fast, 4 chunks | 1329 | 1363 | 1897 | 5.4ms |
+| 2048 capsules on smooth terrain, still | 3138 | 3385 | 4611 | 6.4ms |
+| walking | 2225 | 2335 | 3153 | 4.6ms |
+| thrown at 90 m/s | 5048 | 5415 | 6364 | 10.3ms |
+| 1024 spheres, 1,047,552 pairs | 1.5 a pair | 1.6 | | 1.6ms |
+
+| One question | ns | slowest run |
+|---|---|---|
+| box to block; the box turned; both turned; apart | 176; 216; 216; 23 | 196; 224; 224; 25 |
+| capsule to triangle; to the ground under it | 139; 1099 | 143; 1212 |
+| sphere to sphere; ray to box | 1.6; 31 | 2.2; 31 |
+| is a block solid; in turns in two chunks | 24; 72 | 28; 75 |
+| is a tile solid; in turns in two chunks of 4; of 64 | 22; 83; 448 | 25; 91; 493 |
+| push out of one block; of four; a sweep of 1m | 957; 3991; 135 | 1170; 4516; 155 |
+| voxel ray to the floor 2.3m off; through 28m of air | 396; 2782 | 413; 3431 |
+| the same first ray with 64 bodies a chunk | 3819 | 5210 |
+| a camera's ray | 196 | 199 |
+
+| Memory | Bytes |
+|---|---|
+| a voxel body; a tile body; a capsule; a sphere; a door | 17; 17; 21; 13; 25 |
+| scratch a body, on the stack: voxels; tiles | 276; 296 |
+
+Between batches of the same code most averages moved up to 10%, tile crowds 18%, a block read 21%, the read of a terrain's
+tiles 34%. So a step is compared over three batches each side, taken in turns, and a difference under that is not a finding.
+
+- **The box test is most of the cost**, not reading chunks: pushing a body out of 4 blocks takes 3.9us, a test 0.2us, all 12 reads 0.3us.
+- **Bodies against bodies:** only spheres (they tell, they don't push) and doors. No body blocks another.
+- A body's collision scratch is on the stack, nothing on the heap.
+
+**The recording:** `terrain_recording` steps 40 bodies in 9 scenes, 4 ways up, at 60 and 10fps, and writes 33,600 records.
+`zox_tst_before=<file> bash bsh/tst.sh terrain_recording` compares with an earlier one and names the first difference.
+Compare in the debug build only, and on one machine: an optimised build may round otherwise when a function moves.
+
+## Risks
+- Contacts are kept deepest first and the first of equals wins, so a changed loop order changes results. The recording shows it.
+- `terrain_collision_system` reads octrees without their lock, though doc/engine/thread_safety.md says it locks, and
+  chunks load in the same phase. Gathering the trees once makes one clear place to lock. Locks on 1 to 8 trees a body have a cost to measure.
+- bounds.c is marked as timing specific; in another module its systems run at another place in `zoxp_update`.
+- A voxel past the realm's blocks is read past the list's end today (`collision_voxel_collider`). A 256 byte table ends that.
+- A ray that leaves the loaded chunks hits the last one's blocks again (a floor in the air at its top), found here and not fixed
+  (doc/todo/bugs.md). Rays down the shared tree must not copy it.
+- The recording's worlds are 2 chunks that never change. Real play has loading chunks, so each voxel step is played too.
+
+## Open questions
+| Question | Recommended |
+|---|---|
+| The table of solids: on the realm, or made each run? | on the realm |
+| bounds.c: bones, or a module of its own? | bones |
+| Lock the octrees in step 4? | yes, once measured, as a commit of its own |
+| `Collision` `CollisionDistance` `LastPosition3D` `LastUnstuck3`: 37 bytes each character carries that no running system reads for collisions | move them as they are, leave them off the character prefab after |
+| `OverlapEvent` is a function pointer a pair: keep it? | keep in step 1, an event tag when bodies pair up |
+| A quicker test for boxes that aren't turned | the first step after this work, it helps most |

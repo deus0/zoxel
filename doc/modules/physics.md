@@ -284,6 +284,10 @@ A terrain chunk has a `GravityOctree` beside its voxels, as its `LightOctree`: w
 | `terrain_ledges` | a body as big as a character (pushed as the controls push, jumping as a character) gets up a step into a gap 2 blocks tall, in its middle and off it, and into a flat gap off its middle (`_x`: gravity turned) |
 | `*_10fps` `*_30fps` | the same at another frame rate, 10fps is the biggest dt the engine allows |
 | `physics2_perf` `physics3_perf` | cpu time in the physics systems for 50,000 bodies |
+| `terrain_recording` | a fixed script of bodies, each step written down, compared bit for bit with an earlier recording (`zox_tst_before=<file>`), for a change to the collision code that must keep its results |
+| `perf_shapes` `perf_poly_shapes` | ns a shape test: boxes, spheres, a ray to a box, a capsule to triangles |
+| `perf_voxel_queries` `perf_tile_queries` `perf_voxel_rays` `perf_camera_rays` | ns a question asked of chunks, ns a ray |
+| `perf_voxel_bodies` `perf_tile_bodies` `perf_poly_bodies` `perf_voxel_doors` `perf_sphere_pairs` | thousands of bodies: ns a body a frame on each ground, ns a pair, bytes a body; run with `--release` |
 | `maths_vectors` `maths_quaternions` | vector and quaternion identities over 1000 random samples |
 
 How the physics tests work (`src/physics/tst/common.c`):
