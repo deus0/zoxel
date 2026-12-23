@@ -1,5 +1,6 @@
 #include "regen.c"
 #include "experience.c"
+#include "healthbar.c"
 
 static byte zox_tst_stat_state_ready(ecs* world) {
     const entity stat = zox_new();
@@ -17,6 +18,8 @@ static byte zox_tst_stat_state_ready(ecs* world) {
 void zox_tsts_stats(ecs* world) {
     zox_tst_add("stat_state", zox_tst_stat_state_ready, NULL, 10);
     zox_tst_set_setup("stat_state", NULL, 1);
+    zox_tst_add("healthbar_style", zox_tst_healthbar_ready, zox_tst_healthbar_check, 10);
+    zox_tst_set_setup("healthbar_style", NULL, 1);
     zox_tst_add("sleep_regen", zox_tst_sleep_regen_ready, zox_tst_sleep_regen_check, 30);
     zox_tst_set_setup("sleep_regen", zox_tst_world_setup, 1);
     zox_tst_add("kill_experience", zox_tst_kill_experience_ready, zox_tst_kill_experience_check, 30);

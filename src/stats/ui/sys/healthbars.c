@@ -1,5 +1,13 @@
+// the bar over a character in combat (its health), red whatever the theme
+static void zox_styles_stats_ui(ecs* world) {
+    const entity back = spawn_element_style(world, zox_id(Healthbar), (color) { 0, 0, 0, 88 }, (color) { 22, 22, 22, 88 });
+    set_style_fonts(world, back, (color) { 120, 255, 255, 255 }, (color) { 77, 122, 122, 255 });
+    spawn_element_style(world, zox_id(HealthbarFront), (color) { 166, 5, 5, 195 }, (color) { 33, 33, 33, 155 });
+}
+
 void healthbar_spawner_system(iter* it) {
     zox_sys_on_begin();
+    zox_sys_world();
     float healthbar_trail_offset = 0.28f;
     float ui_scale = zox_ui_scale3 * 1.8f;
     byte font_size = 16;
@@ -8,13 +16,9 @@ void healthbar_spawner_system(iter* it) {
         font_size * 14 + padding.x * 2,
         font_size + padding.y * 2
     };
-    color fill = (color) { 0, 0, 0, 88 };
-    color outline = (color) { 22, 22, 22, 88 };
-    color fill2 = (color) { 166, 5, 5, 195 };
-    color outline2 = (color) { 33, 33, 33, 155 };
-    color font_fill = (color) { 120, 255, 255, 255 };
-    color font_outline = (color) { 77, 122, 122, 255 };
-    zox_sys_world();
+    const color fill = style_fill(world, zox_id(Healthbar)), outline = style_outline(world, zox_id(Healthbar));
+    const color fill2 = style_fill(world, zox_id(HealthbarFront)), outline2 = style_outline(world, zox_id(HealthbarFront));
+    const color font_fill = style_font(world, zox_id(Healthbar)), font_outline = style_font_outline(world, zox_id(Healthbar));
     zox_sys_begin();
     zox_sys_in(CombatState);
     for (int i = 0; i < it->count; i++) {

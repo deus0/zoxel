@@ -44,9 +44,9 @@ entity spawn_load_ui(
     spawn_load_ui_texts(world, e, font_size, chunks_font_size, zox_huds3D);
     const entity2 bar = spawn_ui_bar(world, prefab_bar2, e,
         (int2) { 0, bar_y }, bar_size, float2_half, 1, byte2_zero,
-        (color) { 36, 56, 64, 240 }, (color) { 64, 240, 220, 255 });
+        style_fill(world, zox_id(Elementbar)), style_fill(world, zox_id(BarFront)));
     zox_add(bar.x, LoadUIBar);
-    zox_setv(bar.x, OutlineColor, ((color) { 120, 220, 210, 255 }));
+    zox_setv(bar.x, OutlineColor, style_outline(world, zox_id(Elementbar)));
     zox_setv(bar.x, OutlineThickness, ui_scale);
     if (!zox_huds3D) {
         const byte layer = get_game_overlay_layer();

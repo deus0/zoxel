@@ -8,6 +8,9 @@ void zox_styles_widgets(ecs* world) {
     spawn_element_style(world, zox_id(Frame), color_white, color_black);
     spawn_element_style(world, zox_id(ElementHandle), color_black, color_white);
     spawn_element_style(world, zox_id(IconOverlay), (color) { 120, 120, 128, 144 }, (color) { 0, 0, 0, 144 });
+    const entity bar = spawn_element_style(world, zox_id(Elementbar), (color) { 36, 56, 64, 240 }, (color) { 120, 220, 210, 255 });
+    set_style_fonts(world, bar, bar_font_fill, bar_font_outline);
+    spawn_element_style(world, zox_id(BarFront), (color) { 64, 240, 220, 255 }, color_black);
 }
 
 static void spawn_workspace_styles(ecs* world) {

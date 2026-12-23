@@ -2,7 +2,8 @@ zox_tag(Statbar);
 zox_tag(MenuStats);
 zox_tag(MenuId);           // a character's id window: who they are (ins/id.c)
 zox_tag(StatsLabel);
-zox_tag(Healthbar);
+zox_tag(Healthbar);         // over a fighting character, its back's style kind too
+zox_tag(HealthbarFront);    // its front's style kind
 zox_tag(StatIconLabel);
 zox_tag(StatBars);
 zox_tag(HealthbarLink);
@@ -14,6 +15,7 @@ void zox_components_stats_ui(ecs* world) {
     zoxd_tag(MenuId);
     zoxd_tag(StatsLabel);
     zoxd_tag(Healthbar);
+    zoxd_tag(HealthbarFront);
     zoxd_tag(StatIconLabel);
     zoxd_tag(StatBars);
     zoxd_nf_link(HealthbarLink);
