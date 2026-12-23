@@ -51,13 +51,15 @@ static TextureData nodegraph_wave_pixels(const SoundData* sound, int2 size) {
 }
 
 // a triangle, or two bars, on a disc
-static TextureData nodegraph_play_pixels(byte pause) {
-    const int side = nodegraph_play_size;
+enum { play_symbol_play, play_symbol_pause, play_symbol_stop };
+
+static TextureData nodegraph_play_pixels(int side, byte symbol) {
     TextureData data = { 0 };
     initialize_TextureData(&data, side * side);
     for (int i = 0; i < side * side; i++) {
         const float x = (i % side + 0.5f) / side * 2 - 1, y = (i / side + 0.5f) / side * 2 - 1;
-        const byte lit = pause ? fabsf(y) < 0.45f && fabsf(fabsf(x) - 0.25f) < 0.13f :
+        const byte lit = symbol == play_symbol_pause ? fabsf(y) < 0.45f && fabsf(fabsf(x) - 0.25f) < 0.13f :
+            symbol == play_symbol_stop ? fabsf(x) < 0.4f && fabsf(y) < 0.4f :
             x > -0.3f && fabsf(y) < (0.55f - x) * 0.6f;
         data.value[i] = lit ? nodegraph_socket_color : x * x + y * y < 1 ? nodegraph_play_back : empty_color;
     }
@@ -82,7 +84,7 @@ static void nodegraph_play_show(ecs* world, entity button, byte pointed) {
     }
     const byte playing = nodegraph_playing(world, zox_get_parent_by_id(world, button, zox_id(NodegraphUI)),
         zox_get_link(world, button, NodegraphSoundLink));
-    TextureData pixels = nodegraph_play_pixels(playing);
+    TextureData pixels = nodegraph_play_pixels(nodegraph_play_size, playing);
     zox_set_ptr(symbol, TextureData, pixels);
     dispose_TextureData(&pixels);
     zox_add(symbol, TextureDirty);
@@ -196,7 +198,7 @@ static void spawn_nodegraph_wave(ecs* world, entity list, entity node, const Sou
     spawn_nodegraph_pixels(world, button, (int2) { size.x - 8, size.y - 8 }, layer + 4, &pixels);
     dispose_TextureData(&pixels);
     const byte playing = nodegraph_playing(world, zox_get_parent_by_id(world, list, zox_id(NodegraphUI)), node);
-    pixels = nodegraph_play_pixels(playing);
+    pixels = nodegraph_play_pixels(nodegraph_play_size, playing);
     const entity symbol = spawn_nodegraph_pixels(world, button, int2_single(nodegraph_play_size), layer + 5, &pixels);
     dispose_TextureData(&pixels);
     zox_add(symbol, NodegraphPlaySymbol);

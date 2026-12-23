@@ -12,5 +12,6 @@ const byte music_load_instrument = instrument_piano_file;
 const byte menu_music_from_file = 0;
 float global_music_speed = 1;
 const double music_fade_seconds = 1.5;   // crossfading between the menu and game musics
+const double music_stop_seconds = 0.1;       // a stopped one's notes ease out in
 const int music_note_skip = 89;
 const int music_play_double_chance = 89;

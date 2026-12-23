@@ -15,6 +15,7 @@ zoxc_float(MusicVolumeTarget);
 zox_tag(MusicSound);        // a note playing, it fades with its music
 zox_tag(MusicSoundLink);    // and that music
 zox_tag(MusicPlayingLink);  // holder (the game) -> the music it's playing
+zox_tag(MusicReturnLink);   // music played solo -> what its holder played, waiting (music_solo)
 zox_tag(MenuMusicLink);     // game -> its main menu music (the realm's music plays in game)
 zox_tag(MenuTheme);         // composed as the menu theme (fun/theme.c), not a realm song
 // playlist: its musics are its ordered children, track 0 first
@@ -45,6 +46,7 @@ void zox_components_musics(ecs* world) {
     zoxd_tag(MusicSound);
     zoxd_nf_link(MusicSoundLink);
     zoxd_nf_link(MusicPlayingLink);
+    zoxd_nf_link(MusicReturnLink);
     zoxd_nf_link(MenuMusicLink);
     zoxd_tag(MenuTheme);
     // playlist

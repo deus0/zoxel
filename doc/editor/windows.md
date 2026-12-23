@@ -29,6 +29,7 @@ One entity: a row for its name, its parent, its children, then a row per id (com
   entities a children or entity component holds
 - a click on an entity component (a link) inspects the entity it points at
 - on a graph, or a node in one: an **open graph** row first, opening the [nodegraph window](graphs.md)
+- on a music, or a note of one: an **open music** row first, opening the [music editor](music.md)
 - search: name (a row's text) or tag (a component row's component name)
 - `inspect_entity(world, e)` points an open inspector at e (debug spawners use it)
 

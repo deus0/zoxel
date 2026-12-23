@@ -262,6 +262,12 @@ Songs are composed like dungeons are generated:
 Then `perform_song` plays the grid like a player would, into timed notes: strummed chords, grace notes,
 swing on some seeds, a few milliseconds of looseness. The same seed always composes the same song.
 
+### Playing one alone
+
+`music_solo(world, holder, music)` plays a music at once in place of what its holder (the game) plays, which waits where
+it is, its notes held (`MusicReturnLink`). `music_solo_end` stops it and lets that go on. `music_pause` and `music_stop`
+act on a music and its notes sounding. The [music editor](../editor/music.md) plays with them.
+
 ### Styles
 
 [src/musics/dat/song_styles.c](../../src/musics/dat/song_styles.c)

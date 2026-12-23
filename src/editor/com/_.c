@@ -28,6 +28,29 @@ zox_tag(NodegraphCard);         // a node's panel
 zox_tag(NodegraphCapture);      // a window drawn once for a picture: no preview of its own
 zoxc_byte(NodegraphMenuKind);     // a menu item: 0 a variable, else a registered node kind (add_graph_node_kind) + 1, or an action
 zoxc_byte(NodegraphRedraw);     // a redraw pending or its panels being placed (written in place): requests in one frame draw it once
+// the music editor, a tab showing its Target's notes (ins/music.c)
+#define music_editor_instruments 12
+typedef struct {
+    entity first;       // its first note and how many: others are another song
+    int count;
+    int low, high;      // the notes its rows are from and to
+    float seconds;      // a bar's
+    byte instruments[music_editor_instruments];     // what plays it, 0 past the last
+    int2 size, scroll;  // its roll drawn at
+    float zoom;
+    byte playing;       // its button's symbol
+} music_editor_view;
+zoxc(MusicEditorView, music_editor_view);
+zox_tag(MusicEditor);
+zox_tag(MusicRoll);             // its notes' pan view
+zox_tag(MusicRollKeys);         // the keyboard left of it
+zox_tag(MusicRollLine);         // the playhead
+zox_tag(MusicRollNote);         // a note's bar, only the ones in view
+zox_tag(MusicRollNoteLink);     // it -> the note
+zox_tag(MusicRollLit);          // it sounds
+zox_tag(MusicPlayButton);
+zox_tag(MusicTimeLabel);
+zox_tag(MusicTitles);           // its song and instruments, in the header
 zox_tag(InspectorLabel);
 zox_tag(InspectorDirty);
 zox_tag(HierarchyUI);
@@ -71,6 +94,17 @@ void zox_components_editor(ecs* world) {
     zoxd_tag(NodegraphCapture);
     zoxd_byte(NodegraphMenuKind);
     zoxd_byte(NodegraphRedraw);
+    zoxd(MusicEditorView);
+    zoxd_tag(MusicEditor);
+    zoxd_tag(MusicRoll);
+    zoxd_tag(MusicRollKeys);
+    zoxd_tag(MusicRollLine);
+    zoxd_tag(MusicRollNote);
+    zoxd_nf_link_owned(MusicRollNoteLink);
+    zoxd_nf_tag(MusicRollLit);
+    zoxd_tag(MusicPlayButton);
+    zoxd_tag(MusicTimeLabel);
+    zoxd_tag(MusicTitles);
     zoxd_tag(HierarchyUI);
     zoxd_tag(HierarchyPrefabs);
     zoxd_tag(HierarchySlot);

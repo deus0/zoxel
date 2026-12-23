@@ -34,10 +34,11 @@ static void spawn_dock_tab_button(ecs* world, entity strip, const char* title, e
     zox_setv(close.x, Anchor, dock_right);
     zox_setv(close.x, Layer, dock_tab_layer + 3);
     zox_setv(close.y, Layer, dock_tab_layer + 4);
+    zox_setv(close.y, TextFitWidth, 2 * side);  // its padding is wider than it
     zox_setv(close.x, ClickEvent, &dock_tab_close_click);
 }
 
-// content (a child of the canvas) opened as a tab and picked
+// content (a child of the canvas, selectable: no click goes through it) opened as a tab and picked
 void dock_tab_open(ecs* world, entity canvas, entity content, const char* title) {
     entity strip = dock_tabs_strip(world, canvas);
     if (!strip) {
@@ -55,6 +56,8 @@ void dock_tab_open(ecs* world, entity canvas, entity content, const char* title)
     }
     dock_tab_show(world, canvas, content);
     zox_add(content, DockTab);
+    zox_add(content, Selectable);
+    zox_setv(content, SelectState, 0);
     zox_setv(content, Anchor, float2_half);
     zox_setv(content, Layer, dock_tab_layer);
     spawn_dock_tab_button(world, strip, title, content);

@@ -124,3 +124,70 @@ void play_realm_track(ecs* world, entity realm, byte track) {
 void play_realm_music(ecs* world, entity realm) {
     play_realm_track(world, realm, 0);
 }
+
+// holds a music where it is, the notes sounding too, or lets it go on
+void music_pause(ecs* world, entity music, byte paused) {
+    zox_setv(music, MusicEnabled, !paused);
+    entity_array_d* sounds = zox_linked_collect(world, MusicSoundLink, music);
+    for (size_t i = 0; i < sounds->size; i++) {
+        zox_set_tag(sounds->data[i], SoundPaused, paused);
+    }
+    dispose_entity_array_d(sounds);
+}
+
+// off and back at its start, the notes sounding ease out
+void music_stop(ecs* world, entity music) {
+    zox_setv(music, MusicEnabled, 0);
+    zox_setv(music, MusicTime, 0);
+    zox_setv(music, MusicNote, 0);
+    entity_array_d* sounds = zox_linked_collect(world, MusicSoundLink, music);
+    for (size_t i = 0; i < sounds->size; i++) {
+        zox_add(sounds->data[i], SoundPaused);
+        zox_setv(sounds->data[i], DestroyInTime, music_stop_seconds);
+    }
+    dispose_entity_array_d(sounds);
+}
+
+// plays music from where it is in place of what holder plays (the editor's), which waits where it is (MusicReturnLink)
+void music_solo(ecs* world, entity holder, entity music) {
+    const entity playing = zox_valid(holder) ? zox_get_link(world, holder, MusicPlayingLink) : 0;
+    if (zox_valid(playing) && playing != music) {
+        music_pause(world, playing, 1);
+        // solo itself: what it would give back is this one's to
+        const entity returns = zox_get_link(world, playing, MusicReturnLink);
+        if (returns) {
+            zox_set_link(world, playing, MusicReturnLink, 0);
+        }
+        zox_set_link(world, music, MusicReturnLink, returns == music ? 0 : returns ? returns : playing);
+    }
+    if (zox_valid(holder)) {
+        zox_set_link(world, holder, MusicPlayingLink, music);
+    }
+    zox_setv(music, MusicVolume, 1);
+    zox_setv(music, MusicVolumeTarget, 1);
+    music_pause(world, music, 0);
+}
+
+// solo over: it stops and what it played in place of goes on; the holder's own just goes on
+void music_solo_end(ecs* world, entity music) {
+    entity holder = 0;
+    zox_each_linked(world, MusicPlayingLink, music, e) {
+        holder = e;
+    }
+    const entity returns = zox_get_link(world, music, MusicReturnLink);
+    if (!returns && holder) {
+        music_pause(world, music, 0);
+        return;
+    }
+    music_stop(world, music);
+    if (!zox_valid(returns)) {
+        return;
+    }
+    zox_set_link(world, music, MusicReturnLink, 0);
+    if (holder) {
+        zox_set_link(world, holder, MusicPlayingLink, returns);
+        music_pause(world, returns, 0);
+    } else if (!zox_getv(returns, MusicEnabled)) {
+        music_stop(world, returns);     // the game moved on to another
+    }
+}

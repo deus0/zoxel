@@ -4,6 +4,7 @@
 #include "nodegraph/_.c"
 #include "hierarchy.c"
 #include "files.c"
+#include "music.c"
 #include "profiler.c"
 #include "label.c"
 #include "fps.c"

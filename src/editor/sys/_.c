@@ -1,6 +1,7 @@
 #include "hierarchy.c"
 #include "files.c"
 #include "inspector.c"
+#include "music.c"
 #include "inspector_label.c"
 #include "max_system_time.c"
 #include "fps.c"
@@ -56,6 +57,14 @@ void zox_systems_editor(ecs *world) {
         [in] core.Target,
         [in] ui.FontSize,
         [none] editor.InspectorDirty
+    );
+    zox_system_1(
+        music_editor_system,
+        zoxp_spawn,
+        [in] core.Target,
+        [out] editor.MusicEditorView,
+        [none] editor.MusicEditor,
+        [none] !core.Invisible
     );
     // main thread: it spawns uis
     zox_system_1(

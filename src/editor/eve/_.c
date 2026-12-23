@@ -120,6 +120,7 @@ void zox_events_editor(ecs* world) {
     zox_on_add(editor_window_menu_hover_event, [none] editor.EditorWindowMenu, [none] interactions.TriggerSelect);
     zox_on_add(nodegraph_play_select_event, [none] editor.NodegraphPlay, [none] interactions.TriggerSelect);
     zox_on_add(nodegraph_play_deselect_event, [none] editor.NodegraphPlay, [none] interactions.Deselect);
+    zox_observer(music_editor_closed_event, EcsOnRemove, [in] core.Target, [none] editor.MusicEditor);
     zox_on_add(app_initialize_editor_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(
         editor_settings_observer_callback,
