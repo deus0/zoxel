@@ -1,27 +1,20 @@
 // The realm's in game music (generated): the overworld's (track 0), played when the player's character spawns, and
-//  its towns' (track 1), played inside one (town_music_entered)
+//  its towns' (track 1), played inside one (town_music_entered): a style of the realm's own, both from its seed
 //  - the main menu's music is on the game (spawn_menu_music), it lasts from boot
 void music_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
+    zox_sys_in(Seed);
     zox_sys_out(GenerateCounter);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        zox_sys_i(Seed, seed);
         zox_sys_o(GenerateCounter, counter);
         generate_step_end(world, e, zox_id(GeneratePlaylists), counter);
-        entity playlist_game = spawn_playlist(world, e);
-        entity generated_music = spawn_music_generated(
-            world,
-            prefab_music_generated,
-            666,
-            instrument_soft_piano,
-            (float2) { 1.0f, 1.4f }
-        );
-        add_music(world, playlist_game, generated_music);
-        // in towns (track 1, town_music_entered): its own tune, a calmer flute
-        add_music(world, playlist_game, spawn_music_generated(world, prefab_music_generated, 4242, instrument_flute,
-            (float2) { 0.8f, 1.0f }));
+        const entity playlist = spawn_playlist(world, e);
+        spawn_realm_song(world, playlist, seed->value, 0, 0);
+        spawn_realm_song(world, playlist, seed->value, 1, 1);
         zox_logv("Realm [musics] [X] spawned.");
     }
     zox_sys_on_end();
