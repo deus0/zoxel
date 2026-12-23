@@ -14,6 +14,9 @@
 #include "fun/_.c"
 #include "eve/_.c"
 #include "pre/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 static void process_launch_post_processing(iter* it) {
     zox_sys_world();
@@ -48,4 +51,7 @@ void import_post_processing(ecs* world) {
     //  the camera and app systems (graphics/dat/hdr_output.c)
     zox_hdr_output_begin = hdr_output_begin;
     zox_hdr_output_end = hdr_output_end;
+#ifdef zox_tests
+    zox_tsts_noise_setting(world);
+#endif
 }

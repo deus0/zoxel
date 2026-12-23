@@ -33,8 +33,7 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
   data to put different materials on frames
 - Character draw distance of its own, in settings. Npc spawning (Npc Range), bodies' simulation (Sim Distance) and the land
   (Near and Far RD) are already three apart (read 2026-12-23), only how far characters are drawn follows the blocks
-- Post processing sliders: noise and vignette (a toggle now, zox_vignette), down to off; a noise setting for the
-  skybox too (queued: noise-vignette-sky)
+- Post processing sliders: vignette (a toggle now, zox_vignette), down to off; a noise setting for the skybox too (queued: noise-vignette-sky)
 - Nicer fog
 - Custom materials and shaders easier to add (components found from the shader file?)
 - Glow tilemap: a block's glow per pixel, the tilemap's alpha (or a second map beside it) a texel's glow, i.e. a

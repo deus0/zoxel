@@ -24,6 +24,9 @@ void app_initialize_post_processing(ecs* world, entity app) {
     if (!zox_gpu_hdr_supported() || !zox_gpu_bloom_supported()) {
         zox_add(bloom, SettingUnsupported);
     }
+    const entity noise = spawn_setting_float(world, app, "Noise", zox_noise_strength, (float2) { 0, 1 });
+    setting_tags(world, noise, zox_id(SettingTabVideo), zox_id(SettingNoise));
+    zox_set_link(world, noise, SettingGroupLink, post_processing);
     // the screen itself in hdr (fun/output.c): vulkan with an hdr screen; off on others shows the same. In xr (no
     //  screen, a headset's images sdr) the eyes' colours kept past white in half floats (zox_xr_hdr)
     const byte hdr_supported = zox_xr_active ? zox_gpu_hdr_supported() : zox_gpu_hdr_output_supported();
@@ -49,6 +52,10 @@ void post_processing_settings_on_dirty(iter* it) {
     zox_sys_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        if (zox_has(e, SettingNoise)) {
+            zox_noise_strength = zox_getv(e, SettingFloat);
+            continue;
+        }
         if (!zox_has(e, SettingByte)) {
             continue;
         }

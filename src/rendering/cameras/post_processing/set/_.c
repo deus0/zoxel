@@ -7,6 +7,8 @@ byte zox_tonemap = 1;    // soft by default (2026-11-28)
 //  mips added by zox_bloom_strength (doc/plans/hdr.md); colours under white add nothing
 byte zox_bloom = 1;
 float zox_bloom_strength = 1.0f;
+// setting "Noise": the grain over the whole picture, 0 to 1, added in the render_texture frags (noise uniform)
+float zox_noise_strength = 0.1f;
 // setting "Vignette": the view's edges darkened (a camera's CameraVignette, eased by the player's state), off none
 byte zox_vignette = 1;
 // setting "HDR" in xr: a headset's images are sdr, so the eyes' colours kept past white in half floats (the tonemap

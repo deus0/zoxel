@@ -6,6 +6,7 @@ uniform float blur;
 uniform float vignette;
 uniform float tint;     // under water, 0 to 1: deep blue
 uniform float lids;     // the eyes closing, 0 open to 1 shut
+uniform float noise;    // the grain over the whole picture, 0 to 1 (setting "Noise")
 out vec4 frag_color;
 #ifdef zox_outlines
 // outlines (doc/features/outlines.md), the same as render_texture_rgb.frag's: the render camera's depth, and its mask (outlined models' id and own depth)
@@ -117,7 +118,6 @@ vec3 tone(vec3 c) {
 // === constants ===
 const float BLUR_RADIUS = 3.0;
 const float BLUR_SCALE = 512.0;
-const float NOISE_STRENGTH = 0.1;
 
 const float GAUSS_KERNEL[9] = float[](
     1.0, 2.0, 1.0,
@@ -196,11 +196,11 @@ void main() {
     frag_color.rgb = tone(frag_color.rgb);
 
     // Noise
-    float noise = random(uv);
+    float grain = random(uv);
     frag_color.rgb = mix(
         frag_color.rgb,
-        vec3(noise),
-        NOISE_STRENGTH);
+        vec3(grain),
+        noise);
 
     // Under water: reds and greens soaked up a little, the view blue (light: it multiplies the dark)
     frag_color.rgb = mix(frag_color.rgb, frag_color.rgb * vec3(0.6, 0.82, 1.05) + vec3(0.0, 0.03, 0.07), tint);

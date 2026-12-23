@@ -3,8 +3,7 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 
 ## UI and Huds
 - xr: the options window is too big in view, its close button hard to reach; sized to the view (2026-12-16)
-- Sliders: on integers they snap to them on release, and show their points with little arrows; the dpad slides a
-  selected one (queued: dpad-slider)
+- Sliders: on integers they snap to them on release, and show their points with little arrows
 - The ui scale setting applies as you drag it. Needs a design call first: a live resize ends the slider drag;
   ui_settings_on_dirty sets ui_scale, read only by uis spawned after. Then respawn or re-layout the scale
   dependent uis, from src/ui/sys/settings.c

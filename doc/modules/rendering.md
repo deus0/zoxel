@@ -30,9 +30,9 @@ vignette and eyelids.
 
 - [post_processing](../../src/rendering/cameras/post_processing/_.c), a submodule of render cameras, holds it all:
   the effects' values on a camera (`CameraBlur`, `CameraVignette`, `CameraTint`, `CameraLids`, set on the camera3
-  prefab by its pre), the Post Processing, Camera Outlines, Tonemap, Bloom, HDR and Vignette settings and flags, and
+  prefab by its pre), the Post Processing, Camera Outlines, Tonemap, Bloom, Noise, HDR and Vignette settings and flags, and
   the colour target's format (half floats while a tonemap or bloom is on, with mips for bloom, doc/plans/hdr.md).
-- **Post Processing** on the Video tab, a toggle group (doc/modules/uis.md): the other five are under it
+- **Post Processing** on the Video tab, a toggle group (doc/modules/uis.md): the other six are under it
   (`SettingGroupLink`), shown while it's on. It switches live: its setting observer updates the camera prefabs and existing
   screen cameras, deletes their render textures and draws direct when off, or uses the same screen-texture helper as
   the boot path when on. `RenderCameraDirty` scopes gpu buffer creation to that change; the same window and camera

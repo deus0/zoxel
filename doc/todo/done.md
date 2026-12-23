@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-23
+- 2026-12-23 [rendering] the grain over the picture has its own slider (Noise, Video tab, down to off, tst noise_setting)
+- 2026-12-23 [ui] a selected slider steps by a held dpad (tst slider_dpad)
 - 2026-12-23 [pickups] taking a pickup tells its taker: PickupTaken for observers, the item in PickupItemLink (tst pickup_taken)
 - 2026-12-23 [streaming] a streamer keeps its chunk till half a block past its edge, so walking along or to and fro on one streams nothing again (tst streamer_margin)
 - 2026-12-23 [particles] walking through tall grass throws bits in the grass's own colours, not a hard coded green (tst grass_burst)
