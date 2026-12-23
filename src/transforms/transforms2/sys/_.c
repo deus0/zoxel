@@ -43,4 +43,13 @@ void zox_systems_transforms2(ecs* world) {
         [none] !transforms2.Rotation2,
         [none] !transforms.DisableTransform
     );
+    zox_system(
+        transform2_rotation2_scale2_system,
+        zoxp_matrices,
+        [in] transforms2.Position2,
+        [in] transforms2.Rotation2,
+        [in] transforms2.Scale2,
+        [out] transforms.TransformMatrix,
+        [none] !transforms.DisableTransform
+    );
 }

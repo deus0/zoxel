@@ -1,4 +1,4 @@
-// This calculcates the matrix from Position2 and Scale2 when Layout is dirty
+// the matrix from Position2 and Scale2
 void transform2_scale2_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -25,3 +25,24 @@ void transform2_scale2_system(iter* it) {
     }
     zox_sys_on_end();
 } zoxd_system(transform2_scale2_system);
+
+// the matrix from Position2, Rotation2 and Scale2
+void transform2_rotation2_scale2_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_begin();
+    zox_sys_in(Position2);
+    zox_sys_in(Rotation2);
+    zox_sys_in(Scale2);
+    zox_sys_out(TransformMatrix);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_i(Position2, position);
+        zox_sys_i(Rotation2, rotation);
+        zox_sys_i(Scale2, scale2);
+        zox_sys_o(TransformMatrix, matrix);
+        matrix->value = float4x4_transform_scale2(
+            float2_to_float3(position->value),
+            rotation2_to_quaternion(rotation->value),
+            scale2->value);
+    }
+    zox_sys_on_end();
+} zoxd_system(transform2_rotation2_scale2_system);
