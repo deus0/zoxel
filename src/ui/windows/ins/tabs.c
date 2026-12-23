@@ -110,7 +110,8 @@ void window_tabs_show_delayed(ecs* world, entity strip) {
 // a window's tab strip along the top of its body, a button a tab spread across it (fun/tabs.c), each its tab's view
 //  - its buttons' texts fit their share of it (TextFit, at most full): as the window resizes the strip spans its body
 //    and they spread again (sys/layout.c window_tabs_fit)
-//  - views: each tab's scrollview, the active one the window's, the others hidden; on_tab: the strip's ClickEvent
+//  - views: each tab's scrollview, the active one the window's, the others hidden, or NULL for a filter of one list (the
+//    window's own ScrollviewLink); on_tab: the strip's ClickEvent
 entity spawn_window_tab_strip(ecs* world, entity window, entity body, int width, int height, byte count,
     const char** names, const entity* views, byte full, byte active, ClickEvent on_tab)
 {
@@ -137,14 +138,16 @@ entity spawn_window_tab_strip(ecs* world, entity window, entity body, int width,
         zox_setv(button.y, TextFitWidth, widths[t]);
         zox_add(button.x, TabButton);
         zox_setv(button.x, ClickEvent, &on_click_window_tab);
-        zox_set(button.x, Target, { views[t] });
+        zox_set(button.x, Target, { views ? views[t] : 0 });
         zox_setv(button.x, ChildIndex, t);
         zox_set(button.x, ActiveColor, { style_active(world, zox_id(Button)) });
         zox_set(button.x, ActiveState, { t == active });
         if (t == active) {
             zox_add(button.x, ActiveStateDirty);
-            zox_set_link(world, window, ScrollviewLink, views[t]);
-        } else {
+            if (views) {
+                zox_set_link(world, window, ScrollviewLink, views[t]);
+            }
+        } else if (views) {
             zox_add(views[t], Invisible);
         }
     }
