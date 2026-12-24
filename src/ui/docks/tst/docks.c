@@ -10,9 +10,11 @@ static void zox_tst_dock_view(ecs* world, entity camera, int2 size, int2 origin,
     const float4 cell = zox_getv(camera, ScreenToCanvas);
     zox_tst_check(int2_equals(screen_to_canvas_position(size, cell), origin), "game viewport origin is wrong");
     zox_tst_check(int2_equals(screen_to_canvas_size(size, cell), area), "game viewport size is wrong");
-    zox_tst_check(int2_equals(zox_getv(camera, ScreenPosition), origin) &&
-        int2_equals(zox_getv(camera, PixelSize), camera_viewport_size(world, camera, area)),
-        "game camera did not apply the viewport");
+    const int2 at = zox_getv(camera, ScreenPosition), pixels = zox_getv(camera, PixelSize);
+    const int2 wanted = camera_viewport_size(world, camera, area);
+    zox_tst_check(int2_equals(at, origin) && int2_equals(pixels, wanted),
+        "the game camera is at [%ix%i] and [%ix%i], not [%ix%i] and [%ix%i]", at.x, at.y, pixels.x, pixels.y, origin.x, origin.y,
+        wanted.x, wanted.y);
 }
 
 static void zox_tst_dock_geometry(ecs* world, entity canvas, entity camera, entity4 docks) {

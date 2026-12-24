@@ -57,3 +57,9 @@ int2 camera_viewport_size(
     }
     return size;
 }
+
+// a camera draws in its cell (a screen_to_canvas) of the window
+void camera_viewport_place(ecs* world, entity camera, int2 window, float4 cell) {
+    zox_setv(camera, ScreenPosition, screen_to_canvas_position(window, cell));
+    zox_setv(camera, PixelSize, camera_viewport_size(world, camera, screen_to_canvas_size(window, cell)));
+}

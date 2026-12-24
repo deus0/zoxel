@@ -1,11 +1,11 @@
-// an observer on WindowSizeDirty (a one-off event, removed here)
+// an app's window or its split changed (WindowSizeDirty): its cameras are placed in it first, then the tag comes off, and
+//  what lays out by them follows that (canvas_resize_event): observers of one tag have no order between them
 void viewport_resize_event(iter* it) {
     byte dbg_log = 0;
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(WindowSize);
     for (int i = 0; i < it->count; i++) {
-        zox_remove(it->entities[i], WindowSizeDirty);
         zox_sys_e();
         zox_sys_i(WindowSize, size);
         if (dbg_log) {
@@ -19,19 +19,8 @@ void viewport_resize_event(iter* it) {
             }
             j++;
             // TODO: Camera should have CanvasLinks and a size dirty flag!
-            float4 screen_to_canvas = zox_getv(camera, ScreenToCanvas);
-            int2 new_size = screen_to_canvas_size(size->value, screen_to_canvas);
-            int2 position = screen_to_canvas_position(size->value, screen_to_canvas);
-            new_size = camera_viewport_size(world, camera, new_size);
-            zox_setv(camera, ScreenPosition, position);
-            zox_setv(camera, PixelSize, new_size);
-            if (dbg_log) {
-                zox_log("+ Viewport Resize [%s] size [%ix%i] render camera? %i",
-                    zox_get_name(camera),
-                    new_size.x,
-                    new_size.y,
-                    zox_has(camera, RenderCamera));
-            }
+            camera_viewport_place(world, camera, size->value, zox_getv(camera, ScreenToCanvas));
         }
+        zox_remove(e, WindowSizeDirty);
     }
 }

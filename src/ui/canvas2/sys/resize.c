@@ -22,8 +22,8 @@ void set_layout_dirty_recursive(
     }
 }
 
-// an app's window or its split of it changed (WindowSizeDirty, removed by viewport_resize_event): its canvases fill their
-//  part of it again, their contents laid out
+// an app's window or its split of it changed and its cameras are placed in it (viewport_resize_event took WindowSizeDirty
+//  off): its canvases fill their part of it again, their contents laid out
 void canvas_resize_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();

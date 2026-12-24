@@ -76,7 +76,7 @@ static void dock_viewport(ecs* world, entity canvas, byte has_docks, float4 cell
         zox_setv(camera, ScreenToCanvas, cell);
         const entity app = zox_get_link(world, canvas, AppLink);
         if (zox_valid(app)) {
-            zox_add(app, WindowSizeDirty);
+            camera_viewport_place(world, camera, zox_getv(app, WindowSize), cell);
         }
     }
 }

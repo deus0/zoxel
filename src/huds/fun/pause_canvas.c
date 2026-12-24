@@ -61,7 +61,7 @@ entity spawn_shared_canvas(ecs* world) {
     const int2 size = zox_getv(app, WindowSize);
     const entity camera = spawn_camera_ui(world, prefab_camera_ui, int2_zero, size, single_screen_to_canvas);
     zox_set_parent(world, camera, app);
-    zox_link(world, app, ViewportCamera, camera);   // sized with the window (viewport_resize_system)
+    zox_link(world, app, ViewportCamera, camera);   // sized with the window (viewport_resize_event)
     zox_set_unique_name(camera, "camera_shared_ui");
     const entity canvas = spawn_canvas(world, prefab_canvas, camera, size, single_screen_to_canvas, app);
     zox_set_unique_name(canvas, "shared_canvas");

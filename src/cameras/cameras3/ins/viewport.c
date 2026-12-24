@@ -1,6 +1,6 @@
 // Spawns a camera drawing straight to a part of the app's window
 //  - screen_to_canvas: its part of the window (size xy, position zw, 0 to 1), see viewport_grid_cell
-//  - linked to the app's ViewportCamera, so viewport_resize_system keeps it sized with the window
+//  - linked to the app's ViewportCamera, so viewport_resize_event keeps it sized with the window
 //  - delete it to remove the view (the link is non fragmenting, the app forgets it)
 entity spawn_viewport_camera(
     ecs* world,

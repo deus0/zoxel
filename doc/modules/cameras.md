@@ -28,7 +28,8 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
 - `ScreenToCanvas` is a camera's part of the window, 0 to 1: size `xy`, position `zw` (gl's y, from the bottom).
 - `viewport_grid_cell(index, columns, rows)` makes one, index 0 the top left. Split screen is `viewport_grid_cell(i, players, 1)`.
 - `screen_to_canvas_size` / `_position` turn it into pixels, from rounded edges so a grid covers every pixel once.
-- `viewport_resize_system`: on `WindowSizeDirty`, every `ViewportCamera` linked to the app is re-placed.
+- `viewport_resize_event`: on `WindowSizeDirty`, every `ViewportCamera` linked to the app is placed in its cell again, then the
+  tag comes off. Canvases and docks lay out on that, after the cameras: observers of one tag run in no fixed order.
   `camera_viewport_size`: a `RenderCamera` is scaled by `viewport_downscale` (the Downscale setting, 1 at first), screen cameras keep full size.
 - `spawn_viewport_camera(world, app, position, rotation, fov, screen_to_canvas)`: a 3D camera
   (`prefab_camera_viewport`, no render texture) drawing to its rect, kept sized with the window, delete it to remove.
