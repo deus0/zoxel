@@ -54,6 +54,9 @@ The box tests cost a body the most, so the axes a box can be apart from a cell a
 (`obb_axes`, maths): 15, or 3 when the box isn't turned, and each cell is then a dot product an axis. The functions are
 `static inline`: they get slower as another module's calls.
 
+A way from one point to another through the cells: `collider_grid3_ray`, a terrain's `voxel_ground_ray` (what bodies meet,
+not its models' voxels: those are vrays').
+
 The owner holds the trees' read locks while a body moves (`voxel_ground_trees`), see [thread_safety.md](../engine/thread_safety.md).
 
 ## Heights

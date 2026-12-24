@@ -19,6 +19,10 @@ entity spawn_prefab_portal(ecs* world) {
     zox_setv(e, MeshRenderCount, 0);    // drawn once uploaded (mesh_update_system sets it)
     prefab_set_mesh_indicies(world, e, portal_indicies, 6);
     prefab_set_mesh_vertices_float3(world, e, portal_vertices, 4);
+    // a streamer only while someone's by its other (sys/stream.c)
+    prefab_add_streamer(world, e);
+    zox_remove(e, Streamer);
+    zox_setv(e, StreamerLevel, stream_level_tunk);
     zox_add(e, PreInitialize);
     zox_add(e, MeshDirty);
     return e;

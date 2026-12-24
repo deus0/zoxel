@@ -11,6 +11,9 @@
 // a body coming out against its gravity (out of a floor) clears the portal by this, metres, its slowest
 #define portal_exit_rise 0.15f
 
+#define portal_surface_rate 0.2      // seconds between looks at what an attached portal is on
+#define portal_stream_distance 32.0f // metres from a camera to a portal, the ground past it loads (sys/stream.c)
+
 // its views (sys/views.c)
 #define portal_view_scale_least 0.1f
 float portal_view_scale = 1;        // a view's picture to the screen it's seen on, across and up (--portal-scale)

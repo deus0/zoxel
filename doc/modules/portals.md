@@ -17,6 +17,15 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
 - A portal without a link is shut
 - Nothing else is stored about the pair: the way through is worked out from where both are now, so either can move
 
+## On a surface
+
+- `portal_surface_fit(world, terrain, &quad, except)` finds a portal room before it's opened: solid blocks behind all of
+  it, nothing in front, over no other portal. Where it's asked for, else the nearest place along the surface up to half
+  its size away; 0 without one. `except` is the portal it replaces
+- `portal_place` moves a portal there: its pair, its colour and its view stay
+- `PortalAttached`, for one that goes with its surface: `portal_surface_system` looks behind it every
+  `portal_surface_rate` seconds, and it's gone once a block there is. Chunks not loaded, or coarser far away, say nothing
+
 ## The way through
 
 - `quad3` (`src/maths/bounds/quad3.c`) is the maths: `quad3_turn` the turn from one to the other (rotations,
@@ -38,7 +47,19 @@ thrown things. Not one with `NoClip`. A portal is only for the bodies of its own
 4. **Clear.** `PortalExit` is the portal it's still coming out of, its hole until all of it is out. Going back needs
    more than going in did (`portal_lead`), so a body standing in a portal doesn't flicker between the two
 
+What has no `Bounds3D` goes through on its own: `portal_crossing` is the first open portal in a move's way, a projectile
+asks it (`projectile_portal`, src/skills/fun).
+
+A player's aim (`RaycastVoxelData`) carries on out of the other side (`portal_raycast_system`): it hits, digs and places
+at what it sees there. Not an XR hand's yet.
+
 `PortalTraversed` is an event on the body, for whoever cares it went through.
+
+## The ground past it
+
+`portal_stream_system`: a camera that loads its terrain (`Streamer`), `portal_stream_distance` (32m) from a portal, makes
+the other of the pair a streamer too, so its chunks are there before anyone goes through. It stops at 40m: a streamer
+loads as much as a player does. Until they're there the way in stays shut (Going through, 1).
 
 ## Seeing through
 
@@ -54,6 +75,9 @@ from anywhere.
   as well, for now
 - `portal_view_scale` its resolution to the screen's, `portal_view_rate` frames to a picture (it stays lined up between,
   a picture keeps the matrix it was drawn with). All four are launch arguments ([commands](../engine/commands.md))
+- What it costs (`perf_portals`, release, a desktop gpu, over a 17ms frame): two shut portals nothing measurable, two
+  open in view 3.0ms, 1.7ms at half `portal_view_scale`, 1.9ms at a `portal_view_rate` of 2
+- `portal_views_spawn_system` makes views on the main thread, `portal_views_system` moves them on the workers
 - A view not wanted stops drawing at once, and goes with its texture after 5 seconds, or with its portal or its camera
 
 ## Bodies half through
@@ -70,8 +94,12 @@ its other half may be in view.
 - `portal_link`: pairs, relinking, destroying, lifetimes
 - `portal_traverse`: walking in, falling in, out of a floor, 60 metres a second, a blocked way out, a shut portal, beside
   one, and standing on the line
+- `portal_stream`: which of a pair loads the ground round it as a camera comes and goes
+- `portal_skill` (skills): room for a portal, along its surface or none, and its wall dug away
 - `portal_gone`: the wall is shut again to a body leaning into portals as they're destroyed
 - `portal_views`: a portal's picture is pixel for pixel what a camera carried through by hand sees, on walls, floors,
   ceilings and slopes, and nothing behind the way out shows
+- `portal_walk` (the game): the skill shot by a player, seen through, walked through, a body half in, the game ended;
+  its pictures to look at. `perf_portals`: a frame's cost
 - `maths_clip`: planes through matrices, a near plane laid on any plane
 - `portal_split`: a mesh half through shows both halves, they add up to the whole and neither shows behind its portal

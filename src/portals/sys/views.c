@@ -11,12 +11,13 @@ Not in a view: it shows portals as their colour, so there's no end of them nor a
 
 // a portal's view for a camera, 0 without one
 static entity portal_view_of(ecs* world, entity portal, entity viewer) {
+    entity found = 0;
     zox_each_linked(world, PortalView, portal, view) {
         if (zox_get_link(world, view, PortalViewer) == viewer) {
-            return view;
+            found = view;
         }
     }
-    return 0;
+    return found;
 }
 
 static entity spawn_portal_view(ecs* world, entity portal, entity viewer, entity terrain, int2 size, float fov) {
@@ -30,18 +31,76 @@ static entity spawn_portal_view(ecs* world, entity portal, entity viewer, entity
     return e;
 }
 
-// each camera's own: its nearest open portals in view, seen from their front
+// how far the open portals a camera has views of are from it, FLT_MAX for the others: its nearest, in view, seen from
+//  their front
+static void portal_views_pick(const portal_door* doors, int count, float3 position, float4 rotation, float4x4 projection, float* distances) {
+    plane planes[6];
+    planes_from_view_projection(float4x4_multiply(float4x4_inverse(float4x4_transform(position, rotation)), projection), planes);
+    float all[count];
+    for (int d = 0; d < count; d++) {
+        const quad3* q = &doors[d].in;
+        const float distance = quad3_distance(q, position);
+        all[d] = distance < portal_view_distance && quad3_local(q, position).z > 0 &&
+            is_sphere_in_frustum(planes, q->position, hypotf(q->half.x, q->half.y)) ? distance : FLT_MAX;
+    }
+    for (int d = 0; d < count; d++) {
+        int nearer = 0;
+        for (int o = 0; o < count; o++) {
+            nearer += all[o] < all[d] || (all[o] == all[d] && o < d);
+        }
+        distances[d] = nearer < portal_views_most ? all[d] : FLT_MAX;
+    }
+}
+
+static int2 portal_view_size(int2 size) {
+    const float scale = clampf(portal_view_scale, portal_view_scale_least, 1);
+    return (int2) { int_max(1, size.x * scale), int_max(1, size.y * scale) };
+}
+
+// the views cameras don't have yet, moved from the next frame on (portal_views_system)
+void portal_views_spawn_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_query();
+    zox_sys_world();
+    const int portals = portal_view_distance > 0 && portal_views_most ? portal_doors_count(world, query) : 0;
+    portal_door doors[portals + 1];
+    const int count = portals ? portal_doors_get(world, query, doors, portals) : 0;
+    float distances[portals + 1];
+    zox_sys_begin();
+    zox_sys_in(Position3D);
+    zox_sys_in(Rotation3D);
+    zox_sys_in(PixelSize);
+    zox_sys_in(FieldOfView);
+    zox_sys_in(ProjectionMatrix);
+    for (int i = 0; count && i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(Position3D, position);
+        zox_sys_i(Rotation3D, rotation);
+        zox_sys_i(PixelSize, size);
+        zox_sys_i(FieldOfView, fov);
+        zox_sys_i(ProjectionMatrix, projection);
+        if (size->value.x <= 0 || size->value.y <= 0) {
+            continue;
+        }
+        portal_views_pick(doors, count, position->value, rotation->value, projection->value, distances);
+        for (int d = 0; d < count; d++) {
+            if (distances[d] < FLT_MAX && !portal_view_of(world, doors[d].e, e)) {
+                spawn_portal_view(world, doors[d].e, e, doors[d].terrain, portal_view_size(size->value), fov->value);
+            }
+        }
+    }
+    zox_sys_on_end();
+} zoxd_system(portal_views_spawn_system);
+
+// each camera's views placed past its portals, as it is before them
 void portal_views_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_query();
     zox_sys_world();
     const int portals = portal_view_distance > 0 && portal_views_most ? portal_doors_count(world, query) : 0;
-    if (!portals) {
-        return;
-    }
-    portal_door doors[portals];
-    const int count = portal_doors_get(world, query, doors, portals);
-    float distances[portals];
+    portal_door doors[portals + 1];
+    const int count = portals ? portal_doors_get(world, query, doors, portals) : 0;
+    float distances[portals + 1];
     zox_sys_begin();
     zox_sys_in(Position3D);
     zox_sys_in(Rotation3D);
@@ -51,7 +110,7 @@ void portal_views_system(iter* it) {
     zox_sys_in(CameraFarDistance);
     zox_sys_in(ProjectionMatrix);
     zox_sys_in(FogColor);
-    for (int i = 0; i < it->count; i++) {
+    for (int i = 0; count && i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
         zox_sys_i(Rotation3D, rotation);
@@ -64,31 +123,10 @@ void portal_views_system(iter* it) {
         if (size->value.x <= 0 || size->value.y <= 0) {
             continue;
         }
-        plane planes[6];
-        planes_from_view_projection(float4x4_multiply(float4x4_inverse(float4x4_transform(position->value, rotation->value)),
-            projection->value), planes);
+        portal_views_pick(doors, count, position->value, rotation->value, projection->value, distances);
         for (int d = 0; d < count; d++) {
-            const quad3* q = &doors[d].in;
-            const float distance = quad3_distance(q, position->value);
-            distances[d] = distance < portal_view_distance && quad3_local(q, position->value).z > 0 &&
-                is_sphere_in_frustum(planes, q->position, hypotf(q->half.x, q->half.y)) ? distance : FLT_MAX;
-        }
-        const float scale = clampf(portal_view_scale, portal_view_scale_least, 1);
-        const int2 view_size = { int_max(1, size->value.x * scale), int_max(1, size->value.y * scale) };
-        for (int d = 0; d < count; d++) {
-            if (distances[d] == FLT_MAX) {
-                continue;
-            }
-            int nearer = 0;
-            for (int o = 0; o < count; o++) {
-                nearer += distances[o] < distances[d] || (distances[o] == distances[d] && o < d);
-            }
-            if (nearer >= portal_views_most) {
-                continue;
-            }
-            const entity view = portal_view_of(world, doors[d].e, e);
+            const entity view = distances[d] < FLT_MAX ? portal_view_of(world, doors[d].e, e) : 0;
             if (!view) {
-                spawn_portal_view(world, doors[d].e, e, doors[d].terrain, view_size, fov->value);
                 continue;
             }
             zox_setm(view, PortalSeen, zox_current_time);
@@ -109,7 +147,7 @@ void portal_views_system(iter* it) {
             zox_setm(view, Position3D, quad3_carry(in, out, position->value));
             zox_setm(view, Rotation3D, float4_normalize(quaternion_rotate(quad3_turn(in, out), rotation->value)));
             zox_setm(view, CameraClip, clip);
-            zox_setm(view, PixelSize, view_size);
+            zox_setm(view, PixelSize, portal_view_size(size->value));
             zox_setm(view, FieldOfView, fov->value);
             zox_setm(view, CameraNearDistance, nearest->value);
             zox_setm(view, CameraFarDistance, farthest->value);

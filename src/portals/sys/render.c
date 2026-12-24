@@ -11,6 +11,7 @@ void portal_render3_system(iter* it) {
     const entity portal_material = zox_get_link(world, prefab_portal, MaterialLink);
     const guint material = zox_valid(portal_material) ? zox_getv(portal_material, MaterialGPULink) : 0;
     if (!material) {
+        zox_sys_on_end();
         return;
     }
     const MaterialPortal* attributes = zox_get(portal_material, MaterialPortal);

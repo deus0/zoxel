@@ -19,3 +19,4 @@ const BlockLinks* get_first_terrain_voxels(iter* it) {
     const BlockLinks* voxels = zox_get(realm, BlockLinks);
     return voxels;
 }
+#include "ray.c"

@@ -72,6 +72,7 @@ void portal_traverse_system(iter* it) {
     zox_sys_out(Velocity3D);
     zox_sys_in(PortalPoint);
     if (!count && !PortalPoint_) {
+        zox_sys_on_end();
         return;
     }
     for (int i = 0; i < it->count; i++) {

@@ -61,6 +61,15 @@ static void zox_tst_grid3_check(ecs* world) {
     zox_tst_check(collider_grid3_solid(&grid, (int3) { -3, 0, 2 }) && collider_grid3_solid(&grid, (int3) { -1, 0, 2 }) &&
         collider_grid3_solid(&grid, (int3) { -2, 0, 1 }), "the floor beside the hole is open");
     grid.hole = NULL;
+    // a way down onto the left floor, along it over the seam into the step, past everything, and from inside the rock
+    float along;
+    hit = collider_grid3_ray(&grid, (float3) { -0.9f, 1.3f, 1.2f }, (float3) { -0.7f, 0.1f, 1.4f }, &along, &normal);
+    zox_tst_check(hit && normal.y == 1 && float_abs(1.3f - 1.2f * along - 0.5f) < 0.0001f, "its way down met [%f] along, facing [%f]", along, normal.y);
+    hit = collider_grid3_ray(&grid, (float3) { -0.9f, 0.7f, 1.2f }, (float3) { 0.6f, 0.8f, 1.3f }, &along, &normal);
+    zox_tst_check(hit && normal.x == -1 && float_abs(-0.9f + 1.5f * along) < 0.0001f, "its way along met [%f] along, facing [%f]", along, normal.x);
+    zox_tst_check(!collider_grid3_ray(&grid, (float3) { -0.9f, 0.7f, 1.2f }, (float3) { -0.1f, 0.8f, 1.3f }, &along, &normal), "it met something short of the step");
+    hit = collider_grid3_ray(&grid, (float3) { -0.9f, 0.2f, 1.2f }, (float3) { -0.9f, 1, 1.2f }, &along, &normal);
+    zox_tst_check(hit && along == 0 && normal.y == 0, "it isn't in the rock it starts in");
     zox_tst_check(collider_grid3_solid(&grid, (int3) { -2, 0, 2 }), "the floor is open without a hole");
     // no tree is air, past the ones it holds too, and it says so
     trees[0].root = NULL;

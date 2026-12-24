@@ -2,3 +2,4 @@
 #include "fun/grid.c"
 #include "fun/contacts.c"
 #include "fun/sweep.c"
+#include "fun/ray.c"

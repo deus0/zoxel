@@ -23,14 +23,9 @@ static byte portal_exit_clear(ecs* world, entity terrain, const quad3* out, obb 
     if (!zox_valid(terrain) || !zox_has(terrain, ChunkLinks)) {
         return 1;   // nothing there to be in
     }
-    const entity realm = zox_get_link(world, terrain, RealmLink);
-    if (!zox_valid(realm) || !zox_has(realm, BlockLinks)) {
-        return 0;
-    }
     byte cells[256];
-    voxel_ground_cells(world, zox_get(realm, BlockLinks), cells);
-    collider_grid3 grid = voxel_ground(world, terrain, cells);
-    if (grid.scale <= 0) {
+    collider_grid3 grid;
+    if (!portal_ground(world, terrain, cells, &grid)) {
         return 0;
     }
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);

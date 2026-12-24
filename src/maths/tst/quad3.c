@@ -24,6 +24,8 @@ void zox_tst_maths_quad3_check(ecs* world) {
             const float3 seen = quad3_local(&out, quad3_carry(&in, &out, ahead));
             zox_tst_check(zox_tst_maths_error3(seen, (float3) { -0.2f, 0.3f, -2 }) < epsilon,
                 "[%i] to [%i]: a point in front came out at [%f %f %f]", i, j, seen.x, seen.y, seen.z);
+            zox_tst_check(zox_tst_maths_error3(float4x4_multiply_float3(quad3_carry_matrix(&in, &out), ahead), quad3_carry(&in, &out, ahead)) < epsilon * 9,
+                "[%i] to [%i]: its matrix puts the point elsewhere", i, j);
             zox_tst_check(zox_tst_maths_error3(float4_rotate_float3(quad3_turn(&in, &out), float3_scale(z, -9)),
                 float3_scale(quad3_normal(&out), 9)) < epsilon * 9, "[%i] to [%i]: straight in didn't come straight out", i, j);
             zox_tst_check(zox_tst_maths_error3(quad3_carry(&out, &in, quad3_carry(&in, &out, ahead)), ahead) < epsilon * 9,

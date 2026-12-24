@@ -507,6 +507,21 @@ byte raycast_terrain(ecs* world, entity caster, entity terrain, float3 ray_origi
     return data->result;
 }
 
+// where a caster's ray starts and which way: its camera's (returned), else from it, at its aim if it has one
+entity raycast_aim(ecs* world, entity e, float3* origin, float3* normal) {
+    const entity camera = zox_get_link(world, e, CameraLink);
+    if (zox_valid(camera)) {
+        *origin = zox_getv(camera, RaycastOrigin);
+        *normal = zox_getv(camera, RaycastNormal);
+        return camera;
+    }
+    *origin = zox_getv(e, Position3D);
+    *normal = zox_has(e, RaycastAim) ?
+        float3_normalize(float3_sub(zox_getv(e, RaycastAim), *origin)) :
+        quaternion_to_normal(zox_getv(e, Rotation3D));
+    return 0;
+}
+
 void chunk3_raycast_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -526,16 +541,7 @@ void chunk3_raycast_system(iter* it) {
         }
         float3 ray_origin;
         float3 ray_normal;
-        entity camera = zox_get_link(world, e, CameraLink);
-        if (zox_valid(camera)) {
-            ray_origin = zox_getv(camera, RaycastOrigin);
-            ray_normal = zox_getv(camera, RaycastNormal);
-        } else {
-            ray_origin = zox_getv(e, Position3D);
-            ray_normal = zox_has(e, RaycastAim) ?
-                float3_normalize(float3_sub(zox_getv(e, RaycastAim), ray_origin)) :
-                quaternion_to_normal(zox_getv(e, Rotation3D));
-        }
+        const entity camera = raycast_aim(world, e, &ray_origin, &ray_normal);
         raycast_terrain(world, e, terrain, ray_origin, ray_normal, raycast_range->value, data);
         if (dbg_log == 1) {
             if (data->result) {
