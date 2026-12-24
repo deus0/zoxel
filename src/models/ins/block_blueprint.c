@@ -77,14 +77,10 @@ entity spawn_model_nodegraph_gravity_cube(ecs* world, entity parent) {
         }
     }
     // neon edges: the 12, t thick
-    for (byte axis = 0; axis < 3; axis++) {
-        for (byte corner = 0; corner < 4; corner++) {
-            const byte a = corner & 1 ? l - t : 0, b = corner & 2 ? l - t : 0;
-            const byte3 p = axis == 0 ? (byte3) { 0, a, b } : (axis == 1 ? (byte3) { a, 0, b } : (byte3) { a, b, 0 });
-            const byte3 s = axis == 0 ? (byte3) { l, t, t } : (axis == 1 ? (byte3) { t, l, t } : (byte3) { t, t, l });
-            n = node_chain(world, n, spawn_node_model_box(world, p, s, 3));
-        }
-    }
+    const entity edges = spawn_shape3_box_edges(world, size, t);
+    const entity neon = spawn_node_model_fill_shape(world, edges, 3, 0);
+    zox_set_parent_non_fragment(world, edges, neon);
+    n = node_chain(world, n, neon);
     // the core, then a window into it on each face in a neon frame (sizes in eighths of the box, so they halve
     //  exactly down to a 16 model: an odd size lost the outer layer, the window didn't show on its + faces)
     const byte center = l / 2, core = l * 5 / 8, window = l * 3 / 8, deep = l / 4;
