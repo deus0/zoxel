@@ -7,7 +7,7 @@
    and the quest given on accepting, a reply and no quest on declining (offered again next time you talk).
 3. Accepted, the marker turns to a gray `?` and the quest shows in the tracker.
 4. Do it. The `?` turns yellow once it's done: return and talk to them.
-5. Hand it in: a jingle, particles, xp, money and the quest's reward.
+5. Hand it in: a jingle, particles, xp, money and the quest's reward. With no room for it, it drops at your feet.
 
 ## Objectives
 

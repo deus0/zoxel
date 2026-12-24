@@ -3,10 +3,20 @@
 //      ExperienceValue in xp (the character's soul) and QuestCoins of its QuestCoinLink coin item
 //  - the find quest (FindQuest): talking to anyone inside a town finishes and hands it in (quests_found_town)
 
-// gives a character count of a realm item, the actionbar first
+// gives a character count of a realm item, the actionbar first; with both full it drops at its feet
 static byte give_item(ecs* world, entity character, entity item, byte count) {
-    return add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Actionbar)), character, item, count) ||
-        add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)), character, item, count);
+    if (add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Actionbar)), character, item, count) ||
+        add_item_to_slot_manager(world, zox_get_child_by_id(world, character, zox_id(Inventory)), character, item, count))
+    {
+        return 1;
+    }
+    if (!zox_has(character, Position3D)) {
+        return 0;
+    }
+    const entity pickup = spawn_item_world_from_meta(world, zox_get_link(world, character, RealmLink),
+        zox_get_link(world, character, TerrainLink), item, zox_getv(character, Position3D), item_pickup_scale);
+    zox_setv(pickup, Quantity, count);
+    return 1;
 }
 
 // gives a character its quest's reward (its realm quest's, a user quest is an instance of it)
