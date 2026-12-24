@@ -53,6 +53,15 @@ static inline entity spawn_blueprint_paint(ecs* world, byte3 corner, byte3 size)
     return spawn_node_model_at(world, prefab_node_model, zox_id(ModelPaintNode), corner, size, 2);
 }
 
+// what's drawn on a garment, any of them together: each adds its nodes to the garment's graph
+enum {
+    cloth_buttons = 1,      // a line down a shirt's front
+    cloth_stripes = 2,      // a shirt's two down its front, shorts' one down each leg's outside
+    cloth_pocket = 4,       // a shirt's one on its chest, with a band over its hem; shorts' two
+    cloth_drawstring = 8,   // shorts', tied at the waistband
+    cloth_seam = 16         // shorts', down the front of the waist
+};
+
 // a shirt, worn over a chest, cubey but shaped like it: a box round each of the chest's blobs (get_chest_blobs), so it
 //  steps out from the belly to the ribs to the shoulders, edges bevelled, and a sleeve over each shoulder
 //  - chest_nsize: the chest's blueprint size, its blobs are worked out from it like the chest's own
@@ -60,7 +69,7 @@ static inline entity spawn_blueprint_paint(ecs* world, byte3 corner, byte3 size)
 //    it round the top of the upper arm, its cuff facing down (the arms hang, a sleeve straight out reads as a t-pose)
 //  - shoulder_size and shoulder_y: the shoulders' bounds and bottom (in the chest), arm_x and arm_width: the upper
 //    arm's from the shoulder's tip, drop: how far the tube hangs below the shoulder
-//  - trim: a hem, a collar round the neck, cuffs, buttons down its front (+z)
+//  - trim: a hem, a collar round the neck, cuffs, and its marks on its front (+z): cloth_buttons, cloth_stripes..
 //  - its voxels start at 0: a body centres a part by its size, and copies its voxels from 0 (build_body_parts)
 //  - builds: the game's body builds its chest is made in (part_builds_spawn's), the first the one it's fitted to
 entity spawn_blueprint_shirt(
@@ -77,6 +86,7 @@ entity spawn_blueprint_shirt(
     byte arm_width,
     byte drop,
     byte ripped,
+    byte marks,
     const float2* builds,
     byte builds_count)
 {
@@ -155,15 +165,28 @@ entity spawn_blueprint_shirt(
     for (byte i = 0; i < 2 && reach; i++) {
         nodes[count++] = spawn_blueprint_paint(world, tubes[i], (byte3) { tube_size.x - 1, 0, tube_size.z - 1 });
     }
-    nodes[count++] = spawn_blueprint_paint(world, (byte3) { width / 2, 2, corners[1].z + sizes[1].z - 1 },
-        (byte3) { 0, extent.y - 6, 0 });
+    if (marks & cloth_buttons) {
+        nodes[count++] = spawn_blueprint_paint(world, (byte3) { width / 2, 2, corners[1].z + sizes[1].z - 1 },
+            (byte3) { 0, extent.y - 6, 0 });
+    }
+    if (marks & cloth_stripes) {
+        // the front half only, or they'd reach the back through the neck
+        nodes[count++] = spawn_node_model_stripes(world, 2, 2, (byte3) { corners[1].x, 1, extent.z / 2 },
+            (byte3) { sizes[1].x, extent.y - 2, extent.z - extent.z / 2 });
+    }
+    if (marks & cloth_pocket) {
+        nodes[count++] = spawn_blueprint_paint(world, (byte3) { corners[0].x, corners[0].y + 2, corners[0].z + sizes[0].z - 1 },
+            (byte3) { sizes[0].x, 1, 1 });
+        nodes[count++] = spawn_blueprint_paint(world, (byte3) { corners[1].x + sizes[1].x * 2 / 3 - 1, corners[1].y + 2,
+            corners[1].z + sizes[1].z - 1 }, (byte3) { 3, 3, 1 });
+    }
     return link_blueprint_nodes(world, cloth_color, nodes, count);
 }
 
 // shorts, worn over the hips:
 //  - a waist box, margin wider than the hips each side, as tall as them
 //  - a leg under it over each thigh, leg voxels long, a margin around the thigh
-//  - trim: a waistband, hems round the legs' bottoms, a drawstring in front (+z)
+//  - trim: a waistband, hems round the legs' bottoms, and its marks: cloth_drawstring, cloth_stripes..
 //  - thigh_x: each thigh's corner from the hips' (bottom anchor, its PartOffset), right then left
 entity spawn_blueprint_shorts(
     ecs* world,
@@ -174,7 +197,8 @@ entity spawn_blueprint_shorts(
     color cloth_color,
     color trim_color,
     byte margin,
-    byte leg)
+    byte leg,
+    byte marks)
 {
     const byte3 waist = { hips_size.x + 2 * margin, hips_size.y, hips_size.z + 2 * margin };
     const byte3 leg_size = { thigh_size.x + 2 * margin, leg, thigh_size.z + 2 * margin };
@@ -199,7 +223,21 @@ entity spawn_blueprint_shorts(
     for (byte i = 0; i < 2; i++) {
         nodes[count++] = spawn_blueprint_paint(world, (byte3) { legs_x[i], 0, leg_z }, (byte3) { leg_size.x - 1, 0, leg_size.z - 1 });
     }
-    nodes[count++] = spawn_blueprint_paint(world, (byte3) { waist.x / 2 - 1, leg + waist.y - 3, waist.z - 1 }, (byte3) { 2, 1, 0 });
+    if (marks & cloth_drawstring) {
+        nodes[count++] = spawn_blueprint_paint(world, (byte3) { waist.x / 2 - 1, leg + waist.y - 3, waist.z - 1 }, (byte3) { 2, 1, 0 });
+    }
+    for (byte i = 0; i < 2 && (marks & cloth_stripes); i++) {
+        // the middle of the leg's outside
+        nodes[count++] = spawn_blueprint_paint(world, (byte3) { legs_x[i] + (i ? leg_size.x - 1 : 0), 0, leg_z + leg_size.z / 2 - 1 },
+            (byte3) { 1, leg, 2 });
+    }
+    if (marks & cloth_seam) {
+        nodes[count++] = spawn_node_model_stripes(world, 2, 1, (byte3) { 0, leg, waist.z / 2 },
+            (byte3) { waist.x, waist.y - 1, waist.z - waist.z / 2 });
+    }
+    for (byte i = 0; i < 2 && (marks & cloth_pocket); i++) {
+        nodes[count++] = spawn_blueprint_paint(world, (byte3) { i ? waist.x - 5 : 2, leg + 2, waist.z - 1 }, (byte3) { 3, 2, 1 });
+    }
     return link_blueprint_nodes(world, cloth_color, nodes, count);
 }
 

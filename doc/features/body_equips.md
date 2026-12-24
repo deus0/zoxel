@@ -137,11 +137,13 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
     (`get_chest_blobs`), so it steps out from the belly to the ribs to the shoulders, a neck hole. Each sleeve is a
     cap over the shoulder, from its tip in to the ribs, and a tube hanging from it round the top of the upper arm, its
     cuff facing down (a sleeve straight out read as a t-pose). Edges are bevelled (`spawn_blueprint_bevel`, voxel 0
-    cuts). Trim: hem, collar, cuffs, buttons. The realm has fitted and loose **Shirts** and sleeveless **Vests**;
+    cuts). Trim: hem, collar, cuffs, and marks (`cloth_buttons`, `cloth_stripes`, `cloth_pocket`), each a node or two
+    added to its graph: stripes are a model node of their own (`ModelStripesNode`). The realm has fitted and loose **Shirts** and sleeveless **Vests**;
     players wear the first shirt and keep the first vest as an inventory spare.
   - **Shorts** (`spawn_blueprint_shorts`): a waist box over the hips, a leg over each thigh, `zox_shorts_leg` long.
     Their slot's `PartOffset` drops them that far, so the waist lines up with the hips. Trim: waistband, hems,
-    drawstring. Three fitted or loose variants share these proportions, with different realm-seeded colours.
+    and marks: a drawstring, a stripe down each side, or a seam and pockets. Three fitted or loose variants share
+    these proportions, with different realm-seeded colours.
   - **Shoes** (`spawn_blueprint_shoe`): one shoe, worn in both feet's slots, up all but the foot's top voxel. Its
     upright, toe and heel edges are bevelled.
     Trim: sole, collar, laces.

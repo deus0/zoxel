@@ -1,6 +1,7 @@
 #include "colors.c"
 #include "fill.c"
 #include "sprinkle.c"
+#include "stripes.c"
 #include "scatter.c"
 #include "paint.c"
 #include "merge.c"

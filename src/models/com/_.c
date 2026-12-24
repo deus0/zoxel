@@ -17,6 +17,7 @@ zox_tag(ModelSizeNode);
 zox_tag(ModelBoxNode);          // a fill as a box from a corner, voxel 0 cuts air (a shirt's neck)
 zox_tag(ModelSprinkleNode);     // Count seeded dots of its voxel in the air on a surface (crumbs, sprinkles)
 zox_tag(ModelSpeckleNode);      // Count seeded spots painted on a surface (chocolate chips, freckles)
+zox_tag(ModelStripesNode);      // Count upright stripes of its voxel down the front of its box, over its surface (a shirt's)
 zox_tag(ModelScatterNode);      // its PinA "voxel" by its PinB "chance" (a percent) in each voxel, seeded (sys/scatter.c)
 zox_tag(ModelEndNode);
 zox_tag(ModelMutateNode);       // the model's colours mutated by its seed (eve/mutate.c)
@@ -204,6 +205,7 @@ void zox_components_models(ecs* world) {
     zoxd_tag(ModelBoxNode);
     zoxd_tag(ModelSprinkleNode);
     zoxd_tag(ModelSpeckleNode);
+    zoxd_tag(ModelStripesNode);
     zoxd_tag(ModelScatterNode);
     zoxd_tag(ModelEndNode);
     zoxd_tag(ModelMutateNode);

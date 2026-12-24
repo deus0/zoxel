@@ -43,7 +43,7 @@ void process_node_model_paint(
     // zox_log("     - Painting at [%ix%ix%i] s[%ix%ix%i] :: v%i %ix%ix%i", position.x, position.y, position.z, size.x, size.y, size.z, paint_type, vcolor.r, vcolor.g, vcolor.b);
 }
 
-// a paint node: its "shape" input's box painted (sys/paint.c), a sprinkle or speckle node's dots in it
+// a paint node: its "shape" input's box painted (sys/paint.c), a sprinkle or speckle node's dots or a stripes node's lines in it
 void model_paint_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) {
     const entity node = s->step->node;
     byte3 position, size;
@@ -58,6 +58,8 @@ void model_paint_step(ecs* world, ModelRun* run, const StackRun* s, entity vox) 
     const lint seed = zox_has(vox, Seed) ? zox_getv(vox, Seed) : 0;
     if (zox_has(node, ModelPaintNode)) {
         process_node_model_paint(world, node, vox, seed, position, size);
+    } else if (zox_has(node, ModelStripesNode)) {
+        process_node_model_stripes(world, node, vox, position, size);
     } else {
         process_node_model_sprinkle(world, node, vox, seed, position, size);
     }

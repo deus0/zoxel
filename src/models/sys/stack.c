@@ -45,7 +45,9 @@ static byte model_step(ecs* world, ModelRun* run, const StackRun* s, entity vox)
     }
     if (model_fill_node(world, node)) {
         model_fill_step(world, run, s, vox);
-    } else if (zox_has(node, ModelPaintNode) || zox_has(node, ModelSprinkleNode) || zox_has(node, ModelSpeckleNode)) {
+    } else if (zox_has(node, ModelPaintNode) || zox_has(node, ModelSprinkleNode) || zox_has(node, ModelSpeckleNode) ||
+        zox_has(node, ModelStripesNode))
+    {
         model_paint_step(world, run, s, vox);
     } else if (zox_has(node, ModelScatterNode)) {
         model_scatter_step(world, run, s, vox);

@@ -5,6 +5,7 @@
 //  - Chest: no layer under 70% of the layers above and below it (the belly joined to the ribs)
 //  - Head: a neck at the bottom, centred, narrower than the head, the widest above it; eyes showing on the face
 //  - cookie: its chips stand out from the dough (hues apart, or far brighter or darker)
+//  - clothes given a new name keep the one they're saved by (a player's inventory finds them by it)
 //  - the game's: its realm's content (gam/zoxel/sys: body_parts.c's sizes and builds, food.c's colours from the realm's
 //    theme), a realm of its own on the menus; the shape nodes themselves are models' model_shapes, on graphs of its own
 //    (helpers in src/models/tst/shapes.c)
@@ -20,6 +21,10 @@ const char* zox_tst_shapes_mirrored[] = { "head", "chest", "hips", "head2", "che
 // in pieces by what they are: flowers' stalks, rubble, a block eaten full of holes
 const char* zox_tst_shapes_loose[] = { "model_stalks", "model_debris", "model_decayed" };
 #define zox_tst_shapes_loose_count 3
+
+// renamed clothes: the name saved, the name shown
+static const char* zox_tst_shapes_renamed[][2] = { { "vest", "striped vest" }, { "loose_shirt", "pocket shirt" },
+    { "loose_vest", "banded vest" }, { "loose_shorts", "side stripe shorts" } };
 
 byte zox_tst_realm_models_ready(ecs* world) {
     zox_tst_shapes_frames++;
@@ -106,6 +111,13 @@ void zox_tst_realm_models_check(ecs* world) {
             free(g.voxels);
             checked++;
         }
+    }
+    for (int i = 0; i < 4; i++) {
+        const char* saved = zox_tst_shapes_renamed[i][0];
+        const char* shown = zox_tst_shapes_renamed[i][1];
+        const entity item = find_named_child(world, realm, zox_id(EquipItem), shown);
+        const char* name = zox_get_name(item);
+        zox_tst_check(item && name && !strcmp(name, saved), "the [%s] is saved as [%s], not [%s]", shown, name, saved);
     }
     zox_tst_check(checked >= zox_tst_shapes_needed_count, "only [%i] models checked", checked);
 }

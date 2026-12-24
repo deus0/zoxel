@@ -5,6 +5,7 @@
 //  - sprinkle (raised): dots in air on the surface; speckle: spots in solid on the surface; both:
 //      the count asked, the same for a seed, different for another, dots snapped to their size, and a count
 //      over the places fills them all
+//  - stripes: a line each at even gaps down the front, following a step in, solid voxels only
 //  - mutate: a seed's colours the same, whites tint but stay light, blacks stay dark, hues turn by the model's turn
 //  - pure logic on the main menu; run: bash bsh/tst.sh model_nodes
 #define zox_tst_nodes_depth 4   // 16 voxels a side
@@ -248,6 +249,31 @@ void zox_tst_model_nodes_sprinkle(void) {
     close_VoxelNode(&e);
 }
 
+// stripes on a block whose upper half steps 3 back: a voxel a height for each stripe, on the front of both halves
+void zox_tst_model_nodes_stripes(void) {
+    VoxelNode tree, before;
+    create_VoxelNode(&tree);
+    create_VoxelNode(&before);
+    VoxelNode* trees[2] = { &tree, &before };
+    for (int i = 0; i < 2; i++) {
+        voctree_fill_cube(trees[i], zox_tst_nodes_depth, 1, (byte3) { 2, 0, 2 }, (byte3) { 12, 6, 10 });
+        voctree_fill_cube(trees[i], zox_tst_nodes_depth, 1, (byte3) { 2, 6, 2 }, (byte3) { 12, 6, 7 });
+    }
+    // the box is taller than the block: the air above stays air
+    const int painted = voctree_stripes(&tree, zox_tst_nodes_depth, 2, (byte3) { 2, 0, 2 }, (byte3) { 12, 16, 14 }, 2, 1);
+    int off = 0;
+    for (int y = 0; y < 12; y++) {
+        const int front = y < 6 ? 11 : 8;
+        off += zox_tst_nodes_get(&tree, 6, y, front) != 2;
+        off += zox_tst_nodes_get(&tree, 10, y, front) != 2;
+    }
+    zox_tst_check(!off, "[%i] of the stripes' 24 voxels aren't on the front", off);
+    zox_tst_check(painted == 24 && zox_tst_nodes_scan(&tree, 2).solid == 24, "two stripes 12 tall painted [%i]", painted);
+    zox_tst_check(zox_tst_nodes_scan(&tree, 0).solid == zox_tst_nodes_scan(&before, 0).solid, "stripes changed what's solid");
+    close_VoxelNode(&tree);
+    close_VoxelNode(&before);
+}
+
 // mutate: the same seed the same colour, a white tints to the model's tint but stays light, a black stays dark, a
 //  colour's hue turns by the model's turn
 void zox_tst_model_nodes_mutate(void) {
@@ -274,5 +300,6 @@ void zox_tst_model_nodes_check(ecs* world) {
     zox_tst_model_nodes_round();
     zox_tst_model_nodes_box_and_paint();
     zox_tst_model_nodes_sprinkle();
+    zox_tst_model_nodes_stripes();
     zox_tst_model_nodes_mutate();
 }

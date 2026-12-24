@@ -119,6 +119,7 @@ editor name from the tag's: `ModelFillShapeNode` is "fill shape").
 | `surface` | Draws the voxels seen of a palette colour (`NodeVoxel`) as a material (`NodeSurface`: wood, staves, rings, metal, cloth, straw or clay), in four shades of that colour it adds. Each block box before it is a piece of its own, its grain along its longer way; a round one (`NodeBulge`: a cylinder, its ends narrower by that much) has it run up round its side. It never adds or removes a voxel |
 | `sprinkle` | Adds seeded raised dots to a surface |
 | `speckle` | Adds seeded spots within the existing surface |
+| `stripes` | Paints `Count` upright stripes down the front of its box, on the surface there (a shirt's) |
 | `wfc` | Generates from a source model with `WfcRules`, using wave function collapse |
 | `wfc2` | Learns patches from two model inputs in Blend or Shaped mode. Set the graph's `mode` variable to `0` or `1` respectively. |
 | `end` | Computes bounds, finishes and reduces `MaskOctree`, marks voxels dirty, and removes `Generating` |

@@ -166,6 +166,17 @@ entity spawn_node_model_sprinkle(
     return e;
 }
 
+// a stripes node: count upright stripes of voxel down the front of a box (from the corner, blueprint voxels)
+entity spawn_node_model_stripes(ecs* world, byte voxel, byte count, byte3 position, byte3 size) {
+    const entity e = spawn_node_model_at(world, prefab_node_model, zox_id(ModelStripesNode), position, size, voxel);
+    zox_setv(e, Count, count);
+    return e;
+}
+
+static entity spawn_node_model_stripes_default(ecs* world) {
+    return spawn_node_model_stripes(world, 2, 2, byte3_zero, byte3_single(octree_size(nodegraph_max_depth)));
+}
+
 entity spawn_node_model_shape_default(ecs* world) {
     return spawn_node_model_shape(world, byte3_zero, byte3_single(octree_size(nodegraph_max_depth) / 4));
 }
