@@ -36,7 +36,7 @@ void spawned_block_vox(
             render_disabled,
             positionl,
             positionf,
-            scale);
+            scale / octree_size(zox_getv(prefab, NodeDepth)));    // its voxels' size
     } else if (zox_has(prefab, RendererInstance)) {
         e2 = spawn_block_vox_instanced(
             world,

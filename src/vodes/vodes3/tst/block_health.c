@@ -4,6 +4,7 @@
 //      realm's (as a character's), the regen linked to its own health; its cracks a child
 //  - its cracks a vox of the block's model drawn in its place: the chunk's mesh grid reads its voxel as air while
 //      it's there (VoxelDrawn, meshing3 fun/drawn.c), its block again once healed
+//  - its crack vox is the block's size at every Block Res (the play test: it doubled on its first hit at 6)
 //  - the block's faces as drawn (light_helpers.c): different while its cracks draw it, the same as before the hit once
 //      healed (the play test: the block didn't come back); unrelated mesh revisions don't affect this per-voxel oracle
 //  - no gap: each frame, a face touches the block or its crack vox draws it, as they hand it over each way (the play
@@ -32,6 +33,7 @@ byte zox_tst_bh_voxel_kept = 0;
 int zox_tst_bh_mesh_before = -1, zox_tst_bh_mesh_drawn = -1, zox_tst_bh_mesh_healed = -1;
 int zox_tst_bh_grid_drawn = -1;
 byte zox_tst_bh_textured = 0;
+float zox_tst_bh_size = 0, zox_tst_bh_crack_size = 0;      // the block's side, its crack vox's once cloned and meshed
 int zox_tst_bh_gaps = 0;    // frames neither the chunk nor its crack vox drew the block     // the chunk's mesh grid at its voxel: while its cracks draw it, once healed
 int zox_tst_bh_grid_healed = -1;
 int zox_tst_bh_faces_before = -1, zox_tst_bh_faces_drawn = -1, zox_tst_bh_faces_healed = -1;
@@ -220,6 +222,10 @@ byte zox_tst_block_health_ready(ecs* world) {
         if (count < 0 || waiting) {
             return 0;
         }
+        if (block_vox_cracks) {
+            zox_tst_bh_size = zox_getv(zox_tst_chunks_parent, BlockScale);
+            zox_tst_bh_crack_size = zox_getv(zox_tst_bh_crack, BlockScale) * octree_size(zox_getv(zox_tst_bh_crack, NodeDepth));
+        }
         zox_tst_bh_mesh_drawn = count;
         zox_tst_bh_faces_drawn = faces;
         zox_tst_bh_grid_drawn = zox_has(zox_tst_bh_block, VoxelDrawn) == block_vox_cracks ? zox_tst_bh_grid(world) : -2;
@@ -274,6 +280,8 @@ void zox_tst_block_health_check(ecs* world) {
     zox_tst_check(zox_tst_bh_textured == !block_vox_cracks, "its cracks textured [%i], vox cracks on [%i]",
         zox_tst_bh_textured, block_vox_cracks);
     if (block_vox_cracks) {
+        zox_tst_check(fabsf(zox_tst_bh_crack_size - zox_tst_bh_size) < 0.001f, "its crack vox is [%.3f] a side, its block [%.3f]",
+            zox_tst_bh_crack_size, zox_tst_bh_size);
         zox_tst_check(zox_tst_bh_faces_drawn >= 0 && zox_tst_bh_faces_drawn != zox_tst_bh_faces_before,
             "the block's drawn faces [%i] didn't change while its cracks drew it (before [%i])", zox_tst_bh_faces_drawn,
             zox_tst_bh_faces_before);
