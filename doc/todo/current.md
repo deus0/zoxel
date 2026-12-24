@@ -135,8 +135,8 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
 ## 4. Bugs
 7. [ ] [quests] the hand in and the reward as two dialogue nodes, one after the other: the first takes the quest's items, so
       their slots are free as the second gives the reward. One node does both today (NodeHandinQuest, hand_in_quest in
-      src/quests/fun/reward.c). A reward that does not fit drops at the feet (done 2026-12-25, tst quest_reward_drop)
-      after. Tests: bags full of the quest's items, bags full of others (queued 2026-12-24, the drop first, then the nodes)
+      src/quests/fun/reward.c). A reward that still does not fit drops at the feet (done 2026-12-25), a
+      find quest too (quests_found_town, handed in with no node). Agreed 2026-12-24 for the week after. Tests: bags full of the quest's items, bags full of others (the nodes queued 2026-12-25)
 6. [ ] [xr] the options window about 90% of an eye's width on the Quest (62% in the simulator, half to 60% wanted:
       doc/design/ui.md); why the headset's differs
       - 12-21: capped at 35-40% (886c69641), level with the eyes; the Quest play test showed it ~30% wide, all in
