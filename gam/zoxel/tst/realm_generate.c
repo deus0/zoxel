@@ -44,7 +44,7 @@ static inline byte zox_tst_rgn_there(ecs* world, entity realm, zox_tst_rgn_step 
         case zox_tst_rgn_block_items: return zox_valid(zox_get_child_by_id(world, realm, zox_id(ItemBlock)));
         case zox_tst_rgn_head: return zox_valid(child_named(world, realm, zox_id(Head), "head"));
         case zox_tst_rgn_top_hat: return zox_valid(child_named(world, realm, zox_id(Item), "top hat"));
-        case zox_tst_rgn_chicken_head: return zox_valid(child_named(world, realm, zox_id(EquipItem), "chicken head"));
+        case zox_tst_rgn_chicken_head: return zox_valid(child_named(world, realm, zox_id(Head), "chicken head"));
         case zox_tst_rgn_characters: return zox_get_links_count(world, realm, CharacterLinks) > 0;
         case zox_tst_rgn_quests: return zox_valid(zox_get_child_by_id(world, realm, zox_id(Quest)));
         case zox_tst_rgn_dialogues: return zox_valid(zox_get_child_by_id(world, realm, zox_id(QuestDialogue)));

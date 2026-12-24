@@ -10,6 +10,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [saves] a folder's name kept its trailing slash (get_folder_name, tst file_names)
 - 2026-12-25 [physics] a block's corner clipped jumping turned the body, and a first person view, 20 degrees in a frame: contacts turned a body in the air freely, now as little as a standing one (tst camera_walk, bsh/tools/camera_walk.sh)
 - 2026-12-25 [items] gear showed no tooltip in the inventory or the action bar: it has no quantity; one tooltip now for bags and worn slots, slot_item_tooltip_system gone (tst icon_tooltip)
+- 2026-12-25 [zoxel] the chicken head went in the hat slot: a body part now, for the head slot
 - 2026-12-25 [controllers] nothing could be hit in third person: attacks were first person's only and the ray began at the camera; a character's ray is now its raycaster's, an entity on a player's head bone in both views (tst view_hits); third person has no crosshair
 - 2026-12-25 [cameras] walking shook the first person view: it took all of the body's bob, 2.7cm a step (3.4 running), now 0.3 of it (tst walk_bob)
 
