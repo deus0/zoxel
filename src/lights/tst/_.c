@@ -659,11 +659,13 @@ void zox_tsts_lights() {
     zox_tst_add("water_light", zox_tst_water_light_ready, zox_tst_water_light_check, 60);
     zox_tst_add("light_pass", zox_tst_light_pass_ready, zox_tst_light_pass_check, 60);
     zox_tst_add("chunk_uvs", zox_tst_chunk_uvs_ready, zox_tst_chunk_uvs_check, 60);
+    zox_tst_set_args("chunk_uvs", "--window 128x128");
     zox_tst_set_setup("chunk_uvs", zox_tst_chunk_uvs_setup, 1);
     zox_tst_set_app("chunk_uvs");
     zox_tst_add("block_sides", zox_tst_block_sides_ready, zox_tst_block_sides_check, 60);
     zox_tst_add("edit_neighbours", zox_tst_edit_neighbours_ready, zox_tst_edit_neighbours_check, 60);
     zox_tst_add("glow_view", zox_tst_glow_view_ready, zox_tst_glow_view_check, 60);
+    zox_tst_set_args("glow_view", "--window 128x128");
     zox_tst_set_setup("glow_view", zox_tst_glow_view_setup, 1);
     zox_tst_set_app("glow_view");
     zox_tst_add("lod_lights", zox_tst_smooth_lights_ready, zox_tst_lod_lights_check, 30);

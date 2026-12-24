@@ -436,9 +436,11 @@ void gpu_light_views_render_system(iter* it) {
 void zox_tsts_lights_gpu(ecs* world) {
     zoxd_tag(GpuLightViews);
     zox_tst_add("gpu_mesh_lights", zox_tst_gpu_mesh_lights_ready, zox_tst_gpu_mesh_lights_check, 60);
+    zox_tst_set_args("gpu_mesh_lights", "--window 128x128");
     zox_tst_set_setup("gpu_mesh_lights", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("gpu_mesh_lights");
     zox_tst_add("gpu_light_views", zox_tst_gpu_light_views_ready, zox_tst_gpu_light_views_check, 60);
+    zox_tst_set_args("gpu_light_views", "--window 128x128");
     zox_tst_set_setup("gpu_light_views", zox_tst_views_setup, 1);
     zox_tst_set_app("gpu_light_views");
     zox_render3_system(2,

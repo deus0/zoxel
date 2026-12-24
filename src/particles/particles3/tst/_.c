@@ -22,9 +22,11 @@ void zox_tsts_particles3(ecs* world) {
     zox_tst_add("particle_fade_fps", zox_tst_particle_fade_fps_ready, zox_tst_particle_fade_fps_check, 30);
     zox_tst_set_setup("particle_fade_fps", NULL, 1);
     zox_tst_add("particle_glow", zox_tst_particle_glow_ready, zox_tst_particle_glow_check, 60);
+    zox_tst_set_args("particle_glow", "--window 256x256");
     zox_tst_set_setup("particle_glow", zox_tst_particle_glow_setup, 1);
     zox_tst_set_app("particle_glow");
     zox_tst_add("particle_mesh", zox_tst_particle_mesh_ready, zox_tst_particle_mesh_check, 60);
+    zox_tst_set_args("particle_mesh", "--window 256x256");
     zox_tst_set_setup("particle_mesh", zox_tst_particle_mesh_setup, 1);
     zox_tst_set_app("particle_mesh");
 }

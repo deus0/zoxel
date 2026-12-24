@@ -378,12 +378,14 @@ void zox_tst_text_fit_grow_check(ecs* world) {
 void zox_tsts_texts() {
     zox_tst_add("text_recolor", zox_tst_text_recolor_ready, zox_tst_text_recolor_check, 30);
     zox_tst_set_setup("text_recolor", zox_tst_ui_setup_or(zox_tst_text_recolor_setup), 1);
+    zox_tst_set_args("text_recolor", "--window 128x128");
     zox_tst_set_app("text_recolor");
     zox_tst_add("text_data", zox_tst_text_data_ready, zox_tst_text_data_check, 30);
     zox_tst_add("text_order", zox_tst_text_order_ready, zox_tst_text_order_check, 60);
     zox_tst_set_setup("text_order", zox_tst_ui_setup_or(NULL), 1);
     zox_tst_add("text_fit_grow", zox_tst_text_fit_grow_ready, zox_tst_text_fit_grow_check, 30);
     zox_tst_set_setup("text_fit_grow", zox_tst_ui_setup_or(NULL), 1);
+    zox_tst_set_args("text_fit_grow", "--window 128x128");
     zox_tst_set_app("text_fit_grow");
     zox_tst_add("ui_scale", zox_tst_ui_scale_ready, zox_tst_ui_scale_check, 60);
     zox_tst_set_setup("ui_scale", zox_tst_ui_setup_or(NULL), 1);

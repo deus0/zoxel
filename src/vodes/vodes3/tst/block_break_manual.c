@@ -406,9 +406,11 @@ void zox_tsts_block_breaks(ecs* world) {
     zox_tst_set_setup("block_break_damage", zox_tst_world_setup, 1);
 #ifndef zox_module_universe
     zox_tst_add("block_break_dispatch", zox_tst_block_break_dispatch_ready, zox_tst_block_break_dispatch_check, 60);
+    zox_tst_set_args("block_break_dispatch", "--window 128x128");
     zox_tst_set_setup("block_break_dispatch", zox_tst_block_break_manual_setup, 1);
     zox_tst_set_app("block_break_dispatch");
     zox_tst_add("block_break_streaming", zox_tst_block_break_streaming_ready, zox_tst_block_break_streaming_check, 60);
+    zox_tst_set_args("block_break_streaming", "--window 128x128");
     zox_tst_set_setup("block_break_streaming", zox_tst_block_break_streaming_setup, 1);
     zox_tst_set_app("block_break_streaming");
     zox_tst_add("block_break_streaming_world", block_break_ready, block_break_check, 300);
