@@ -64,16 +64,17 @@ uint sdl_get_touch_finger_count(SDL_TouchID device) {
     return (uint) count;
 }
 
-SDL_Finger* sdl_get_touch_finger(SDL_TouchID device, uint index) {
+// a copy: sdl's fingers are in the one block with their list, freed with it (read after, a finger's place could be
+//  anything)
+byte sdl_get_touch_finger(SDL_TouchID device, uint index, SDL_Finger* finger) {
     int count = 0;
     SDL_Finger** fingers = SDL_GetTouchFingers(device, &count);
-    if (!fingers || index >= (uint) count) {
-        SDL_free(fingers);
-        return NULL;
+    const byte found = fingers && index < (uint) count;
+    if (found) {
+        *finger = *fingers[index];
     }
-    SDL_Finger* result = fingers[index];
     SDL_free(fingers);
-    return result;
+    return found;
 }
 
 byte sdl_get_gamepad_button(SDL_Gamepad* controller, SDL_GamepadButton button) {

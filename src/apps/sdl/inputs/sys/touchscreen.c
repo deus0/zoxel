@@ -17,11 +17,11 @@ int touch_get_fingers(zox_touch_finger* fingers, int max) {
         SDL_TouchID touchscreen_id = sdl_get_touch_device(j);
         int fingers_count = sdl_get_touch_finger_count(touchscreen_id);
         for (int k = 0; k < fingers_count && count < max; k++) {
-            SDL_Finger *finger = sdl_get_touch_finger(touchscreen_id, k);
-            if (!finger) {
+            SDL_Finger finger;
+            if (!sdl_get_touch_finger(touchscreen_id, k, &finger)) {
                 continue;
             }
-            fingers[count++] = (zox_touch_finger) { (ulong) finger->id, finger->x, finger->y };
+            fingers[count++] = (zox_touch_finger) { (ulong) finger.id, finger.x, finger.y };
         }
     }
     return count;

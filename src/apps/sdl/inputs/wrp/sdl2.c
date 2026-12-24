@@ -41,8 +41,12 @@ uint sdl_get_touch_finger_count(SDL_TouchID device) {
     return (uint) SDL_GetNumTouchFingers(device);
 }
 
-SDL_Finger* sdl_get_touch_finger(SDL_TouchID device, uint index) {
-    return SDL_GetTouchFinger(device, (int) index);
+byte sdl_get_touch_finger(SDL_TouchID device, uint index, SDL_Finger* finger) {
+    const SDL_Finger* found = SDL_GetTouchFinger(device, (int) index);
+    if (found) {
+        *finger = *found;
+    }
+    return found != NULL;
 }
 
 byte sdl_get_gamepad_button(SDL_GameController* controller, SDL_GameControllerButton button) {
