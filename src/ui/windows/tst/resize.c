@@ -1,5 +1,6 @@
 // tst: window_resize, a floating window's side and corner handles resize it, the opposite edge stays; the mouse
 //  hovers one just outside the window's edge (it lights up) and drags it
+//  - its least size grows with the ui scale, 2 here
 //  (ins/resize.c, sys/layout.c, widgets/sys/drag.c)
 
 // the resize handle of window at anchor (count: its handles), shared by tests that resize a window (ui, the game's)
@@ -97,6 +98,7 @@ static byte zox_tst_window_resize_ready(ecs* world) {
     static int step;
     static entity canvas, window, handle;
     static int2 before, point;
+    static float scale;
     const int drags = sizeof(zox_tst_window_resize_drags) / sizeof(zox_tst_window_resize_drag);
     int count;
     zox_tst_progress(step);
@@ -106,6 +108,8 @@ static byte zox_tst_window_resize_ready(ecs* world) {
         if (!canvas) {
             return 0;
         }
+        scale = ui_scale;
+        ui_scale = 2;
         window = spawn_window_list_at(world, prefab_window, canvas, int2_zero, (int2) { 220, 160 },
             zox_alignment_left, float2_half, "Resize", 18, 12, byte2_single(2), 6, 1,
             (ClickEvent) { button_event_close_window }).x;
@@ -130,6 +134,9 @@ static byte zox_tst_window_resize_ready(ecs* world) {
             step -= 2;
         } else {
             step += !done;
+        }
+        if (done == 1) {
+            ui_scale = scale;
         }
         return done == 1;
     }

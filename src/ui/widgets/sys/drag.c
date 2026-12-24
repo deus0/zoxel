@@ -1,3 +1,7 @@
+// the least a window is resized to at ui scale 1
+#define window_least_width 60
+#define window_least_height 40
+
 // if pixel position moves, update real position
 // if it updates, also update any childrens positions too
 // has to also move children and their children
@@ -32,10 +36,10 @@ void element_drag_system(iter* it) {
             const int2 sign = { anchor.x == 0 ? -1 : anchor.x == 1 ? 1 : 0, anchor.y == 0 ? -1 : anchor.y == 1 ? 1 : 0 };
             int2 size = before;
             if (sign.x) {
-                size.x = int_max(120, before.x + sign.x * delta->value.x);
+                size.x = int_max(window_least_width * ui_scale, before.x + sign.x * delta->value.x);
             }
             if (sign.y) {
-                size.y = int_max(80, before.y + sign.y * delta->value.y);
+                size.y = int_max(window_least_height * ui_scale, before.y + sign.y * delta->value.y);
             }
             // no larger than its canvas (window_canvas_fit keeps it on it)
             const entity canvas = zox_get_parent_by_id(world, dragged, zox_id(Canvas));

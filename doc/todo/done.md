@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [ui] a window's least size grows with the ui scale, it was 120 by 80 pixels at any scale (tst window_resize)
 - 2026-12-24 [maps] towns and dungeons own their map markers, styles and toasts, maps and huds don't use them any more (tst map_town_markers map_dungeon_marker town_enter)
 - 2026-12-24 [parts] a new player's spare hat and shirt reach the inventory, they were skipped when there was a slot for them (tst spare_clothes)
 - 2026-12-24 [editor] the music window's picture tool is off until asked for: its system added a sync to every frame (tst pipeline_syncs)
