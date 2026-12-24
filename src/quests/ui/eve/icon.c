@@ -38,6 +38,19 @@ void quest_icon_label_event(iter* it) {
     }
 }
 
+// the tooltip's text: its name and objective, as the tracker shows them, never past the buffer
+static void quest_tooltip_text(ecs* world, entity quest, const char* title, char* text, int size) {
+    int index = snprintf(text, size, "%s", title);
+    if (index > size - 1) {
+        index = size - 1;
+    }
+    if (zox_has(quest, QuestHandedin)) {
+        index += snprintf(text + index, size - index, "\n- Quest Handed In");
+    } else if (zox_has(quest, QuestDone)) {
+        index += snprintf(text + index, size - index, "\n- Hand In Quest");
+    }
+}
+
 // Tooltip Event for item icons
 void quest_icon_tooltip_event(iter* it) {
     byte dbg_log = 0;
@@ -75,21 +88,11 @@ void quest_icon_tooltip_event(iter* it) {
             zox_has(quest, ZoxName) ?
                 zox_getv(quest, ZoxName) :
                 zox_getn(quest);
-        uint index = 0;
         char text[256];
         // its name and objective, as the tracker shows them
         char* objective = get_quest_tracker_text(world, quest);
-        index += snprintf(index + text, sizeof(text), "%s", objective && objective[0] ? objective : quest_name);
+        quest_tooltip_text(world, quest, objective && objective[0] ? objective : quest_name, text, sizeof(text));
         free(objective);
-        if (zox_has(quest, QuestHandedin)) {
-            index += sprintf(
-                index + text,
-                "\n- Quest Handed In");
-        } else if (zox_has(quest, QuestDone)) {
-            index += sprintf(
-                index + text,
-                "\n- Hand In Quest");
-        }
         set_tooltip_text(world, e, tooltip, text);
         if (dbg_log) {
             zox_log("Quest Tooltip %s: %s",

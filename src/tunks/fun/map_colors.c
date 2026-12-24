@@ -38,7 +38,7 @@ byte tunk_map_colors(ecs* world, entity tunk) {
     }
     const BlockLinks* blocks = zox_get(realm, BlockLinks);
     color block_colors[blocks->length];
-    for (byte k = 0; k < blocks->length; k++) {
+    for (int k = 0; k < blocks->length; k++) {
         block_colors[k] = zox_valid(blocks->value[k]) ? zox_getv(blocks->value[k], Color) : color_black;
     }
     const int side = powers_of_two[chunk_depth];
