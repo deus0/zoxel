@@ -7,11 +7,21 @@ typedef struct {
     entity model;
 } zox_tst_cloth;
 
+// a worn item's model in its slot's body: the one fitted to its character's build, as the combine takes it
+static inline entity zox_tst_clothes_model(ecs* world, entity slot, entity item) {
+    entity e = slot;
+    while (zox_valid(e) && !zox_has(e, BodyBuild)) {
+        e = zox_get_parent(world, e);
+    }
+    const entity model = get_item_model(world, item);
+    return zox_valid(e) ? part_build_model(world, model, zox_getv(e, BodyBuild)) : model;
+}
+
 // every worn clothes slot (anchor over, an item in it) under a slot, depth first: empty ones (armour's) aren't clothes
 static inline void zox_tst_clothes_find(ecs* world, entity slot, zox_tst_cloth* clothes, int* count) {
     const entity item = zox_get_link(world, slot, DataLink);
     if (zox_getv(slot, SlotAnchor) == body_anchor_over && zox_valid(item) && *count < zox_tst_clothes_max) {
-        clothes[(*count)++] = (zox_tst_cloth) { slot, item, get_item_model(world, item) };
+        clothes[(*count)++] = (zox_tst_cloth) { slot, item, zox_tst_clothes_model(world, slot, item) };
     }
     entity slots[zox_children_capacity];
     const uint length = zox_get_children_by_id(world, slot, slots, zox_children_capacity, zox_id(Slot));

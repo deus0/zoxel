@@ -173,7 +173,9 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
     //  offset
     // clothes over a part of another build stretched across with it (fitted to its first: an average one), as the
     //  combine places them (chunks3's combine_over_size)
-    if (anchor == body_anchor_over) {
+    //  - ones with a model a build are fitted to it, not stretched (gear_builds_spawn)
+    const byte fitted = anchor == body_anchor_over && part_build_group(world, vox) ? combine_fitted : 0;
+    if (anchor == body_anchor_over && !fitted) {
         const entity covered = zox_get_parent(world, slot);
         const byte entry = zox_valid(covered) && zox_has(covered, PartIndex) ? zox_getv(covered, PartIndex) : 0;
         part_size = combine_over_size(world, entry && entry - 1 < b->voxes->length ? b->voxes->value[entry - 1] : 0,
@@ -216,8 +218,6 @@ void build_body_parts(ecs *world, entity slot, body_build* b, byte dbg_log) {
         part_position = (int3) { centred.x, part_position.y, centred.z };
     }
     int3 grid_position = int3_sub(part_position, grid_low);
-    // clothes with a model a build are fitted to it, not stretched (gear_builds_spawn)
-    const byte fitted = anchor == body_anchor_over && part_build_group(world, vox) ? combine_fitted : 0;
     if (!body_build_add(world, b, slot, vox, part_depth, (anchor == body_anchor_over ? combine_over : 0) |
         (flipped ? combine_flipped : 0) | fitted, &grid_position, grid_size)) {
         return;

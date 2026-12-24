@@ -344,8 +344,11 @@ void zox_tst_clothes_check(ecs* world) {
                         if (!getv_VoxelNode(voxels, depth, (byte3) { x, y, z })) {
                             continue;
                         }
+                        // its own cloth behind that cell isn't a hole (its front one left out beside a shoulder)
+                        const byte v = getv_VoxelNode(voxels, depth, (byte3) { x, y, z });
                         skin_holes += z < position.z + front &&
-                            getv_BoneNode(parts, depth, (byte3) { x, y, z }) == zox_getv(parent_slot, PartIndex);
+                            getv_BoneNode(parts, depth, (byte3) { x, y, z }) == zox_getv(parent_slot, PartIndex) &&
+                            zox_tst_clothes_letter(world, body_colors->value[v - 1], clothes, count) == 'o';
                         break;
                     }
                 }
