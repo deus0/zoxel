@@ -78,7 +78,7 @@ static inline void zox_tst_coop_players_alike(ecs* world, const char* when) {
             float3_distance(zox_getv(a, LocalPosition3D), zox_getv(b, LocalPosition3D)) > 0.02f;
         float3 seen[2];
         for (int i = 0; i < 2; i++) {
-            const float3 d = float3_subtract(zox_getv(bones[i][j], Position3D), zox_getv(cameras[i], Position3D));
+            const float3 d = float3_sub(zox_getv(bones[i][j], Position3D), zox_getv(cameras[i], Position3D));
             seen[i] = float4_rotate_float3(quaternion_inverse(zox_getv(cameras[i], Rotation3D)), d);
         }
         posed += float3_distance(seen[0], seen[1]) > 0.03f;

@@ -81,7 +81,7 @@ void unstuck_system(iter* it) {
             // position->value = last->value;
             continue;
         }
-        // float3 reverse_point = float3_subtract(last->value, (float3) { 0, bounds->value.y / 2.0f, 0 });
+        // float3 reverse_point = float3_sub(last->value, (float3) { 0, bounds->value.y / 2.0f, 0 });
 #ifdef zox_dbg_lines_unstuck
         float3 ogposition = position->value;
 #endif

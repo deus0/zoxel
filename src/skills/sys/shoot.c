@@ -72,15 +72,15 @@ void shoot_system(iter* it) {
             float3 aim = zox_getv(user, RaycastAim);
             const entity attacker = zox_get_link(world, user, AttackerLink);
             if (zox_valid(attacker) && zox_has(attacker, Velocity3D)) {
-                const float flight = float3_length(float3_subtract(aim, position)) / shot_speed;
+                const float flight = float3_length(float3_sub(aim, position)) / shot_speed;
                 float3 velocity = zox_getv(attacker, Velocity3D);
                 velocity.y = 0;
                 aim = float3_add(aim, float3_scale(velocity, flight));
             }
-            float3 to_aim = float3_subtract(aim, position);
+            float3 to_aim = float3_sub(aim, position);
             const float flight = float3_length(to_aim) / shot_speed;
             const float3 gravity = zox_getv(prefab_projectile, Gravity3D);
-            to_aim = float3_subtract(to_aim, float3_scale(gravity, 0.5f * flight * flight));
+            to_aim = float3_sub(to_aim, float3_scale(gravity, 0.5f * flight * flight));
             rotation = quaternion_from_between_vectors((float3) { 0, 0, -1 }, float3_normalize(to_aim));
         }
         float damage = get_skill_damage(

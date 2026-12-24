@@ -150,7 +150,7 @@ static void dbg_block_views_spawn_views(ecs* world, int kind) {
         const entity clone = spawn_mesh3_clone(world, mesh);
         zox_add(clone, VoxMesh);
         zox_set_unique_name(clone, "block_views_model");
-        zox_setv(clone, Position3D, float3_subtract(dbg_view_spot, centre));
+        zox_setv(clone, Position3D, float3_sub(dbg_view_spot, centre));
         zox_setv(clone, Rotation3D, quaternion_identity);
         zox_setv(clone, Scale1, 1);
         const entity camera = dbg_block_views_cameras[i];

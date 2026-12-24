@@ -26,7 +26,7 @@ static inline void zox_tst_gvc_face(zox_tst_gvc_corner* out, const float3* corne
         centre = float3_add(centre, corners[c]);
     }
     // its facing: at a lod two cells can both show faces on one plane (neither's side all hides)
-    const float3 n = float3_cross(float3_subtract(corners[tri[1]], corners[tri[0]]), float3_subtract(corners[tri[2]], corners[tri[0]]));
+    const float3 n = float3_cross(float3_sub(corners[tri[1]], corners[tri[0]]), float3_sub(corners[tri[2]], corners[tri[0]]));
     const int axis = fabsf(n.x) > fabsf(n.y) && fabsf(n.x) > fabsf(n.z) ? 0 : (fabsf(n.y) > fabsf(n.z) ? 1 : 2);
     const int facing = axis * 2 + ((axis == 0 ? n.x : (axis == 1 ? n.y : n.z)) > 0);
     for (int c = 0; c < 4; c++) {

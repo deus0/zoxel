@@ -35,7 +35,7 @@ void attack_trigger_system(iter* it) {
         if (!npc_threat_position(world, e, &threat)) {
             continue;
         }
-        float3 to_threat = float3_subtract(threat, position->value);
+        float3 to_threat = float3_sub(threat, position->value);
         to_threat.y = 0;
         const float distance = float3_length(to_threat);
         const entity skill = npc_choose_skill(world, e, aaction->value, distance);

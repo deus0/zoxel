@@ -5,7 +5,7 @@ float4 camera_look_at(
     float3 position,
     float3 target)
 {
-    float3 direction = float3_subtract(target, position);
+    float3 direction = float3_sub(target, position);
     const float length = float3_length(direction);
     if (length <= 0.000001f) {
         return quaternion_identity;

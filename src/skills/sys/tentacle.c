@@ -37,7 +37,7 @@ static inline float tentacle_clear_length(ecs* world, entity terrain, float3 a, 
 
 // a point inside a body's bounds (Bounds3D, its half size) and a margin
 static inline byte tentacle_touches(float3 p, float3 centre, float3 bounds) {
-    const float3 d = float3_subtract(p, centre);
+    const float3 d = float3_sub(p, centre);
     return fabsf(d.x) < bounds.x + tentacle_touch && fabsf(d.y) < bounds.y + tentacle_touch && fabsf(d.z) < bounds.z + tentacle_touch;
 }
 
@@ -60,7 +60,7 @@ void tentacle_activate_system(iter* it) {
         }
         const float3 position = zox_getv(user, Position3D);
         float3 ahead = zox_has(user, RaycastAim) ?
-            float3_subtract(zox_getv(user, RaycastAim), position) :
+            float3_sub(zox_getv(user, RaycastAim), position) :
             quaternion_to_normal(zox_getv(user, Rotation3D));
         const float3 direction = float3_normalize(ahead);
         const float length = tentacle_clear_length(world, zox_get_link(world, user, TerrainLink), position, direction,
@@ -122,7 +122,7 @@ void tentacle_system(iter* it) {
         const float t = zox_current_time - start->value;
         const float extent = tentacle_extent(t);
         const float3 from = position->value;
-        const float3 along = float3_subtract(tip->value, from);
+        const float3 along = float3_sub(tip->value, from);
         const float3 ahead = float3_normalize(along);
         const float3 side = float3_normalize(float3_cross(along, float3_up));
         const float3 up = float3_cross(side, ahead);

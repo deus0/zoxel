@@ -23,7 +23,7 @@ void character_save_system(iter* it) {
         zox_sys_i(Rotation3D, rotation);
         zox_sys_o(SavedPlace, place);
         const float heading = quaternion_to_euler_y2(rotation->value);   // its heading as physics turned it
-        const float3 moved = float3_subtract(position->value, (float3) { place->value.x, place->value.y, place->value.z });
+        const float3 moved = float3_sub(position->value, (float3) { place->value.x, place->value.y, place->value.z });
         if (float3_dot(moved, moved) < character_save_distance * character_save_distance &&
             fabsf(heading - place->value.w) < character_save_turn)
         {

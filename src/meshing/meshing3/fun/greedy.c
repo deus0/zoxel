@@ -72,8 +72,8 @@ void mesh_greedy(MeshIndicies* indicies, MeshVertices* vertices, MeshColors* col
     for (int f = 0; f < faces; f++) {
         const float3* v = &vertices->value[f * 4];
         const int* tri = &indicies->value[f * 6];
-        const float3 a = float3_subtract(v[tri[1] - f * 4], v[tri[0] - f * 4]);
-        const float3 b = float3_subtract(v[tri[2] - f * 4], v[tri[0] - f * 4]);
+        const float3 a = float3_sub(v[tri[1] - f * 4], v[tri[0] - f * 4]);
+        const float3 b = float3_sub(v[tri[2] - f * 4], v[tri[0] - f * 4]);
         const float3 n = float3_cross(a, b);
         const byte axis = fabsf(n.x) > fabsf(n.y) && fabsf(n.x) > fabsf(n.z) ? 0 : (fabsf(n.y) > fabsf(n.z) ? 1 : 2);
         const byte d = axis * 2 + (greedy_axis(n, axis) > 0);

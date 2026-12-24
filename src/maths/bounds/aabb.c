@@ -117,7 +117,7 @@ float3 calculate_aabb_extents(float3 bounds, float4 q) {
 }
 
 static inline byte point_in_aabb(const float3 point, const bounds b) {
-    float3 d = float3_subtract(b.center, point);
+    float3 d = float3_sub(b.center, point);
     return  fabsf(d.x) <= b.extents.x &&
             fabsf(d.y) <= b.extents.y &&
             fabsf(d.z) <= b.extents.z;

@@ -81,7 +81,7 @@ static inline void vox_gpu_bounds(const int3* extent, int3 size, float scale, by
     const float3 bounds = calculate_vox_bounds(size, scale);
     const float voxel = scale * octree_size(node_depth) / octree_size(depth);
     for (byte b = 0; b < 2; b++) {
-        bounds_out[b] = float3_add(float3_scale(float3_from_int3(extent[b]), voxel), float3_scale(bounds, -1));
+        bounds_out[b] = float3_add(float3_scale(int3_to_float3(extent[b]), voxel), float3_scale(bounds, -1));
     }
 }
 

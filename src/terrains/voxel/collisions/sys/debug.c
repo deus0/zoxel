@@ -36,7 +36,7 @@ void terrain_intersect_debug_system(iter* it) {
         const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
         // For each block position in bounds, check if collides with chunk
         float3 bounds_rotated = float4_rotate_bounds(rotation->value, bounds->value);
-        float3 lower_bounds = float3_subtract(position->value, bounds_rotated);
+        float3 lower_bounds = float3_sub(position->value, bounds_rotated);
         float3 upper_bounds = float3_add(position->value, bounds_rotated);
         // int3 lower_bounds_block_position = real_position_to_block_position(lower_bounds, terrain_block_scale);
         // int3 upper_bounds_block_position = real_position_to_block_position(upper_bounds, terrain_block_scale);
@@ -150,7 +150,7 @@ void terrain_intersect_debug_system(iter* it) {
                     if (adjacent_solid) {
                         continue;
                     }
-                    float3 penetration = float3_subtract(block_position_face, point);
+                    float3 penetration = float3_sub(block_position_face, point);
                     if (block_axis == 0 && float_abs(penetration.x) > float_abs(correction.x)) {
                         correction.x = penetration.x;
                     }

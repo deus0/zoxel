@@ -9,8 +9,8 @@ static inline obb collider_cell_box(int3 cell, float scale) {
 
 // the cells round a box (its axis aligned reach), `shrink` in from it on each side
 static inline void collider_grid3_range(const collider_grid3* grid, const obb* box, float shrink, int3* from, int3* to) {
-    const float3 reach = float3_subtract(obb_bounds(box), float3_single(shrink));
-    *from = collider_grid3_cell(grid, float3_subtract(box->centre, reach));
+    const float3 reach = float3_sub(obb_bounds(box), float3_single(shrink));
+    *from = collider_grid3_cell(grid, float3_sub(box->centre, reach));
     *to = collider_grid3_cell(grid, float3_add(box->centre, reach));
 }
 

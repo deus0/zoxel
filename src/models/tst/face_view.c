@@ -27,7 +27,7 @@ static entity zox_tst_face_camera(ecs* world, float3 at, float3 direction, byte 
 static void zox_tst_face_clone(ecs* world, entity mesh, float3 lower, float3 offset, entity camera) {
     const entity clone = spawn_mesh3_clone(world, mesh);
     zox_add(clone, VoxMesh);
-    zox_setv(clone, Position3D, float3_subtract(float3_scale(offset, zox_tst_face_side), lower));
+    zox_setv(clone, Position3D, float3_sub(float3_scale(offset, zox_tst_face_side), lower));
     zox_setv(clone, Rotation3D, quaternion_identity);
     zox_setv(clone, Scale1, 1);
     zox_link(world, clone, CameraRenderer, camera);
@@ -41,7 +41,7 @@ static void zox_tst_face_spawn_views(ecs* world, entity mesh) {
     mesh_bounds(world, mesh, &centre, &radius);
     zox_tst_face_side = radius * 2 / sqrtf(3);
     const float half = zox_tst_face_side * 0.5f;
-    const float3 lower = float3_subtract(centre, (float3) { half, half, half });
+    const float3 lower = float3_sub(centre, (float3) { half, half, half });
     render_face_view = 1;
     render_face_grid = zox_tst_face_side / octree_size(zox_tst_face_depth);
     const float3 middle = { half, half, half };

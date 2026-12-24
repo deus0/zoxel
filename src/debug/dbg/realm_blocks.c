@@ -186,7 +186,7 @@ static void realm_blocks_view_show(ecs* world, realm_blocks_view* view) {
         const entity clone = spawn_mesh3_clone(world, mesh);
         zox_add(clone, VoxMesh);
         zox_set_unique_name(clone, "realm_blocks_model");
-        zox_setv(clone, Position3D, float3_subtract(dbg_view_spot, centre));
+        zox_setv(clone, Position3D, float3_sub(dbg_view_spot, centre));
         zox_setv(clone, Rotation3D, quaternion_identity);
         zox_setv(clone, Scale1, 1);
         zox_link(world, clone, CameraRenderer, camera);

@@ -43,7 +43,7 @@ void pounce_system(iter* it) {
                 continue;
             }
             float3 ahead = zox_has(e, RaycastAim) ?
-                float3_subtract(zox_getv(e, RaycastAim), position->value) :
+                float3_sub(zox_getv(e, RaycastAim), position->value) :
                 quaternion_to_normal(rotation->value);
             ahead.y = 0;
             ahead = float3_normalize(ahead);

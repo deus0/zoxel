@@ -36,7 +36,7 @@ static inline float sound_distance_gain(float distance) {
 
 // left and right gains of a sound at source, heard by a listener (forward is -z, right is +x)
 SoundGains sound_spatial_gains(float3 listener, float4 listener_rotation, float3 source) {
-    const float3 delta = float3_subtract(source, listener);
+    const float3 delta = float3_sub(source, listener);
     const float distance = float3_length(delta);
     const float gain = sound_distance_gain(distance);
     if (distance < 0.001f) {

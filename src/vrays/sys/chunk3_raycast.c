@@ -153,7 +153,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
     entity chunk_last = chunk;
     VoxelNode *node_last = NULL;
     // zero for terrain raycasting
-    float3 local_ray_origin = float3_subtract(ray_origin, chunk_positionf);
+    float3 local_ray_origin = float3_sub(ray_origin, chunk_positionf);
     // Convert Ray Origin to Terrain Local Voxel Position
     positionv = real_position_to_block_position(local_ray_origin, terrain_scalev);
     float3 ray_origin_scaled = float3_scale(local_ray_origin, 1.0f / terrain_scalev); // get float voxel position
@@ -533,7 +533,7 @@ void chunk3_raycast_system(iter* it) {
         } else {
             ray_origin = zox_getv(e, Position3D);
             ray_normal = zox_has(e, RaycastAim) ?
-                float3_normalize(float3_subtract(zox_getv(e, RaycastAim), ray_origin)) :
+                float3_normalize(float3_sub(zox_getv(e, RaycastAim), ray_origin)) :
                 quaternion_to_normal(zox_getv(e, Rotation3D));
         }
         raycast_terrain(world, e, terrain, ray_origin, ray_normal, raycast_range->value, data);

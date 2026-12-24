@@ -138,7 +138,7 @@ byte zox_tst_physics3_rolling_gravity_ready(ecs* world) {
         const float3 contact = float3_add(zox_getv(e, Velocity3D), float3_cross(omega, down));
         // only the ground's plane: a speed along up isn't rolling
         const float3 up = zox_tst_p3rg_up(b);
-        const float3 slide = float3_subtract(contact, float3_scale(up, float3_dot(contact, up)));
+        const float3 slide = float3_sub(contact, float3_scale(up, float3_dot(contact, up)));
         const float slip = float3_length(slide);
         if (slip > zox_tst_p3rg_worst_slip[i]) {
             zox_tst_p3rg_worst_slip[i] = slip;
@@ -154,7 +154,7 @@ void zox_tst_physics3_rolling_gravity_check(ecs* world) {
         const zox_tst_p3rg_body* b = &zox_tst_p3rg_bodies[i];
         const float3 up = zox_tst_p3rg_up(b);
         // rolls over the ground's plane: the velocity along it
-        const float3 along = float3_subtract(b->velocity, float3_scale(up, float3_dot(b->velocity, up)));
+        const float3 along = float3_sub(b->velocity, float3_scale(up, float3_dot(b->velocity, up)));
         const float3 axis = float3_cross(up, along);
         const float angle = float3_length(along) * t / zox_tst_p3rg_radius(b);
         const float4 expected = zox_tst_axis_angle(axis, angle);

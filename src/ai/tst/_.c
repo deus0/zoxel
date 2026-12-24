@@ -84,7 +84,7 @@ static void zox_tst_npc_behaviours_check(ecs* world) {
             "npc [%i] %s", i, moves ? "stood still" : "moved while idle");
     }
     const float3 target = zox_getv(zox_tst_npcs[npc_coward], TargetPosition);
-    const float3 away = float3_normalize(float3_subtract(float3_zero, zox_getv(zox_tst_npc_attacker, Position3D)));
+    const float3 away = float3_normalize(float3_sub(float3_zero, zox_getv(zox_tst_npc_attacker, Position3D)));
     const float distance = float3_length(target);
     zox_tst_check(fabsf(distance - 4) < 0.01f && target.y == 0, "the coward's target [%.2f %.2f %.2f] isn't 4 away, level",
         target.x, target.y, target.z);

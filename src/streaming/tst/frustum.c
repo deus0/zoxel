@@ -68,7 +68,7 @@ void zox_tst_camera_frustum_check(ecs* world) {
         const float3 position = { values[0] * 100, values[1] * 100, values[2] * 100 };
         const float3 target = float3_add(position, (float3) { values[3], values[4] * 0.8f, values[5] });
         const zox_tst_frustum fc = zox_tst_frustum_make(position, camera_look_at(position, target), aspect, fov, camera_far_distance);
-        const float3 forward = float3_normalize(float3_subtract(target, position));
+        const float3 forward = float3_normalize(float3_sub(target, position));
         for (int p = 0; p < 400; p++) {
             float3 offset;
             for (int v = 0; v < 3; v++) {

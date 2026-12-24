@@ -14,18 +14,9 @@ static inline byte int2_equals(int2 a, int2 b) {
     return a.x == b.x && a.y == b.y;
 }
 
-void int2_add_int2_p(int2 *value, int2 add) {
-    value->x += add.x;
-    value->y += add.y;
-}
-
 static inline void int2_sub_int2(int2 *value, int2 add) {
     value->x -= add.x;
     value->y -= add.y;
-}
-
-static inline int2 int2_sub_int2_(int2 a, int2 b) {
-    return (int2) { a.x - b.x, a.y - b.y };
 }
 
 static inline void int2_limit(int2 *value, int2 limits) {
@@ -58,13 +49,6 @@ int2 int2_divide1(int2 input, int div) {
     return (int2) { input.x / div, input.y / div };
 }
 
-int2 int2_divide_int(int2 input, int div) {
-    if (!div) {
-        return input;
-    }
-    return (int2) { input.x / div, input.y / div };
-}
-
 static inline int2 int2_add(int2 a, int2 b) {
     return (int2) { a.x + b.x, a.y + b.y };
 }
@@ -76,10 +60,6 @@ static inline int2 int2_sub(int2 a, int2 b) {
 static inline void int2_add_p(int2 *a, int2 b) {
     a->x += b.x;
     a->y += b.y;
-}
-
-static inline int2 int2_subtract(int2 a, int2 b) {
-    return (int2) { a.x - b.x, a.y - b.y };
 }
 
 static inline void int2_divide_int_p(int2 *a, int div) {
@@ -97,17 +77,13 @@ static inline int int2_min(int2 value) {
     else return value.y;
 }
 
-static inline byte int2_equal(int2 a, int2 b) {
-    return a.x == b.x && a.y == b.y;
-}
-
 static inline int int2_distance(int2 a, int2 b) {
     return sqrt((a.x - b.x) * (a.x - b.x) + (a.y - b.y) * (a.y - b.y));
 }
 
 static inline int2 int2_normalize(int2 input) {
     int length = (int) ceil(sqrt(input.x * input.x + input.y * input.y));
-    return int2_divide_int(input, length);
+    return int2_divide1(input, length);
 }
 
 static inline int int2_array_index(int2 input, int2 size) {

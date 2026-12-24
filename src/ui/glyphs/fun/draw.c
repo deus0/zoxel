@@ -73,7 +73,7 @@ void generate_splotches_lines(
         int2 splash_point = pointA;
         for (int j = 0; j <= distance; j++) {
             int2 splash_point_check = int2_add(float2_to_int2(float2_multiply_float(direction, (float) j)), pointA);
-            if (int2_equal(splash_point, splash_point_check)) continue;
+            if (int2_equals(splash_point, splash_point_check)) continue;
             splash_point = splash_point_check;
             // add noise later to this
             int pointSize2 = splotch_size - 1; // zox_rand() % splotch_size; // math.floor(random.NextFloat(pointSize.x, pointSize.y));

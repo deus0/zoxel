@@ -35,10 +35,6 @@ static inline void int3_add_int3(int3 *a, const int3 b) {
     a->z += b.z;
 }
 
-static inline int3 int3_multiply_int(const int3 a, const int b) {
-    return (int3) { a.x * b, a.y * b, a.z * b };
-}
-
 static inline int3 int3_scale(const int3 v, const int m) {
     return (int3) { v.x * m, v.y * m, v.z * m };
 }
@@ -134,11 +130,6 @@ static inline float3 int3_to_float3(const int3 input) {
 }
 
 static inline float3 byte3_to_float3(const byte3 input) {
-    return (float3) { input.x, input.y, input.z };
-}
-
-// depreciated
-static inline float3 float3_from_int3(const int3 input) {
     return (float3) { input.x, input.y, input.z };
 }
 

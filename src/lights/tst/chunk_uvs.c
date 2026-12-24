@@ -122,11 +122,11 @@ void zox_tst_chunk_uvs_check(ecs* world) {
             int3 voxel = int3_zero;
             byte block = 0;
             for (byte d = 0; d < 6 && !block; d++) {
-                const float3 corner = float3_scale(float3_subtract(vertices->value[f], float3_scale(voxel_face_vertices_n[d][0], scale)), 1 / scale);
+                const float3 corner = float3_scale(float3_sub(vertices->value[f], float3_scale(voxel_face_vertices_n[d][0], scale)), 1 / scale);
                 const int3 v = (int3) { (int) roundf(corner.x), (int) roundf(corner.y), (int) roundf(corner.z) };
                 byte fits = v.x >= 0 && v.y >= 0 && v.z >= 0 && v.x < length && v.y < length && v.z < length;
                 for (byte k = 0; k < 4 && fits; k++) {
-                    const float3 expect = float3_scale(float3_add(float3_from_int3(v), voxel_face_vertices_n[d][k]), scale);
+                    const float3 expect = float3_scale(float3_add(int3_to_float3(v), voxel_face_vertices_n[d][k]), scale);
                     fits = float3_distance(expect, vertices->value[f + k]) < 0.001f;
                 }
                 const byte at = fits ? getv_VoxelNode(voxels, depth, (byte3) { v.x, v.y, v.z }) : 0;

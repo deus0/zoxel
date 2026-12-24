@@ -71,7 +71,7 @@ void zox_tst_texture_graphs_check(ecs* world) {
         char* path = zox_tst_tex_ref_path(c);
         const byte loaded = load_texture_from_bmp(path, &before, &before_size);
         free(path);
-        const byte same_size = loaded && int2_equal(before_size, image) && after_length == length;
+        const byte same_size = loaded && int2_equals(before_size, image) && after_length == length;
         zox_tst_check(same_size, "[%s] its ref or drawing is missing or another size", c->name);
         if (!same_size) {
             free(before.value);

@@ -9,7 +9,7 @@ void mesh_bounds(ecs* world, entity mesh, float3* centre, float* radius) {
         upper = (float3) { fmaxf(upper.x, v.x), fmaxf(upper.y, v.y), fmaxf(upper.z, v.z) };
     }
     *centre = float3_scale(float3_add(lower, upper), 0.5f);
-    *radius = float3_length(float3_subtract(upper, lower)) * 0.5f;
+    *radius = float3_length(float3_sub(upper, lower)) * 0.5f;
     if (*radius < 0.01f) {
         *radius = 0.01f;
     }

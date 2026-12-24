@@ -33,7 +33,7 @@ entity create_terrain_bulk(ecs *world, const entity prefab, const int3 center_po
     for (int i = 0; i < chunks_total_length; i++) {
         int3 chunk_position = chunk_positions[i];
         chunkPositions[i].value = chunk_position;
-        position3Ds[i].value = float3_scale(float3_from_int3(chunk_position), real_chunk_scale);
+        position3Ds[i].value = float3_scale(int3_to_float3(chunk_position), real_chunk_scale);
         renderDepths[i].value = get_camera_chunk_distance_xz(int3_zero, chunk_position);
         voxLinks[i].value = terrain_world;
 

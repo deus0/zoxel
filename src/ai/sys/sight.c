@@ -15,7 +15,7 @@ static inline byte npc_line_clear(ecs* world, entity terrain, float3 a, float3 b
     const float scale = zox_getv(terrain, BlockScale);
     const int steps = (int) (float3_distance(a, b) / (0.5f * scale));
     for (int i = 1; i < steps; i++) {
-        const float3 p = float3_add(a, float3_scale(float3_subtract(b, a), (float) i / steps));
+        const float3 p = float3_add(a, float3_scale(float3_sub(b, a), (float) i / steps));
         if (terrain_voxel_at(world, terrain, real_position_to_block_position(p, scale)) > 0) {
             return 0;
         }
@@ -25,7 +25,7 @@ static inline byte npc_line_clear(ecs* world, entity terrain, float3 a, float3 b
 
 // in its cone or close by, and in a clear line from its eye
 static inline byte npc_can_see(ecs* world, entity terrain, float3 eye, float3 forward, float3 target) {
-    float3 to = float3_subtract(target, eye);
+    float3 to = float3_sub(target, eye);
     to.y = 0;
     const float distance = float3_length(to);
     if (distance > npc_sight_distance) {

@@ -165,7 +165,7 @@ void sound_read_system(iter* it) {
                 SoundPosition_[i].value = zox_getv(source, Position3D);
             }
             if (listening) {
-                const float3 offset = float3_subtract(SoundPosition_[i].value, listener);
+                const float3 offset = float3_sub(SoundPosition_[i].value, listener);
                 if (read->located) {
                     doppler = sound_doppler(read->offset, offset, delta_time);
                 }

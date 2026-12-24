@@ -23,7 +23,7 @@ static inline float3 zox_tst_maths_rand3(const float scale) {
 }
 
 static inline float zox_tst_maths_error3(const float3 a, const float3 b) {
-    return float3_length(float3_subtract(a, b));
+    return float3_length(float3_sub(a, b));
 }
 
 // q and -q are the same rotation

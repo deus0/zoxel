@@ -92,7 +92,7 @@ void zox_tst_npc_wander_check(ecs* world) {
         const byte locks = zox_has(npc, MovementLocks) ? zox_getv(npc, MovementLocks) : 0;
         residual_locks += (locks & (movement_lock_chunk | movement_lock_bounds)) != 0;
         const float3 at = zox_getv(npc, Position3D);
-        const float3 delta = float3_subtract(at, watch->start);
+        const float3 delta = float3_sub(at, watch->start);
         const float distance = sqrtf(delta.x * delta.x + delta.z * delta.z);
         const byte expected = !zox_has(npc, Sleeping) && !zox_has(npc, Dead) && !zox_has(npc, PreDeath) &&
             zox_getv(npc, Behaviour) != zox_behaviour_idle && !(locks & movement_lock_dialogue);

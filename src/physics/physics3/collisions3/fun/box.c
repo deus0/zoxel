@@ -85,7 +85,7 @@ void physics3_box_move(ecs* world, entity e, collider_grid3* grid, physics3_box*
     // Go back to where it started and redo the move one axis at a time, stopping at
     // the first solid face. Up goes first, so a falling body lands before it slides.
     if (fast) {
-        pos = float3_subtract(pos, move);
+        pos = float3_sub(pos, move);
         const byte sweep_order[3] = { up_axis, up_axis == 0 ? 1 : 0, up_axis == 2 ? 1 : 2 };
         for (int o = 0; o < 3; o++) {
             const byte axis = sweep_order[o];
@@ -229,7 +229,7 @@ void physics3_box_settle(collider_grid3* grid, physics3_box* b) {
             }
         }
         if (freed) {
-            const float3 fix = float3_subtract(pos, stuck);
+            const float3 fix = float3_sub(pos, stuck);
             if (fix.x * b->velocity.x < 0) b->bounced[0] = 1;
             if (fix.y * b->velocity.y < 0) b->bounced[1] = 1;
             if (fix.z * b->velocity.z < 0) b->bounced[2] = 1;

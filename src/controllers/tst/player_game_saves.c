@@ -391,7 +391,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
             {
                 const float3 position = zox_getv(character, Position3D);
                 const float4 rotation = zox_getv(character, Rotation3D);
-                const float3 moved = float3_subtract(position, zox_tst_pgs_still);
+                const float3 moved = float3_sub(position, zox_tst_pgs_still);
                 if (zox_getv(character, GenerateCharacter) || float3_dot(moved, moved) > 0.03f * 0.03f ||
                     fabsf(quaternion_to_euler_y2(rotation) - quaternion_to_euler_y2(zox_tst_pgs_still_rotation)) > 0.01f)
                 {
@@ -427,7 +427,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
             {
                 // The save system compares to its last reported pose. Even a small slide during
                 // this window can cross that threshold and legitimately queue a transform.
-                const float3 moved = float3_subtract(zox_getv(character, Position3D), zox_tst_pgs_still);
+                const float3 moved = float3_sub(zox_getv(character, Position3D), zox_tst_pgs_still);
                 if (float3_dot(moved, moved) > 0.03f * 0.03f || fabsf(quaternion_to_euler_y2(zox_getv(character,
                     Rotation3D)) - quaternion_to_euler_y2(zox_tst_pgs_still_rotation)) > 0.01f ||
                     !float4_equals(zox_getv(character, SavedPlace), zox_tst_pgs_idle_saved_place) ||

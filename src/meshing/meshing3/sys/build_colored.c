@@ -96,7 +96,7 @@ static void fill_vox_pyramid(vox_pyramid* pyramid, const VoxelNode* node, byte d
     for (byte level = depth + 1; level <= pyramid->max_depth; level++) {
         const int size = octree_size(level - depth);
         const int length = octree_size(level);
-        const int3 start = int3_multiply_int(position, size);
+        const int3 start = int3_scale(position, size);
         const VoxelNode** grid = pyramid->levels[level];
         for (int x = start.x; x < start.x + size; x++) {
             for (int y = start.y; y < start.y + size; y++) {

@@ -86,7 +86,7 @@ byte sdl_extract_finger(ecs *world, int2 screen_size, entity e, byte dbg_log) {
     int2 new_position = (int2) { (int) (finger->x * screen_size.x), (int) (finger->y * screen_size.y) };
     int2_flip_y(&new_position, screen_size);
     if (!int2_equals(position->value, int2_hidden)) {
-        delta->value = int2_sub_int2_(new_position, position->value);
+        delta->value = int2_sub(new_position, position->value);
     }
     position->value = new_position;
     if (dbg_log) {

@@ -27,7 +27,7 @@ void rotate_towards_system(iter* it) {
             continue;
         }
         // 1) World‑space look direction
-        float3 dir = float3_subtract(target->value, position->value);
+        float3 dir = float3_sub(target->value, position->value);
         dir.y = 0;
         float len = float3_length(dir) + 1e-3f;
         float3 lookDir = float3_scale(dir, 1.0f / len);

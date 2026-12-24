@@ -26,7 +26,7 @@ static void zox_tst_transform2_matrices_check(ecs* world) {
     const char* variants[] = { "uniform", "rotated uniform", "XY scale", "disabled", "rotated XY scale", "rotated XY scale with Scale1" };
     for (int i = 0; i < 6; i++) {
         const float3 world_point = float4x4_multiply_float3(zox_getv(elements[i], TransformMatrix), local);
-        zox_tst_check(float3_length(float3_subtract(world_point, expected[i])) < 1e-4f,
+        zox_tst_check(float3_length(float3_sub(world_point, expected[i])) < 1e-4f,
             "the [%s] 2D matrix mapped its probe to [%.4f, %.4f, %.4f]", variants[i], world_point.x, world_point.y, world_point.z);
     }
 }

@@ -212,10 +212,10 @@ static byte zox_tst_cloud_field_ready(ecs* world) {
     }
     const float3 now = zox_getv(zox_tst_cf_first[0], Position3D);
     // along the wind, level, at most a frame's delta of it (capped at 0.1s, max_zox_delta_time): its deltas are its frames' own
-    const float3 moved = float3_subtract(now, zox_tst_cf_last);
+    const float3 moved = float3_sub(now, zox_tst_cf_last);
     const float3 wind = float3_normalize(cloud_wind);
     const float along = float3_dot(moved, wind);
-    const float aside = float3_length(float3_subtract(moved, float3_scale(wind, along)));
+    const float aside = float3_length(float3_sub(moved, float3_scale(wind, along)));
     zox_tst_check(along > 0 && along <= float3_length(cloud_wind) * 0.1f + 0.0001f && aside < 0.0005f,
         "a cloud moved [%.4f %.4f %.4f], not with the wind [%.2f %.2f %.2f]", moved.x, moved.y, moved.z,
         cloud_wind.x, cloud_wind.y, cloud_wind.z);

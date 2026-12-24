@@ -18,7 +18,7 @@ void flee_system(iter* it) {
             continue;
         }
         // Compute flee direction
-        float3 away = float3_subtract(position->value, threat);
+        float3 away = float3_sub(position->value, threat);
         float dist = float3_length(away) + 0.001f;
         float3 dir = float3_scale(away, 1.0f / dist);
 

@@ -28,7 +28,7 @@ void zox_tst_maths_bounds_check(ecs* world) {
         float3 direction = float3_zero;
         ((float*) &direction)[axis] = i % 2 ? 1 : -1;
         const float away = 5 + (zox_tst_maths_rand() + 1) * 2.5f;
-        const float3 origin = float3_subtract(box.center, float3_scale(direction, away));
+        const float3 origin = float3_sub(box.center, float3_scale(direction, away));
         // nudged off the axis, so no direction is exactly 0
         const float3 aimed = float3_normalize(float3_add(direction, (float3) { 1e-4f, 1e-4f, 1e-4f }));
         float tmin = 0, tmax = 0;

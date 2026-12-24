@@ -44,7 +44,7 @@ void attack_system(iter* it) {
         } else if (now->value < attack_at->value - npc_attack_lunge) {
             buffer->value = default_npc_follow_distance;
             // back and to its side (each npc its own, by its id), it circles as it backs off
-            float3 away = float3_subtract(position->value, threat);
+            float3 away = float3_sub(position->value, threat);
             away.y = 0;
             away = float3_normalize(away);
             const float side = (e & 1) ? 1 : -1;

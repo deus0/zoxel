@@ -50,15 +50,15 @@ static void capture_check_fit(ecs* world, entity list) {
             }
             const LayoutLinePoints* line = zox_get(child, LayoutLinePoints);
             if (line) {
-                const int2 a = int2_subtract(line->start, scroll);
-                const int2 b = int2_subtract(line->end, scroll);
+                const int2 a = int2_sub(line->start, scroll);
+                const int2 b = int2_sub(line->end, scroll);
                 clipped += int_max(abs(a.x), abs(b.x)) * 2 > viewport.x ||
                     int_max(abs(a.y), abs(b.y)) * 2 > viewport.y;
             }
             const LayoutPosition* position = zox_get(child, LayoutPosition);
             const LayoutSize* bounds = zox_get(child, LayoutSize);
             if (position && bounds) {
-                const int2 centered = int2_subtract(position->value, scroll);
+                const int2 centered = int2_sub(position->value, scroll);
                 clipped += abs(centered.x) * 2 + bounds->value.x > viewport.x ||
                     abs(centered.y) * 2 + bounds->value.y > viewport.y;
             }

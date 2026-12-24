@@ -140,7 +140,7 @@ static inline void combine_volume_node(const combine_volume* volume, const void*
     if (!octree_value(node)) {
         return;
     }
-    const int3 from = int3_multiply_int(position, span);
+    const int3 from = int3_scale(position, span);
     int low[2] = { INT_MAX, INT_MAX }, high[2] = { 0, 0 };
     const int start[2] = { from.x, from.z };
     for (byte a = 0; a < 2; a++) {
@@ -424,7 +424,7 @@ static inline void combine_place_node(const combine_place* place, const void* vo
     int3 position)
 {
     const int span = 1 << (place->depth - depth);
-    const int3 from = int3_multiply_int(position, span);
+    const int3 from = int3_scale(position, span);
     if (from.x >= place->own.x || from.y >= place->own.y || from.z >= place->own.z) {
         return;
     }

@@ -61,7 +61,7 @@ static inline void zox_tst_th_check_one(ecs* world, entity e, entity parent, con
     zox_tst_th_expect(world, e, parent, &position, &rotation, &scale);
     const float3 p = zox_getv(e, Position3D);
     const float4 r = zox_getv(e, Rotation3D);
-    zox_tst_check(float3_length(float3_subtract(p, position)) < 1e-4f, "[%s] at [%.3f %.3f %.3f], not [%.3f %.3f %.3f]",
+    zox_tst_check(float3_length(float3_sub(p, position)) < 1e-4f, "[%s] at [%.3f %.3f %.3f], not [%.3f %.3f %.3f]",
         label, p.x, p.y, p.z, position.x, position.y, position.z);
     zox_tst_check(zox_tst_maths_error4(r, rotation) < 1e-4f, "[%s] rotation off by [%f]", label, zox_tst_maths_error4(r, rotation));
     zox_tst_check(fabsf(zox_getv(e, Scale1) - scale) < 1e-5f, "[%s] scale [%f], not [%f]", label, zox_getv(e, Scale1), scale);
@@ -69,7 +69,7 @@ static inline void zox_tst_th_check_one(ecs* world, entity e, entity parent, con
     const float3 v = { 0.3f, -1.2f, 2 };
     const float3 by_matrix = float4x4_multiply_float3(zox_getv(e, TransformMatrix), v);
     const float3 by_transform = float3_add(p, float3_scale(float4_rotate_float3(r, v), zox_getv(e, Scale1)));
-    zox_tst_check(float3_length(float3_subtract(by_matrix, by_transform)) < 1e-3f, "[%s] TransformMatrix moves a point to [%.3f %.3f %.3f], its transform to [%.3f %.3f %.3f]",
+    zox_tst_check(float3_length(float3_sub(by_matrix, by_transform)) < 1e-3f, "[%s] TransformMatrix moves a point to [%.3f %.3f %.3f], its transform to [%.3f %.3f %.3f]",
         label, by_matrix.x, by_matrix.y, by_matrix.z, by_transform.x, by_transform.y, by_transform.z);
 }
 
@@ -77,7 +77,7 @@ void zox_tst_transform_hierarchy_check(ecs* world) {
     // known answers: the root turned a quarter about y, scaled 2: the child's local x 1 is at x 10, z -4 - 2
     const float3 child = zox_getv(zox_tst_th_child, Position3D);
     zox_log("[tst] [metric] transform_hierarchy child at [%.3f %.3f %.3f]", child.x, child.y, child.z);
-    zox_tst_check(float3_length(float3_subtract(child, (float3) { 10, 2, -6 })) < 1e-4f, "the child is at [%.3f %.3f %.3f], not [10 2 -6]",
+    zox_tst_check(float3_length(float3_sub(child, (float3) { 10, 2, -6 })) < 1e-4f, "the child is at [%.3f %.3f %.3f], not [10 2 -6]",
         child.x, child.y, child.z);
     zox_tst_th_check_one(world, zox_tst_th_child, zox_tst_th_root, "child");
     zox_tst_th_check_one(world, zox_tst_th_grandchild, zox_tst_th_child, "grandchild");
@@ -116,7 +116,7 @@ void zox_tst_euler_limits_check(ecs* world) {
     const char* labels[3] = { "over", "under", "inside" };
     for (int i = 0; i < 3; i++) {
         const float3 euler = zox_getv(zox_tst_el[i], Euler);
-        zox_tst_check(float3_length(float3_subtract(euler, zox_tst_el_expect[i])) < 1e-5f, "[%s] Euler [%.3f %.3f %.3f], not [%.3f %.3f %.3f]",
+        zox_tst_check(float3_length(float3_sub(euler, zox_tst_el_expect[i])) < 1e-5f, "[%s] Euler [%.3f %.3f %.3f], not [%.3f %.3f %.3f]",
             labels[i], euler.x, euler.y, euler.z, zox_tst_el_expect[i].x, zox_tst_el_expect[i].y, zox_tst_el_expect[i].z);
         const float error = zox_tst_maths_error4(zox_getv(zox_tst_el[i], Rotation3D), quaternion_from_euler(euler));
         zox_tst_check(error < 1e-5f, "[%s] Rotation3D off its Euler by [%f]", labels[i], error);

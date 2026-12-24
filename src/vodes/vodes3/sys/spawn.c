@@ -212,7 +212,7 @@ void spawn_vodes_dive(
     // calculations
     // TODO: If loaded vox model, we need to scale based on the mesh we are using
     float3 positionf = byte3_to_float3(position);
-    positionf = float3_scale1(positionf, data->terrain_block_scale);
+    positionf = float3_scale(positionf, data->terrain_block_scale);
     positionf = float3_add(
         positionf,
         data->chunk_positionf);

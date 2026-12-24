@@ -24,7 +24,7 @@ entity spawn_chunk3_textured(
     // we should just pass in positionf - local position of parent!
     float3 bounds = calculate_vox_bounds(size, chunk_scalev);
     float3 positionf = float3_scale(
-        float3_from_int3(position),
+        int3_to_float3(position),
         length * terrain_scalev);
     entity e = zox_ins(world, prefab);
     {

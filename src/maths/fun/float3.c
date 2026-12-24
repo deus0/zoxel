@@ -38,14 +38,6 @@ static inline float3 float3_scale(float3 v, float u) {
     };
 }
 
-static inline float3 float3_scale1(float3 input, float scale) {
-    return (float3) {
-        input.x * scale,
-        input.y * scale,
-        input.z * scale
-    };
-}
-
 static inline float3 float3_add(const float3 a, const float3 b) {
     return (float3) { a.x + b.x, a.y + b.y, a.z + b.z };
 }
@@ -54,24 +46,8 @@ static inline float3 float3_sub(float3 a, float3 b) {
     return (float3) { a.x - b.x, a.y - b.y, a.z - b.z };
 }
 
-static inline float3 float3_subtract(float3 inputA, float3 inputB) {
-    return (float3) { inputA.x - inputB.x, inputA.y - inputB.y, inputA.z - inputB.z };
-}
-
-static inline float3 float3_mulf(float3 a, float m) {
-    return (float3) { a.x * m, a.y * m, a.z * m };
-}
-
 static inline float3 float3_multiply(float3 a, float3 b) {
     return (float3) { a.x * b.x, a.y * b.y, a.z * b.z };
-}
-
-static inline float3 float3_multiply1(float3 a, float b) {
-    return (float3) { a.x * b, a.y * b, a.z * b };
-}
-
-static inline float3 float3_subtract_float3(const float3 inputA, const float3 inputB) {
-    return (float3) { inputA.x - inputB.x, inputA.y - inputB.y, inputA.z - inputB.z };
 }
 
 static inline float3 float3_mid(const float3 a, const float3 b) {
@@ -90,12 +66,6 @@ static inline void float3_scale_p(float3* input, const float mul) {
     input->x *= mul;
     input->y *= mul;
     input->z *= mul;
-}
-
-static inline void float3_scale3p(float3* input, const float3 mul) {
-    input->x *= mul.x;
-    input->y *= mul.y;
-    input->z *= mul.z;
 }
 
 static inline void float3_divide_float_p(float3* input, const float div) {

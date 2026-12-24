@@ -266,7 +266,7 @@ int mesh3_voxel_faces(ecs* world, entity mesh, float voxel) {
     double area = 0;
     for (int i = 0; vertices && i + 3 < vertices->length; i += 4) {
         const float3* v = &vertices->value[i];
-        area += float3_length(float3_cross(float3_subtract(v[1], v[0]), float3_subtract(v[3], v[0])));
+        area += float3_length(float3_cross(float3_sub(v[1], v[0]), float3_sub(v[3], v[0])));
     }
     if (gpu) {
         dispose_MeshIndicies(&gpu_indicies);

@@ -197,7 +197,7 @@ byte zox_tst_npc_attacks_ready(ecs* world) {
     float3 strafe = zox_getv(character, Velocity3D);
     strafe.z = (fmod(zox_tst_attacks_time, 4.0) < 2.0 ? 1 : -1) * zox_tst_attacks_strafe;
     zox_setv(character, Velocity3D, strafe);
-    zox_tst_attacks_moved = float_max(zox_tst_attacks_moved, float3_length(float3_subtract(zox_getv(character, Position3D), zox_tst_attacks_start)));
+    zox_tst_attacks_moved = float_max(zox_tst_attacks_moved, float3_length(float3_sub(zox_getv(character, Position3D), zox_tst_attacks_start)));
     if (!zox_tst_attacks_shot_speed) {
         zox_each_begin(Projectile);
         if (zox_get_link(world, e, ProjectileUser) == npc) {

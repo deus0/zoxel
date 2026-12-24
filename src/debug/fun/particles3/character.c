@@ -25,7 +25,7 @@ void tst_spawn_character3_particles(
         rand_range(0, 255),
         rand_range(0, 255) };
     float3 bounds = zox_getv(character, Bounds3D);
-    bounds = float3_mulf(bounds, 2.0f);
+    bounds = float3_scale(bounds, 2.0f);
     zox_log("+ Testing Character Particles [%s]", zox_get_name(character));
     entity e = spawn_particle3D_emitter(
         world,

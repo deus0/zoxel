@@ -1,6 +1,6 @@
 // tst: transform3_scale_hierarchy, XYZ scale affects offsets before rotation, with explicit inheritance opt-outs.
 static byte zox_tst_transform3_near(float3 actual, float3 expected) {
-    return float3_length(float3_subtract(actual, expected)) < 1e-4f;
+    return float3_length(float3_sub(actual, expected)) < 1e-4f;
 }
 
 static entity zox_tst_transform3_scaled_child(ecs* world, entity parent, float3 local, float3 scale) {

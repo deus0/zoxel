@@ -152,7 +152,7 @@ static entity spawn_nodegraph_window_mode(ecs* world, entity canvas, entity grap
     get_editor_entity_label(world, root, name, sizeof(name));
     snprintf(title, sizeof(title), "Nodegraph %s", name);
     const entity4 e4 = spawn_editor_window(world, prefab_nodegraph_window, canvas, title, float2_half,
-        capture ? int2_subtract(canvas_size, int2_single(16)) :
+        capture ? int2_sub(canvas_size, int2_single(16)) :
             (int2) { canvas_size.x * 3 / 5, canvas_size.y * 3 / 5 }, nodegraph_view_font, editor_icon_nodegraph);
     zox_remove(e4.x, Docked);   // over the game view, not a side's dock (a tab once docks stack)
     zox_setv(e4.x, Target, root);

@@ -10,7 +10,7 @@ static const float zox_tst_rays_fov = 60;
 static const float zox_tst_rays_near = 0.25f;
 
 static float3 zox_tst_rays_direction(int i) {
-    return float3_normalize(float3_subtract(zox_tst_rays_targets[i], zox_tst_rays_positions[i]));
+    return float3_normalize(float3_sub(zox_tst_rays_targets[i], zox_tst_rays_positions[i]));
 }
 
 // a camera at a place, looking at another

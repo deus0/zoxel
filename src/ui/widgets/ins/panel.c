@@ -72,12 +72,12 @@ void spawn_panel_wire(ecs* world, entity parent, const int2* points, int count, 
         if (int2_equals(at, corner)) {
             continue;
         }
-        const int2 incoming = int2_subtract(corner, at);
+        const int2 incoming = int2_sub(corner, at);
         int next = i + 1;
         while (next < count && int2_equals(points[next], corner)) {
             next++;
         }
-        const int2 outgoing = next < count ? int2_subtract(points[next], corner) : int2_zero;
+        const int2 outgoing = next < count ? int2_sub(points[next], corner) : int2_zero;
         const int first = abs(incoming.x) + abs(incoming.y), second = abs(outgoing.x) + abs(outgoing.y);
         const int radius = int_min(9, int_min(first, second) / 2);
         if (radius >= 3 && ((incoming.x && outgoing.y) || (incoming.y && outgoing.x))) {

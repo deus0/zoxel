@@ -43,7 +43,7 @@ void terrain_collision_system(iter* it) {
         const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
         // For each block position in bounds, check if collides with chunk
         float3 bounds_rotated = float4_rotate_bounds(rotation->value, bounds->value);
-        float3 lower_bounds = float3_subtract(position->value, bounds_rotated);
+        float3 lower_bounds = float3_sub(position->value, bounds_rotated);
         float3 upper_bounds = float3_add(position->value, bounds_rotated);
         float3 correction = float3_zero;
         // we just need add + terrain_block_scale and final one too
@@ -100,7 +100,7 @@ void terrain_collision_system(iter* it) {
                         half_block
                     };
 
-                    float3 delta = float3_subtract(position->value, block_positionf);
+                    float3 delta = float3_sub(position->value, block_positionf);
 
                     // overlap amount on each axis
                     float overlap_x = (entity_half.x + voxel_half.x) - float_abs(delta.x);

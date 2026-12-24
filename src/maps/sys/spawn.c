@@ -51,7 +51,7 @@ void map_initialize_system(iter* it) {
         // NOTE: For now just set from origin or something
         const TunkLinks* tunks = zox_get(terrain, TunkLinks);
         int2 margin_size = int2_single(4 * ui_scale);
-        int2 used_size = int2_subtract(
+        int2 used_size = int2_sub(
             size,
             int2_multiply1(margin_size, 2));
         int2 piece_size = int2_divide1(

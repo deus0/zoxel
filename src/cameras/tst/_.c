@@ -158,7 +158,7 @@ void zox_tst_camera_look_at_check(ecs* world) {
             target = float3_zero;
             position = views[i];
         }
-        if (float3_length(float3_subtract(target, position)) < 0.5f) {
+        if (float3_length(float3_sub(target, position)) < 0.5f) {
             continue;
         }
         const float4 rotation = camera_look_at(position, target);
@@ -176,7 +176,7 @@ void zox_tst_camera_look_at_check(ecs* world) {
             worst_centre = error;
         }
         // up stays up (when not looking near straight up or down)
-        const float3 direction = float3_normalize(float3_subtract(target, position));
+        const float3 direction = float3_normalize(float3_sub(target, position));
         if (fabsf(direction.y) < 0.9f) {
             const float3 above = float3_add(target, (float3) { 0, 0.1f, 0 });
             const float4 seen_above = camera_project_point(view_projection, above);

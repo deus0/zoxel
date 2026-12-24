@@ -281,7 +281,7 @@ void vox_texture_system(iter* it) {
             continue;
         }
         int2 texture_offset = int2_sub(size->value, vox_texture_size);
-        texture_offset = int2_divide_int(texture_offset, 2);
+        texture_offset = int2_divide1(texture_offset, 2);
         int new_size = size->value.x * size->value.y;
         if (dbg_log >= 2) {
             zox_log("Vox Texture Debug e[%s] v[%s] offset %ix%i - vox_texture_size [%ix%i] - texture_size %ix%i - vox_size %ix%ix%i - pixels length [%i]",

@@ -379,12 +379,12 @@ void collision_detect_system(iter* it) {
         handle_collision_axis(z, bounds_right, 0);
         handle_collision_axis(x, bounds_left, 1);
         // half checks
-        handle_collision_axis(x, float3_multiply1(bounds_left, 0.5f), 1);
-        handle_collision_axis(x, float3_multiply1(bounds_right, 0.5f), 0);
-        handle_collision_axis(y, float3_multiply1(bounds_left, 0.5f), 1);
-        handle_collision_axis(y, float3_multiply1(bounds_right, 0.5f), 0);
-        handle_collision_axis(z, float3_multiply1(bounds_left, 0.5f), 1);
-        handle_collision_axis(z, float3_multiply1(bounds_right, 0.5f), 0);
+        handle_collision_axis(x, float3_scale(bounds_left, 0.5f), 1);
+        handle_collision_axis(x, float3_scale(bounds_right, 0.5f), 0);
+        handle_collision_axis(y, float3_scale(bounds_left, 0.5f), 1);
+        handle_collision_axis(y, float3_scale(bounds_right, 0.5f), 0);
+        handle_collision_axis(z, float3_scale(bounds_left, 0.5f), 1);
+        handle_collision_axis(z, float3_scale(bounds_right, 0.5f), 0);
         // double axis collision, fours sides per two axis
         handle_collision_axis_d2(x, z, bounds_left.x, bounds_left.z, 1, 1)
         handle_collision_axis_d2(x, z, bounds_right.x, bounds_left.z, 0, 1)

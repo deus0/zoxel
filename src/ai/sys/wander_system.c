@@ -35,7 +35,7 @@ void wander_system(iter* it) {
             jitter.y
         };
         // its heading: to its target, set ahead last frame (none, or one from another behaviour far off: any way)
-        float3 heading = float3_subtract(target->value, position->value);
+        float3 heading = float3_sub(target->value, position->value);
         heading.y = 0;
         const float ahead = float3_length(heading);
         if (ahead < 0.01f || ahead > wander_length * 2) {

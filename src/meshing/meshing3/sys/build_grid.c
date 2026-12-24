@@ -242,8 +242,8 @@ static inline void build_textured_grid(const voxel_grid* grid, terrain_build_dat
                     for (byte c = 0; c < 4; c++) {
                         const float2 at = voxel_subface_corner(t, k, c);
                         clipped[c] = float3_add(vertices[0], float3_add(
-                            float3_scale(float3_subtract(vertices[3], vertices[0]), at.x),
-                            float3_scale(float3_subtract(vertices[1], vertices[0]), at.y)));
+                            float3_scale(float3_sub(vertices[3], vertices[0]), at.x),
+                            float3_scale(float3_sub(vertices[1], vertices[0]), at.y)));
                         clipped_uv[c] = float2_add(uv[0], float2_add(
                             float2_multiply_float(float2_sub(uv[3], uv[0]), at.x),
                             float2_multiply_float(float2_sub(uv[1], uv[0]), at.y)));

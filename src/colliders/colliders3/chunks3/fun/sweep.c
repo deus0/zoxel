@@ -20,7 +20,7 @@ static inline byte collider_grid3_sweep_axis(collider_grid3* grid, float3 centre
     *distance = d;
     const int direction = d > 0 ? 1 : -1;
 
-    float3 lower = float3_subtract(centre, half);
+    float3 lower = float3_sub(centre, half);
     float3 upper = float3_add(centre, half);
     // in a little on the other axes, so a face it only rests on or slides along (the floor under it) doesn't stop it
     if (axis != 0) { lower.x += skin; upper.x -= skin; }
@@ -68,7 +68,7 @@ static inline byte collider_grid3_sweep_axis(collider_grid3* grid, float3 centre
                 // already in this layer: as for a contact it only counts if this axis is the least overlap, the cell is
                 //  on the side it's moving to, and the face it'd be pushed out through isn't buried
                 const obb other = collider_cell_box(cell, scale);
-                const float3 delta = float3_subtract(centre, other.centre);
+                const float3 delta = float3_sub(centre, other.centre);
                 const float3 overlap = {
                     (half.x + half_cell) - float_abs(delta.x),
                     (half.y + half_cell) - float_abs(delta.y),

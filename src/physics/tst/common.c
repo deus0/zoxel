@@ -87,7 +87,7 @@ static inline float zox_tst_float2_error(const float2 a, const float2 b) {
 }
 
 static inline float zox_tst_float3_error(const float3 a, const float3 b) {
-    return float3_length(float3_subtract(a, b));
+    return float3_length(float3_sub(a, b));
 }
 
 // q and -q are the same rotation

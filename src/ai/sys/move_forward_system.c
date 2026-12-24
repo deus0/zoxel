@@ -56,7 +56,7 @@ void move_forward_system(iter* it) {
         float stop_threshold = buffer->value;
         float slow_down_distance = stop_threshold + 1;
         // Direction to target
-        float3 to_target = float3_subtract(target->value, position->value);
+        float3 to_target = float3_sub(target->value, position->value);
         float distance = float3_length(to_target);
         float3 to_target_dir = float3_normalize(to_target);
         float3 forward = float4_rotate_float3(rotation->value, (float3) { 0, 0, 1 });
