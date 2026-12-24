@@ -1,0 +1,38 @@
+// tst: maths_quad3, a rectangle's facing on any surface (quaternion_from_normal_up), and the way from one to another
+//  - in at the front comes out at the other's front, moving away from it; there and back is where it began
+//  - a crossing counts only from the front, inside the edges
+//  - run: bash bsh/tst.sh maths_quad3
+void zox_tst_maths_quad3_check(ecs* world) {
+    (void) world;
+    const float epsilon = 0.001f;
+    const float3 normals[] = { { 1, 0, 0 }, { -1, 0, 0 }, { 0, 0, 1 }, { 0, 0, -1 }, { 0, 1, 0 }, { 0, -1, 0 },
+        { 0.6f, 0, 0.8f }, { 0, 0.6f, -0.8f } };
+    const int count = sizeof(normals) / sizeof(normals[0]);
+    for (int i = 0; i < count; i++) {
+        const float3 up = fabsf(normals[i].y) > 0.9f ? (float3) { 0, 0, -1 } : (float3) { 0, 1, 0 };
+        const quad3 in = { { 3, 4, -5 }, quaternion_from_normal_up(normals[i], up), { 0.5f, 1 } };
+        const float3 z = quad3_normal(&in), y = float4_rotate_float3(in.rotation, (float3) { 0, 1, 0 });
+        zox_tst_check(zox_tst_maths_error3(z, normals[i]) < epsilon, "normal [%i] faces [%f %f %f]", i, z.x, z.y, z.z);
+        const float3 level = float3_normalize(float3_sub(up, float3_scale(z, float3_dot(up, z))));
+        zox_tst_check(zox_tst_maths_error3(y, level) < epsilon, "normal [%i] up is [%f %f %f], expected [%f %f %f]",
+            i, y.x, y.y, y.z, level.x, level.y, level.z);
+        const float3 ahead = quad3_world(&in, (float3) { 0.2f, 0.3f, 2 });
+        const float4 plane4 = quad3_plane(&in);
+        zox_tst_check(fabsf(float3_dot(float4_xyz(plane4), ahead) + plane4.w - 2) < epsilon, "[%i]'s plane isn't 2 behind a point 2 ahead", i);
+        for (int j = 0; j < count; j++) {
+            const quad3 out = { { -20, 7, 11 }, quaternion_from_normal_up(normals[j], (float3) { 0, 1, 0.01f }), { 0.5f, 1 } };
+            const float3 seen = quad3_local(&out, quad3_carry(&in, &out, ahead));
+            zox_tst_check(zox_tst_maths_error3(seen, (float3) { -0.2f, 0.3f, -2 }) < epsilon,
+                "[%i] to [%i]: a point in front came out at [%f %f %f]", i, j, seen.x, seen.y, seen.z);
+            zox_tst_check(zox_tst_maths_error3(float4_rotate_float3(quad3_turn(&in, &out), float3_scale(z, -9)),
+                float3_scale(quad3_normal(&out), 9)) < epsilon * 9, "[%i] to [%i]: straight in didn't come straight out", i, j);
+            zox_tst_check(zox_tst_maths_error3(quad3_carry(&out, &in, quad3_carry(&in, &out, ahead)), ahead) < epsilon * 9,
+                "[%i] to [%i]: there and back isn't where it began", i, j);
+        }
+    }
+    const quad3 q = { { 0, 0, 0 }, quaternion_identity, { 0.5f, 1 } };
+    zox_tst_check(fabsf(quad3_crossing(&q, (float3) { 0, 0, 1 }, (float3) { 0, 0, -3 }) - 0.25f) < epsilon, "a way straight in doesn't cross a quarter along");
+    zox_tst_check(quad3_crossing(&q, (float3) { 0, 0, -1 }, (float3) { 0, 0, 1 }) < 0, "it's crossed from behind");
+    zox_tst_check(quad3_crossing(&q, (float3) { 0.6f, 0, 1 }, (float3) { 0.6f, 0, -1 }) < 0, "it's crossed past its side");
+    zox_tst_check(quad3_crossing(&q, (float3) { 0, 0, 2 }, (float3) { 0, 0, 1 }) < 0, "it's crossed before it's reached");
+}

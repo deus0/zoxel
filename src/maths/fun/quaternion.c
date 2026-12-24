@@ -271,6 +271,19 @@ static inline float4 quaternion_from_to(float3 from, float3 to) {
 }
 
 
+// +z along a normal and +y as near to up as that leaves it (up along the normal: any way round it)
+static inline float4 quaternion_from_normal_up(float3 normal, float3 up) {
+    const float3 z = float3_normalize(normal);
+    const float4 out = quaternion_from_to((float3) { 0, 0, 1 }, z);
+    const float3 across = float3_sub(up, float3_scale(z, float3_dot(up, z)));
+    if (float3_length_squared(across) < 0.000001f) {
+        return out;
+    }
+    const float3 y = float4_rotate_float3(out, (float3) { 0, 1, 0 });
+    return float4_normalize(quaternion_rotate(
+        quaternion_from_axis_angle(z, atan2f(float3_dot(float3_cross(y, across), z), float3_dot(y, across))), out));
+}
+
 // Untested
 static inline float3 quaternion_to_normal(float4 q) {
     // normalize quaternion (optional but usually recommended)
