@@ -467,10 +467,54 @@ static inline void combine_place_node(const combine_place* place, const void* vo
     }
 }
 
+// each vox's palette onto the body's, 256 bytes a vox: its voxels' index in the body's (+ 1, 0 air), so a voxel's an array
+//  read. Every colour the voxes use once, in their order, the closest ones merged when there are over 255
+static byte* combine_remaps(ecs* world, const CombineList* voxes, ColorRGBs* colors) {
+    const int max = 255, length = int_max(voxes->length, 1) * 256;
+    byte* remaps = calloc(length, 1);
+    int* places = calloc(length, sizeof(int));
+    color_rgb* all = malloc(length * sizeof(color_rgb));
+    int count = 0;
+    for (int j = 0; j < voxes->length; j++) {
+        const entity vox = voxes->value[j];
+        if (!zox_valid(vox) || !zox_has(vox, NodeDepth) || !zox_has(vox, ChunkSize)) {
+            continue;       // not placed
+        }
+        const ColorRGBs* palette = zox_get(vox, ColorRGBs);
+        // its values, one walk: only colours inside the vox, as imported ones hold more
+        byte values_in[256] = { 0 };
+        octree_values_in(zox_get(vox, VoxelNode), sizeof(VoxelNode), octree_type_offset_VoxelNode, values_in);
+        for (int k = 1; k < 256 && k <= palette->length; k++) {
+            if (!values_in[k]) {
+                continue;
+            }
+            int at = 0;
+            while (at < count && !color_rgb_equals(all[at], palette->value[k - 1])) {
+                at++;
+            }
+            if (at == count) {
+                all[count++] = palette->value[k - 1];
+            }
+            places[j * 256 + k] = at + 1;
+        }
+    }
+    int* merged = malloc(int_max(count, 1) * sizeof(int));
+    const int left = color_rgbs_merge(all, count, max, merged);
+    for (int i = 0; i < length; i++) {
+        remaps[i] = places[i] ? merged[places[i] - 1] + 1 : 0;
+    }
+    resize_ColorRGBs(colors, left);
+    if (left) {
+        memcpy(colors->value, all, left * sizeof(color_rgb));
+    }
+    free(merged);
+    free(all);
+    free(places);
+    return remaps;
+}
+
 void combine_vox_system(iter* it) {
     zox_sys_on_begin();
-    byte dbg_log = 0;
-    ushort max_colors = 255;
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(CombineList);
@@ -514,6 +558,7 @@ void combine_vox_system(iter* it) {
         spinlock* write_lock = zox_octree_lock(world, e);
         zox_octree_lock_begin(write_lock);
         resize_ColorRGBs(colors, 0);
+        byte* remaps = combine_remaps(world, voxes, colors);
         // Clear octree
         voctree->value = 0;
         collapse_VoxelNode(voctree);
@@ -596,38 +641,6 @@ void combine_vox_system(iter* it) {
                 parts->depths[j] = vox_depth;
             }
             const VoxelNode* vox_octree = zox_get(vox, VoxelNode);
-            const ColorRGBs* vox_colors = zox_get(vox, ColorRGBs);
-            // its values, one walk (its max, and each colour in it or not: a walk each was most of its palette)
-            byte values_in[256] = { 0 };
-            octree_values_in(vox_octree, sizeof(VoxelNode), octree_type_offset_VoxelNode, values_in);
-            byte max_color_index = 0;
-            for (int k = 0; k < 256; k++) {
-                max_color_index = values_in[k] ? k : max_color_index;
-            }
-            if (dbg_log) {
-                zox_log("Vox [%i] max_color_index for vox [%s] [%i]", j, zox_get_name(vox), max_color_index);
-            }
-            // its palette onto the body's, once: each of its colours' index in the body's (+ 1, 0 none: over max), a
-            //  voxel's an array read, not a search of the body's palette
-            byte remap[256] = { 0 };
-            for (ushort k = 0; k < max_color_index && k < vox_colors->length; k++) {
-                // NOTE: Added check to make sure color is actually inside vox, for imported voxes
-                byte is_in = values_in[k + 1];
-                if (!is_in) {
-                    continue;
-                }
-                color_rgb acolor = vox_colors->value[k];
-                for (ushort l = 0; l < colors->length; l++) {
-                    if (color_rgb_equals(colors->value[l], acolor)) {
-                        remap[k + 1] = l + 1;
-                        break;
-                    }
-                }
-                if (!remap[k + 1] && colors->length < max_colors) {
-                    add_to_ColorRGBs(colors, acolor);
-                    remap[k + 1] = colors->length;
-                }
-            }
             // NOTE: For now lets assume same depth
             // add aoctree into voctree
             // account for depth difference
@@ -669,7 +682,7 @@ void combine_vox_system(iter* it) {
                 .parts = parts,
                 .body = body,
                 .body_length = body_length,
-                .remap = remap,
+                .remap = remaps + j * 256,
                 .entry = j,
                 .is_over = is_over,
                 .depth = vox_depth,
@@ -696,6 +709,7 @@ void combine_vox_system(iter* it) {
             free(parts->covers);
         }
         free(body);
+        free(remaps);
         zox_octree_lock_end(write_lock);
         csize->value = new_csize;
         if (zox_has(e, FleshSize)) {

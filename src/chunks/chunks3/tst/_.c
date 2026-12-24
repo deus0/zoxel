@@ -4,6 +4,7 @@
 #include "io.c"
 #include "block_shifts.c"
 #include "debug_octree.c"
+#include "combine_colors.c"
 
 void zox_tests_chunks3(ecs* world) {
     // test_nodes(world, 1000, 5);
