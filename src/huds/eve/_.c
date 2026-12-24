@@ -6,7 +6,6 @@
 // Player
 #include "respawn.c"
 #include "load.c"
-#include "town.c"
 #include "disconnect.c"
 // Buttons
 #include "new_game.c"
@@ -42,7 +41,6 @@ void zox_events_huds(ecs* world) {
     zox_on_add(terminal_arg_result_event, [none] args.ArgResultReady);
     zox_on_add(game_state_huds_event, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_on_add(player_state_huds_event, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
-    zox_on_add(town_entered_toast, [none] towns.InTown, [none] players.PlayerCharacter);
     zox_on_add(disconnect_screen_show, [none] inputs.DeviceLost, [none] players.Player);
     zox_observer(disconnect_screen_hide, EcsOnRemove, [none] inputs.DeviceLost, [none] players.Player);
     zox_on_add(tap_particles_start_event, [none] interactions.Press, [none] !interactions.SilentHold, [none] ui_containers.DataUI, [none] widgets.Icon);

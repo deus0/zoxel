@@ -124,6 +124,7 @@ corridors.
 | `dungeon_chunk_states` | a chest written at full detail with its direction, none at a lod; bare chunks wait while their region generates. Once it's done, full detail and lod chunks carve as the layout says, a far chunk passes untouched, and a chunk regenerated carves the same. An edit in a carved chunk is saved by `chunk3_save_system`, and a new chunk there is loaded by `chunk3_load_system` exactly as saved, not carved again |
 | `dungeon_monsters` | a chunk over monster rooms' floors spawns their count, each a Monster on its room's floor in the chunk; none again while they live; respawned, the same spots (the antithesis: a draw skipped for a live one moved the rest); a chunk with no floor, none |
 | `in_dungeon` | a character in a dungeon's room is in it, in the rock beside the room or outside its bounds isn't |
+| `map_dungeon_marker` | a dungeon by a map's player is marked on the map with a skull |
 | `maths_seed_stream` | the seeded streams the layout draws from |
 
 `bash bsh/tools/dungeon_map.sh [--seed n]`: 16 layouts as `tst/dungeons/layouts.png`, drawn through `dungeon_voxel_at`

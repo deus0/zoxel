@@ -1,8 +1,9 @@
 zox_tag(Tunk);
 zox_tag(TunkTexture);
-zox_tag(GenerateTunkTexture);    // a map piece's texture drawn by its kind's system (TunkTexture, RegionTexture, towns' TownTexture)
+zox_tag(GenerateTunkTexture);    // a map piece's texture drawn by its kind's system (TunkTexture, RegionTexture..)
 zox_tag(RegionTexture);
 zox_tag(HeightsTexture);
+zox_tag(TownTexture);            // towns/dbg/maps.c
 zox_tag(TunkLodPending);    // simulated finer (SimulationLod) while its maps generate: made again once done (sys/stack_trigger.c)
 zoxc_byte(TunkLod);          // the depth its maps are made at, never lowered: coarser land reads the finer maps
 // a mountain, town or highway is drawn over its height and vegetation maps: a finer lod makes those again, else it
@@ -32,6 +33,7 @@ void zox_components_tunks(ecs *world) {
     zoxd_tag(GenerateTunkTexture);
     zoxd_tag(RegionTexture);
     zoxd_tag(HeightsTexture);
+    zoxd_tag(TownTexture);
     zoxd_byte(TunkLod);
     zoxd_tag(TunkMapsDrawn);
     zoxd_int2(TunkPosition);

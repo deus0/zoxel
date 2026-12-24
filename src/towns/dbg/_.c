@@ -24,7 +24,7 @@ void zox_systems_towns_debug(ecs* world) {
         zoxp_update,
         [out] textures.TextureData,
         [out] rendering.TextureSize,
-        [none] towns.TownTexture,
+        [none] tunks.TownTexture,
         [none] tunks.GenerateTunkTexture
     );
     // --maps: off until asked for (maps_dump.c)

@@ -1,11 +1,9 @@
-// the loaded towns, and the dungeons, closest to a map's player, a marker each (ins/place_marker.c), on the map's edge when
-//  off it; the closest one solid, the others fainter
+// a kind of place (towns, dungeons: their modules' systems) closest to a map's player, a marker each (ins/place_marker.c),
+//  on the map's edge when off it; the closest one solid, the others fainter
 #define map_places_shown 3
-#define map_town_pixels 5       // a marker's size, times the ui's scale
-#define map_dungeon_pixels 7
 
-// the query's places marked, each marker of this kind
-static void map_place_markers(iter* it, entity kind, int pixels) {
+// a system's query's places marked on each map view, each marker of this kind (its style's too), pixels times the ui's scale
+void map_place_markers(iter* it, entity kind, int pixels) {
     zox_sys_query();
     zox_sys_world();
     zox_sys_begin();
@@ -83,15 +81,3 @@ static void map_place_markers(iter* it, entity kind, int pixels) {
         }
     }
 }
-
-void map_town_marker_system(iter* it) {
-    zox_sys_on_begin();
-    map_place_markers(it, zox_id(MapTownMarker), map_town_pixels);
-    zox_sys_on_end();
-} zoxd_system(map_town_marker_system);
-
-void map_dungeon_marker_system(iter* it) {
-    zox_sys_on_begin();
-    map_place_markers(it, zox_id(MapDungeonMarker), map_dungeon_pixels);
-    zox_sys_on_end();
-} zoxd_system(map_dungeon_marker_system);

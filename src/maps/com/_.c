@@ -4,10 +4,7 @@ zox_tag(Minimap);
 zox_tag(MapArrow);
 zox_tag(MapCompass);     // its N (ins/compass.c)
 zox_tag(MapZoomButton);  // the big map's + and - (ins/zoom_buttons.c)
-// a town and a dungeon (their MapPlaceLink) on the map (sys/place_marker.c), their styles' kinds too
-zox_tag(MapTownMarker);
-zox_tag(MapDungeonMarker);
-zox_tag(MapPlaceLink);
+zox_tag(MapPlaceLink);   // a place's marker's place: a town, a dungeon (sys/place_marker.c), its kind its module's
 zox_tag(MapMarker);      // another player (its PlayerLink) or an npc (its CharacterLink) on the map (sys/marker.c)
 zox_tag(MapMarkerLinks);
 // an npc marker's style kinds (ui styles: the engine's neutral, a game's from its theme)
@@ -45,8 +42,6 @@ void zox_components_maps(ecs* world) {
     zoxd_tag(MapArrow);
     zoxd_tag(MapCompass);
     zoxd_tag(MapZoomButton);
-    zoxd_tag(MapTownMarker);
-    zoxd_tag(MapDungeonMarker);
     zoxd_nf_link(MapPlaceLink);
     zoxd_tag(MapMarker);
     zoxd_nf_links(MapMarkerLinks);

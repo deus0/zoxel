@@ -26,6 +26,7 @@ byte zox_disable_homes = 0;
 #include "fun/highways.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
@@ -42,6 +43,8 @@ void import_towns(ecs* world) {
     zox_module(towns);
     zox_components_towns(world);
     zox_systems_towns(world);
+    zox_events_towns(world);
+    zox_styles_towns(world);
     zox_define_prefabs_towns(world);
     zox_systems_towns_debug(world);
 #ifdef zox_tests

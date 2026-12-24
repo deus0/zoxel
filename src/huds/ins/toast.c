@@ -30,3 +30,15 @@ entity spawn_toast(ecs* world, entity canvas, const char* text) {
     delay_event(world, &toast_end, e, toast_seconds);
     return e;
 }
+
+// a toast naming a place a player's character came to, i.e. "Welcome to Monnfay"
+void place_toast(ecs* world, entity character, entity place, const char* greeting, const char* unnamed) {
+    const entity player = zox_get_link(world, character, PlayerLink);
+    if (!zox_valid(place) || !zox_valid(player)) {
+        return;
+    }
+    char text[96];
+    const char* name = zox_has(place, ZoxName) ? zox_getv(place, ZoxName) : NULL;
+    snprintf(text, sizeof(text), "%s %s", greeting, name && name[0] ? name : unnamed);
+    spawn_toast(world, zox_get_link(world, player, CanvasLink), text);
+}

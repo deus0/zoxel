@@ -39,6 +39,7 @@ void import_dungeons(ecs* world) {
     zox_components_dungeons(world);
     zox_systems_dungeons(world);
     zox_events_dungeons(world);
+    zox_styles_dungeons(world);
     zox_prefabs_dungeons(world);
     zox_debug_dungeons(world);
 #ifdef zox_tests

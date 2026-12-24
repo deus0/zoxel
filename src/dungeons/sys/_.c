@@ -2,6 +2,7 @@
 #include "spawn.c"
 #include "chunks.c"
 #include "in_dungeon.c"
+#include "map_marker.c"
 
 void zox_systems_dungeons(ecs* world) {
     // Spawns new blocks
@@ -47,5 +48,14 @@ void zox_systems_dungeons(ecs* world) {
         dungeons,
         [in] transforms3.Position3D,
         [none] players.PlayerCharacter
+    );
+    zox_filter(places, [in] blocks.BlockPosition2, [none] dungeons.Dungeon);
+    zox_system_ctx_1(
+        map_dungeon_marker_system,
+        zoxp_spawn,
+        places,
+        [in] layouts.LayoutSize,
+        [in] rendering.TextureSize,
+        [none] maps.MapView
     );
 }

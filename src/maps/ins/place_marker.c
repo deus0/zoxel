@@ -1,4 +1,9 @@
-// a town's or a dungeon's marker on a map's body (map_place_markers gives it its place and puts it there)
+// a kind of place's marker style, with its picture (a game's theme colours it)
+void spawn_map_place_style(ecs* world, entity kind, color fill, color outline, entity graph) {
+    zox_link(world, spawn_element_style(world, kind, fill, outline), NodeGraphLink, graph);
+}
+
+// a place's marker on a map's body (map_place_markers gives it its place and puts it there)
 entity spawn_map_place_marker(ecs* world, entity body, entity kind, int2 size) {
     const byte layer = zox_getv(body, Layer) + 2;
     const entity e = spawn_uic(world, prefab_element, body, float2_half, int2_zero, size, size, style_fill(world, kind),

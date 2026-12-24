@@ -4,6 +4,7 @@
 #include "homes.c"
 #include "roads.c"
 #include "in_town.c"
+#include "map_marker.c"
 
 void zox_systems_towns(ecs* world) {
     zox_system(
@@ -77,4 +78,13 @@ void zox_systems_towns(ecs* world) {
         [none] players.PlayerCharacter
     );
     zox_on_add(town_left_event, [none] towns.TownLeft);
+    zox_filter(towns, [in] blocks.BlockPosition2, [none] towns.Town);
+    zox_system_ctx_1(
+        map_town_marker_system,
+        zoxp_spawn,
+        towns,
+        [in] layouts.LayoutSize,
+        [in] rendering.TextureSize,
+        [none] maps.MapView
+    );
 }

@@ -7,6 +7,34 @@
 const float3 zox_tst_coop_continue_positions[2] = { { 8, 30, 8 }, { 24, 30, 8 } };
 float3 zox_tst_coop_continue_spawned[2];
 
+// the loaded home whose door is closest to a position, and how far (blocks)
+static entity zox_tst_coop_closest_home(ecs* world, entity terrain, float3 position, float* distance) {
+    const float scale = zox_getv(terrain, BlockScale);
+    const float2 at = { position.x / scale, position.z / scale };
+    entity closest = 0;
+    *distance = 99999;
+    entity regions[zox_children_capacity];
+    const uint regions_count = zox_get_children_by_id(world, terrain, regions, zox_children_capacity, zox_id(Region));
+    for (uint r = 0; r < regions_count; r++) {
+        entity towns[zox_children_capacity];
+        const uint towns_count = zox_get_children_by_id(world, regions[r], towns, zox_children_capacity, zox_id(Town));
+        for (uint t = 0; t < towns_count; t++) {
+            entity homes[zox_children_capacity];
+            const uint homes_count = zox_get_children_by_id(world, towns[t], homes, zox_children_capacity, zox_id(Home));
+            for (uint h = 0; h < homes_count; h++) {
+                const int2 door = home_door_front(world, homes[h]);
+                const float dx = door.x + 0.5f - at.x, dz = door.y + 0.5f - at.y;
+                const float d = sqrtf(dx * dx + dz * dz);
+                if (d < *distance) {
+                    *distance = d;
+                    closest = homes[h];
+                }
+            }
+        }
+    }
+    return closest;
+}
+
 void zox_tst_coop_continue_setup() {
     zox_tst_load_games_setup();
     zox_tst_level_setup();      // where each spawns only: no towns or npcs

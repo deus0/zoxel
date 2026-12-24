@@ -14,6 +14,7 @@
 #include "town_name.c"
 #include "home_for_player.c"
 #include "settled.c"
+#include "map_markers.c"
 void zox_tsts_towns(ecs* world) {
     zox_tst_add("sea_level", zox_tst_sea_level_ready, zox_tst_sea_level_check, 120);
     zox_tst_set_setup("sea_level", zox_tst_sea_level_setup, 1);
@@ -25,6 +26,7 @@ void zox_tsts_towns(ecs* world) {
     zox_tst_set_setup("lakes", NULL, 1);
     zox_tst_set_game("lakes");
     zox_tsts_town_maps(world);
+    zox_tsts_map_town_markers(world);
     zox_tsts_town_build(world);
     zox_tsts_home_ground(world);
     zox_tsts_tunk_generate(world);

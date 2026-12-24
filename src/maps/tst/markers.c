@@ -8,8 +8,9 @@
 #define zox_tst_mk_count 4
 static entity zox_tst_mk_markers[zox_tst_mk_count];
 static const float3 zox_tst_mk_offsets[zox_tst_mk_count] = { { 4, 0, 0 }, { 0, 0, 4 }, { 500, 0, 0 }, { 500, 0, 250 } };
-static const float zox_tst_mk_scale = 0.5f, zox_tst_mk_yaw = 0.5f;
-static const float3 zox_tst_mk_origin = { 10, 3, -20 };
+const float zox_tst_mk_scale = 0.5f;
+static const float zox_tst_mk_yaw = 0.5f;
+const float3 zox_tst_mk_origin = { 10, 3, -20 };
 
 static entity zox_tst_mk_player(ecs* world, float3 position) {
     const entity character = zox_new();
@@ -20,8 +21,8 @@ static entity zox_tst_mk_player(ecs* world, float3 position) {
     return player;
 }
 
-// a bare map: its player at the origin, terrain, body and view (128 pixels across, 32 texels of 2 blocks); its body
-static entity zox_tst_mk_map(ecs* world) {
+// a bare map: its player at the origin, terrain, body and view (128 pixels across, 32 texels of 2 blocks); its body (towns' and dungeons' markers' tests too)
+entity zox_tst_mk_map(ecs* world) {
     const entity terrain = zox_new();
     zox_setv(terrain, BlockScale, zox_tst_mk_scale);
     const entity map = zox_new();

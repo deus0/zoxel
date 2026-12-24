@@ -11,7 +11,6 @@ zoxc_byte(RegionSettled);    // how settled a region is, settled_wild to settled
 zoxc_byte(RegionDanger);     // levels a region's monsters are over their kind's at most (fun/settled.c)
 zoxc_byte(TownGateSide);    // the wall its gate is in: 0 +z, 1 +x, 2 -z, 3 -x (fun/build.c's facings), from its seed
 zoxc_byte(TownGateAt);      // its gate along that wall, blocks from its middle plus 128
-zox_tag(TownTexture);
 zox_tag(Home);
 zoxc_byte2(HomeSize);
 zoxc_byte(HomeHeight);
@@ -24,6 +23,7 @@ zox_tag(InTown);        // a player's character inside a town's walls (in_town_s
 zox_tag(TownLeft);      // event: a character walked out of its town (in_town_system), removed at the merge
 // the town a character is in (with InTown)
 zox_tag(TownLink);
+zox_tag(MapTownMarker); // a town on a map (sys/map_marker.c), its style's kind too
 #include "types.c"
 
 void zox_components_towns(ecs* world) {
@@ -39,7 +39,6 @@ void zox_components_towns(ecs* world) {
     zoxd_byte(RegionDanger);
     zoxd_byte(TownGateSide);
     zoxd_byte(TownGateAt);
-    zoxd_tag(TownTexture);
     zoxd_tag(Home);
     zoxd_byte2(HomeSize);
     zoxd_byte(HomeHeight);
@@ -51,4 +50,5 @@ void zox_components_towns(ecs* world) {
     zoxd_tag(InTown);
     zoxd_nf_tag(TownLeft);
     zoxd_nf_link(TownLink);
+    zoxd_tag(MapTownMarker);
 }

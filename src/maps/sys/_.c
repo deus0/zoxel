@@ -61,24 +61,6 @@ void zox_systems_maps(ecs* world) {
         [in] layouts.LayoutSize,
         [none] maps.MapView
     );
-    zox_filter(towns, [in] blocks.BlockPosition2, [none] towns.Town);
-    zox_system_ctx_1(
-        map_town_marker_system,
-        zoxp_spawn,
-        towns,
-        [in] layouts.LayoutSize,
-        [in] rendering.TextureSize,
-        [none] maps.MapView
-    );
-    zox_filter(dungeons, [in] blocks.BlockPosition2, [none] dungeons.Dungeon);
-    zox_system_ctx_1(
-        map_dungeon_marker_system,
-        zoxp_spawn,
-        dungeons,
-        [in] layouts.LayoutSize,
-        [in] rendering.TextureSize,
-        [none] maps.MapView
-    );
     zox_system(
         map_arrow_system,
         zoxp_update,

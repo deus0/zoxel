@@ -21,6 +21,7 @@ zoxc_byte(DungeonChest);    // a chest (a child of its dungeon, at its BlockPosi
 // a player's character inside a dungeon (in_dungeon_system), and which
 zox_tag(InDungeon);
 zox_tag(DungeonLink);
+zox_tag(MapDungeonMarker);  // a dungeon on a map (sys/map_marker.c), its style's kind too
 
 void zox_components_dungeons(ecs* world) {
     zoxd_tag(Dungeon);
@@ -43,4 +44,5 @@ void zox_components_dungeons(ecs* world) {
     zoxd_byte(DungeonChest);
     zoxd_tag(InDungeon);
     zoxd_nf_link(DungeonLink);
+    zoxd_tag(MapDungeonMarker);
 }
