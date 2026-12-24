@@ -25,9 +25,10 @@ void food_generate_system(iter* it) {
         const color chips = color_mix(realm_color(world, e, (theme_pick) theme_pick_wood), color_black, 0.45f);
         entity cookie_nodegraph = spawn_model_nodegraph_cookie(world, e, dough, chips);
         // the cookie item: its model, icon and item made by the consumable item graph
-        const StackValue values[] = { { "depth", { .b = depth } }, { "value", { .f = cookie_heal } },
+        const StackValue values[] = { { "depth", { .b = depth } },
+            { "icon", { .b = small_model_icon_depth(depth) } }, { "value", { .f = cookie_heal } },
             { "blueprint", { .e = cookie_nodegraph } }, { "stat", { .e = realm_health } } };
-        if (!item_graph_run(world, item_graph_consumable, e, "cookie", seed, values, 4) && dbg_log) {
+        if (!item_graph_run(world, item_graph_consumable, e, "cookie", seed, values, 5) && dbg_log) {
             zox_log("- no cookie made");
         }
         spawn_realm_potions(world, e, seed + 2, depth);
