@@ -184,6 +184,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
     }
     float3_scale3_p(&ray_add, ray_unit_size);
     byte has_fetched = 0;
+    byte is_loaded = 1;
     // Loop stepping through voxels until ray length exceeded or max checks
     while (ray_distancef <= ray_length && checks < safety_checks_raycasting) {
         // Terrain!
@@ -193,7 +194,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             if (!has_fetched || !int3_equals(chunk_position, new_chunk_position)) {
                 has_fetched = 1;
                 // NOTE: we traverse through the void of space now
-                update_chunk_for_raycast(world, &chunk, &root_voctree, &held_lock, chunk_links, new_chunk_position, terrain_depth, terrain_scalev, &chunk_depth, &chunk_depth_reduction, &chunk_size, &chunk_scalev, character_raycast, ray_origin, ray_normal, caster);
+                is_loaded = update_chunk_for_raycast(world, &chunk, &root_voctree, &held_lock, chunk_links, new_chunk_position, terrain_depth, terrain_scalev, &chunk_depth, &chunk_depth_reduction, &chunk_size, &chunk_scalev, character_raycast, ray_origin, ray_normal, caster);
                 chunk_position = new_chunk_position;
             }
             positionl = block_position_to_local_position(positionv, terrain_depth, chunk_depth);
@@ -234,7 +235,8 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
         byte hit_voxel = 0;
         byte cell_free = 1;
         byte is_in_bounds = byte3_in_bounds(positionl, chunk_size);
-        if (is_in_bounds) {
+        // A step in an unloaded chunk is air: no octree read, no hit, the ray steps on
+        if (is_in_bounds && is_loaded) {
             VoxelNode* sub_octree = getm_VoxelNode((VoxelNode*) root_voctree, chunk_depth, positionl);
             hit_voxel = sub_octree ? sub_octree->value : 0;
             node_voxel = sub_octree;

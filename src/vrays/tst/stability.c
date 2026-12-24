@@ -57,10 +57,13 @@ static void zox_tst_raycast_stability_check(ecs* world) {
 }
 
 #include "perf_rays.c"
+#include "unloaded.c"
 
 void zox_tsts_vrays() {
     zox_tst_add("raycast_stability", zox_tst_raycast_stability_ready, zox_tst_raycast_stability_check, 30);
     zox_tst_set_setup("raycast_stability", NULL, 1);
+    zox_tst_add("raycast_unloaded", zox_tst_ray_unloaded_ready, zox_tst_ray_unloaded_check, 30);
+    zox_tst_set_setup("raycast_unloaded", NULL, 1);
     zox_tst_add("perf_voxel_rays", zox_tst_vr_ready, zox_tst_perf_voxel_rays_check, 60);
     zox_tst_set_setup("perf_voxel_rays", NULL, 1);
     zox_tst_set_perf("perf_voxel_rays");
