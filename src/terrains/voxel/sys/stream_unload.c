@@ -3,6 +3,7 @@
 //  them, up to zox_stream_unload_chunks a frame
 //  - deleting a whole row of tunks at once (~585 chunks at far 32, ~15000 commands) made one frame's merge ~11ms
 //  - a tunk the stream comes back to before it's gone isn't deleted: its next distance update takes the tag off
+//    Its tag is still on it that frame, its distance says it's kept (it was deleted, its land gone for good)
 //  - tst stream_unload, perf_terrain (its stream's slowest frames)
 int zox_stream_unload_chunks = 64;    // chunks deleted a frame at most (0 pauses it: tst stream_unload)
 
@@ -12,12 +13,17 @@ void tunk_unload_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(TunkPosition);
     zox_sys_in(Chunk3Stack);
+    zox_sys_in(RenderDistance);
     int deleted = 0;
     for (int i = 0; i < it->count && deleted < zox_stream_unload_chunks; i++) {
         // a tunk's whole stack goes together: a frame can go over by one stack
         zox_sys_e();
         zox_sys_i(TunkPosition, position);
         zox_sys_i(Chunk3Stack, stack);
+        zox_sys_i(RenderDistance, distance);
+        if (distance->value <= terrain_lod_far) {
+            continue;
+        }
         const entity terrain = zox_get_parent(world, e);
         if (!zox_valid(terrain) || !zox_has(terrain, TunkLinks)) {
             zox_delete(e);

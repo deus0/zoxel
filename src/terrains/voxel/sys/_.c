@@ -102,6 +102,7 @@ void zox_systems_terrain(ecs *world) {
         zoxp_spawn,
         [in] tunks.TunkPosition,
         [in] tunks.Chunk3Stack,
+        [in] rendering.RenderDistance,
         [none] voxel_terrains.TunkUnloading,
     );
     // Debug Terrains

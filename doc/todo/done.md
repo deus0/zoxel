@@ -18,6 +18,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-24 [todo] two old items were done: heights shade the map's block colours (tunks/fun/map_colors.c), a broken block's particles are its mini voxels' colours (vodes3/fun/smash.c)
 - 2026-12-24 [saves] any number of saved worlds is listed: past 254 the load menu and continue found none (tst many_dirs)
 - 2026-12-24 [todo] four old items were done: a confirm before a realm is deleted (tst realm_forget), return and exit in the pause menu (end_game, exit_game), a tooltip on an empty part slot (slot_tooltip), GenerateCharacter's states as a byte
+- 2026-12-24 [terrains] land left and come back to in the same frame was unloaded and never came back (tst stream_unload)
 - 2026-12-24 [animations] a game ended while an item flew to its picker crashed, reading a place that was gone (tst lerp_gone)
 - 2026-12-24 [continents] continent_land checks 40 seeds' continents, not 200: the same ranges, a fifth of its time
 - 2026-12-24 [quests] a player starts with the find a town quest and it pays coins, an old item found done
