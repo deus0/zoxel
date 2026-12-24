@@ -72,10 +72,6 @@ static inline void walk_bend(ecs* world, entity bone, float degrees, float t) {
     rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, target, t));
 }
 
-static inline float walk_lerp(float a, float b, float t) {
-    return a + (b - a) * t;
-}
-
 // a leg's walk this frame, degrees (x: less ahead, more back): its thigh's turn, its knee's bend, its spread out
 //  - its side (x of its place: the right's -x) swings it against the other
 // lifted: the knee's lift as it swings ahead (posing the leg); without it, the leg as it carries the body (its bob:
@@ -100,10 +96,10 @@ static inline void walk_leg_angles(float swing_angle, float side_x, const walk_m
     const float up = fmaxf(0, m->rise), down = fmaxf(0, -m->rise), tuck = 1 - up - down;
     float air_thigh = -walk_air_tuck_thigh * tuck + 10 * up - 25 * down + walk_air_step * sign * (1 - m->fall);
     float air_knee = walk_air_tuck_knee * tuck + 15 * up + 20 * down;
-    air_thigh = walk_lerp(air_thigh, -walk_fall_thigh + 6 * sign, m->fall);
-    air_knee = walk_lerp(air_knee, walk_fall_knee, m->fall);
-    *thigh = walk_lerp(*thigh, air_thigh, m->air);
-    *knee = walk_lerp(*knee, air_knee, m->air);
+    air_thigh = float_lerp(air_thigh, -walk_fall_thigh + 6 * sign, m->fall);
+    air_knee = float_lerp(air_knee, walk_fall_knee, m->fall);
+    *thigh = float_lerp(*thigh, air_thigh, m->air);
+    *knee = float_lerp(*knee, air_knee, m->air);
     *spread = walk_fall_spread * m->fall * m->air;
 }
 
@@ -133,8 +129,8 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
     float x = swing * angle - crouched, z = 0;
     // in the air: up pushing off, ahead at the top, lower coming down; a long fall's out to the sides
     const float up = fmaxf(0, m->rise), down = fmaxf(0, -m->rise), tuck = 1 - up - down;
-    const float air_x = walk_lerp(-(walk_air_arms_up * up + walk_air_arms_top * tuck + walk_air_arms_down * down), -20, m->fall);
-    x = walk_lerp(x, air_x, m->air);
+    const float air_x = float_lerp(-(walk_air_arms_up * up + walk_air_arms_top * tuck + walk_air_arms_down * down), -20, m->fall);
+    x = float_lerp(x, air_x, m->air);
     z = (10 + (walk_fall_arms_out - 10) * m->fall) * m->air * out;
     const float4 target = euler_to_quaternion((float3) { x * degrees_to_radians, 0, z * degrees_to_radians });
     LocalRotation3D* rotation = zox_getm(e, LocalRotation3D);
@@ -143,7 +139,7 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
     const entity elbow = zox_valid(child) ? bone_child_bone(world, child) : 0;
     const float more = fmaxf(0, -swing);   // the arm ahead
     const float bend = m->blend * (walk_elbow_bend + walk_elbow_lift * more + walk_run_elbow_bend * m->run) + 2 * crouched;
-    const float air_bend = walk_lerp(walk_air_elbow_up * up + walk_air_elbow_top * tuck + walk_air_elbow_down * down,
+    const float air_bend = float_lerp(walk_air_elbow_up * up + walk_air_elbow_top * tuck + walk_air_elbow_down * down,
         walk_fall_elbow, m->fall);
-    walk_bend(world, elbow, -walk_lerp(bend, air_bend, m->air), follow_t);
+    walk_bend(world, elbow, -float_lerp(bend, air_bend, m->air), follow_t);
 }

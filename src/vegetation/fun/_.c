@@ -22,14 +22,10 @@ static inline float vegetation_random01(int x, int y, lint seed, uint salt) {
     return (vegetation_hash(x, y, seed, salt) & 0xffffff) / (float) 0x1000000;
 }
 
-static inline int vegetation_floor_div(int a, int b) {
-    return a >= 0 ? a / b : -((-a + b - 1) / b);
-}
-
 // the tree in a column's cell, 0 if the cell has none
 static inline byte get_cell_tree(int2 global_position, lint seed, float tree_chance, int2* tree) {
-    const int cx = vegetation_floor_div(global_position.x, zox_tree_cell);
-    const int cy = vegetation_floor_div(global_position.y, zox_tree_cell);
+    const int cx = floor_div(global_position.x, zox_tree_cell);
+    const int cy = floor_div(global_position.y, zox_tree_cell);
     if (vegetation_random01(cx, cy, seed, 1) >= tree_chance) {
         return 0;
     }
@@ -104,7 +100,7 @@ static inline void vegetation_draw_tree(VoxelNode* voxels, byte depth, byte3 pos
 // a clump field, 0 to 1 and even about a half (so shares scaled by it hold on average): seeded values on a grid
 //  zox_vegetation_clump apart, smoothly blended between
 static inline float vegetation_clump_field(int2 p, lint seed) {
-    const int cx = vegetation_floor_div(p.x, zox_vegetation_clump), cy = vegetation_floor_div(p.y, zox_vegetation_clump);
+    const int cx = floor_div(p.x, zox_vegetation_clump), cy = floor_div(p.y, zox_vegetation_clump);
     float tx = (p.x - cx * zox_vegetation_clump) / (float) zox_vegetation_clump;
     float ty = (p.y - cy * zox_vegetation_clump) / (float) zox_vegetation_clump;
     tx = tx * tx * (3 - 2 * tx);

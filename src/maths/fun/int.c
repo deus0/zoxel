@@ -35,12 +35,12 @@ static inline int int_clamp(int v, int lo, int hi) {
     : v;
 }
 
-// Accounts for negative axis's
+// rounded down below 0 too (a tile left of 0 is in chunk -1), for a divisor over 0
 static inline int floor_div(int x, int d) {
     if (x >= 0) {
         return x / d;
     } else {
-        return (x - d + 1) / d;
+        return x / d - (x % d != 0);
     }
 }
 

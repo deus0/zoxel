@@ -34,8 +34,8 @@ void zox_tst_vegetation_trees_check(ecs* world) {
                 trees[count++] = p;
             }
             // its canopy in its cell
-            const int cx = vegetation_floor_div(x, zox_tree_cell) * zox_tree_cell;
-            const int cy = vegetation_floor_div(y, zox_tree_cell) * zox_tree_cell;
+            const int cx = floor_div(x, zox_tree_cell) * zox_tree_cell;
+            const int cy = floor_div(y, zox_tree_cell) * zox_tree_cell;
             canopy_out += x - zox_tree_canopy < cx || x + zox_tree_canopy >= cx + zox_tree_cell ||
                 y - zox_tree_canopy < cy || y + zox_tree_canopy >= cy + zox_tree_cell;
         }

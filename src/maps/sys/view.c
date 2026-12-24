@@ -7,10 +7,6 @@
 //    as big as they were
 const double map_view_retry = 0.25;
 
-static inline int map_floor_div(int a, int b) {
-    return a >= 0 ? a / b : -((-a + b - 1) / b);
-}
-
 // what a map view shows: the block at its middle, blocks a texel and texels across and up
 //  - round the player, its blocks (texels x blocks a texel) as its map's zoom sets; a pan view (the big map,
 //    ListPannable: ui widgets fun/pan.c) its scroll moves it off the player, its zoom shows its blocks / zoom, at the
@@ -32,7 +28,7 @@ MapLook map_view_look(int2 player, int blocks_per_texel, int2 texels, int2 view_
     const int sx = zox_maps_flip_x ? -1 : 1, sz = zox_maps_flip_z ? -1 : 1;
     // scrolled right shows what's right of the player, up what's up (pan_view_pan: content follows the pointer)
     const int2 at = { player.x + (int) roundf(scroll.x / ppt) * bpt * sx, player.y + (int) roundf(-scroll.y / ppt) * bpt * sz };
-    return (MapLook) { { map_floor_div(at.x, bpt) * bpt, map_floor_div(at.y, bpt) * bpt }, bpt, shown };
+    return (MapLook) { { floor_div(at.x, bpt) * bpt, floor_div(at.y, bpt) * bpt }, bpt, shown };
 }
 
 // where a block is on a view (pixels from its middle): its player's arrow, the other players' markers; round player,
@@ -63,7 +59,7 @@ byte draw_map_view(ecs* world, entity terrain, int2 at, int2 texels, int blocks_
                 at.x + (tx - texels.x / 2) * blocks_per_texel * sx,
                 at.y + (ty - texels.y / 2) * blocks_per_texel * sz
             };
-            const int2 tunk_position = { map_floor_div(block.x, tunk_length), map_floor_div(block.y, tunk_length) };
+            const int2 tunk_position = { floor_div(block.x, tunk_length), floor_div(block.y, tunk_length) };
             if (!int2_equals(tunk_position, last_tunk)) {
                 last_tunk = tunk_position;
                 const entity tunk = int2_hashmap_get(tunks->value, tunk_position);

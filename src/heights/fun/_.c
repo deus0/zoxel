@@ -79,16 +79,12 @@ static inline uint lake_hash(int x, int y, lint seed, uint salt) {
     return h ^ (h >> 16);
 }
 
-static inline int lake_floor_div(int a, int b) {
-    return a >= 0 ? a / b : -((-a + b - 1) / b);
-}
-
 // the lake in a column's cell, 0 if none
 static inline byte terrain_lake_in_cell(TerrainHeights* th, int2 global_position, TerrainLake* lake) {
     if (zox_flatlands) {
         return 0;
     }
-    const int cx = lake_floor_div(global_position.x, zox_lake_cell), cy = lake_floor_div(global_position.y, zox_lake_cell);
+    const int cx = floor_div(global_position.x, zox_lake_cell), cy = floor_div(global_position.y, zox_lake_cell);
     if (lake_hash(cx, cy, th->seed, 1) % 100 >= zox_lake_chance) {
         return 0;
     }
@@ -176,8 +172,8 @@ static inline void region_zones_add_lakes(ecs* world, entity terrain, int2 regio
     }
     // a cell more round it: a lake in a cell beside the region reaches into it
     const int4 cells = {
-        lake_floor_div(region_position.x, zox_lake_cell) - 1, lake_floor_div(region_position.x + region_size.x, zox_lake_cell) + 1,
-        lake_floor_div(region_position.y, zox_lake_cell) - 1, lake_floor_div(region_position.y + region_size.y, zox_lake_cell) + 1 };
+        floor_div(region_position.x, zox_lake_cell) - 1, floor_div(region_position.x + region_size.x, zox_lake_cell) + 1,
+        floor_div(region_position.y, zox_lake_cell) - 1, floor_div(region_position.y + region_size.y, zox_lake_cell) + 1 };
     for (int cx = cells.x; cx <= cells.y; cx++) for (int cy = cells.z; cy <= cells.w; cy++) {
         TerrainLake lake;
         if (zones->circles < region_zones_max && terrain_lake_in_cell(&th, (int2) { cx * zox_lake_cell, cy * zox_lake_cell }, &lake)) {

@@ -1,12 +1,8 @@
 #define chunk2_depth 5
 #define chunk2_length (1 << chunk2_depth)
 
-static inline int chunk2_floor_divide(int tile) {
-    return tile / chunk2_length - (tile % chunk2_length < 0);
-}
-
 int2 chunk2_world_to_chunk(int2 tile) {
-    return (int2) { chunk2_floor_divide(tile.x), chunk2_floor_divide(tile.y) };
+    return (int2) { floor_div(tile.x, chunk2_length), floor_div(tile.y, chunk2_length) };
 }
 
 int2 chunk2_world_to_local(int2 tile) {
