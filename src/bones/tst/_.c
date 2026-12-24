@@ -19,6 +19,7 @@ entity zox_tst_head_camera_pitch(ecs* world, entity skeleton, float pitch) {
 }
 
 #include "punch_motion.c"
+#include "bone_pose.c"
 #include "swing_motion.c"
 #include "place_glance.c"
 #include "skeleton_reach.c"
@@ -31,6 +32,7 @@ entity zox_tst_head_camera_pitch(ecs* world, entity skeleton, float pitch) {
 
 void zox_tsts_bones(ecs* world) {
     zox_tsts_punch_motion(world);
+    zox_tsts_bone_pose(world);
     zox_tsts_swing_motion(world);
     zox_tsts_place_glance(world);
     zox_tsts_skeleton_reach(world);

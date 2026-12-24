@@ -291,6 +291,7 @@ extern char zox_screenshot_request[256];
 #include "crouch.c"
 #include "walk_bob.c"
 #include "auto_jump.c"
+#include "walk_view.c"
 #include "physics_turn.c"
 #include "physics_turn_gravity.c"
 #include "physics_turn_steps.c"
@@ -463,6 +464,7 @@ void zox_tst_screenshot_check(ecs* world) {
 }
 
 #include "touch_play.c"
+#include "touch_punch.c"
 #include "coop_continue.c"
 #include "player_game_saves.c"
 #include "journal_failed.c"
@@ -512,6 +514,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_music(world);
     zox_tsts_crouch(world);
     zox_tsts_walk_bob(world);
+    zox_tsts_walk_view(world);
     zox_tsts_auto_jump(world);
     zox_tsts_physics_turn(world);
     zox_tsts_coop_homes(world);
@@ -581,6 +584,9 @@ void zox_tsts_controllers(ecs* world) {
     // the test level: no towns, it spawned at its home facing a wall now and then (walked [0.35])
     zox_tst_set_setup("touch_play", zox_tst_touch_play_setup, 0);
     zox_tst_set_game("touch_play");
+    zox_tst_add("touch_punch", zox_tst_touch_punch_ready, zox_tst_touch_punch_check, 120);
+    zox_tst_set_setup("touch_punch", zox_tst_touch_punch_setup, 0);
+    zox_tst_set_game("touch_punch");
     zox_tst_add("third_person_inputs", zox_tst_third_person_inputs_ready, zox_tst_third_person_inputs_check, 120);
     // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
     zox_tst_set_game("third_person_inputs");

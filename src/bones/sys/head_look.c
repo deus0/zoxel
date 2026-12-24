@@ -40,7 +40,8 @@ void head_look_system(iter* it) {
         const float4 lean = look_lean_now(world, skeleton);
         const byte leaning = !float4_equals(lean, quaternion_identity);
         if (leaning) {
-            ahead = quaternion_rotate(quaternion_inverse(lean), ahead);
+            // the chest leans then twists: the twist off first (the other way round a punch looking up tipped the view)
+            ahead = quaternion_rotate(ahead, quaternion_inverse(lean));
         }
         float4 look = ahead;
         float3 point;

@@ -8,6 +8,7 @@ zoxc_float3(BoneCentre);    // its part's middle, the skeleton's space at rest (
 zox_tag(HeadBone);
 zox_tag(WornBone);      // worn gear's (a hat, a guard, a cape): drawn, not collided (doc/design/physics.md Colliders)
 zox_tag(Limp);          // on a skeleton: no muscles (dead, playing dead), its bones sag within their joints (sys/bodies.c)
+zoxc_float4(JointPose);      // on a near body's bone: its pose last frame, how fast its pose moves (sys/bodies.c)
 zox_tag(HeadHeld);      // a head turned by something else (xr's headset, xr_head_bone_system): head_look_system leaves it
 zox_tag(HipsBone);
 zox_tag(ArmBone);
@@ -79,6 +80,7 @@ void zox_components_bones(ecs* world) {
     zoxd_tag(HeadBone);
     zoxd_tag(WornBone);
     zoxd_tag(Limp);
+    zoxd_float4(JointPose);
     zoxd_nf_tag(HeadHeld);
     zoxd_tag(HipsBone);
     zoxd_tag(ArmBone);

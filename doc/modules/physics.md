@@ -201,7 +201,8 @@ as its target. Its `Mass` is its part's voxels as water (the body's `BoneNode`),
 is its box's (`physics3_box_inertia`), not stored. **Pose matching** (`bone_body_step`): a part's spin turns it toward
 its pose (what the animation wrote, `bone_pose_rate` of the gap a second), its change capped by its muscles
 (`bone_muscle`, radians a second squared); it's integrated there (`physics3_turn`), within its joint's limits. A reach
-(ik, a held head) or a tracked body (XR's) is joined to its pose. Contacts turning parts (shoulders first in a door
+(ik, a held head) or a tracked body (XR's, a first person player's: its camera rides its head) is joined to its pose.
+Turning to its pose it slows down at once, never past it (tst bone_pose). Contacts turning parts (shoulders first in a door
 frame) come next.
 
 **Joints** come from generation (parts/sys/bones.c `part_joints`, by the part's slot): a hinge (`JointHinge`: elbows,

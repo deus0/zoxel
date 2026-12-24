@@ -204,9 +204,11 @@ static void bone_limp_step(ecs* world, entity bone, float4 parent, float4 was, c
 // pose matching: a bone's spin toward its pose, bone_pose_rate of its gap a second, its change capped by its muscles
 //  (bone_muscle, radians a second squared): a push turns it off its pose, its muscles turn it back; a reach (ik, a
 //  held head) or a tracked body (XR's) is joined to its pose
+//  - turning to its pose it slows down in time, to its pose's own speed (JointPose, its pose last frame): slowed by
+//    its muscles it went past it, a punch turned the chest twice as far as its twist (tst bone_pose)
 #define bone_pose_rate 60.0f
 #define bone_muscle 120.0f
-static void bone_body_step(ecs* world, entity bone, float dt, byte tracked, const bone_ground* limp) {
+static void bone_body_step(ecs* world, entity bone, float dt, float rate, byte tracked, const bone_ground* limp) {
     const entity parent = zox_get_parent(world, bone);
     if (!zox_has(bone, Jointed) || !zox_valid(parent) || !zox_has(parent, Rotation3D)) {
         return;
@@ -222,9 +224,12 @@ static void bone_body_step(ecs* world, entity bone, float dt, byte tracked, cons
         local->value = joint_limit(local->value, zox_getv(bone, JointAxis), zox_getv(bone, JointLimits), zox_getv(bone, JointCone));
     }
     const float4 pose = local->value;
+    JointPose* last = zox_getm(bone, JointPose);
+    const float4 posed = last->value;
+    last->value = pose;
     Omega3D* omega = zox_getm(bone, Omega3D);
-    const float3 wanted = float3_scale(physics3_rotation_turn(quaternion_rotate(quaternion_inverse(was), pose)),
-        float_min(bone_pose_rate, 1 / dt));
+    const float3 gap = physics3_rotation_turn(quaternion_rotate(quaternion_inverse(was), pose));
+    const float3 wanted = float3_scale(gap, float_min(rate, 1 / dt));
     if (tracked || bone_reaching(world, bone)) {
         omega->value = wanted;
     } else {
@@ -237,6 +242,17 @@ static void bone_body_step(ecs* world, entity bone, float dt, byte tracked, cons
     float4 turned = was;
     physics3_turn(&turned, float3_scale(omega->value, dt), dt);
     local->value = turned;
+    // the spin it keeps, toward its pose: enough for what's left to it, or its pose's own (a walking leg's)
+    const float left = float3_length(gap);
+    if (left > 1e-3f) {
+        const float3 way = float3_scale(gap, 1 / left);
+        const float along = float3_dot(omega->value, way);
+        const float3 moved = physics3_rotation_turn(quaternion_rotate(quaternion_inverse(posed), pose));
+        const float most = fmaxf((left - along * dt) * float_min(rate, 1 / dt), fmaxf(0, float3_dot(moved, way) / dt));
+        if (along > most) {
+            omega->value = float3_sub(omega->value, float3_scale(way, along - most));
+        }
+    }
     if (zox_has(bone, JointAxis) && !bone_reaching(world, bone)) {
         local->value = joint_limit(local->value, zox_getv(bone, JointAxis), zox_getv(bone, JointLimits), zox_getv(bone, JointCone));
     }
@@ -262,14 +278,18 @@ void bone_bodies_system(iter* it) {
         if (!mass->value) {
             body_weigh(world, e, bones, mass);
         }
-        // a tracked body (XR's: its head held, its lean the view's) is joined to its pose
+        // a tracked body (XR's: its head held, its lean the view's) is joined to its pose; a first person one too, all
+        //  the way each frame: the camera on its head turned with whatever its chest and neck lagged (tst touch_punch)
         const entity head = zox_get_link(world, e, HeadBoneLink);
-        const byte tracked = zox_valid(head) && zox_has(head, HeadHeld);
+        const byte held = zox_valid(head) && zox_has(head, HeadHeld);
+        const byte viewed = !held && zox_valid(head) && zox_valid(zox_get_child_by_id(world, head, zox_id(Camera)));
+        const byte tracked = held || viewed;
+        const float rate = viewed ? 1 / dt : bone_pose_rate;
         const byte limp = zox_has(e, Limp);
         const bone_ground ground = limp ? bone_ground_get(world, zox_get_parent(world, e)) : (bone_ground) { 0 };
         for (int j = 0; j < bones->length; j++) {
             if (zox_valid(bones->value[j])) {
-                bone_body_step(world, bones->value[j], limp ? float_min(dt, bone_limp_dt) : dt, tracked, limp ? &ground : NULL);
+                bone_body_step(world, bones->value[j], limp ? float_min(dt, bone_limp_dt) : dt, rate, tracked, limp ? &ground : NULL);
             }
         }
     }

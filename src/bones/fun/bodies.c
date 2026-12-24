@@ -14,6 +14,7 @@ void bone_bodies_add(ecs* world, entity skeleton) {
             zox_setv(bone, Mass, 0);
             zox_setv(bone, Omega3D, float3_zero);
             zox_setv(bone, Alpha3D, float3_zero);
+            zox_setv(bone, JointPose, quaternion_identity);   // a new bone has no turn to read yet
         }
     }
 }
@@ -32,6 +33,7 @@ void bone_bodies_remove(ecs* world, entity skeleton) {
             zox_remove(bone, Mass);
             zox_remove(bone, Omega3D);
             zox_remove(bone, Alpha3D);
+            zox_remove(bone, JointPose);
         }
     }
 }
