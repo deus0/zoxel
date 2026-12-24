@@ -170,7 +170,7 @@ byte has_save_game_directory(const char *game) {
     char path[max_path_characters];
     get_save_directory(game, path, sizeof(path));
     char** dirs = NULL;
-    byte count = 0;
+    int count = 0;
     if (get_dirs(path, &dirs, &count) != 0) {
         return 0;
     }

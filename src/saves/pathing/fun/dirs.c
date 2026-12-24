@@ -54,10 +54,8 @@ int is_dir_posix(const char *fullpath) {
 }
 #endif
 
-int push_string(char ***arr, byte *count, const char *s) {
+int push_string(char ***arr, int *count, const char *s) {
     if (!arr || !count || !s) return -1;
-    // prevent overflow of byte
-    if (*count == 0xFF) return -2;
 
     char **tmp = (char**)realloc(*arr, (size_t)(*count + 1) * sizeof(char*));
     if (!tmp) return -3;
@@ -76,12 +74,12 @@ int push_string(char ***arr, byte *count, const char *s) {
  * get_dirs
  *   - path: base directory to scan
  *   - out_list: array of FULL PATH strings to immediate subdirectories
- *   - out_count: number of entries (byte)
+ *   - out_count: number of entries
  * Returns 0 on success (including empty), <0 on error.
  *
  * Caller frees each string then the list.
  */
-int get_dirs(const char *path, char ***out_list, byte *out_count) {
+int get_dirs(const char *path, char ***out_list, int *out_count) {
     if (!path || !out_list || !out_count) return -1;
 
     *out_list = NULL;
@@ -144,8 +142,8 @@ int get_dirs(const char *path, char ***out_list, byte *out_count) {
     return 0;
 }
 
-void free_dirs(char **list, byte count) {
+void free_dirs(char **list, int count) {
     if (!list) return;
-    for (byte i = 0; i < count; i++) free(list[i]);
+    for (int i = 0; i < count; i++) free(list[i]);
     free(list);
 }

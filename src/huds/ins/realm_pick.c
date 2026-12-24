@@ -73,7 +73,7 @@ static int compare_save_dirs_newest(const void* a, const void* b) {
 // the newest save's folder (last played first, as the load menu lists them), NULL if none: free it
 char* newest_save_path() {
     char** save_dirs;
-    byte saves_count;
+    int saves_count;
     if (get_save_games(game_name, &save_dirs, &saves_count)) {
         return NULL;
     }
@@ -121,9 +121,9 @@ entity spawn_menu_load(ecs *world, entity player) {
     SpawnListElement elements[huds_max_list_elements];
     int elements_count = 0;
     char **save_dirs;
-    byte saves_count;
+    int saves_count;
     if (!get_save_games(game_name, &save_dirs, &saves_count)) {
-        SaveDirSort sorted[256];
+        SaveDirSort* sorted = malloc(sizeof(SaveDirSort) * (saves_count + 1));     // any number of saves
         for (int i = 0; i < saves_count; i++) {
             sorted[i] = (SaveDirSort) { .path = save_dirs[i] };
             load_realm_info(save_dirs[i], &sorted[i].info);
@@ -163,6 +163,7 @@ entity spawn_menu_load(ecs *world, entity player) {
             };
             zox_logv("Save Dir: %s - folder %s", sorted[i].path, folder);
         }
+        free(sorted);
         free(save_dirs);
     }
     entity e = spawn_window_list(

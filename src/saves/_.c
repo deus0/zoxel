@@ -35,6 +35,7 @@
 #ifdef zox_tests
 #include "tst/roundtrip.c"
 #include "tst/component.c"
+#include "tst/many_dirs.c"
 #include "tst/journal.c"
 #include "tst/eligibility.c"
 #include "tst/tree.c"
@@ -98,6 +99,7 @@ void import_saves(ecs* world) {
     zox_components_saves(world);
 #ifdef zox_tests
     zox_tst_save_components_register(world);
+    zox_tst_many_dirs_register();
     zox_tst_save_tree_register(world);
     zox_tst_save_prefab_removals_register(world);
 #endif
