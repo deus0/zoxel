@@ -57,6 +57,8 @@ static void sky_restore_event(iter* it) {
     zox_each_add(MaterialSky, SkyColorsDirty);
 }
 
+// the menu's palette with no game, the game's while its loading is dark: before its land, so a biome's blend comes
+//  after it and stays
 static void game_sky_state_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();
@@ -65,7 +67,7 @@ static void game_sky_state_event(iter* it) {
         zox_sys_e();
         zox_sys_i(GameState, state);
         const entity sky = zox_get_link(world, e, Skybox);
-        if (sky && (state->value == zox_game_none || state->value == zox_game_state_play_begin)) {
+        if (sky && (state->value == zox_game_none || state->value == zox_game_load_faded)) {
             const SkyPalette* colors = state->value == zox_game_none ?
                 zox_get(sky, SkyMenuPalette) : zox_get(sky, SkyGamePalette);
             if (colors) {

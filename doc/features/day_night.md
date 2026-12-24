@@ -48,7 +48,7 @@ Done (2026-11-27), res/shaders/skybox.frag and view.glsl (doc/howto/shaders.md, 
 
 ## Sky ownership and the 2D backdrop
 
-Sky owns the current palette, the transition, and the realm's celestial calculations. The top and bottom colours interpolate independently. An interruption starts from the colours currently displayed. The game's sky is its child, so replacing a camera or a realm leaves the sky available for the next view. Biomes request a palette on that sky, and the horizon colour also updates the game cameras' fog.
+Sky owns the current palette, the transition, and the realm's celestial calculations. The top and bottom colours interpolate independently. An interruption starts from the colours currently displayed. The game's sky is its child, so replacing a camera or a realm leaves the sky available for the next view. A game sets its own palette while its loading is dark, before its land (2026-12-24: as play began it replaced the biome's, till the next chunk). Biomes request a palette on that sky, and the horizon colour also updates the game cameras' fog.
 
 Sky3 draws the existing camera-centred cube and clouds. Its shader still derives sky direction from the cube and lighting from the per-eye view data. The 666-unit desktop scale and 80-unit XR scale remain in use. Replacing the cube with clip-space geometry would change how the sky gets its direction under the multiview eye projections and would need dedicated XR validation.
 
