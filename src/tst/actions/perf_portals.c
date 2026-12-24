@@ -41,7 +41,7 @@ static entity zox_tst_pp_portal(ecs* world, entity terrain, int i, byte behind, 
     const float3 at = behind ? zox_tst_pw_at(-3 - second * 3, up, -14 - along, scale) :
         second ? zox_tst_pw_at(9 - along, up, zox_tst_pw_z, scale) : zox_tst_pw_at(zox_tst_pw_x, up, 5 - along, scale);
     return spawn_portal(world, prefab_portal, terrain, at, quaternion_from_normal_up(second ? (float3) { 0, 0, -1 } : (float3) { -1, 0, 0 }, float3_up),
-        portal_cast_size, portal_cast_colors[second], 0);
+        portal_door_size, portal_cast_colors[second], 0);
 }
 
 static double zox_tst_pp_systems_ms(ecs* world) {
