@@ -26,7 +26,7 @@ zoxc_byte(SwingState);
 zoxc_byte(SwingAngle);
 zoxc_float(SwingPhase);    // accumulated swing cycle, in radians
 zoxc_float(SwingBlend);    // 0 idle -> 1 walking, smoothed
-zoxc_byte(RaiseShoulder);
+zoxc_byte(RaiseShoulder);   // on a skeleton: its right arm up at its guard (actions/sys/guard.c), else the walk's
 zoxc_byte(WalkState);
 zoxc_byte(CrouchState);     // on a skeleton: crouching, bit 1 held (a key), bit 2 toggled (a button): bones/sys/arm_control.c
 zoxc_float(CrouchBlend);    // 0 standing -> 1 crouched, smoothed

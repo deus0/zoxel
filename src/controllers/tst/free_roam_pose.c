@@ -31,7 +31,9 @@ byte zox_tst_free_roam_pose_ready(ecs* world) {
         return 0;
     }
     const entity hand = arm.bones[arm.length - 1];
-    zox_getm(skeleton, RaiseShoulder)->value = 1;
+    // in a battle, its arm stays up (actions/sys/guard.c)
+    zox_add(character, InBattle);
+    zox_setv(character, BattleTime, clock_time_of(world, character));
     if (!zox_tst_frp_time) {
         zox_tst_frp_time = zox_current_time;
     }

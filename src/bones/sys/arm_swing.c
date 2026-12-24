@@ -20,6 +20,7 @@
 #define walk_knee_bend 4.0f         // and always, walking
 #define walk_elbow_bend 12.0f       // the elbow's bend, walking
 #define walk_elbow_lift 18.0f       // more as the arm swings ahead
+#define walk_elbow_carry 35.0f      // and carrying an item: a blade up ahead, off the ground
 #define crouch_angle 55.0f          // crouched, the thighs ahead, the knees twice it (the feet under the hips), degrees
 #define crouch_arms 15.0f           // and the arms a little ahead, elbows bent more
 #define crouch_knee_lift 0.4f       // crouched, of the step's knee lift (bent already, it folded the leg up, 168 degrees)
@@ -46,6 +47,13 @@
 #define walk_air_elbow_top 80.0f
 #define walk_air_elbow_down 55.0f
 #define walk_fall_elbow 25.0f            // a long fall's, the arms out
+
+// a shoulder's arm hangs with an item in its hand (HoldingItem: the right's), not a tracked one (IKHeld)
+static inline byte arm_carries(ecs* world, entity shoulder) {
+    const entity skeleton = zox_get_link(world, shoulder, SkeletonLink);
+    return zox_valid(skeleton) && zox_has(skeleton, HoldingItem) && !zox_has(shoulder, IKHeld) &&
+        zox_get_link(world, skeleton, ShoulderBoneLink) == shoulder;
+}
 
 // a skeleton's motion this frame (arm_control.c): its walk's phase and blend, and how it crouches, runs, is in the air
 typedef struct {
@@ -138,7 +146,8 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
     // the elbow: the upper arm's child, the forearm (bending is less x)
     const entity elbow = zox_valid(child) ? bone_child_bone(world, child) : 0;
     const float more = fmaxf(0, -swing);   // the arm ahead
-    const float bend = m->blend * (walk_elbow_bend + walk_elbow_lift * more + walk_run_elbow_bend * m->run) + 2 * crouched;
+    const float bend = m->blend * (walk_elbow_bend + walk_elbow_lift * more + walk_run_elbow_bend * m->run) + 2 * crouched +
+        arm_carries(world, e) * walk_elbow_carry;
     const float air_bend = float_lerp(walk_air_elbow_up * up + walk_air_elbow_top * tuck + walk_air_elbow_down * down,
         walk_fall_elbow, m->fall);
     walk_bend(world, elbow, -float_lerp(bend, air_bend, m->air), follow_t);

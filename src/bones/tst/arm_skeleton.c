@@ -1,7 +1,7 @@
 // A fixture: a bare skeleton with an upper body and one arm, for poses, swings and IK without a body or game
 //  - its owner (given, or a bare one with a place and rotation), the skeleton, a chest with the hips under it (the
 //    spine: spine_bones_find), the head on the chest with a first person camera, the right arm: shoulder (as
-//    generated, its IKWeight 1), elbow and hand, linked as a generated body links them (HeadBoneLink, ShoulderBoneLink, HandBoneLink)
+//    generated, its IKWeight 1), bicep, elbow and hand, linked as a generated body links them (HeadBoneLink, ShoulderBoneLink, HandBoneLink)
 //  - the chest sits at the skeleton's origin unturned: its children are where they'd be on the skeleton itself
 //  - placed at once (transform3_children_system run directly)
 entity zox_tst_arm_owner = 0;
@@ -48,7 +48,9 @@ entity zox_tst_arm_skeleton_spawn(ecs* world, entity owner) {
     zox_setv(zox_tst_arm_shoulder, IKTarget, float3_zero);
     zox_setv(zox_tst_arm_shoulder, IKWeight, 1);
     zox_set_link(world, zox_tst_arm_skeleton, ShoulderBoneLink, zox_tst_arm_shoulder);
-    const entity elbow = zox_tst_arm_bone(world, zox_tst_arm_shoulder, (float3) { -0.18f, 0.26f, 0 },
+    const entity bicep = zox_tst_arm_bone(world, zox_tst_arm_shoulder, (float3) { -0.18f, 0.42f, 0 }, float3_zero);
+    zox_add(bicep, ArmBone);
+    const entity elbow = zox_tst_arm_bone(world, bicep, (float3) { -0.18f, 0.26f, 0 },
         (float3) { 0, -0.16f, 0 });
     zox_add(elbow, ArmBone);
     zox_tst_arm_hand = zox_tst_arm_bone(world, elbow, (float3) { -0.18f, 0.10f, 0 }, (float3) { 0, -0.16f, 0 });

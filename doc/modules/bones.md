@@ -34,6 +34,7 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 | zoxp_update | `walk_state_system` (controllers3) | `WalkState` from the character's speed |
 | zoxp_update | `player3d_move_system` (controllers3) | the player's `CrouchState` (left control held, L3 toggles) |
 | zoxp_update | `arm_control_system` | `SwingPhase`, `SwingBlend`, `CrouchBlend`; poses every swinging limb (`walk_limb`); the body's bob (the root's `LocalPosition3D`) |
+| zoxp_update | `action_guard_system` (actions) | `RaiseShoulder`: the right arm at its guard, or the walk's |
 | zoxp_update | `shoulder_raise_system` | a raised arm (`RaiseShoulder`), its `SwingState` 0 so the walk leaves it |
 | zoxp_update | `head_look_system` | the head to its `LookTarget` |
 | zoxp_follow | `swing_ik_system` | the arms' ik targets: a guard while raised, a swing's motion, the off hand in a punch; `SpineTwist` |
@@ -84,6 +85,10 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 - A swing (`SwingStart`, `SwingSpeed`, `SwingKind`) runs 0 to 1 over its action's `SwingTime`: from the guard back,
   out to its hit, held, recovered. Poses are the hand's place in the arm's reach: out along the look, in to the body's
   middle, up, and the body's twist. Marks (`SwingMark`) are its events, the first the hit.
+- An arm hangs and swings with the walk, whatever's picked, and is raised to its guard as it's used
+  (`actions/sys/guard.c`, tst arm_guard): a swing and 2 seconds after, a cast and its cooldown, a battle, and an item held
+  in its own first person view (kept in sight). It eases down over 0.7 seconds. From outside a held item hangs with the
+  arm, the palm in and the elbow a little bent so a blade points up ahead. Tracked hands (XR's) stay as they were.
 - The guard (raised, `swing_guard`): out 0.7, the elbow bent, the fist turned a little in. At 0.95 the arm was held
   up straight, a salute from outside. It's still in the first person view (tst punch_motion).
 - Holding an item (`HoldingItem` on the skeleton, set by actions/sys/hold.c) the guard is `swing_guard_held`: further

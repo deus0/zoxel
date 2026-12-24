@@ -30,6 +30,11 @@ void shoulder_raise_system(iter* it) {
             }
             continue;
         }
+        // the ik moves it (ik/sys/swing.c): turned up here too it snapped up from its side
+        if (zox_has(shoulder, IKWeight) && !zox_has(shoulder, IKHeld)) {
+            swing->value = 0;
+            continue;
+        }
         entity head_bone = zox_get_link(world, e, HeadBoneLink);
         if (!zox_valid(head_bone)) {
             continue;

@@ -6,7 +6,8 @@
 //  - a target past the arm's reach moves the shoulder after it (ik_shoulder_reach), as a person's shrugs reaching up
 //    and pushes out reaching out: the arm alone fell short up and out (its rest place kept, RestPosition3D)
 //  - with IKTargetRotation the hand turns to it too (XR: the body's hand matches the real one, ik_hand_rest_to_target)
-//  - weight 0: the elbow and hand ease back straight, the shoulder is left to its animation
+//  - weight 0: the elbow and hand ease back straight, the shoulder is left to its animation; a hanging hand holding an
+//    item is turned to carry it (ik_hand_rest)
 //  - runs after physics and the drivers (zoxp_locals), before the hierarchy: the bones' world positions are its
 //    last frame's, carried to where the body is now (skeleton_now), so a moving body's hand stays on its target
 #define ik_elbow_return_rate 18.0f
@@ -21,6 +22,13 @@
 static inline float4 ik_hand_rest_to_target(byte right) {
     const float3 thumb = { right ? -1 : 1, 0, 0 };
     return ik_turn_to((float3) { 0, -1, 0 }, thumb, (float3) { 0, 0, -1 }, float3_up);
+}
+
+// a hand's turn out of the ik: straight, or carrying an item its palm in and thumb ahead, as an arm hangs, so the item
+//  points ahead, not out to its side
+static inline float4 ik_hand_rest(ecs* world, entity shoulder) {
+    return arm_carries(world, shoulder) ? ik_turn_to(float3_down, float3_left, float3_down, float3_forward) :
+        quaternion_identity;
 }
 
 void arm_ik_system(iter* it) {
@@ -48,6 +56,7 @@ void arm_ik_system(iter* it) {
         const entity hand = arm.bones[hand_index];
         const entity elbow = arm.bones[elbow_index];
         LocalRotation3D* elbow_rotation = zox_getm(elbow, LocalRotation3D);
+        const float4 hand_rest = ik_hand_rest(world, e);
         const float w = weight->value < 0 ? 0 : (weight->value > 1 ? 1 : weight->value);
         if (w <= 0.001f) {
             if (zox_has(e, RestPosition3D)) {
@@ -58,12 +67,10 @@ void arm_ik_system(iter* it) {
                 elbow_rotation->value = quaternion_normalize2(
                     quaternion_slerp(elbow_rotation->value, quaternion_identity, return_t));
             }
-            if (zox_has(e, IKTargetRotation)) {
-                LocalRotation3D* hand_rotation = zox_getm(hand, LocalRotation3D);
-                if (!float4_equals(hand_rotation->value, quaternion_identity)) {
-                    hand_rotation->value = quaternion_normalize2(
-                        quaternion_slerp(hand_rotation->value, quaternion_identity, return_t));
-                }
+            LocalRotation3D* hand_rotation = zox_getm(hand, LocalRotation3D);
+            if (!float4_equals(hand_rotation->value, hand_rest)) {
+                hand_rotation->value = quaternion_normalize2(
+                    quaternion_slerp(hand_rotation->value, hand_rest, return_t));
             }
             continue;
         }
@@ -118,7 +125,9 @@ void arm_ik_system(iter* it) {
         const float4 elbow_ik = quaternion_from_to(lower_rest,
             float4_rotate_float3(quaternion_inverse(elbow_parent), float3_sub(hand_point, elbow_point)));
         rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, shoulder_ik, w));
-        elbow_rotation->value = quaternion_normalize2(quaternion_slerp(quaternion_identity, elbow_ik, w));
+        // blended from the walk's bend, as the shoulder's (from straight it snapped straight as it was let go)
+        const float4 elbow_from = zox_has(e, IKHeld) ? quaternion_identity : elbow_rotation->value;
+        elbow_rotation->value = quaternion_normalize2(quaternion_slerp(elbow_from, elbow_ik, w));
         if (zox_has(e, IKTargetRotation)) {
             // the hand's world turn: the target's, its rest down onto the target's forward; local to the elbow's turn
             const float4 elbow_world = quaternion_rotate(elbow_parent, elbow_ik);
@@ -129,9 +138,9 @@ void arm_ik_system(iter* it) {
             //  hand alone); turned about its own line the hand stays where it is
             const float4 forearm_twist = quaternion_slerp(quaternion_identity,
                 quaternion_twist(hand_ik, float3_normalize(lower_rest)), ik_forearm_twist);
-            elbow_rotation->value = quaternion_normalize2(quaternion_slerp(quaternion_identity, quaternion_rotate(elbow_ik, forearm_twist), w));
+            elbow_rotation->value = quaternion_normalize2(quaternion_slerp(elbow_from, quaternion_rotate(elbow_ik, forearm_twist), w));
             const float4 hand_twisted = quaternion_rotate(quaternion_inverse(forearm_twist), hand_ik);
-            zox_getm(hand, LocalRotation3D)->value = quaternion_normalize2(quaternion_slerp(quaternion_identity, hand_twisted, w));
+            zox_getm(hand, LocalRotation3D)->value = quaternion_normalize2(quaternion_slerp(hand_rest, hand_twisted, w));
         }
     }
     zox_sys_on_end();

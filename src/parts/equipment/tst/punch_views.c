@@ -97,6 +97,7 @@ byte zox_tst_punch_views_ready(ecs* world) {
             zox_tst_punch_views_time = 0;
             return 0;
         }
+        zox_remove(character, SkeletonOwner);   // built: its guard's the test's, not its action's (actions/sys/guard.c)
         zox_tst_punch_views_cameras(world, character);
         zox_tst_waiting = "the guard";
         if (!zox_tst_punch_views_time) {

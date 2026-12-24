@@ -49,19 +49,8 @@ void active_action_hold_system(iter* it) {
         // held: the item picked, else its weapon while it's out
         const entity held = item_picked ? aaction->value : drawn ? weapon : 0;
         entity skeleton = zox_get_link(world, e, SkeletonLink);
-        if (!zox_valid(skeleton) || !zox_has(skeleton, RaiseShoulder)) {
+        if (!zox_valid(skeleton)) {
             continue;
-        }
-        RaiseShoulder* raise = zox_getm(skeleton, RaiseShoulder);
-        byte new_raise = zox_valid(aaction->value);
-        if (raise->value != new_raise) {
-            raise->value = zox_valid(aaction->value);
-            // raise arm if proper action
-            if (dbg_log) {
-                zox_log("[%s] is Raising their arm for [%s]",
-                    zox_getn(e),
-                    zox_getn(aaction->value));
-            }
         }
         byte spawn_held = zox_valid(held);
         entity hand = zox_get_link(world, skeleton, HandBoneLink);

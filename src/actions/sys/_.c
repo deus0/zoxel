@@ -2,6 +2,7 @@
 #include "character.c"
 #include "select.c"
 #include "hold.c"
+#include "guard.c"
 #include "raycaster.c"
 #include "placement_gizmo.c"
 
@@ -34,6 +35,13 @@ void zox_systems_actions(ecs* world) {
         zoxp_update,
         [in] core.TriggerActionA,
         [in] actions.ActiveAction,
+        [none] characters.Character,
+    );
+    zox_system(
+        action_guard_system,
+        zoxp_update,
+        [in] actions.ActiveAction,
+        [none] bones.SkeletonOwner,
         [none] characters.Character,
     );
     zox_system(

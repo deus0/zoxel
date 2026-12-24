@@ -2,9 +2,10 @@
 //  - a swing (SwingStart, SwingSpeed, SwingKind: bones/fun/swing.c) over its swing time, posed by its kind's entry in
 //    swings (dat/swings.c): the hand back, then out to land at its hit, held, recovered to the guard; the body turns
 //    with it (SpineTwist, sys/spine.c)
-//  - raised (RaiseShoulder: an item or skill held) the hand rests at the guard: ahead where the head looks, a little up
+//  - raised (RaiseShoulder: actions/sys/guard.c) the hand rests at the guard: ahead where the head looks, a little up
 //    and in, the elbow relaxed, not locked; a first person camera sees it (held low by the chest it was out of view)
-//  - the weight eases on and off, so the arm never snaps; lowered and not swinging it returns to its swing
+//  - the weight eases on and off, so the arm never snaps; lowered and not swinging it returns to its swing, its guard
+//    moving with the body till it's down
 //  - the head's facing is +z, a first person camera on it faces -z
 //  - the off hand (the left, OffShoulderBoneLink) in a punch: up at the guard too, out ahead as the right winds up,
 //    pulled back to the chin as it lands (the recoil, swing_off), held up a moment after (swing_off_linger) so it
@@ -12,14 +13,14 @@
 //  - a held shoulder (IKHeld, XR hands) is left be: the real hand moves it
 //  - written in place, not deferred, so the solve (arm_ik.c) reads it this frame; after physics (zoxp_follow), from
 //    where the body is now
-#define ik_swing_weight_rate 12.0f  // how fast the weight eases on and off
+#define ik_swing_raise_rate 6.0f    // how fast the weight eases on: 0.2 seconds, before a punch's hit
+#define ik_swing_lower_rate 1.7f    // and off: 0.7 seconds
 #define swing_off_linger 0.6        // seconds the off hand's guard stays up after its swing
 
-static inline void swing_weight_ease(IKWeight* weight, float to, float t) {
-    weight->value += (to - weight->value) * t;
-    if (!to && weight->value < 0.01f) {
-        weight->value = 0;
-    }
+// up or down (by) this frame: slow to leave and to settle, quickest halfway
+static inline void swing_weight_ease(IKWeight* weight, float by) {
+    const float w = weight->value;
+    weight->value = fmaxf(0, fminf(1, w + by * (0.3f + 4 * w * (1 - w))));
 }
 
 // a shoulder's ik, if a swing can move it (not held by XR hands)
@@ -130,7 +131,7 @@ void swing_ik_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     const float delta = zox_delta_time < 0.1f ? zox_delta_time : 0.1f;
-    const float weight_t = 1.0f - expf(-ik_swing_weight_rate * delta);
+    const float lift_by = ik_swing_raise_rate * delta, lower_by = ik_swing_lower_rate * delta;
     zox_sys_begin();
     zox_sys_in(SwingStart);
     zox_sys_in(SwingSpeed);
@@ -158,12 +159,14 @@ void swing_ik_system(iter* it) {
         // the right arm holds its guard with the left's linger: both fists up after a punch
         const byte active = swinging || raise->value || off_active;
         if (off_weight && !off_active) {
-            swing_weight_ease(off_weight, 0, weight_t);
+            swing_weight_ease(off_weight, -lower_by);
         }
         if (!active) {
             twist->value = 0;
-            swing_weight_ease(weight, 0, weight_t);
-            continue;
+            swing_weight_ease(weight, -lower_by);
+            if (!weight->value && !(off_weight && off_weight->value)) {
+                continue;
+            }
         }
         entity head = zox_get_link(world, e, HeadBoneLink);
         if (!zox_valid(head)) {
@@ -217,12 +220,16 @@ void swing_ik_system(iter* it) {
         if (reach) {
             swing_reach_body(world, &now, e, shoulder, p, pole);
         }
-        swing_weight_ease(weight, 1, weight_t);
+        if (active) {
+            swing_weight_ease(weight, lift_by);
+        }
         if (off_active) {
             const swing_data off = swing_off(&swings[kind->value]);
             if (swing_arm_target(world, &now, off_shoulder, head_rotation, look, flip, swing_pose_at(&off, p > 1 ? 1 : p, swing_guard), eye, &pole)) {
-                swing_weight_ease(off_weight, 1, weight_t);
+                swing_weight_ease(off_weight, lift_by);
             }
+        } else if (off_weight && off_weight->value) {
+            swing_arm_target(world, &now, off_shoulder, head_rotation, look, flip, swing_guard, eye, &pole);
         }
     }
     zox_sys_on_end();

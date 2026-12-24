@@ -43,7 +43,9 @@ byte zox_tst_guard_pitch_ready(ecs* world) {
         return 0;
     }
     zox_tst_progress(zox_tst_gp_stage * 1000 + zox_tst_gp_settled);
-    zox_getm(skeleton, RaiseShoulder)->value = 1;
+    // in a battle, its arm stays up (actions/sys/guard.c)
+    zox_add(character, InBattle);
+    zox_setv(character, BattleTime, clock_time_of(world, character));
     const int stage = zox_tst_gp_stage;
     if (stage >= zox_tst_gp_stages) {
         return 1;

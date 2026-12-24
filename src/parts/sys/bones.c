@@ -224,6 +224,7 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
         zox_setv(e, SwingAngle, 28);     // the walk's arm swing each way, degrees (110 swung them up level, a march)
         zox_setv(e, IKTarget, float3_zero);  // its hand reaches with ik (bones/ik), off until a driver weighs in
         zox_setv(e, IKWeight, 0);
+        zox_setv(e, IKTargetRotation, quaternion_identity);
         // the right swings (actions), the left is the off hand
         if (is_right_side) {
             zox_link(world, b->skeleton, ShoulderBoneLink, e);
