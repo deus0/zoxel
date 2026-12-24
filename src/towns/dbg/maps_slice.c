@@ -6,6 +6,7 @@
 //    zone it's in, open), from one height to another; legend.tsv has the blocks' names and colours
 byte maps_slice = 0;
 int4 maps_slice_line;       // x, z to x, z
+#define maps_slice_streamers_most 15
 
 static inline int maps_slice_steps() {
     return int_max(int_max(abs(maps_slice_line.z - maps_slice_line.x), abs(maps_slice_line.w - maps_slice_line.y)), 1);
@@ -20,7 +21,7 @@ static inline int2 maps_slice_at(int i) {
 void maps_slice_stream(ecs* world, entity terrain) {
     const int length = octree_size(zox_getv(terrain, NodeDepth)), steps = maps_slice_steps();
     const float scale = zox_getv(terrain, BlockScale);
-    const int count = int_clamp(steps / (length * terrain_lod_far) + 1, 1, terrain_streamers_max - 1);
+    const int count = int_clamp(steps / (length * terrain_lod_far) + 1, 1, maps_slice_streamers_most);
     for (int i = 0; i <= count; i++) {
         const int2 at = maps_slice_at(steps * i / count);
         const entity streamer = spawn_streamer(world, prefab_streamer, terrain, (float3) { at.x * scale, length * scale, at.y * scale });

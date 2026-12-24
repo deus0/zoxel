@@ -23,6 +23,7 @@ entity spawn_prefab_portal(ecs* world) {
     prefab_add_streamer(world, e);
     zox_remove(e, Streamer);
     zox_setv(e, StreamerLevel, stream_level_tunk);
+    zox_setv(e, StreamerFar, portal_stream_far);
     zox_add(e, PreInitialize);
     zox_add(e, MeshDirty);
     return e;

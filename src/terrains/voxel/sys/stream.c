@@ -1,9 +1,24 @@
 // TODO Mark neighbors of spawning chunks as Dirty (NeighborsDirty)
 
-#define terrain_streamers_max 16
+// every terrain's streamers: room for any one's points
+static inline int terrain_streamers_count(ecs* world, query* query) {
+    int count = 0;
+    zox_sys_query_begin();
+    while (zox_sys_query_loop()) {
+        count += it2.count;
+    }
+    return int_min(count, 255);
+}
 
-// the chunk columns of a terrain's streamers at a level or over (a StreamerLevel, streaming/com/queue.c)
-static inline byte terrain_stream_points(ecs* world, query* query, entity terrain, byte level_least, int2* points) {
+// chunk columns a streamer streams round it
+static inline byte terrain_streamer_far(ecs* world, entity e) {
+    const byte own = zox_has(e, StreamerFar) ? zox_getv(e, StreamerFar) : 0;
+    return own && own < terrain_lod_far ? own : terrain_lod_far;
+}
+
+// the chunk columns of a terrain's streamers at a level or over (a StreamerLevel, streaming/com/queue.c), and how far each
+//  streams
+static inline byte terrain_stream_points(ecs* world, query* query, entity terrain, byte level_least, int2* points, byte* fars, int most) {
     byte count = 0;
     zox_sys_query_begin();
     while (zox_sys_query_loop()) {
@@ -13,8 +28,9 @@ static inline byte terrain_stream_points(ecs* world, query* query, entity terrai
         for (int j = 0; j < it2.count; j++) {
             zox_sys_i_2(StreamerLevel, level);
             zox_sys_i_2(StreamPosition, point);
-            if (level->value >= level_least && count < terrain_streamers_max &&
+            if (level->value >= level_least && count < most &&
                 zox_get_link(world, it2.entities[j], StreamLink) == terrain) {
+                fars[count] = terrain_streamer_far(world, it2.entities[j]);
                 points[count++] = (int2) { point->value.x, point->value.z };
             }
         }
@@ -23,12 +39,12 @@ static inline byte terrain_stream_points(ecs* world, query* query, entity terrai
     return count;
 }
 
-// a column's distance to its closest streamer (local coop: one streamer set the columns round it to its own distance
+// a column's distance to its closest streamer that reaches it (local coop: one streamer set the columns round it to its own distance
 //  while another was closer, so their lods fought each time either moved, tst coop_streamers)
-static inline int terrain_stream_distance(int2 position, int distance, const int2* points, byte count) {
+static inline int terrain_stream_distance(int2 position, int distance, const int2* points, const byte* fars, byte count) {
     for (byte k = 0; k < count; k++) {
         const int other = int2_distance(points[k], position);
-        if (other < distance) {
+        if (other < distance && other <= fars[k]) {
             distance = other;
         }
     }
@@ -37,20 +53,20 @@ static inline int terrain_stream_distance(int2 position, int distance, const int
 
 // The incoming sweep only visits the new window. Queue columns that fell outside every loading streamer's range.
 static void terrain_stream_queue_departures(ecs* world, const int2_hashmap* tunks, TerrainSpawnQueue* queue,
-    const int2* points, byte count, int size)
+    const int2* points, const byte* fars, byte count, int size)
 {
     const int outside = size + 1;
     for (size_t i = 0; i < queue->count; i++) {
         TerrainSpawnUpdate* update = &queue->ptr[i];
         if (update->level == stream_level_tunk) {
-            update->distance = terrain_stream_distance(update->position, outside, points, count);
+            update->distance = terrain_stream_distance(update->position, outside, points, fars, count);
         }
     }
     for (uint bucket = 0; bucket < tunks->size; bucket++) {
         for (const int2_hashmap_pair* pair = tunks->data[bucket]; pair; pair = pair->next) {
             const entity tunk = pair->value;
             const int2 position = zox_getv(tunk, TunkPosition);
-            if (!zox_has(tunk, TunkUnloading) && terrain_stream_distance(position, outside, points, count) == outside) {
+            if (!zox_has(tunk, TunkUnloading) && terrain_stream_distance(position, outside, points, fars, count) == outside) {
                 add_or_set_TerrainSpawnQueue(queue, (TerrainSpawnUpdate) {
                     .position = position,
                     .distance = outside,
@@ -77,7 +93,6 @@ static inline int terrain_stream_row_offset(int r) {
 void terrain_stream_system(iter* it) {
     byte dbg_log = 0;
     const int size = terrain_lod_far;
-    const int rows = size * 2 + 1;
     zox_sys_on_begin();
     zox_sys_query();
     zox_sys_world();
@@ -92,9 +107,11 @@ void terrain_stream_system(iter* it) {
         zox_sys_i(RegionLinks, regions);
         zox_sys_i(ContinentLinks, continents);
         zox_sys_o(TerrainSpawnQueue, queue);
-        int2 points[terrain_streamers_max], region_points[terrain_streamers_max];
-        const byte points_count = terrain_stream_points(world, query, e, stream_level_tunk, points);
-        const byte region_points_count = terrain_stream_points(world, query, e, stream_level_region, region_points);
+        const int streamers = terrain_streamers_count(world, query);
+        int2 points[streamers + 1], region_points[streamers + 1];
+        byte fars[streamers + 1], region_fars[streamers + 1];
+        const byte points_count = terrain_stream_points(world, query, e, stream_level_tunk, points, fars, streamers);
+        const byte region_points_count = terrain_stream_points(world, query, e, stream_level_region, region_points, region_fars, streamers);
         byte queued_departures = 0, queued_regions = 0;
         const double budget_start = get_time_ms();
         zox_sys_query_begin();
@@ -116,7 +133,7 @@ void terrain_stream_system(iter* it) {
                 //  none: a game start, a town placed); waiting on one StreamDirty frame missed some (two_streamers)
                 if (!int3_equals(swept->value, stream_position->value)) {
                     if (level->value >= stream_level_tunk && !queued_departures) {
-                        terrain_stream_queue_departures(world, tunks->value, queue, points, points_count, size);
+                        terrain_stream_queue_departures(world, tunks->value, queue, points, fars, points_count, size);
                         queued_departures = 1;
                     }
                     if (!queued_regions) {
@@ -131,19 +148,19 @@ void terrain_stream_system(iter* it) {
                     continue;
                 }
                 const int2 stream_position2 = (int2) { stream_position->value.x, stream_position->value.z };
+                const int reach = terrain_streamer_far(world, it2.entities[j]), rows = reach * 2 + 1;
                 byte row_done = 0;
                 while (row->value < rows && (!row_done || get_time_ms() - budget_start < zox_terrain_stream_budget_ms)) {
                     const int z = stream_position2.y + terrain_stream_row_offset(row->value);
-                    for (int x = stream_position2.x - size; x <= stream_position2.x + size; x++) {
+                    for (int x = stream_position2.x - reach; x <= stream_position2.x + reach; x++) {
                         const int2 tunk_position = (int2) { x, z };
                         const entity tunk = int2_hashmap_get(tunks->value, tunk_position);
                         // NOTE: If tunk doesnt exist, spawn new terrain pillar here!
-                        const int distance = int2_distance(stream_position2, tunk_position);
                         const byte added = add_or_set_TerrainSpawnQueue(queue, (TerrainSpawnUpdate) {
                             .tunk = tunk,
                             .level = stream_level_tunk,
                             .position = tunk_position,
-                            .distance = terrain_stream_distance(tunk_position, distance, points, points_count),
+                            .distance = terrain_stream_distance(tunk_position, size + 1, points, fars, points_count),
                             .time = zox_current_time,
                         });
                         if (dbg_log && added) {

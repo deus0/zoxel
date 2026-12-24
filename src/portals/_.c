@@ -29,8 +29,9 @@ void import_portals(ecs* world) {
         "        --portal-scale <n>  a portal's view to the screen's resolution, 0.1 to 1\n"
         "        --portal-distance <n>  metres a portal shows its view from, 0 never\n"
         "        --portal-rate <n>   frames to a portal's view, 1 every one\n"
-        "        --portal-views <n>  portals a camera sees through at once, its nearest\n");
-    static const char* launch_args[] = { "--portal-scale", "--portal-distance", "--portal-rate", "--portal-views" };
+        "        --portal-views <n>  portals a camera sees through at once, its nearest\n"
+        "        --portal-far <n>    chunks streamed round the way out of a portal by you\n");
+    static const char* launch_args[] = { "--portal-scale", "--portal-distance", "--portal-rate", "--portal-views", "--portal-far" };
     spawn_launch_args(world, zox_lookup(world, "portals"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_components_portals(world);
     zox_events_portals(world);

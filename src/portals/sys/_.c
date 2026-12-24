@@ -38,6 +38,7 @@ void zox_systems_portals(ecs* world) {
         portal_stream_system,
         zoxp_update,
         portal_streamers,
+        [in] transforms3.Position3D,
         [out] streaming.StreamSwept,
         [none] portals.Portal
     );

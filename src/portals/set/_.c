@@ -12,6 +12,7 @@
 #define portal_exit_rise 0.15f
 
 #define portal_surface_rate 0.2      // seconds between looks at what an attached portal is on
+byte portal_stream_far = 6;          // chunk columns streamed round the way out, fewer than a player's (--portal-far)
 #define portal_stream_distance 32.0f // metres from a camera to a portal, the ground past it loads (sys/stream.c)
 
 // its views (sys/views.c)
