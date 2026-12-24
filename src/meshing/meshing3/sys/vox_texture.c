@@ -249,8 +249,9 @@ void vox_texture_system(iter* it) {
         // max depth tho
         byte bake_depth = next_power_of_two_root(int_max(size->value.x, size->value.y));
         byte vox_depth = zox_getv(vox, NodeDepth);
-        // NOTE: We reduce bake depth if its greater than our models depth
-        if (bake_depth > vox_depth) {
+        // NOTE: We reduce bake depth if its greater than our models depth; a small model fits at its own
+        if (bake_depth > vox_depth ||
+            int_max(vox_size.x, int_max(vox_size.y, vox_size.z)) <= int_min(size->value.x, size->value.y)) {
             bake_depth = vox_depth;
         }
         // we should offset texture and use a grab vox bounds

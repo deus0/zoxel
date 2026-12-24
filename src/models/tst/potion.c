@@ -1,6 +1,6 @@
 // tst: potion_level, a potion's one graph (ins/potion.c) at a level, its liquid falling as it's run again
 //  - made deferred (in a system, as a realm's: its pins can't be found to wire till the merge)
-//  - three models at full, half and empty: the same glass (voxel 1) and cork (3); the liquid (2) its box's 12 x 16 x 12
+//  - three models at full, half and empty: the same glass (voxel 1) and cork (3); the liquid (2) its box's 4 x 8 x 4
 //    full, half that, none empty
 //  - a full one run again empty (potion_model_run, as a sip does): no liquid, its glass kept, its palette not grown
 //  - one run with no level of its own (the realm item's): its graph's default, full
@@ -62,7 +62,7 @@ static byte zox_tst_potion_level_ready(ecs* world) {
 }
 
 static void zox_tst_potion_level_check(ecs* world) {
-    const int full = 12 * potion_liquid_height * 12;
+    const int full = potion_liquid_width * potion_liquid_height * potion_liquid_width;
     const int expected[3] = { full, full / 2, 0 };
     const int glass = zox_tst_potion_count(world, zox_tst_potion_models[0], 1);
     const int cork = zox_tst_potion_count(world, zox_tst_potion_models[0], 3);
@@ -94,8 +94,8 @@ static void zox_tst_potion_level_check(ecs* world) {
         generate_vox_texture(pixels[i], size, zox_get(model, VoxelNode), zox_get(model, ColorRGBs)->value, direction_front,
             nodegraph_max_depth, int2_zero, size, color_clear, materials, 0.4f);
     }
-    const color full_middle = pixels[0][int2_array_index(((int2) { 16, 8 }), size)];
-    const color empty_middle = pixels[1][int2_array_index(((int2) { 16, 8 }), size)];
+    const color full_middle = pixels[0][int2_array_index(((int2) { 4, 4 }), size)];
+    const color empty_middle = pixels[1][int2_array_index(((int2) { 4, 4 }), size)];
     zox_log("[tst] [metric] potion_level icon middle full [%i %i %i] empty [%i %i %i]", full_middle.r, full_middle.g,
         full_middle.b, empty_middle.r, empty_middle.g, empty_middle.b);
     zox_tst_check(full_middle.r > full_middle.g + 80 && full_middle.g > 40, "the full icon's middle [%i %i %i] isn't red through glass",

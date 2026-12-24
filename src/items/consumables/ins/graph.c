@@ -2,10 +2,10 @@
 //  there as its step makes them, no process), each node a step whose output pin writes a graph variable the next
 //  node's input reads
 //  - spawn vox: PinA "blueprint" (a model graph) run on a new model of the run's seed at PinB "depth", out PinA "model"
-//  - bake: PinA "model" baked from the front at PinB "depth", out PinA "texture", its icon (waits on the model)
+//  - bake: PinA "model" baked from the front at PinB "icon" (a depth), out PinA "texture", its icon (waits on the model)
 //  - spawn item: the item of PinA "model" and PinB "texture", out PinA "item"
 //  - consumable: PinA "item" eaten to restore PinB "stat" by PinC "value", its times its own (WarmupTime..)
-//  - a run's own values (StackRun values, by its variables' places): the caller's "depth", "value", "blueprint" and "stat"
+//  - a run's own values (StackRun values, by its variables' places): the caller's "depth", "icon", "value", "blueprint" and "stat"
 //    (.e) by name, then what its nodes write by their outputs' variables, "model", "texture", "item" (.e)
 //  - the graph is built once at boot (one built in a system has no pins to read till its merge), never written
 entity item_graph_consumable;
@@ -94,6 +94,8 @@ entity spawn_item_graph_consumable(ecs* world) {
     const entity stat = spawn_node_variable(world, graph, "stat");
     const entity depth = spawn_node_variable(world, graph, "depth");
     zox_setv(depth, ByteValue, nodegraph_max_depth);
+    const entity icon = spawn_node_variable(world, graph, "icon");
+    zox_setv(icon, ByteValue, small_model_icon_depth(nodegraph_max_depth));
     const entity value = spawn_node_variable(world, graph, "value");
     zox_setv(value, FloatValue, 0);
     const entity model = spawn_node_variable(world, graph, "model");
@@ -105,7 +107,7 @@ entity spawn_item_graph_consumable(ecs* world) {
     item_graph_node_output(world, vox, zox_id(PinA), "model", model);
     const entity bake = item_graph_node(world, vox, zox_id(ItemBakeNode), "bake texture");
     spawn_node_input_named(world, bake, zox_id(PinA), "model", model, 0);
-    spawn_node_input_named(world, bake, zox_id(PinB), "depth", depth, 0);
+    spawn_node_input_named(world, bake, zox_id(PinB), "icon", icon, 0);
     item_graph_node_output(world, bake, zox_id(PinA), "texture", texture);
     const entity spawn = item_graph_node(world, bake, zox_id(ItemSpawnNode), "spawn item");
     spawn_node_input_named(world, spawn, zox_id(PinA), "model", model, 0);

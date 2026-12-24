@@ -54,6 +54,7 @@
 
 ## Held items
 
+- small things (coins, food, potions) are half the size of other items in the hand: fewer voxels, not smaller ones
 - a held item is at its holder's scale: its voxels the size of the body's, so the cubes line up (a block in hand stays a
   small block)
 - an item says where it's held: its own offset, a point in its shape (a sword's grip); without one, its middle

@@ -10,7 +10,8 @@ entity spawn_item_potion(ecs* world, entity realm, const char* name, entity stat
     zox_set_parent(world, material, realm);
     const model_materials materials = { potion_materials, sizeof(potion_materials), material };
     const entity model = spawn_blueprint_models_materials(world, realm, graph, seed, name, depth, 1, &materials).y;
-    const entity e = spawn_item_consumable(world, realm, name, model, depth, model, direction_front, stat, value, 0);
+    const entity e = spawn_item_consumable(world, realm, name, model, small_model_icon_depth(depth), model,
+        direction_front, stat, value, 0);
     zox_add(e, ItemDrink);
     zox_link(world, e, NodeGraphLink, graph);
     zox_setv(e, SwingTime, 1.6f);   // sips

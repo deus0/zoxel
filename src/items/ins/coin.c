@@ -15,7 +15,8 @@ entity spawn_item_model(ecs* world, entity prefab, entity realm, const char* nam
 // a coin: a stackable item of a metal, its value level its ByteValue (1 the basest metal, more the finer: the coin's
 //  worth, its clink's pitch), its model a coin of the metal (spawn_model_nodegraph_coin)
 entity spawn_item_coin(ecs* world, entity realm, const char* name, entity model, byte depth, byte level) {
-    const entity e = spawn_item_model(world, prefab_item_stackable, realm, name, model, depth);
+    const entity e = spawn_item_model(world, prefab_item_stackable, realm, name, model,
+        small_model_icon_depth(depth));
     zox_add(e, Coin);
     zox_setv(e, ByteValue, level);
     return e;
