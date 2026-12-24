@@ -166,7 +166,7 @@ static inline uint gpu_mesh_grid_fill(byte* voxels, byte* sides, const VoxelNode
         present |= 1u << i;
         const int3 origin = { x * size + 1, y * size + 1, z * size + 1 };
         if (locks) {
-            spin_lock(locks[i]);
+            spin_lock_read(locks[i]);
         }
         if (!sides || i == OCTREE_INDEX(0, 0, 0)) {
             octree_fill_grid_stop(trees[i], sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, depth, int3_zero,
@@ -176,7 +176,7 @@ static inline uint gpu_mesh_grid_fill(byte* voxels, byte* sides, const VoxelNode
             gpu_mesh_grid_sides(trees[i], materials, kind, 0, depth, int3_zero, origin, sides, length);
         }
         if (locks) {
-            spin_unlock(locks[i]);
+            spin_unlock_read(locks[i]);
         }
     }
     if (shape) {
@@ -186,11 +186,11 @@ static inline uint gpu_mesh_grid_fill(byte* voxels, byte* sides, const VoxelNode
         const byte middle = OCTREE_INDEX(0, 0, 0);
         if (sides && trees[middle] && (!locks || locks[middle])) {
             if (locks) {
-                spin_lock(locks[middle]);
+                spin_lock_read(locks[middle]);
             }
             gpu_mesh_grid_shape(trees[middle], materials, kind, 0, depth, int3_zero, sides, length, shape);
             if (locks) {
-                spin_unlock(locks[middle]);
+                spin_unlock_read(locks[middle]);
             }
         }
     }

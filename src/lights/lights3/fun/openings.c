@@ -29,9 +29,9 @@ void light_voxel_shut(ecs* world, entity chunk, byte3 position) {
     const byte depth = zox_getv(chunk, NodeDepth);
     spinlock* lock = &zox_getm(chunk, LightLock)->value;
     for (byte channel = zox_light_sky; channel <= zox_light_block; channel++) {
-        spin_lock(lock);
+        spin_lock_read(lock);
         const byte light = getv_LightOctree(chunk_lights(world, chunk, channel), depth, position);
-        spin_unlock(lock);
+        spin_unlock_read(lock);
         if (light <= darklight) {
             continue;
         }

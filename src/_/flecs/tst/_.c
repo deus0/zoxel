@@ -9,6 +9,7 @@
 #include "mass_delete.c"
 #include "prefab_variants.c"
 #include "id_reuse.c"
+#include "spinlock.c"
 #include "wildcard_remove.c"
 #include "event_costs.c"
 
@@ -43,6 +44,8 @@ void zox_tsts_flecs(ecs* world) {
     zox_tst_set_setup("mass_delete", NULL, 1);
     zox_tst_add("prefab_variants", zox_tst_prefab_variants_ready, zox_tst_prefab_variants_check, 30);
     zox_tst_set_setup("prefab_variants", NULL, 1);
+    zox_tst_add("spinlock_threads", zox_tst_instance_id_reuse_ready, zox_tst_spinlock_threads_check, 30);
+    zox_tst_set_setup("spinlock_threads", NULL, 1);
     zox_tst_add("instance_id_reuse", zox_tst_instance_id_reuse_ready, zox_tst_instance_id_reuse_check, 30);
     zox_tst_set_setup("instance_id_reuse", NULL, 1);
     zox_tst_add("flecs_wildcard_remove", zox_tst_wildcard_remove_ready, zox_tst_wildcard_remove_check, 30);

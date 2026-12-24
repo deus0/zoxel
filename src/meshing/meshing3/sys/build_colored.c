@@ -436,7 +436,7 @@ void chunk_colors_build_system(iter* it) {
         spinlock* neighbor_locks[6];
         zox_octree_neighbor_locks(world, neighbors, neighbor_locks);
         spinlock* locked[7];
-        const byte locked_count = zox_lock_voxel_trees(zox_octree_lock(world, e), neighbor_locks, locked);
+        const byte locked_count = zox_read_voxel_trees(zox_octree_lock(world, e), neighbor_locks, locked);
         // its solid voxels (all of them without MaterialIDs)
         byte materials[256];
         const byte other = vox_material_table(zox_has(owner, MaterialIDs) ? zox_get(owner, MaterialIDs) : NULL, materials);
@@ -469,7 +469,7 @@ void chunk_colors_build_system(iter* it) {
                 zox_add(shell, MeshDirty);
             }
         }
-        zox_unlock_voxel_trees(locked, locked_count);
+        zox_octree_locks_read_end(locked, locked_count);
         mesh_colored_finish(&mesh, indicies, vertices, colors);
         if (zox_greedy_mesh) {
             mesh_greedy(indicies, vertices, colors, NULL, position, voxel_size);

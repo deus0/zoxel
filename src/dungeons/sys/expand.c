@@ -108,11 +108,11 @@ void dungeon_block_system(iter* it) {
                     const VoxelNode* check_node = zox_get(check_chunk, VoxelNode);
                     // read locked, its writers can run alongside (thread_safety.md)
                     spinlock* check_lock = zox_octree_lock(world, check_chunk);
-                    zox_octree_lock_begin(check_lock);
+                    zox_octree_read_begin(check_lock);
                     const VoxelNode* check_subnode = get_VoxelNode((VoxelNode*) check_node, check_node_depth, check_positionl);
                     const byte check_exists = check_subnode != NULL;
                     const byte check_value = check_exists ? check_subnode->value : 0;
-                    zox_octree_lock_end(check_lock);
+                    zox_octree_read_end(check_lock);
                     if (!check_exists || check_value == place_id) {
                         continue;
                     }

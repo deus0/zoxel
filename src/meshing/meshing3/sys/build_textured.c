@@ -12,7 +12,7 @@ static void capture_test_mesh_border(ecs* world, entity e, const VoxelNode* voxe
     if (border->length != 6 * length * length) {
         return;
     }
-    spin_lock(&voxels_lock->value);
+    spin_lock_read(&voxels_lock->value);
     for (int d = 0; d < 6; d++) {
         const int axis = d / 2, a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
         int p[3];
@@ -25,7 +25,7 @@ static void capture_test_mesh_border(ecs* world, entity e, const VoxelNode* voxe
                 getv_VoxelNode(voxels, depth, (byte3) { p[0], p[1], p[2] });
         }
     }
-    spin_unlock(&voxels_lock->value);
+    spin_unlock_read(&voxels_lock->value);
 }
 #endif
 

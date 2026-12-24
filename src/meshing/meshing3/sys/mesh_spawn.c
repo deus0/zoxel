@@ -46,9 +46,9 @@ static inline byte spawn_chunk_meshes(
     byte render_disabled,
     byte* swaps)
 {
-    spin_lock(lock);
+    spin_lock_read(lock);
     const byte mask = get_node_materials(voxels, block_materials);
-    spin_unlock(lock);
+    spin_unlock_read(lock);
     // air and vox models only: no faces
     if (!(mask >> 1)) {
         return 0;

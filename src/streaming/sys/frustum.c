@@ -103,9 +103,9 @@ static inline void chunk_frustum_set(ecs* world, entity e, byte hidden) {
     if (zox_has(e, BlocksSpawned)) {
         // its octree locked while walked, writers can run alongside (thread_safety.md)
         spinlock* lock = zox_octree_lock(world, e);
-        zox_octree_lock_begin(lock);
+        zox_octree_read_begin(lock);
         set_chunk_block_spawns_render_disabled(world, zox_get(e, VoxelNode), hidden);
-        zox_octree_lock_end(lock);
+        zox_octree_read_end(lock);
     }
     const ChunkEntities* entities = zox_get(e, ChunkEntities);
     for (int j = 0; j < entities->length; j++) {

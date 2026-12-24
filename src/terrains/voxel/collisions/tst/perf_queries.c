@@ -53,7 +53,8 @@ static collider_grid3 zox_tst_vq_grid(ecs* world, entity terrain, byte cells[256
     collider_grid3 grid = voxel_ground(world, terrain, cells);
     const int side = octree_size(grid.depth), half = zox_tst_vq_side / 2 * side;
     collider_grid3_hold(&grid, (int3) { -half, 0, -half }, (int3) { half - 1, side - 1, half - 1 }, 0);
-    voxel_ground_trees(world, zox_get(terrain, ChunkLinks), &grid, trees);
+    spinlock* locks[zox_tst_vq_side * zox_tst_vq_side];
+    zox_octree_locks_read_end(locks, voxel_ground_trees(world, zox_get(terrain, ChunkLinks), &grid, trees, locks));    // nothing else runs
     return grid;
 }
 
@@ -243,8 +244,10 @@ static void zox_tst_perf_voxel_queries_check(ecs* world) {
             collider_grid3 round = ground;
             int3 from, to;
             collider_grid3_range(&round, &stood[i], 0, &from, &to);
-            collider_tree3 body_trees[collider_grid3_hold(&round, from, to, 1)];
-            voxel_ground_trees(world, chunks, &round, body_trees);
+            const int held = collider_grid3_hold(&round, from, to, 1);
+            collider_tree3 body_trees[held];
+            spinlock* locks[held];
+            zox_octree_locks_read_end(locks, voxel_ground_trees(world, chunks, &round, body_trees, locks));
             gathered += round.size.x * round.size.y * round.size.z;
         }
         zox_tst_bench_add(&gather, get_time_ms() - begin, zox_tst_vq_places);

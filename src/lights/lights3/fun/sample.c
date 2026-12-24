@@ -18,10 +18,10 @@ static inline float chunk_light_at(ecs* world, entity chunk, float3 position, by
         return -1;
     }
     LightLock* lock = zox_getm(chunk, LightLock);
-    spin_lock(&lock->value);
+    spin_lock_read(&lock->value);
     const LightOctree* lights = chunk_lights(world, chunk, channel);
     const byte light = lights ? getv_LightOctree(lights, depth, (byte3) { local.x, local.y, local.z }) : 0;
-    spin_unlock(&lock->value);
+    spin_unlock_read(&lock->value);
     return light / 255.0f;
 }
 

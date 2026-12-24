@@ -12,13 +12,13 @@ static byte* model_voxels_region(ecs* world, entity vox, int3* size, byte3 from,
     byte* grid = malloc(size->x * size->y * size->z);
     const VoxelNode* tree = zox_get(vox, VoxelNode);
     spinlock* lock = zox_octree_lock(world, vox);
-    zox_octree_lock_begin(lock);
+    zox_octree_read_begin(lock);
     for (int z = 0; z < size->z; z++)
     for (int y = 0; y < size->y; y++)
     for (int x = 0; x < size->x; x++) {
         grid[x + y * size->x + z * size->x * size->y] = getv_VoxelNode(tree, depth, (byte3) { x + from.x, y + from.y, z + from.z });
     }
-    zox_octree_lock_end(lock);
+    zox_octree_read_end(lock);
     return grid;
 }
 

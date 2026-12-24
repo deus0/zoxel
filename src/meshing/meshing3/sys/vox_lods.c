@@ -81,7 +81,7 @@ byte build_vox_mesh_at_depth(
     };
     // the vox's octree locked while walked, its writers can run alongside (thread_safety.md)
     spinlock* vlock = zox_octree_lock(world, vox);
-    zox_octree_lock_begin(vlock);
+    zox_octree_read_begin(vlock);
     // its voxels of the kind (all of them solid without MaterialIDs); see through ones are their own mesh, a
     //  TransparentMesh sibling (set_vox_lods_materials, chunks_refactor.md phase 3)
     byte materials[256];
@@ -90,7 +90,7 @@ byte build_vox_mesh_at_depth(
         build_voxel_mesh_material(voxels, noctrees, vcolors, zox_has(vox, ColorGlows) ? zox_get(vox, ColorGlows) : NULL, &mesh, node_depth, target_depth, position, cscale, 1,
             other ? materials : NULL, kind);
     }
-    zox_octree_lock_end(vlock);
+    zox_octree_read_end(vlock);
     mesh_colored_finish(&mesh, indicies, vertices, colors);
     // merged now (greedy), a skeleton mesh after its weights (bones/sys/generate.c)
     if (greedy) {

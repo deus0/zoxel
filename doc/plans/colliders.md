@@ -1,5 +1,5 @@
 # Colliders: one module for shapes, contacts and queries
-Approved 2026-12-24 and built, all but the octrees' lock (Open questions). How it works is in
+Approved 2026-12-24 and built. How it works is in
 [modules/colliders.md](../modules/colliders.md).
 
 Collision code was in five places. The plan gives it one owner, `src/colliders`, that knows shapes and trees of
@@ -143,7 +143,7 @@ Each lands alone, with the `perf_` tests run in turns before and after on one ma
 3. [x] Smooth terrain: capsule, triangle and height field shapes, the response to physics3.
 4. [x] Voxels: the table first (colliders can't look a block up), the octree shape, then lookup, contacts, sweep and doors one at a
    time, compared after each; last the response to physics3. The order of blocks, axes and contacts is kept. Then the quicker box test.
-   Not done: the octrees' lock.
+   Last the octrees' lock, shared by its readers.
 5. [x] Docs: modules/colliders.md, physics.md shortened to the response, thread_safety.md.
 
 ## Results
@@ -258,8 +258,6 @@ Compare in the debug build only, and on one machine: an optimised build may roun
 
 ## Risks
 - Contacts are kept deepest first and the first of equals wins, so a changed loop order changes results. The recording shows it.
-- `terrain_collision_system` reads octrees without their lock ([thread_safety.md](../engine/thread_safety.md) Known risks). The
-  trees are gathered in one place (`voxel_ground_trees`), so one place to lock.
 - A ray that leaves the loaded chunks hits the last one's blocks again (a floor in the air at its top), found here and not fixed
   (doc/todo/bugs.md). Rays down the shared tree must not copy it.
 - The recording's worlds are 2 chunks that never change. Real play has loading chunks, so each voxel step is played too.
@@ -267,6 +265,5 @@ Compare in the debug build only, and on one machine: an optimised build may roun
 ## Open questions
 | Question | Recommended |
 |---|---|
-| How are the octrees made safe to read? Their lock, one reader at a time, is up to 3.5 times slower on 16 workers | readers sharing the lock, no cost measured: a core change, to be decided |
 | `Collision` `CollisionDistance` `LastPosition3D` `LastUnstuck3`, 37 bytes a character, off the character prefab? | kept, 2026-12-24: each is still read, by `grow_bounds3` (`LastPosition3D`), `collision_debug_system` (off, `is_debug_collisions`) and `debug_label_collisions` (unused). None of it changes a collision |
 | `OverlapEvent` is a function pointer a pair: keep it? | until bodies pair up, then an event tag |

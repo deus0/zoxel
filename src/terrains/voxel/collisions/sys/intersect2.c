@@ -53,8 +53,10 @@ static void collision_feet(ecs* world, const ChunkLinks* chunks, const collider_
         const float3 plant = zox_getv(thigh, FootPlant);
         const int3 at = collider_grid3_cell(ground, (float3) { plant.x, feet.y + scale * 0.01f, plant.z });
         collider_grid3 column = *ground;    // the chunks over and under it, past the body's when it's planted far off
-        collider_tree3 trees[collider_grid3_hold(&column, (int3) { at.x, at.y - 2, at.z }, (int3) { at.x, at.y + 1, at.z }, 0)];
-        voxel_ground_trees(world, chunks, &column, trees);
+        const int held = collider_grid3_hold(&column, (int3) { at.x, at.y - 2, at.z }, (int3) { at.x, at.y + 1, at.z }, 0);
+        collider_tree3 trees[held];
+        spinlock* locks[held];
+        const int locked = voxel_ground_trees(world, chunks, &column, trees, locks);
         float lift = 0;
         for (int dy = 0; dy >= -2; dy--) {
             if (collider_grid3_solid(&column, (int3) { at.x, at.y + dy, at.z })) {
@@ -63,6 +65,7 @@ static void collision_feet(ecs* world, const ChunkLinks* chunks, const collider_
                 break;
             }
         }
+        zox_octree_locks_read_end(locks, locked);
         zox_getm(thigh, FootLift)->value = clampf(lift, -scale, scale);
     }
 }
@@ -143,7 +146,7 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
     return push;
 }
 
-// the chunks a body may hold at once, their trees on its worker's stack (96KB): a real body holds 1 to 8
+// the chunks a body may hold at once, their trees and locks on its worker's stack (128KB): a real body holds 1 to 8
 #define collision_trees_most 4096
 
 // the chunks round the way a body came, `margin` blocks past it: how many
@@ -257,8 +260,10 @@ void terrain_collision_system(iter* it) {
         collider_grid3 grid = ground;
         float grip = 1;
         for (int margin = 1; margin <= 25; margin *= 5) {
-            collider_tree3 trees[collision_hold(&grid, &came, margin)];
-            voxel_ground_trees(world, chunks, &grid, trees);
+            const int held = collision_hold(&grid, &came, margin);
+            collider_tree3 trees[held];
+            spinlock* locks[held];
+            const int locked = voxel_ground_trees(world, chunks, &grid, trees, locks);
             body = came;
             physics3_box_move(world, e, &grid, &body);
             // its parts out of blocks too: the body goes with them
@@ -272,6 +277,7 @@ void terrain_collision_system(iter* it) {
                 grip = collision_point_friction(world, blocks, &grid, float3_sub(body.position,
                     float3_scale(body.up, float3_axis_value(body.reach, body.up_axis) + block_scale * 0.5f * 0.5f)));
             }
+            zox_octree_locks_read_end(locks, locked);
             if (!grid.missed) {
                 break;
             }

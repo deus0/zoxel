@@ -209,9 +209,9 @@ byte generate_weights_parts(ecs* world, entity vox, byte depth, const MeshIndici
     };
     // the vox's octrees locked while read, the combine writes them (thread_safety.md)
     spinlock* lock = zox_octree_lock(world, vox);
-    zox_octree_lock_begin(lock);
+    zox_octree_read_begin(lock);
     bone_parts_fill(grid, length, table, zox_get(vox, BoneNode), 0, depth, int3_zero);
-    zox_octree_lock_end(lock);
+    zox_octree_read_end(lock);
     for (int i = 0; i < verts->length; i += 4) {
         const int* face = &indicies->value[i / 4 * 6];
         const int tri[3] = { face[0] - i, face[1] - i, face[2] - i };

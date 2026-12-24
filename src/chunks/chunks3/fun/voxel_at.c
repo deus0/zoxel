@@ -35,9 +35,9 @@ static inline int terrain_voxel_at(ecs* world, entity terrain, int3 block) {
         block.z - chunk_position.z * length
     };
     spinlock* lock = zox_octree_lock(world, chunk);
-    zox_octree_lock_begin(lock);
+    zox_octree_read_begin(lock);
     const byte voxel = getv_VoxelNode(zox_get(chunk, VoxelNode), depth, local);
-    zox_octree_lock_end(lock);
+    zox_octree_read_end(lock);
     return voxel;
 }
 
@@ -53,7 +53,7 @@ static inline byte vox_filled_bounds(ecs* world, entity vox, int3* low, int3* hi
     const VoxelNode* voxels = zox_get(vox, VoxelNode);
     byte found = 0;
     spinlock* lock = zox_octree_lock(world, vox);
-    zox_octree_lock_begin(lock);
+    zox_octree_read_begin(lock);
     byte3 p;
     for (p.x = 0; p.x < length; p.x++) {
         for (p.y = 0; p.y < length; p.y++) {
@@ -74,6 +74,6 @@ static inline byte vox_filled_bounds(ecs* world, entity vox, int3* low, int3* hi
             }
         }
     }
-    zox_octree_lock_end(lock);
+    zox_octree_read_end(lock);
     return found;
 }

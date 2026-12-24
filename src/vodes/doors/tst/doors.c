@@ -20,8 +20,11 @@ static inline byte zox_tst_doors_solid(ecs* world, entity terrain, entity realm,
     collider_grid3 grid = voxel_ground(world, terrain, cells);
     collider_tree3 tree[1];
     collider_grid3_hold(&grid, block, block, 0);
-    voxel_ground_trees(world, zox_get(terrain, ChunkLinks), &grid, tree);
-    return collider_grid3_solid(&grid, block);
+    spinlock* lock[1];
+    const int locked = voxel_ground_trees(world, zox_get(terrain, ChunkLinks), &grid, tree, lock);
+    const byte solid = collider_grid3_solid(&grid, block);
+    zox_octree_locks_read_end(lock, locked);
+    return solid;
 }
 
 static inline int3 zox_tst_doors_top() {

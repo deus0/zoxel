@@ -302,12 +302,12 @@ byte vox_gpu_fill_grid(ecs* world, const vox_gpu_source* source, byte grids, Gri
             zox_octree_neighbor_locks(world, zox_has(vox, ChunkNeighbors) ? zox_get(vox, ChunkNeighbors) : NULL,
                 locks);
             spinlock* locked[7];
-            const byte locked_count = lock ? zox_lock_voxel_trees(zox_octree_lock(world, vox), locks, locked) : 0;
+            const byte locked_count = lock ? zox_read_voxel_trees(zox_octree_lock(world, vox), locks, locked) : 0;
             uint present;
             gpu_mesh_shape shape;
             vox_gpu_fill(grid->value, zox_get(vox, VoxelNode), neighbors, source->materials, source->kind,
                 source->depth, &present, &shape);
-            zox_unlock_voxel_trees(locked, locked_count);
+            zox_octree_locks_read_end(locked, locked_count);
             drawn = vox_gpu_drawn(&shape);
             // its room the fill's count (or more read back), so it's dispatched once
             *wanted = *wanted > shape.faces ? *wanted : shape.faces;

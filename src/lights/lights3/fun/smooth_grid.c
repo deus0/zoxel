@@ -42,9 +42,9 @@ static inline byte smooth_surface_voxel(
     if (!root || !locks[index]) {
         return 0;
     }
-    spin_lock(locks[index]);
+    spin_lock_read(locks[index]);
     const byte voxel = getv_VoxelNode(root, depth, local);
-    spin_unlock(locks[index]);
+    spin_unlock_read(locks[index]);
     return voxel;
 }
 
@@ -120,11 +120,11 @@ static inline byte getv_nearby_surface_LightOctree(
     if (!root) {
         return oob_value;
     }
-    spin_lock(lights_locks[index]);
+    spin_lock_read(lights_locks[index]);
     const LightOctree* node = get_LightOctree(root, depth, local);
     const byte light = node ? smooth_surface_light_node(node, sizeof(LightOctree), octree_type_offset_LightOctree,
         depth, local, chunk_offset, voxels, voxels_locks) : oob_value;
-    spin_unlock(lights_locks[index]);
+    spin_unlock_read(lights_locks[index]);
     return light;
 }
 
@@ -195,7 +195,7 @@ static inline byte smooth_grid_fill(
         const int3 origin = { x * size + 1, y * size + 1, z * size + 1 };
         grid->present[i] = lights[i] && lights_locks[i];
         if (grid->present[i]) {
-            spin_lock(lights_locks[i]);
+            spin_lock_read(lights_locks[i]);
             octree_fill_grid(lights[i], sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth, int3_zero, origin,
                 grid->lights, grid->length, 1);
             smooth_grid_surface_fill(lights[i], sizeof(LightOctree), octree_type_offset_LightOctree, 0, depth,
@@ -230,7 +230,7 @@ static inline byte smooth_grid_fill(
                     }
                 }
             }
-            spin_unlock(lights_locks[i]);
+            spin_unlock_read(lights_locks[i]);
         }
     }
     free(block_temp);
@@ -317,10 +317,10 @@ static inline void smooth_grid_borders(
             continue;
         }
         const byte open = drawn == chunk_side_open;
-        if (!open) spin_lock(voxels_locks[j]);
+        if (!open) spin_lock_read(voxels_locks[j]);
         voxel_border_fill(grid->voxels, &grid->borders, voxels[j], depth, drawn, direction, hides);
         if (!open) {
-            spin_unlock(voxels_locks[j]);
+            spin_unlock_read(voxels_locks[j]);
         }
     }
 }

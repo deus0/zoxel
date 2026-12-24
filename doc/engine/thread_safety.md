@@ -76,16 +76,26 @@ with parents are chunks, under the app, which has no transform).
 Octrees (`VoxelNode`) are pointer trees: a write can open (allocate) or close (free) nodes, a reader walking it
 at the same time can follow a freed pointer, a segfault.
 
-- **Phases:** writes in `zoxp_octree_write`, reads in `zoxp_octree_read`, with no barrier between them: nearly every
-  reader and writer locks the octrees it touches (terrain collisions don't, see Known risks). A lock only makes the cores
-  on the same octree wait, a barrier makes them all wait. (`zoxp_octree_sync` was a barrier there until every octree
-  system locked, 2026-11-12.)
-- **Locks:** `VoxelNodeLock` (a spinlock per octree), helpers in src/chunks/chunks3/fun/locks.c:
-  `zox_octree_lock(world, e)` (NULL if none), `zox_octree_lock_begin/end`, and `zox_lock_voxel_trees` for a chunk
-  and its neighbors (address order, no deadlocks). Not reentrant: never lock one you hold.
-- **Readers lock** (2026-11-12): chunk colors (and neighbors), chunk sides, vox lod and skeleton meshes
+- **Phases:** writes in `zoxp_octree_write`, reads in `zoxp_octree_read`, with no barrier between them: every
+  reader and writer locks the octrees it touches. A lock only makes the cores on the same octree wait, a barrier
+  makes them all wait. (`zoxp_octree_sync` was a barrier there until every octree system locked, 2026-11-12.)
+- **Readers share, a writer is alone** (2026-12-24): `spin_lock_read` lets every reader in together, `spin_lock` waits for them
+  all and keeps them out (src/_/flecs/fun/spinlock_inline.c, tst spinlock_threads). Reading under a read lock and writing under it
+  is the race again: a function that opens, closes or sets a node takes `spin_lock`.
+- **Locks:** `VoxelNodeLock` (one per octree), helpers in src/chunks/chunks3/fun/locks.c, `zox_octree_lock(world, e)` finds it
+  (NULL if none):
+
+  | | Read | Write |
+  |---|---|---|
+  | one | `zox_octree_read_begin/end` | `zox_octree_lock_begin/end` |
+  | a chunk and its neighbors | `zox_read_voxel_trees`, `zox_octree_locks_read_end` | `zox_lock_voxel_trees`, `zox_unlock_voxel_trees` |
+  | a list | `zox_octree_locks_read_begin/end` | |
+
+  Several are taken in address order, readers' too, so none wait for each other for ever. Not reentrant: never lock one you hold.
+- **Readers** (2026-11-12): chunk colors (and neighbors), chunk sides, vox lod and skeleton meshes
   (`build_vox_mesh_at_depth`, the vox), raycasts (the chunk or vox walked, one per call, nested block vox calls
-  hold their own), inside block, frustum and vodes lod walks, vox textures, smooth and dark
+  hold their own), terrain collisions (a body's chunks while it moves), inside block,
+  frustum and vodes lod walks, vox textures, smooth and dark
   lights, dungeon expansion's checks.
 - **Writers lock:** around their writes, the `write_lock_VoxelNode` markers they had: model generation, model
   nodes (fill, paint), landfill, caves, vegetation, town walls, combine, clone (and its source, address order), vodes
@@ -95,26 +105,16 @@ at the same time can follow a freed pointer, a segfault.
 
 ### Known risks (2026-11-12)
 
-- **Terrain collisions read chunks without their locks** (`terrain_collision_system`, found 2026-12-24, older than the
-  colliders module). There's no merge from `zoxp_octree_write` to the end of `zoxp_physics` (`pipeline_syncs`), so these
-  writers share its op: `voxel_update_queue_system` (every block edit), `voxel_octree_optimize_system`,
-  `landfill_chunk_system`, `cave_chunk_system`, `vegetation_chunk3_system`, `town_walls_system`, `dungeon_chunk_system`,
-  `chunk3_load_system`. Most run early in it and collisions late, but chunks load right before them. No crash seen.
-  Don't put a tree writer nearer to it.
-    - `VoxelNodeLock` lets one reader in at a time: held while a body moves, 64 bodies on 4 chunks took 3881ns each instead of
-      2595 on 16 workers, on one chunk 6495 instead of 2545. Not taken.
-    - Skipping chunks still loading isn't enough: an edited chunk has bodies standing on it.
-    - Readers sharing the lock cost nothing measured (a trial): a core change, not decided.
 - `chunk3_load_system` (`zoxp_physics`) and `landfill_chunk_system` (`zoxp_octree_write`) both write new chunks
   in one op, both locked. Moving the load into the write phase would race landfill's deferred
   `GenerateLandfill` (which runs first), not the octree.
-- Spinlocks spin: a long write (a model generating) keeps a reader of that model's octree spinning. Snapshots
+- Spinlocks spin: a long write (a model generating) keeps the readers of that model's octree spinning. Snapshots
   (copy under the lock, work after) would shorten reads if it shows in profiles.
 
 ## Rules
 
-- Lock every octree you read or write (`zox_octree_lock`), only for the walk, never across frames or while
-  holding another (use `zox_lock_voxel_trees` for several).
+- Lock every octree you read or write (`zox_octree_lock`), a read lock to read it, only for the walk, never across frames
+  or while holding another (take several at once, in address order: the table above).
 - Other spinlocks too (a chunk's `ChunkEntities` lock): never take an octree lock while holding one, copy out what you
   need and let it go first. npc sight walked lines under it while a raycast held an octree and wanted it: a deadlock
   (2026-11-21, tst stream_npcs hung once a merge between the two systems went).

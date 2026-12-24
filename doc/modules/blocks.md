@@ -58,8 +58,7 @@ What the first byte holds today (`get_block_data` / `set_block_data`):
 - `multi_block_removed`: a removed part's fillers or base.
 - terrain collisions (`voxel_ground_cells`): a block whose `BlockCollider` is `zox_block_open` (a
   door, its filler) on in its chunk's `ActiveOctree` is passed through; other blocks switched on stay solid. Only
-  looked up in chunks with something on. Read without a lock, a known risk ([thread_safety.md](../engine/thread_safety.md)
-  Known risks).
+  looked up in chunks with something on, under the chunk's read lock.
 
 ## Using a block (activations)
 

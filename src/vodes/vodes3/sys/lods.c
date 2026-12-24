@@ -36,9 +36,9 @@ void vodes_lod_system(iter* it) {
         const byte render_depth = camera_distance_to_block_depth(distance->value);
         // its octree locked while walked, writers can run alongside (thread_safety.md)
         spinlock* lock = zox_octree_lock(world, e);
-        zox_octree_lock_begin(lock);
+        zox_octree_read_begin(lock);
         set_vode_lods(world, node, render_depth);
-        zox_octree_lock_end(lock);
+        zox_octree_read_end(lock);
         zox_remove(e, UpdateVodesLod);
     }
     zox_sys_on_end();

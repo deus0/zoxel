@@ -324,7 +324,7 @@ void vox_texture_system(iter* it) {
         byte materials[256];
         const byte see_through = vox_material_table(zox_has(vox, MaterialIDs) ? zox_get(vox, MaterialIDs) : NULL, materials);
         spinlock* vlock = zox_octree_lock(world, vox);
-        zox_octree_lock_begin(vlock);
+        zox_octree_read_begin(vlock);
         generate_vox_texture(
             data->value,
             size->value,
@@ -337,7 +337,7 @@ void vox_texture_system(iter* it) {
             air_color,
             see_through ? materials : NULL,
             see_through ? vox_texture_see_through_alpha(world, vox) : 0);
-        zox_octree_lock_end(vlock);
+        zox_octree_read_end(vlock);
         if (is_debug_sides != direction_none) {
             generate_vox_debug_texture(
                 data->value,

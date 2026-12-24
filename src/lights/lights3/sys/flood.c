@@ -63,14 +63,14 @@ static inline byte flood_light(
             // solid → no propagation
             spinlock* voxel_lock = neighbor_voxel_locks[dir];
             if (voxel_lock) {
-                spin_lock(voxel_lock);
+                spin_lock_read(voxel_lock);
             }
             byte neighbor_voxel = getv_VoxelNode(
                 neighbor_voxels2,
                 depth,
                 pos);
             if (voxel_lock) {
-                spin_unlock(voxel_lock);
+                spin_unlock_read(voxel_lock);
             }
             if (light_stops(solidity, neighbor_actives[dir], depth, neighbor_voxel, pos)) {
                 continue; // solid: hard stop
@@ -81,12 +81,12 @@ static inline byte flood_light(
                 continue;
             }
             // only queue if it improves neighbor
-            spin_lock(neighbor_lock);
+            spin_lock_read(neighbor_lock);
             byte current_light = getv_LightOctree(
                 neighbor_lights2,
                 depth,
                 pos);
-            spin_unlock(neighbor_lock);
+            spin_unlock_read(neighbor_lock);
             if (decayed_light <= current_light) {
                 continue;
             }
@@ -110,12 +110,12 @@ static inline byte flood_light(
             continue;
         }
         byte decayed_light = light_flood_decay(light, voxel, liquids, air_decay, min_light);
-        spin_lock(lightlock);
+        spin_lock_read(lightlock);
         byte current_light = getv_LightOctree(
             lights,
             depth,
             pos);
-        spin_unlock(lightlock);
+        spin_unlock_read(lightlock);
         if (decayed_light <= current_light) {
             continue;
         }
@@ -276,12 +276,12 @@ void light_flood_system(iter* it) {
                 const byte from = (byte) ((update.spread - 1) ^ 1);
                 spinlock* source_lock = neighbor_locks[from];
                 if (source_lock) {
-                    spin_lock(source_lock);
+                    spin_lock_read(source_lock);
                 }
                 const LightOctree* source = get_neighbor_LightOctree(root_lnode, neighbor_lights, from, update.pos, update.depth);
                 const byte source_light = source ? source->value : darklight;
                 if (source_lock) {
-                    spin_unlock(source_lock);
+                    spin_unlock_read(source_lock);
                 }
                 const byte now = light_flood_decay(source_light, voxel, liquids, light_channel_decay(update.channel), darklight);
                 if (now < spread_light) {

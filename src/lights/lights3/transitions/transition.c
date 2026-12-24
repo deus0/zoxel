@@ -112,9 +112,9 @@ static inline byte chunk_border_lod_invariant(ecs* world, entity chunk, byte dir
     const byte fine = old_depth > new_depth ? old_depth : new_depth;
     const byte coarse = old_depth < new_depth ? old_depth : new_depth;
     spinlock* lock = &(zox_getm(chunk, VoxelNodeLock)->value);
-    spin_lock(lock);
+    spin_lock_read(lock);
     const byte same = face_same_at_depths_VoxelNode(zox_get(chunk, VoxelNode), coarse, fine, direction);
-    spin_unlock(lock);
+    spin_unlock_read(lock);
     return same;
 }
 

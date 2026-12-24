@@ -5,7 +5,8 @@
 #else
     #include <stdatomic.h>
 
+    // 0 open, readers in it, or below 0 a writer
     typedef struct {
-        atomic_flag flag;
+        atomic_int held;
     } spinlock;
 #endif

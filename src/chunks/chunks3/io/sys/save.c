@@ -73,10 +73,10 @@ void chunk3_save_system(iter* it) {
             free(path);
             continue;
         }
-        spin_lock(&lock->value);
+        spin_lock_read(&lock->value);
         save_voxel_node(file, node);
         save_chunk_sections(file, datas, actives);
-        spin_unlock(&lock->value);
+        spin_unlock_read(&lock->value);
         if (fclose(file) != 0) {
             zox_loge("Failed to close file: %s", path);
         }

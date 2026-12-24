@@ -8,10 +8,10 @@ entity chunk_voxel_link(ecs* world, entity chunk, byte3 position) {
         return 0;
     }
     spinlock* lock = zox_octree_lock(world, chunk);
-    zox_octree_lock_begin(lock);
+    zox_octree_read_begin(lock);
     const VoxelNode* node = get_VoxelNode(zox_get(chunk, VoxelNode), zox_getv(chunk, NodeDepth), position);
     const entity e = node && is_linked_VoxelNode(node) ? get_entity_VoxelNode(node) : 0;
-    zox_octree_lock_end(lock);
+    zox_octree_read_end(lock);
     return e;
 }
 
@@ -35,9 +35,9 @@ uint chunk_voxel_links_count(ecs* world, entity chunk, uint* valid) {
         return 0;
     }
     spinlock* lock = zox_octree_lock(world, chunk);
-    zox_octree_lock_begin(lock);
+    zox_octree_read_begin(lock);
     const uint count = voxel_links_count_node(world, zox_get(chunk, VoxelNode), valid);
-    zox_octree_lock_end(lock);
+    zox_octree_read_end(lock);
     return count;
 }
 

@@ -45,7 +45,8 @@ coarser than the grid.
    A face buried in another solid cell (a seam) is skipped, so bodies don't snag or bob on the seams of blocks and chunks.
 3. **It says when it was too little**: a cell past the trees it holds is air and sets `missed`. The owner then holds more
    and starts the body over from its inputs (about 1 step in 100 of the thrown ones), up to 25 blocks each way.
-   At most 4096 chunks (`collision_trees_most`), as their trees are on a worker's stack: 96KB, where web has 1MB. A way
+   At most 4096 chunks (`collision_trees_most`), as their trees are on a worker's stack:
+   128KB with their locks, where web has 1MB. A way
    over more, hundreds of blocks a frame on every axis, stops half way instead.
 4. **Physics answers**, see [physics.md](physics.md) Terrain collision.
 
@@ -53,7 +54,7 @@ The box tests cost a body the most, so the axes a box can be apart from a cell a
 (`obb_axes`, maths): 15, or 3 when the box isn't turned, and each cell is then a dot product an axis. The functions are
 `static inline`: they get slower as another module's calls.
 
-The octrees are read without a lock, see [thread_safety.md](../engine/thread_safety.md) Known risks.
+The owner holds the trees' read locks while a body moves (`voxel_ground_trees`), see [thread_safety.md](../engine/thread_safety.md).
 
 ## Heights
 A grid of heights as a shape: `collider_heights3` is its vertices, its cells and its size, two triangles a cell. What is

@@ -336,7 +336,7 @@ static inline byte octree_getv_nearby(
         zox_loge("LOCK INVALID [%i]", index);
         return oob_value;
     }
-    spin_lock(lock);
+    spin_lock_read(lock);
     const void* octree = get_octree(
         root,
         depth,
@@ -347,7 +347,7 @@ static inline byte octree_getv_nearby(
     const byte value = !octree ? oob_value :
         leaf_max ? octree_lit_leaf_mean(octree, stride, type_offset) :
         octree_value(octree);
-    spin_unlock(lock);
+    spin_unlock_read(lock);
     return value;
 }
 

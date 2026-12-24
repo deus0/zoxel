@@ -67,13 +67,13 @@ void chunk_relight_from_neighbors(ecs* world, entity chunk) {
         //  game_states), the queue filled after (never a lock while holding another)
         byte row[their_length * their_length];
         spinlock* lock = chunk_light_lock(world, above);
-        zox_octree_lock_begin(lock);
+        zox_octree_read_begin(lock);
         for (int x = 0; x < their_length; x++) {
             for (int z = 0; z < their_length; z++) {
                 row[x * their_length + z] = getv_LightOctree(lights, their_depth, (byte3) { x, 0, z });
             }
         }
-        zox_octree_lock_end(lock);
+        zox_octree_read_end(lock);
         spin_lock(&sunlight_queue->lock);
         for (int x = 0; x < their_length; x++) {
             for (int z = 0; z < their_length; z++) {
@@ -105,13 +105,13 @@ void chunk_relight_from_neighbors(ecs* world, entity chunk) {
         // its border copied under its light lock, then queued
         byte border[length * length];
         spinlock* lock = chunk_light_lock(world, neighbor);
-        zox_octree_lock_begin(lock);
+        zox_octree_read_begin(lock);
         for (int u = 0; u < length; u++) {
             for (int v = 0; v < length; v++) {
                 border[u * length + v] = chunk_relight_border_light(lights, their_depth, depth, axis, positive, u, v);
             }
         }
-        zox_octree_lock_end(lock);
+        zox_octree_read_end(lock);
         spin_lock(&light_queue->lock);
         for (int u = 0; u < length; u++) {
             for (int v = 0; v < length; v++) {

@@ -57,7 +57,7 @@ static void zox_tst_chunks3_safety_read(iter* it) {
                 (byte)((j * 47) & (size - 1))
             };
             if (zoxt_chunks3_safety_locks) {
-                spin_lock(&lock->value);
+                spin_lock_read(&lock->value);
             }
             const VoxelNode* result =
             get_VoxelNode(
@@ -69,7 +69,7 @@ static void zox_tst_chunks3_safety_read(iter* it) {
                 (void)value;
             }
             if (zoxt_chunks3_safety_locks) {
-                spin_unlock(&lock->value);
+                spin_unlock_read(&lock->value);
             }
         }
     }

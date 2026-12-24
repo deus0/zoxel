@@ -40,9 +40,9 @@ static inline byte terrain_block_data_at(ecs* world, entity terrain, int3 block)
         return 0;
     }
     spinlock* lock = zox_octree_lock(world, chunk);
-    zox_octree_lock_begin(lock);
+    zox_octree_read_begin(lock);
     const byte data = get_block_data(zox_get(chunk, BlockDatas), local);
-    zox_octree_lock_end(lock);
+    zox_octree_read_end(lock);
     return data;
 }
 
@@ -84,9 +84,9 @@ static inline byte terrain_active_at(ecs* world, entity terrain, int3 block) {
         return 0;
     }
     spinlock* lock = zox_octree_lock(world, chunk);
-    zox_octree_lock_begin(lock);
+    zox_octree_read_begin(lock);
     const byte value = getv_ActiveOctree(zox_get(chunk, ActiveOctree), zox_getv(chunk, NodeDepth), local);
-    zox_octree_lock_end(lock);
+    zox_octree_read_end(lock);
     return value;
 }
 

@@ -131,9 +131,9 @@ static inline void chunk_voxel_grid(ecs* world, entity chunk, entity mesh, byte 
     }
 #endif
     spinlock* locked[7];
-    const byte locked_count = zox_lock_voxel_trees(&(zox_getm(chunk, VoxelNodeLock)->value), neighbor_locks, locked);
+    const byte locked_count = zox_read_voxel_trees(&(zox_getm(chunk, VoxelNodeLock)->value), neighbor_locks, locked);
     voxel_grid_fill(grid, buffer, zox_get(chunk, VoxelNode), neighbor_voxels, neighbor_depths, depth, hides);
-    zox_unlock_voxel_trees(locked, locked_count);
+    zox_octree_locks_read_end(locked, locked_count);
     // voxels drawn by entities of their own (fun/drawn.c): its, and its neighbours' in its border
     const int size = octree_size(depth);
     voxel_grid_hide_drawn(world, chunk, (int3) { 1, 1, 1 }, depth, grid->voxels, grid->length);

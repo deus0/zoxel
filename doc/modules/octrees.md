@@ -77,10 +77,11 @@ tree a node a line.
 ## Threads
 
 A tree is read and written from worker threads (generation, sides, lights, meshing, the body merge). Each tree
-entity has a `VoxelNodeLock` spinlock; a system locks its own and its neighbours' in address order
-(`zox_lock_voxel_trees`, chunks3/fun/locks.c) so two chunks never wait on each other. doc/engine/thread_safety.md has the
-rules. A neighbour link must be a chunk: one that wasn't left the lock unset and crashed (fixed 2026-11-15, the
-cause was flecs reviving a deleted id, doc/engine/flecs_patches.md).
+entity has a `VoxelNodeLock`, shared by its readers and taken alone by a writer; a system takes its own and its
+neighbours' in address order so two chunks never wait on each other. The rules and helpers are in
+[thread_safety.md](../engine/thread_safety.md).
+
+A neighbour link must be a chunk: one that wasn't left the lock unset and crashed (fixed 2026-11-15, the cause was flecs reviving a deleted id, doc/engine/flecs_patches.md).
 
 ## Cost
 

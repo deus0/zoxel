@@ -69,12 +69,12 @@ void skeleton_mesh_grid_system(iter* it) {
         vox_gpu_source source;
         if (vox_gpu_source_set(world, &source, vox, vox, zox_block_material_solid, render_depth->value)) {
             spinlock* lock = zox_octree_lock(world, vox);
-            zox_octree_lock_begin(lock);
+            zox_octree_read_begin(lock);
             if (vox_gpu_fill_grid(world, &source, 3, grid, &wanted->value, vertices, 0)) {
                 skeleton_gpu_bones_grid(world, vox, skeleton_gpu_skinned(zox_get(skeleton, BoneLinks)), source.depth,
                     grid->value + gpu_mesh_grid_bytes(source.depth) * 2);
             }
-            zox_octree_lock_end(lock);
+            zox_octree_read_end(lock);
         } else {
             resize_GridVoxels(grid, 0);
             resize_MeshVertices(vertices, 0);

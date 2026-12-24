@@ -617,8 +617,7 @@ void zox_tst_octree_nearby_check(ecs* world) {
 #ifndef zox_windows
     // locks are released after every read
     for (byte i = 0; i < 27; i++) {
-        zox_tst_check(!atomic_flag_test_and_set(&lock_values[i].flag), "lock [%i] left locked", i);
-        atomic_flag_clear(&lock_values[i].flag);
+        zox_tst_check(!atomic_load(&lock_values[i].held), "lock [%i] left locked", i);
     }
 #endif
     // missing chunk and too deep give the oob value

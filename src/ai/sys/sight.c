@@ -54,7 +54,7 @@ static inline entity sight_in_chunk(ecs* world, entity e, entity terrain, entity
     float after[sight_chunk_players_max];
     int count = 0;
     ChunkEntities* entities = (ChunkEntities*) zox_get(chunk, ChunkEntities);
-    spin_lock(&entities->lock);
+    spin_lock_read(&entities->lock);
     for (int j = 0; j < entities->length && count < sight_chunk_players_max; j++) {
         const entity e2 = entities->value[j];
         if (e2 == e || !zox_valid(e2) || zox_has(e2, Dead)) {
@@ -68,7 +68,7 @@ static inline entity sight_in_chunk(ecs* world, entity e, entity terrain, entity
         after[count] = hunts && !is_prey ? sight_player_after : 0;
         targets[count++] = zox_getv(e2, Position3D);
     }
-    spin_unlock(&entities->lock);
+    spin_unlock_read(&entities->lock);
     entity found = 0;
     for (int j = 0; j < count; j++) {
         const float distance = float3_distance(eye, targets[j]) + after[j];

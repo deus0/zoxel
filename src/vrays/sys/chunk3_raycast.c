@@ -72,7 +72,7 @@ byte update_chunk_for_raycast(
             return 0;   // keeps the chunk it's in, and its lock
         }
         if (*held_lock) {
-            spin_unlock(*held_lock);
+            spin_unlock_read(*held_lock);
             *held_lock = NULL;
         }
         *chunk = new_chunk;
@@ -90,7 +90,7 @@ byte update_chunk_for_raycast(
     }
     if (raycast_locks && !*held_lock) {
         *held_lock = zox_octree_lock(world, *chunk);
-        zox_octree_lock_begin(*held_lock);
+        zox_octree_read_begin(*held_lock);
     }
     *chunk_depth = zox_getv(*chunk, RenderDepth);
     byte length = octree_size(*chunk_depth);
@@ -105,9 +105,9 @@ byte update_chunk_for_raycast(
         }
         // under its lock, chunk_link_system reallocates it on workers
         ChunkEntities* entities = (ChunkEntities*) zox_get(*chunk, ChunkEntities);
-        spin_lock(&entities->lock);
+        spin_lock_read(&entities->lock);
         *character_raycast = raycast_character(world, ray_origin, ray_normal, caster, entities);
-        spin_unlock(&entities->lock);
+        spin_unlock_read(&entities->lock);
     }
     return 1;
 }
@@ -140,7 +140,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
     if (zox_valid(chunk)) {
         if (!update_chunk_for_raycast(world, &chunk, &root_voctree, &held_lock, chunk_links, chunk_position, terrain_depth, terrain_scalev, &chunk_depth, &chunk_depth_reduction, &chunk_size, &chunk_scalev, character_raycast, ray_origin, ray_normal, caster)) {
             // zox_loge("Minivox Invalid Node");
-            zox_octree_lock_end(held_lock);
+            zox_octree_read_end(held_lock);
             return 0;
         }
     }
@@ -210,7 +210,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                 // return here ?
                 if (was_hitting) {
                     if (held_lock) {
-                        zox_octree_lock_end(held_lock);
+                        zox_octree_read_end(held_lock);
                     held_lock = NULL;
                     }
                     return rayhit_none;
@@ -226,7 +226,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             data->distance = character_raycast->distance;
             data->normal = ray_normal;
             if (held_lock) {
-                zox_octree_lock_end(held_lock);
+                zox_octree_read_end(held_lock);
                     held_lock = NULL;
             }
             return rayhit_character;
@@ -245,7 +245,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                 data->distance = ray_distancef;
                 data->normal = int3_to_float3(hit_normal);
                 if (held_lock) {
-                    zox_octree_lock_end(held_lock);
+                    zox_octree_read_end(held_lock);
                     held_lock = NULL;
                 }
                 return rayhit_block_vox;
@@ -254,7 +254,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
             if (block_index >= voxels->length) {
                 zox_logw("voxel index out of bounds [%i]", hit_voxel);
                 if (held_lock) {
-                    zox_octree_lock_end(held_lock);
+                    zox_octree_read_end(held_lock);
                     held_lock = NULL;
                 }
                 return rayhit_none;
@@ -336,7 +336,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                         zox_loge("Raycast Invalid Vox %i",  block_index);
                     }
                     if (held_lock) {
-                        zox_octree_lock_end(held_lock);
+                        zox_octree_read_end(held_lock);
                     held_lock = NULL;
                     }
                     return rayhit_none;
@@ -344,7 +344,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                 if (!zox_has(vox, NodeDepth)) {
                     zox_loge("Raycast Error: Vox Missing NodeDepth [%s] [%s] [%s]", zox_get_name(vox), zox_get_name(block_spawn), zox_get_name(hit_block));
                     if (held_lock) {
-                        zox_octree_lock_end(held_lock);
+                        zox_octree_read_end(held_lock);
                     held_lock = NULL;
                     }
                     return rayhit_none;
@@ -381,7 +381,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
                     data->distance += ray_distancef;
                     data->hit = float3_add(ray_origin, float3_scale(ray_normal, data->distance));
                     if (held_lock) {
-                        zox_octree_lock_end(held_lock);
+                        zox_octree_read_end(held_lock);
                     held_lock = NULL;
                     }
                     return rayhit_character;
@@ -467,7 +467,7 @@ byte raycast_voxel_node(ecs *world, entity caster, const BlockLinks* voxels, con
         clear_raycast_data(data);
     }
     if (held_lock) {
-        zox_octree_lock_end(held_lock);
+        zox_octree_read_end(held_lock);
                     held_lock = NULL;
     }
     return result;
