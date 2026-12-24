@@ -9,9 +9,6 @@ Terrain, generation, towns, blocks, textures, models: features to do, by module.
 	- play test water levels: dig by a lake, pour water down a hill, take a source away (does it look right as it
 	  drains? the falling column's sides)
 	- play test swimming: sinking speed, the stroke up, climbing out onto a shore, the underwater fog's thickness
-- Fade chunks in as they appear, and fade between lod meshes instead of switching them at once (less jarring)
-	- a material for it: a tag while fading (drawn transparent), removed once faded in
-	- interrupted fades turn round and fade the other way
 - Don't change the streamed chunks while the player's body overlaps a chunk edge; wait until it doesn't
 - Chunks with a save file: flag them, then load their contents a lod level at a time
 - A seed per chunk, so npcs spawn the same every time a chunk loads: seeded from the chunk's place already (npcs/sys/spawn.c), a test of it left
