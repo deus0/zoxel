@@ -75,8 +75,10 @@ from anywhere.
   as well, for now
 - `portal_view_scale` its resolution to the screen's, `portal_view_rate` frames to a picture (it stays lined up between,
   a picture keeps the matrix it was drawn with). All four are launch arguments ([commands](../engine/commands.md))
-- What it costs (`perf_portals`, release, a desktop gpu, over a 17ms frame): two shut portals nothing measurable, two
-  open in view 3.0ms, 1.7ms at half `portal_view_scale`, 1.9ms at a `portal_view_rate` of 2
+- What it costs (`perf_portals`, release, a desktop gpu, two portals in view, shut nothing measurable):
+  - OpenGL, a 17ms frame: open 3.0ms more, 1.7ms at half `portal_view_scale`, 1.9ms at a `portal_view_rate` of 2
+  - Vulkan, a 2.9ms frame: open 1.3ms more, mostly the cpu drawing two more cameras; the portals' own systems 0.04ms,
+    the gpu 0.25 to 0.5ms. The two settings make no clear difference there
 - `portal_views_spawn_system` makes views on the main thread, `portal_views_system` moves them on the workers
 - A view not wanted stops drawing at once, and goes with its texture after 5 seconds, or with its portal or its camera
 
@@ -99,7 +101,9 @@ its other half may be in view.
 - `portal_gone`: the wall is shut again to a body leaning into portals as they're destroyed
 - `portal_views`: a portal's picture is pixel for pixel what a camera carried through by hand sees, on walls, floors,
   ceilings and slopes, and nothing behind the way out shows
-- `portal_walk` (the game): the skill shot by a player, seen through, walked through, a body half in, the game ended;
-  its pictures to look at. `perf_portals`: a frame's cost
+- `portal_dispose`: textures, frame and render buffers back to what they were, its portals destroyed, their terrain or
+  their camera gone, or shut
+- `portal_walk` (the game): the skill shot by a player, seen through, walked through, a body half in, a villager through,
+  the realm unloaded with the pair open; its pictures to look at. `perf_portals`: a frame's cost
 - `maths_clip`: planes through matrices, a near plane laid on any plane
 - `portal_split`: a mesh half through shows both halves, they add up to the whole and neither shows behind its portal
