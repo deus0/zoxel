@@ -18,6 +18,19 @@ static inline void set_voxel_safe(VoxelNode *tree, byte depth, byte3 p, byte v) 
     set_VoxelNode(tree, depth, p, v);
 }
 
+// the first solid voxel straight in from a face (0 to 5: axis face / 2, from its far side when odd), p's other two
+//  axes set by the caller, its own set here; 0 if the line's all air
+static inline byte model_face_solid(const VoxelNode* voxels, byte depth, byte face, int3* p) {
+    const int length = octree_size(depth);
+    for (int d = 0; d < length; d++) {
+        *int3_axis(p, face / 2) = face % 2 ? length - 1 - d : d;
+        if (getv_VoxelNode(voxels, depth, int3_to_byte3(*p))) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 // Shifts our node to the new blueprint size
 static inline void scale_node_transform(
     byte3 bounds,

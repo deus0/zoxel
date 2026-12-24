@@ -33,12 +33,9 @@ static inline byte traces_start(const VoxelNode* voxels, byte depth, uint* seed,
     *seed = seed_rand(*seed + 2);
     *normal = int3_zero;
     *int3_axis(normal, axis) = sign;
-    for (int d = 0; d < length; d++) {
-        *int3_axis(&p, axis) = sign > 0 ? length - 1 - d : d;
-        if (traces_solid(voxels, depth, p)) {
-            *start = p;
-            return 1;
-        }
+    if (model_face_solid(voxels, depth, face, &p)) {
+        *start = p;
+        return 1;
     }
     return 0;
 }

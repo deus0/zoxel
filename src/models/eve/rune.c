@@ -42,7 +42,6 @@ void model_rune_step(ecs* world, entity node, entity model) {
     VoxelNode* voxels = zox_getm(model, VoxelNode);
     for (byte face = 0; face < 6; face++) {
         const byte axis = face / 2;
-        const int sign = face % 2 ? -1 : 1;     // inward
         const byte a = axis == 0 ? 1 : 0, b = axis == 2 ? 1 : 2;
         for (int u = 0; u < rune_size * cell; u++) for (int v = 0; v < rune_size * cell; v++) {
             // row from the top (b's high end down), column along a
@@ -52,14 +51,8 @@ void model_rune_step(ecs* world, entity node, entity model) {
             int3 p;
             *int3_axis(&p, a) = start + u;
             *int3_axis(&p, b) = start + v;
-            *int3_axis(&p, axis) = sign > 0 ? 0 : length - 1;
-            for (int d = 0; d < length; d++) {
-                const byte3 q = int3_to_byte3(p);
-                if (getv_VoxelNode(voxels, depth, q)) {
-                    set_VoxelNode(voxels, depth, q, voxel);
-                    break;
-                }
-                *int3_axis(&p, axis) += sign;
+            if (model_face_solid(voxels, depth, face, &p)) {
+                set_VoxelNode(voxels, depth, int3_to_byte3(p), voxel);
             }
         }
     }
