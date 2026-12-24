@@ -5,7 +5,7 @@ and knows no chunks, blocks or terrains. It uses core, maths, collections and tr
 
 | Where | What |
 |---|---|
-| `src/colliders/` | what any collider has: `NoClip` (meets nothing), `CollisionDisabled` (a door swung open), `DynamicCollider` (a moving solid, a door), `ColliderOffset` (its box's middle off its place) |
+| `src/colliders/` | what any collider has: `NoClip` (meets nothing), `CollisionDisabled` (a door swung open), `DynamicCollider` (a moving solid, a door), `ColliderOffset` (its box's middle off its place), `ColliderHole` (a turned box a body goes through solid cells in, its alone: a [portal](portals.md)'s way through a wall) |
 | `src/colliders/colliders2/chunks2/` | 2D: a world of cells in quadtrees (`collider_grid2`) and a box swept through it, see Cells |
 | `src/colliders/colliders3/` | 3D: `SphereCollider`, `SphereRadius` and `OverlapEvent`; `Capsule`, a body's child by `ColliderLink` (`spawn_capsule_collider`); `Collision`, `CollisionDistance`; a capsule against a triangle and a grid of heights (`collider_heights3`), see Heights |
 | `src/colliders/colliders3/chunks3/` | 3D: a world of cells in octrees (`collider_grid3`), a turned box's contacts with it and a box swept through it, see Cells |

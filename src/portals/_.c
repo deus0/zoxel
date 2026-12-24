@@ -16,6 +16,7 @@
 #include "fun/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
+#include "sys/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -24,6 +25,7 @@ void import_portals(ecs* world) {
     zox_module(portals);
     zox_components_portals(world);
     spawn_prefabs_portals(world);
+    zox_systems_portals(world);
 #ifdef zox_tests
     zox_tsts_portals(world);
 #endif

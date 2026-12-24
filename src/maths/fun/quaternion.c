@@ -284,6 +284,17 @@ static inline float4 quaternion_from_normal_up(float3 normal, float3 up) {
         quaternion_from_axis_angle(z, atan2f(float3_dot(float3_cross(y, across), z), float3_dot(y, across))), out));
 }
 
+// a thing turned by `rotation`, stood upright on `up`: +z where its `ahead` (its own frame) looks, kept level
+//  - looking near straight up or down, by where its top points: that turn is the one that rolls it least
+static inline float4 quaternion_stand(float4 rotation, float3 up, float3 ahead) {
+    float3 look = float4_rotate_float3(rotation, ahead);
+    const float tall = float3_dot(look, up);
+    if (fabsf(tall) > 0.95f) {
+        look = float3_scale(float4_rotate_float3(rotation, (float3) { 0, 1, 0 }), tall > 0 ? -1 : 1);
+    }
+    return quaternion_from_normal_up(float3_sub(look, float3_scale(up, float3_dot(look, up))), up);
+}
+
 // Untested
 static inline float3 quaternion_to_normal(float4 q) {
     // normalize quaternion (optional but usually recommended)

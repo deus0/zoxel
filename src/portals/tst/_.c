@@ -1,6 +1,11 @@
 #include "link.c"
+#include "traverse.c"
 
 void zox_tsts_portals(ecs* world) {
     zox_tst_add("portal_link", zox_tst_portal_link_ready, zox_tst_portal_link_check, 10);
     zox_tst_set_setup("portal_link", NULL, 1);
+    zox_tst_add("portal_traverse", zox_tst_portal_traverse_ready, zox_tst_portal_traverse_check, 30);
+    zox_tst_set_setup("portal_traverse", NULL, 1);
+    zox_tst_add("portal_gone", zox_tst_portal_gone_ready, zox_tst_portal_gone_check, 20);
+    zox_tst_set_setup("portal_gone", NULL, 1);
 }

@@ -54,6 +54,14 @@ static void zox_tst_grid3_check(ecs* world) {
     trees[1].actives = &on;
     zox_tst_check(!collider_grid3_overlaps(&grid, obb_aligned(inside, half), inside, collider_cell_solid), "the open door is solid");
     zox_tst_check(!grid.missed, "it was asked for a cell past its trees");
+    // a hole opens the cells whose middle is in it, no others
+    const obb hole = obb_aligned((float3) { -0.75f, 0.25f, 1.25f }, (float3) { 0.25f, 0.5f, 0.25f });
+    grid.hole = &hole;
+    zox_tst_check(!collider_grid3_solid(&grid, (int3) { -2, 0, 2 }), "the floor in the hole is solid");
+    zox_tst_check(collider_grid3_solid(&grid, (int3) { -3, 0, 2 }) && collider_grid3_solid(&grid, (int3) { -1, 0, 2 }) &&
+        collider_grid3_solid(&grid, (int3) { -2, 0, 1 }), "the floor beside the hole is open");
+    grid.hole = NULL;
+    zox_tst_check(collider_grid3_solid(&grid, (int3) { -2, 0, 2 }), "the floor is open without a hole");
     // no tree is air, past the ones it holds too, and it says so
     trees[0].root = NULL;
     zox_tst_check(!collider_grid3_solid(&grid, (int3) { -2, 0, 2 }) && !grid.missed, "a missing tree is solid");

@@ -30,6 +30,16 @@ void zox_tst_maths_quad3_check(ecs* world) {
                 "[%i] to [%i]: there and back isn't where it began", i, j);
         }
     }
+    // stood up: level, looking where it did across the ground; from straight up or down, its top says which way
+    const float3 up = { 0, 1, 0 }, front = { 0, 0, 1 }, side = { 1, 0, 0 };
+    for (int i = 0; i < 24; i++) {
+        const float yaw = i * 0.7f, pitch = -1.5f + i * 0.125f;
+        const float3 level = float4_rotate_float3(quaternion_from_axis_angle(up, yaw), front);
+        const float4 turned = quaternion_rotate(quaternion_from_axis_angle(up, yaw), quaternion_from_axis_angle(side, pitch));
+        const float4 stood = quaternion_stand(turned, up, front);
+        zox_tst_check(zox_tst_maths_error3(float4_rotate_float3(stood, up), up) < epsilon, "stood up at pitch [%f] it isn't upright", pitch);
+        zox_tst_check(zox_tst_maths_error3(float4_rotate_float3(stood, front), level) < epsilon, "stood up at pitch [%f] it turned", pitch);
+    }
     const quad3 q = { { 0, 0, 0 }, quaternion_identity, { 0.5f, 1 } };
     zox_tst_check(fabsf(quad3_crossing(&q, (float3) { 0, 0, 1 }, (float3) { 0, 0, -3 }) - 0.25f) < epsilon, "a way straight in doesn't cross a quarter along");
     zox_tst_check(quad3_crossing(&q, (float3) { 0, 0, -1 }, (float3) { 0, 0, 1 }) < 0, "it's crossed from behind");

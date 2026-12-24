@@ -15,6 +15,13 @@ static inline obb obb_aligned(const float3 centre, const float3 half) {
     return (obb) { centre, { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }, half };
 }
 
+// is a point in it
+static inline byte obb_contains(const obb* b, const float3 point) {
+    const float3 d = float3_sub(point, b->centre);
+    return fabsf(float3_dot(d, b->axes[0])) <= b->half.x && fabsf(float3_dot(d, b->axes[1])) <= b->half.y &&
+        fabsf(float3_dot(d, b->axes[2])) <= b->half.z;
+}
+
 // half its length along a unit direction
 static inline float obb_reach(const obb* b, const float3 n) {
     return fabsf(float3_dot(b->axes[0], n)) * b->half.x + fabsf(float3_dot(b->axes[1], n)) * b->half.y +

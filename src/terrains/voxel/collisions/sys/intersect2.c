@@ -181,6 +181,7 @@ void terrain_collision_system(iter* it) {
     zox_sys_out(Grounded);
     zox_sys_out(Omega3D);
     zox_sys_out(GroundFriction);
+    zox_sys_in(ColliderHole);
     // NOTE: the same dt the physics steps used: zox_delta_time, not flecs' it->delta_time
     //  (that one isn't clamped to max_zox_delta_time on a lag spike, or overridden), and 0
     //  when the physics skipped the frame
@@ -258,6 +259,7 @@ void terrain_collision_system(iter* it) {
         //  over with more, up to 25 blocks each way, past that is air
         physics3_box came = body;
         collider_grid3 grid = ground;
+        grid.hole = ColliderHole_ ? &ColliderHole_[i].value : NULL;
         float grip = 1;
         for (int margin = 1; margin <= 25; margin *= 5) {
             const int held = collision_hold(&grid, &came, margin);

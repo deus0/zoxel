@@ -20,6 +20,7 @@ typedef struct {
     byte depth;                     // 1 << depth cells a side of a tree
     byte stride, type_offset, active_stride;    // its trees' nodes (collections)
     byte missed;                    // it was asked for a cell it doesn't hold
+    const obb* hole;                // open where a cell's middle is in it (a body's ColliderHole), NULL for none
 } collider_grid3;
 
 // which cell a coordinate is in, rounded down: a plain (int) puts -0.3 in cell 0, not -1
@@ -76,8 +77,11 @@ static inline byte collider_grid3_flags(collider_grid3* grid, int3 cell) {
     byte3 local;
     const collider_tree3* tree = collider_grid3_tree(grid, cell, &local);
     const byte flags = tree ? grid->cells[get_octree_value(tree->root, tree->depth, local, grid->stride, grid->type_offset)] : 0;
-    return flags & collider_cell_open && tree->actives &&
-        get_octree_value(tree->actives, tree->depth, local, grid->active_stride, 0) ? 0 : flags;
+    if (flags & collider_cell_open && tree->actives && get_octree_value(tree->actives, tree->depth, local, grid->active_stride, 0)) {
+        return 0;
+    }
+    return flags && grid->hole && obb_contains(grid->hole, (float3) { (cell.x + 0.5f) * grid->scale, (cell.y + 0.5f) * grid->scale,
+        (cell.z + 0.5f) * grid->scale }) ? 0 : flags;
 }
 
 static inline byte collider_grid3_solid(collider_grid3* grid, int3 cell) {
