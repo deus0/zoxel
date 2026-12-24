@@ -355,7 +355,7 @@ void zox_tst_stream_npcs_check(ecs* world) {
 
 void zox_tst_stream_npcs_setup() {
     zox_tst_world_setup();
-    mesh_fade_time = 2;     // fades long enough to be seen at a test's frame rate
+    mesh_fade_time = 0.5f;  // seen for a few frames, the walk waits each out
 }
 
 void zox_tsts_stream_npcs(ecs* world) {

@@ -20,6 +20,13 @@ static void zox_tst_pds_next(void) {
     zox_tst_pds_frames = 0;
 }
 
+// the views last wanted longer ago than they are kept: a shut pair's wait isn't sat out
+static void zox_tst_pds_age(ecs* world) {
+    zox_each_begin(PortalSeen);
+        zox_setv(e, PortalSeen, zox_current_time - portal_view_keep - 1);
+    zox_each_end();
+}
+
 byte zox_tst_portal_dispose_ready(ecs* world) {
     const int way = zox_tst_pds_round % zox_tst_pds_ways;
     entity* p = zox_tst_pds_ends;
@@ -61,6 +68,7 @@ byte zox_tst_portal_dispose_ready(ecs* world) {
                 zox_delete(zox_tst_pds_camera_e);
             } else {
                 portals_unlink(world, p[0]);
+                zox_tst_pds_age(world);
             }
             zox_tst_pds_next();
             return 0;

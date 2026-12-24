@@ -219,10 +219,10 @@ void zox_tst_xr_icons_check(ecs* world) {
         zox_tst_xr_icons_frames_count, zox_tst_xr_icons_actions_lit);
 }
 
-// the eyes big enough to see an icon's pixels (a taskbar icon ~10 across)
+// the eyes big enough to see an icon's pixels (a taskbar icon 4 across)
 void zox_tst_xr_icons_setup() {
     zox_tst_xr_stick_setup();
-    window_size_override = (int2) { 1440, 720 };
+    window_size_override = (int2) { 720, 360 };
 }
 
 void zox_tsts_xr_icons(ecs* world) {

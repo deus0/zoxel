@@ -37,6 +37,7 @@ byte zox_tst_exit_game_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_exit_stage == 0) {
+        zox_tst_skip_fade(world, local_game);
         zox_tst_waiting = "playing";
         if (zox_getv(player, PlayerState) != zox_player_state_playing) {
             return 0;

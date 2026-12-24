@@ -84,7 +84,7 @@ static void zox_tst_music_styles_check(ecs* world) {
     zox_tst_music_styles_tunes();
     const float ballad = zox_tst_style_loudness(0);
     for (byte style = 0; style < song_styles_count; style++) {
-        const float ratio = zox_tst_style_loudness(style) / ballad;
+        const float ratio = style ? zox_tst_style_loudness(style) / ballad : 1;     // mixing is slow, not the ballad twice
         zox_log("[tst] [%s]: [%i] of [%i] realms, [%.2fx] as loud as a ballad", song_styles[style].name, used[style],
             zox_tst_styles_realms, ratio);
         zox_tst_check(used[style] > 0, "no realm plays a [%s]", song_styles[style].name);
