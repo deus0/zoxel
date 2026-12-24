@@ -14,7 +14,7 @@ byte add_item_to_slot_manager(
     {
         return 0;
     }
-    if (zox_has(base_item, Quantity)) {
+    if (item_stacks(world, base_item)) {
         iter children = zox_children(world, smanager);
         while (zox_children_next(children)) {
             for (int i = 0; i < children.count; i++) {
@@ -39,7 +39,7 @@ byte add_item_to_slot_manager(
             }
         }
     } else if (value > 1) {
-        zox_loge("Trying to stack an item [%s] with no quantity!", zox_getn(base_item));
+        zox_loge("Trying to stack an item [%s] that doesn't stack!", zox_getn(base_item));
         value = 1;
     }
     entity add_slot = zox_get_empty_slot(world, smanager);

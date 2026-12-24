@@ -61,7 +61,7 @@ entity take_one_item(ecs* world, entity item) {
 // moves one item from a stack onto another stack of the same item, returns 0 if it can't
 byte add_one_item(ecs* world, entity to, entity from) {
     if (!zox_valid(to) || !zox_valid(from) ||
-        !zox_has(to, Quantity) || !zox_has(from, Quantity) ||
+        !item_stacks(world, to) || !item_stacks(world, from) ||
         zox_get_prefab(world, to) != zox_get_prefab(world, from))
     {
         return 0;

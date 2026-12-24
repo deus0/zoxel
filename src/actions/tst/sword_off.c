@@ -5,6 +5,7 @@
 //  - taken off and dropped on the bar, the inventory, the bar again: still there, the back empty
 //  - put on the back by hand it's worn, taken off while drawn its slot isn't drawn any more
 //  - another given then is worn; one with another skill swapped in by hand: its skill goes on the bar, once
+//  - two of a kind take two slots: dropped on each other they change places, a third given takes its own
 #define zox_tst_so_bar 4
 #define zox_tst_so_bag 2
 static int zox_tst_so_step;
@@ -24,7 +25,7 @@ static entity zox_tst_so_icon(ecs* world, entity slot) {
 }
 
 static entity zox_tst_so_sword_kind(ecs* world, const char* name, entity skill) {
-    const entity e = spawn_realm_item2(world, prefab_item, name);
+    const entity e = spawn_realm_item2(world, prefab_item_stackable, name);
     zox_add(e, EquipItem);
     zox_setv(e, SlotType, zox_slot_back);
     zox_link(world, e, WieldSkill, skill);
@@ -170,12 +171,24 @@ static byte zox_tst_sword_off_ready(ecs* world) {
                 zox_tst_so_skills(world, prefab_skill_melee));
             zox_tst_so_move(world, zox_tst_so_bags[1], zox_tst_so_back);
             return 0;
-        default: {
+        case 9: {
             const entity worn = zox_tst_so_held(world, zox_tst_so_back);
             zox_tst_check(zox_valid(worn) && zox_get_prefab(world, worn) == zox_tst_so_other,
                 "the other weapon put on the back isn't worn");
             zox_tst_check(zox_tst_so_skills(world, prefab_skill_shoot) == 1,
                 "a weapon put on the back by hand, its skill is on the bar [%i] times", zox_tst_so_skills(world, prefab_skill_shoot));
+            // the sword it changed places with, on the mouse, dropped on the first; another given
+            zox_tst_so_click(world, zox_tst_so_bags[0]);
+            add_item_to_slot_manager(world, zox_tst_so_inventory, zox_tst_so_character, zox_tst_so_kind, 1);
+            return 0;
+        }
+        default: {
+            const entity held = zox_tst_so_held(world, zox_tst_so_bags[0]);
+            const entity given = zox_tst_so_held(world, zox_tst_so_bags[1]);
+            zox_tst_check(zox_get_link(world, zox_tst_so_mouse, DataLink) == sword && zox_tst_so_is_sword(world, held),
+                "two swords of a kind stacked, they didn't change places");
+            zox_tst_check(zox_tst_so_is_sword(world, given), "a sword given didn't take a slot of its own");
+            zox_tst_check(zox_valid(held) && !add_one_item(world, held, given), "a right click stacked two swords");
             return 1;
         }
     }

@@ -1,8 +1,13 @@
+// gear and body parts, what goes in a typed slot, are one a slot
+byte item_stacks(ecs* world, entity item) {
+    return zox_has(item, Quantity) && !zox_has(item, SlotType);
+}
+
 byte can_stack_items(ecs* world, entity a, entity b) {
     if (!zox_valid(a) || !zox_valid(b)) {
         return 0;
     }
-    if (!zox_has(a, Quantity) || !zox_has(b, Quantity)) {
+    if (!item_stacks(world, a) || !item_stacks(world, b)) {
         return 0;
     }
     return zox_getv(a, Quantity) + zox_getv(b, Quantity) <= max_stack_quantity;
