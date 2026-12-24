@@ -153,6 +153,9 @@ An add event (`zox_on_add`) only fires when the tag **wasn't already there**.
 
 - A tag that lingers, or can be added again before it's removed, misses events. `Update` is one: a
   process dirtied again keeps its `Update`, so quest nodes hooked on it never ran.
+- A system that removes the tag it works on loses a change made in that same merge: the add found the tag there, then the
+  removal ran. Drop the tag first and read after: `zoxc_dirty(T)` and its systems (`TDirty` goes, `TUpdate` lasts the next
+  frame) do it, as the sky's colours (2026-12-24).
 - Hook events on a tag added once per transition, i.e. `Begin` when a process moves to a node
   (see [nodes.md](../modules/nodes.md)), or a state component going `zox_dirty_trigger` → `zox_dirty_active`.
 - When an event doesn't seem to fire, log at the top of the callback first: was it called at all?

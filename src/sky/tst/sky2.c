@@ -45,7 +45,8 @@ static byte sky2_test_ready(ecs* world) {
         return 0;
     }
     for (int i = 0; i < 2; i++) {
-        if (!zox_getv(sky2_test_skies[i], MaterialGPULink) || zox_has(sky2_test_skies[i], SkyColorsDirty)) {
+        if (!zox_getv(sky2_test_skies[i], MaterialGPULink) || zox_has(sky2_test_skies[i], SkyColorsDirty) ||
+            zox_has(sky2_test_skies[i], SkyColorsUpdate)) {
             zox_tst_waiting = "both sky palettes to reach the GPU";
             return 0;
         }

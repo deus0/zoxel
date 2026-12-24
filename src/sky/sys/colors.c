@@ -1,3 +1,6 @@
+// a palette to its program, the frame after it changed
+//  - SkyColorsDirty goes before this reads, not as it reads: a change in the merge that dropped the tag was never sent (a
+//    game begun mid blend kept the blend's pink over blue fog, tst sky_colors_lost)
 void sky_colors_upload_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -20,7 +23,6 @@ void sky_colors_upload_system(iter* it) {
                 zox_gpu_float(locations->daylight, zox_has(e, SkyDaylight));
             }
             zox_disable_material();
-            zox_remove(e, SkyColorsDirty);
         }
     }
     zox_sys_on_end();

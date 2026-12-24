@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [sky] a game begun while the sky still blended kept that blend's colour, pink over blue fog: the new palette came in the merge that dropped the upload's tag (tst sky_colors_lost gpu_restore_game)
 - 2026-12-24 [chunks] readers share the octree lock, terrain collisions take it too ([thread_safety.md](../engine/thread_safety.md)); no speed change measured, tst spinlock_threads
 - 2026-12-24 [colliders] a box's axes against the cells worked out once a query: voxel bodies 19 to 44% quicker, the same results bit for bit (tst maths_bounds terrain_recording)
 - 2026-12-24 [ui] a window's least size grows with the ui scale, it was 120 by 80 pixels at any scale (tst window_resize)

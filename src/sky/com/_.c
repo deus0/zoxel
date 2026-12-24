@@ -1,7 +1,7 @@
 zox_tag(Skybox);
 zox_tag(SkyBlendLink);
 zox_tag(SkyBlendStart);
-zox_tag(SkyColorsDirty);
+zoxc_dirty(SkyColors);      // its palette changed, then for a frame its program takes it (sky_colors_upload_system)
 zox_tag(GameSky);
 zoxc_float(SkyBlend);
 
@@ -29,7 +29,7 @@ void zox_components_sky(ecs* world) {
     zoxd_nf_link(Skybox);
     zoxd_nf_link(SkyBlendLink);
     zoxd_nf_tag(SkyBlendStart);
-    zoxd_tag(SkyColorsDirty);
+    zoxd_dirty(SkyColors);
     zoxd_tag(GameSky);
     zoxd_float(SkyBlend);
     zoxd(SkyColorFrom);

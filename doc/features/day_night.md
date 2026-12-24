@@ -54,7 +54,7 @@ Sky3 draws the existing camera-centred cube and clouds. Its shader still derives
 
 Sky2 draws a viewport-space quad behind the world. Give both palette endpoints the same colour for a flat top-down background, or set distinct endpoints for a side-scrolling gradient. Enable daylight at spawn to multiply the palette by the linked camera's realm lighting. Link a sky to a specific camera through `CameraRenderer` when viewports need different backgrounds. Zixel uses a flat background without daylight.
 
-Both skyboxes cache their colour uniform locations on material readiness and relink them after GPU restoration. Only a palette change or restored material queues a colour upload. Sky3's grain phase travels in the existing per-camera view block. The old per-sky time uniform lookup, program bind, upload and unbind ran on every frame.
+Both skyboxes cache their colour uniform locations on material readiness and relink them after GPU restoration. Only a palette change or restored material queues a colour upload (`SkyColorsDirty`, sent the frame after on `SkyColorsUpdate`). Sky3's grain phase travels in the existing per-camera view block. The old per-sky time uniform lookup, program bind, upload and unbind ran on every frame.
 
 ### Verification and cost
 
