@@ -85,6 +85,11 @@ entity spawn_menu_game_touch(ecs *world, entity p, entity player, entity canvas)
                 bpositions[i].y += lift;
             }
         }
+        // attack over jump wherever that was lifted to: each lifted on its own they sat in one place on a narrow screen,
+        //  a tap was either's
+        if (i == 4) {
+            bpositions[i].y = int_max(bpositions[i].y, bpositions[3].y + button_size + bpadding);
+        }
         entity texture = string_hashmap_get(files_hashmap_textures, new_string_data(tnames[i]));
         entity b = spawn_button_icon(world, prefab_button,
             texture,
