@@ -11,7 +11,7 @@ const SoundEffect sound_effects[sound_effect_end] = {
     [sound_effect_block_hard] = { "block hard", instrument_piano_square, 45, 47, 0.26f, 0.26f, 0.75f, 0.75f },
     [sound_effect_consume] = { "consume", instrument_guitar, 40, 45, 0.4f, 0.4f, 1.5f, 1.5f },
     [sound_effect_place] = { "place", instrument_guitar, 38, 43, 0.4f, 0.4f, 1.5f, 1.5f },
-    [sound_effect_aura] = { "aura", instrument_impact, 33, 35, 0.16f, 0.16f, 1.8f, 1.8f },
+    [sound_effect_aura] = { "aura", instrument_impact, 33, 35, 0.16f, 0.16f, 2.0f, 2.0f },
     [sound_effect_block_damage] = { "block damage", instrument_impact, 40, 44, 0.12f, 0.14f, 1.8f, 1.9f },
     [sound_effect_block_break] = { "block break", instrument_piano, 40, 48, 0.7f, 0.7f, 1.4f, 1.4f },
     [sound_effect_level_up] = { "level up", instrument_piano, 44, 47, 2.8f, 2.8f, 1.4f, 1.4f },
@@ -22,6 +22,7 @@ const SoundEffect sound_effects[sound_effect_end] = {
     [sound_effect_splash] = { "splash", instrument_squelch, 34, 38, 0.3f, 0.4f, 1.8f, 2.2f },
     [sound_effect_door_open] = { "door open", instrument_creak, 33, 37, 0.45f, 0.55f, 1.6f, 1.8f },
     [sound_effect_door_close] = { "door close", instrument_shut, 35, 39, 0.3f, 0.35f, 3.2f, 3.4f },
+    [sound_effect_death] = { "death", instrument_thud, 28, 32, 0.4f, 0.5f, 2.6f, 2.8f },    // a low heavy fall
 };
 
 // materials, what a hit sounds like by what it hits (doc/sounds.md), kinds link one (link_hit_sound)

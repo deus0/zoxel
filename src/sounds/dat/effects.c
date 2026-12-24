@@ -26,6 +26,7 @@ typedef enum {
     sound_effect_splash,
     sound_effect_door_open,     // a creak (vodes/doors)
     sound_effect_door_close,    // a thump and its latch
+    sound_effect_death,         // a character's own death, not its last hit (combat/eve/death.c)
     sound_effect_end
 } SoundEffectType;
 

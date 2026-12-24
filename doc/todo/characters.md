@@ -28,7 +28,7 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - Npcs being baited by the player keep running round them, or run away
 - An AOE skill npcs use at low health, with particles
 - Npcs' skill range: their raycast range from their skill's range, ActiveAction on npcs (active_action_range_system) (queued: npc-skill-range)
-- A death event for characters: xp to the killer, a sound: the xp is there (stats/sys/experience.c), its sound and the event left
+- A death event for characters: xp to the killer, a sound: the xp is there (stats/sys/experience.c), its event left
 - Player death: the camera taken off in the death state: it rides the dead head now (controllers3/sys/head_camera.c has no Dead check)
 - A debug view of an npc's voxel positions (porcupine style)
 

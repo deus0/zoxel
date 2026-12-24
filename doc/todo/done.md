@@ -45,6 +45,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [items] swords stacked, one a slot now as all gear (item_stacks)
 - 2026-12-25 [actions] a sword moved off its gear slot to the action bar was worn again by itself: TakenOff, saved, keeps it off (tst sword_off)
 - 2026-12-25 [towns] portals between far off towns, each in a building of its own, and a map of which leads where (tst town_portal_pairs town_portal_places portal_town, bsh/tool.sh portals)
+- 2026-12-25 [combat] a character's death has a sound of its own, a low heavy fall (combat/eve/death.c, tst death_sound)
 - 2026-12-25 [quests] a reward with no room in the action bar and inventory drops at the character's feet, it was lost (tst quest_reward_drop)
 - 2026-12-25 [tests] every test run as on a machine 4 times as fast: 9 raced the clock (a script or a limit in frames, a fade step too small for a float) and post_processing_toggle passed by the screen fading in, all wait by the clock or step 1/60s now
 - 2026-12-25 [saves] a folder's name kept its trailing slash (get_folder_name, tst file_names)
