@@ -47,6 +47,7 @@ void zox_systems_cameras(ecs *world) {
         [out] cameras.FrustumCorners,
         [out] transforms3.Position3DBounds,
         [out] cameras.CameraPlanes,
+        [in] ?cameras.CameraClip,
         [none] cameras.Camera,
     );
 }

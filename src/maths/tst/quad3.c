@@ -41,6 +41,8 @@ void zox_tst_maths_quad3_check(ecs* world) {
         zox_tst_check(zox_tst_maths_error3(float4_rotate_float3(stood, front), level) < epsilon, "stood up at pitch [%f] it turned", pitch);
     }
     const quad3 q = { { 0, 0, 0 }, quaternion_identity, { 0.5f, 1 } };
+    zox_tst_check(fabsf(quad3_distance(&q, (float3) { 0.2f, 0.9f, -2 }) - 2) < epsilon, "a point over it isn't its height away");
+    zox_tst_check(fabsf(quad3_distance(&q, (float3) { 3.5f, 5, 0 }) - 5) < epsilon, "a point past its corner isn't as far as the corner is");
     zox_tst_check(fabsf(quad3_crossing(&q, (float3) { 0, 0, 1 }, (float3) { 0, 0, -3 }) - 0.25f) < epsilon, "a way straight in doesn't cross a quarter along");
     zox_tst_check(quad3_crossing(&q, (float3) { 0, 0, -1 }, (float3) { 0, 0, 1 }) < 0, "it's crossed from behind");
     zox_tst_check(quad3_crossing(&q, (float3) { 0.6f, 0, 1 }, (float3) { 0.6f, 0, -1 }) < 0, "it's crossed past its side");

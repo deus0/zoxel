@@ -4,6 +4,19 @@ zox_tag(PortalLink);        // portal -> the portal it leads to, both ways (port
 zoxc_float3(PortalPoint);   // where the point of it that goes through was a frame ago (portal_body_point)
 zox_tag(PortalExit);        // body -> the portal it's still coming out of
 zox_tag(PortalTraversed);   // event: it's just gone through (gone again after its observers)
+// on a portal's view, the camera past its other portal (sys/views.c)
+zox_tag(PortalView);        // view -> the portal it's shown on, gone with it
+zox_tag(PortalViewer);      // view -> the camera it's shown to, gone with it
+zoxc_double(PortalSeen);    // when it was last wanted, the engine's time
+typedef struct {
+    float4x4 matrix;        // the view projection its texture was last drawn with
+    int2 size;              // what its texture was made for: made again when any of these isn't what it has now
+    guint texture, fbo;
+    byte hdr;
+    byte age;               // frames since it was drawn, up to portal_view_rate
+    byte drawn;             // it has a picture
+} PortalPicture;
+zoxc_custom(PortalPicture);
 
 void zox_components_portals(ecs* world) {
     zoxd_tag(Portal);
@@ -11,4 +24,9 @@ void zox_components_portals(ecs* world) {
     zoxd_float3(PortalPoint);
     zoxd_nf_link(PortalExit);
     zoxd_nf_tag(PortalTraversed);
+    zoxd_nf_link_owned(PortalView);
+    zoxd_nf_link_owned(PortalViewer);
+    zoxd_double(PortalSeen);
+    zoxd(PortalPicture);
+    zoxd(MaterialPortal);
 }

@@ -5,9 +5,9 @@ static void (*test_camera_depth)(entity, const char*, float4x4, float3, float2, 
 uint zox_tst_camera_render_passes = 0;
 #endif
 
+// draws cameras' 3D: early, the ones the others show the texture of (CameraEarly)
 // NOTE: NO need to time as it runs systems inside it
-void camera_render3_system(iter* it) {
-    zox_sys_on_begin();
+static void camera_render3(iter* it, byte early) {
     byte dbg_log = 0;
     if (!rendering) {
         return;
@@ -16,7 +16,7 @@ void camera_render3_system(iter* it) {
     zox_gpu_enable_culling();
     zox_gpu_disable_blend();
     zox_sys_world();
-    if (zox_hdr_output_begin) {
+    if (zox_hdr_output_begin && !early) {
         zox_hdr_output_begin(world);    // hdr output: the frame into its canvas (graphics/dat/hdr_output.c)
     }
     zox_sys_begin();
@@ -65,7 +65,7 @@ void camera_render3_system(iter* it) {
         // only its viewport, cameras sharing the screen keep what the others drew
         zox_gpu_clear_rect(viewport_position, viewport_size);
         // outlines: a render camera's mask, cleared, drawn to by outlined models (doc/features/outlines.md)
-        render_outlines = fbo && zox_camera_outlines && zox_gpu_outlines_supported();
+        render_outlines = fbo && !early && zox_camera_outlines && zox_gpu_outlines_supported();
         if (render_outlines) {
             zox_gpu_clear_outline_mask();
         }
@@ -122,5 +122,16 @@ void camera_render3_system(iter* it) {
     }
     render_underwater = 0;
     render_outlines = 0;
+}
+
+void camera_render3_early_system(iter* it) {
+    zox_sys_on_begin();
+    camera_render3(it, 1);
+    zox_sys_on_end();
+} zoxd_system(camera_render3_early_system);
+
+void camera_render3_system(iter* it) {
+    zox_sys_on_begin();
+    camera_render3(it, 0);
     zox_sys_on_end();
 } zoxd_system(camera_render3_system);

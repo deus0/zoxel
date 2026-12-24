@@ -10,3 +10,12 @@
 
 // a body coming out against its gravity (out of a floor) clears the portal by this, metres, its slowest
 #define portal_exit_rise 0.15f
+
+// its views (sys/views.c)
+#define portal_view_scale_least 0.1f
+float portal_view_scale = 1;        // a view's picture to the screen it's seen on, across and up (--portal-scale)
+float portal_view_distance = 48;    // metres a camera sees through a portal from, past it only its colour; 0 never (--portal-distance)
+byte portal_view_rate = 1;          // frames to a view's picture, 1 every one (--portal-rate)
+byte portal_views_most = 4;         // views a camera has at once, its nearest portals (--portal-views)
+#define portal_view_keep 5.0        // seconds a view not wanted keeps its texture
+#define portal_view_clip 0.02f      // metres behind the way out it draws from: no gap along the floor it stands on

@@ -1,5 +1,6 @@
 #include "link.c"
 #include "traverse.c"
+#include "views.c"
 
 void zox_tsts_portals(ecs* world) {
     zox_tst_add("portal_link", zox_tst_portal_link_ready, zox_tst_portal_link_check, 10);
@@ -8,4 +9,8 @@ void zox_tsts_portals(ecs* world) {
     zox_tst_set_setup("portal_traverse", NULL, 1);
     zox_tst_add("portal_gone", zox_tst_portal_gone_ready, zox_tst_portal_gone_check, 20);
     zox_tst_set_setup("portal_gone", NULL, 1);
+    zox_tst_add("portal_views", zox_tst_portal_views_ready, zox_tst_portal_views_check, 60);
+    zox_tst_set_setup("portal_views", zox_tst_portal_views_setup, 1);
+    zox_tst_set_args("portal_views", "--window 640x480");
+    zox_tst_set_app("portal_views");
 }

@@ -53,7 +53,12 @@ void frustum_to_planes_d3(
     planes[5] = calculate_plane_from_points_d3(frustum[7], frustum[5], frustum[6]);
 }
 
+// nearer its clip plane than this a camera draws unclipped, metres: the tilted near plane would pass through its eye, and
+//  there's next to nothing between the two
+#define camera_clip_least 0.05f
+
 // Calculates our camera to world matrix
+//  - a CameraClip tilts only the matrix it draws with: the frustum its culling uses stays the whole view's
 void view_projection_matrix_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_begin();
@@ -63,6 +68,7 @@ void view_projection_matrix_system(iter* it) {
     zox_sys_out(FrustumCorners);
     zox_sys_out(Position3DBounds);
     zox_sys_out(CameraPlanes);
+    zox_sys_in(CameraClip);
     for (int i = 0; i < it->count; i++) {
         zox_sys_i(TransformMatrix, transform);
         zox_sys_i(ProjectionMatrix, projection);
@@ -83,6 +89,12 @@ void view_projection_matrix_system(iter* it) {
         frustum_to_planes_d3(
             corners->value,
             planes->value);
+        if (CameraClip_) {
+            const float4 clip = float4x4_plane_to_local(transform->value, CameraClip_[i].value);
+            if (clip.w < -camera_clip_least) {
+                vp_matrix->value = float4x4_multiply(view_matrix, float4x4_clip_near(projection->value, clip));
+            }
+        }
     }
     zox_sys_on_end();
 } zoxd_system(view_projection_matrix_system);

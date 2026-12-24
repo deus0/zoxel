@@ -265,6 +265,7 @@ void zox_tst_maths_quaternions_check(ecs* world) {
 #include "matrices.c"
 #include "bounds.c"
 #include "quad3.c"
+#include "clip.c"
 #include "seed_stream.c"
 #include "bench.c"
 #include "perf_shapes.c"
@@ -278,6 +279,7 @@ void zox_tsts_maths() {
     zox_tst_add("maths_matrices", zox_tst_maths_ready, zox_tst_maths_matrices_check, 30);
     zox_tst_add("maths_bounds", zox_tst_maths_ready, zox_tst_maths_bounds_check, 30);
     zox_tst_add("maths_quad3", zox_tst_maths_ready, zox_tst_maths_quad3_check, 30);
+    zox_tst_add("maths_clip", zox_tst_maths_ready, zox_tst_maths_clip_check, 30);
     zox_tst_add("maths_seed_stream", zox_tst_maths_ready, zox_tst_seed_stream_check, 30);
     zox_tst_add("maths_seed_of", zox_tst_maths_ready, zox_tst_seed_of_check, 30);
     zox_tsts_perf_shapes();

@@ -19,6 +19,12 @@ static inline float3 quad3_world(const quad3* q, float3 local) {
     return float3_add(q->position, float4_rotate_float3(q->rotation, local));
 }
 
+// how far a point is from any of it
+static inline float quad3_distance(const quad3* q, float3 point) {
+    const float3 local = quad3_local(q, point);
+    return float3_length((float3) { float_max(0, fabsf(local.x) - q->half.x), float_max(0, fabsf(local.y) - q->half.y), local.z });
+}
+
 // its plane, facing out of its front: xyz the normal, w so that a point's distance in front is dot(xyz, point) + w
 static inline float4 quad3_plane(const quad3* q) {
     const float3 n = quad3_normal(q);

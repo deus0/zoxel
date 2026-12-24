@@ -1,0 +1,33 @@
+// a portal (src/portals): its view's picture, where this pixel is on it, so it lines up from anywhere; without one its
+//  colour turning slowly. A rim of its colour round both
+in vec2 place;
+in highp vec3 view_point;
+uniform sampler2D view_texture;
+uniform vec4 size;
+uniform vec4 tint;
+uniform float open;     // 1 shows its view
+uniform float time;     // seconds, 0 to 2 pi
+out vec4 frag_color;
+
+const float CORNER = 0.2;   // its corners' radius, metres
+const float RIM = 0.06;     // the rim's width
+const float RIM_GLOW = 1.4;
+
+vec3 swirl() {
+    vec2 p = place / size.xy * 2.0;
+    float away = length(p);
+    float bands = sin(atan(p.y, p.x) * 3.0 + away * 7.0 - time * 2.0) * 0.5 + 0.5;
+    return tint.rgb * mix(0.12, 0.45, bands * smoothstep(0.0, 0.5, away));
+}
+
+void main() {
+    vec2 q = abs(place) - size.xy * 0.5 + CORNER;
+    float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - CORNER;    // metres past its edge
+    if (edge > 0.0) {
+        discard;
+    }
+    // its view's picture has its fog already, the way there and all
+    vec3 inside = open > 0.5 ? texture(view_texture, view_point.xy / view_point.z * 0.5 + 0.5).rgb : zox_fog(swirl());
+    float rim = smoothstep(-RIM, -RIM * 0.5, edge);
+    frag_color = vec4(mix(inside, zox_fog(tint.rgb * RIM_GLOW), rim), 1.0);
+}

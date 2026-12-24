@@ -29,6 +29,9 @@ zox_tag(ViewportCamera);
 // Render Cameras
 zox_tag(RenderCamera);
 zox_tag(CameraViewport);     // an extra view in its part of the screen (spawn_viewport_camera): its own screen texture
+zox_tag(CameraEarly);        // a render camera drawn before the others: they show its texture in the world (a portal's view)
+zox_tag(CameraIdle);         // not drawn now
+zoxc_float4(CameraClip);     // a plane in the world (xyz its normal, w): only what's on its side is drawn, zero for none
 zox_tag(RenderTextureLink);    // camera -> the render texture it draws to
 zoxc_float3(SkyTint);       // the light of its realm's sky on it: its suns summed, a night floor (sky/sys/camera_sky.c)
 zoxc_float3(SunDirection);  // towards its realm's brightest sun, normalized
@@ -76,6 +79,9 @@ void zox_components_cameras(ecs *world) {
     zoxd_float(OrbitDistance);
     zoxd_float(OrbitIdle);
     // Filters
+    zoxd_tag(CameraEarly);
+    zoxd_tag(CameraIdle);
+    zoxd_float4(CameraClip);
     zoxd_tag(CameraFilter);
     zoxd_nf_link(CameraRenderer);
     // temp properties

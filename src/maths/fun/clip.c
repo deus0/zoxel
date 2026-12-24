@@ -1,0 +1,29 @@
+// Planes as a float4: xyz the normal, w so a point's distance on the normal's side is dot(xyz, point) + w
+//  - and through matrices, for drawing only what's on one side (a portal's way out, a body half through)
+
+// a plane as what a matrix moves sees it: a point's distance to it before the matrix is the moved one's to the plane
+static inline float4 float4x4_plane_to_local(float4x4 m, float4 p) {
+    return (float4) { float4_dot(m.x, p), float4_dot(m.y, p), float4_dot(m.z, p), float4_dot(m.w, p) };
+}
+
+// a gl projection with its near plane laid on any plane (in view space, facing away from the eye, the eye behind it):
+//  what's on the eye's side is clipped, everything lands where it did on the screen, depth still orders what's left
+//  (Lengyel's oblique near plane). Its far plane tilts too, never into what the old one kept
+static inline float4x4 float4x4_clip_near(float4x4 projection, float4 p) {
+    const float4 corner = {
+        ((p.x > 0) - (p.x < 0) + projection.z.x) / projection.x.x,
+        ((p.y > 0) - (p.y < 0) + projection.z.y) / projection.y.y,
+        -1,
+        (1 + projection.z.z) / projection.w.z
+    };
+    const float along = float4_dot(p, corner);
+    if (along <= 0) {
+        return projection;  // it leaves nothing to see
+    }
+    const float4 row = float4_multiply_float(p, 2 / along);
+    projection.x.z = row.x - projection.x.w;
+    projection.y.z = row.y - projection.y.w;
+    projection.z.z = row.z - projection.z.w;
+    projection.w.z = row.w - projection.w.w;
+    return projection;
+}

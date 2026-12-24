@@ -12,19 +12,29 @@
  *
  * */
 #include "set/_.c"
+#include "mat/_.c"
 #include "com/_.c"
 #include "fun/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
 
 void import_portals(ecs* world) {
     zox_module(portals);
+    zox_launch_help("Graphics",
+        "        --portal-scale <n>  a portal's view to the screen's resolution, 0.1 to 1\n"
+        "        --portal-distance <n>  metres a portal shows its view from, 0 never\n"
+        "        --portal-rate <n>   frames to a portal's view, 1 every one\n"
+        "        --portal-views <n>  portals a camera sees through at once, its nearest\n");
+    static const char* launch_args[] = { "--portal-scale", "--portal-distance", "--portal-rate", "--portal-views" };
+    spawn_launch_args(world, zox_lookup(world, "portals"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_components_portals(world);
-    spawn_prefabs_portals(world);
+    zox_events_portals(world);
+    zox_prefabs_portals(world);
     zox_systems_portals(world);
 #ifdef zox_tests
     zox_tsts_portals(world);

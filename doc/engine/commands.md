@@ -50,6 +50,7 @@ and add it to this doc and to `--help` too.
 | `--bloom` / `--nobloom` | the Bloom setting: bright colours glow into their surroundings (doc/plans/hdr.md), over the settings file's | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--hdr` / `--nohdr` | the HDR setting: the screen itself in hdr (hdr10 or scrgb), vulkan only, doc/plans/hdr.md B | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
 | `--hdr-canvas` | hdr output's canvas and encode over an 8 bit swapchain, passed through (a test, looks as off) | [post_processing](../../src/rendering/cameras/post_processing/fun/terminal.c) |
+| `--portal-scale <n>` `--portal-distance <n>` `--portal-rate <n>` `--portal-views <n>` | [portals](../modules/portals.md)' views: their resolution to the screen's (0.1 to 1), the metres they show from (0 never), frames to a picture, how many a camera has at once | [portals](../../src/portals/fun/args.c) |
 | `--fog <n>` | the Fog setting (0 to 1, as in the menu), over the settings file's | [rendering](../../src/rendering/fun/terminal.c) |
 | `--bones` | the bones debug view: bone gizmos (joint lines, boxes turned with their bones, in their paint) over the skeleton meshes see through and painted by bone, as the Gizmos debug ui's Bones (i.e. `bash bsh/tools/punch.sh --bones`) | [bones](../../src/bones/fun/debug.c) |
 | `--verbose` | detail logs (`zox_logv`): paths, settings, gl version and renderer, splashes; the default log keeps to warnings, errors and few lines | all |

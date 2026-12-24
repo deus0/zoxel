@@ -34,14 +34,8 @@ void render_texture_initialize_system(iter* it) {
             continue;
         }
         byte is_alpha = zox_has(e, RenderTextureAlpha);
-        // now we set it
-        set_render_texture_gpu(
-            texture->value,
-            tsize->value,
-            is_alpha);
-        zox_gpu_fbo_to_texture(fbo, texture->value);
-        // This actually effects our render camera tho
-        zox_gpu_set_rbo_size(rbo, tsize->value);
+        // now we set it: this actually effects our render camera tho
+        render_camera_set_texture(fbo, rbo, texture->value, tsize->value, is_alpha);
         // Done!
         zox_remove(e, RenderTextureDirty);
         if (dbg_log) {

@@ -32,3 +32,4 @@
 #include "seed.c"
 #include "color.c"
 #include "direction.c"
+#include "clip.c"

@@ -7,3 +7,4 @@ static inline quad3 portal_quad(ecs* world, entity e) {
 
 #include "view.c"
 #include "exit.c"
+#include "args.c"

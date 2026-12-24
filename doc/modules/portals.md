@@ -40,6 +40,22 @@ thrown things. Not one with `NoClip`. A portal is only for the bodies of its own
 
 `PortalTraversed` is an event on the body, for whoever cares it went through.
 
+## Seeing through
+
+`portal_views_system` gives a camera a view of its own past each portal it looks at (`PortalView`, `PortalViewer`): a
+camera at the same place to the way out as the first is to the way in, with its lens. It draws first (`CameraEarly`,
+[cameras](cameras.md)) into a texture, and the portal shows each pixel the point of that picture behind it, so it lines up
+from anywhere.
+
+- It's clipped at the way out (`CameraClip`): the wall it's on, and what's behind, isn't in the way
+- Only for open portals in view, seen from the front, nearer than `portal_view_distance` (48m), a camera's nearest
+  `portal_views_most` (4). Else a portal is its colour, turning slowly
+- In a view portals are their colour too: no portals in portals in portals, nor a texture drawn while it's read. In XR
+  as well, for now
+- `portal_view_scale` its resolution to the screen's, `portal_view_rate` frames to a picture (it stays lined up between,
+  a picture keeps the matrix it was drawn with). All four are launch arguments ([commands](../engine/commands.md))
+- A view not wanted stops drawing at once, and goes with its texture after 5 seconds, or with its portal or its camera
+
 ## Tests
 
 - `maths_quad3`: facing on any surface, through a pair and back, what counts as a crossing
@@ -47,3 +63,6 @@ thrown things. Not one with `NoClip`. A portal is only for the bodies of its own
 - `portal_traverse`: walking in, falling in, out of a floor, 60 metres a second, a blocked way out, a shut portal, beside
   one, and standing on the line
 - `portal_gone`: the wall is shut again to a body leaning into portals as they're destroyed
+- `portal_views`: a portal's picture is pixel for pixel what a camera carried through by hand sees, on walls, floors,
+  ceilings and slopes, and nothing behind the way out shows
+- `maths_clip`: planes through matrices, a near plane laid on any plane

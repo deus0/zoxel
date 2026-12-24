@@ -17,6 +17,20 @@ void zox_systems_rendering_cameras(ecs *world) {
     );
     // rendering
     zox_system_1(
+        camera_render3_early_system,
+        zoxp_render,
+        [in] cameras.ViewProjectionMatrix,
+        [in] transforms3.Position3D,
+        [in] cameras.FieldOfView,
+        [in] cameras.ScreenPosition,
+        [in] core.PixelSize,
+        [in] colorz.FogColor,
+        [none] cameras.CameraEarly,
+        [none] !cameras.CameraIdle,
+        [none] !cameras.CameraUI,
+        [none] !cameras.XrCamera
+    );
+    zox_system_1(
         camera_render3_system,
         zoxp_render,
         [in] cameras.ViewProjectionMatrix,
@@ -26,6 +40,8 @@ void zox_systems_rendering_cameras(ecs *world) {
         [in] core.PixelSize,
         [in] colorz.FogColor,
         [none] !cameras.CameraUI,
+        [none] !cameras.CameraEarly,
+        [none] !cameras.CameraIdle,
         [none] !cameras.XrCamera
     );
     zox_system_1(
