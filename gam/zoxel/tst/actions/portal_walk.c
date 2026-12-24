@@ -328,10 +328,13 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 }
                 return 0;
             }
-            if (t < 0.5) {
-                zox_setv(e, Velocity3D, ((float3) { 0, v.y, quad3_normal(&out).z * 1.5f }));  // on, clear of it
+            if (quad3_distance(&out, at) < 1) {   // on till it is clear of it, however slow the frames
+                zox_tst_waiting = "the villager clear of the portal";
+                zox_setv(e, Velocity3D, ((float3) { 0, v.y, quad3_normal(&out).z * 1.5f }));
+                zox_tst_pw_time = zox_current_time;
+                return 0;
             }
-            if (t < 1.5) {
+            if (t < 1) {
                 return 0;
             }
             const float body = float3_distance(zox_getv(get_skeleton(world, e), Position3D), at);
