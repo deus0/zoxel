@@ -69,7 +69,25 @@ static void chunk2_storage_check(ecs* world) {
     zox_tst_check(!zox_alive(e) && !zox_alive(another_parent), "owner deletion left the copied tree's entities");
 }
 
+// tst: chunk2_places, place bounds (fun/_.c) accept the places a 32 long chunk holds and refuse the rest
+//  - chunk2_local_valid takes 0 to 31 on each axis and refuses 32 and -1 offsets on either axis
+//  - chunk2_position_valid takes positions whose block index fits an int and refuses INT_MAX and INT_MIN axes
+static void zox_tst_chunk2_places_check(ecs* world) {
+    (void) world;
+    zox_tst_check(chunk2_local_valid((int2) { 0, 0 }) && chunk2_local_valid((int2) { 31, 31 }),
+        "a local offset inside the chunk was refused");
+    zox_tst_check(!chunk2_local_valid((int2) { 32, 0 }) && !chunk2_local_valid((int2) { 0, 32 }),
+        "a local offset at 32 was accepted");
+    zox_tst_check(!chunk2_local_valid((int2) { -1, 0 }) && !chunk2_local_valid((int2) { 0, -1 }),
+        "a negative local offset was accepted");
+    zox_tst_check(chunk2_position_valid((int2) { 0, 0 }) && chunk2_position_valid((int2) { -5, 7 }),
+        "an ordinary position was refused");
+    zox_tst_check(!chunk2_position_valid((int2) { INT_MAX, 0 }) && !chunk2_position_valid((int2) { 0, INT_MIN }),
+        "an extreme position whose block index overflows an int was accepted");
+}
+
 static void zox_tsts_chunks2(void) {
     zox_tst_add("chunk2_coordinates", chunk2_test_ready, chunk2_coordinates_check, 15);
     zox_tst_add("chunk2_storage", chunk2_test_ready, chunk2_storage_check, 15);
+    zox_tst_add("chunk2_places", chunk2_test_ready, zox_tst_chunk2_places_check, 15);
 }

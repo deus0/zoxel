@@ -300,6 +300,7 @@ static void zox_tst_land_heights_check(ecs* world) {
 }
 
 #include "lakes.c"
+#include "land_lift.c"
 
 void zox_tsts_heights(ecs* world) {
     (void) world;
@@ -313,4 +314,6 @@ void zox_tsts_heights(ecs* world) {
     zox_tst_set_setup("landfill_priority", zox_tst_world_setup, 1);
     zox_tst_add("landfill_ores", zox_tst_landfill_ores_ready, zox_tst_landfill_ores_check, 10);
     zox_tst_set_setup("landfill_ores", NULL, 1);
+    zox_tst_add("land_lift", zox_tst_land_lift_ready, zox_tst_land_lift_check, 10);
+    zox_tst_set_setup("land_lift", NULL, 1);
 }

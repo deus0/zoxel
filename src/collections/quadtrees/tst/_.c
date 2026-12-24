@@ -135,6 +135,7 @@ void zox_tst_quadtree_clone_check(ecs* world) {
 }
 
 #include "packed.c"
+#include "packed_quadtree_has.c"
 
 void zox_tsts_quadtrees(ecs* world) {
     const double timeout = 30;
@@ -144,4 +145,6 @@ void zox_tsts_quadtrees(ecs* world) {
     zox_tst_add("quadtree_clone", zox_tst_quadtrees_ready, zox_tst_quadtree_clone_check, timeout);
     zox_tst_add("packed_quadtree", zox_tst_quadtrees_ready, zox_tst_packed_quadtree_check, timeout);
     zox_tst_add("packed_quadtree_memory", zox_tst_quadtrees_ready, zox_tst_packed_quadtree_memory_check, timeout);
+    zox_tst_add("packed_quadtree_has", zox_tst_quadtrees_ready, zox_tst_packed_quadtree_has_check, timeout);
+    zox_tst_set_setup("packed_quadtree_has", NULL, 1);
 }

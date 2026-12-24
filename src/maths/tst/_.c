@@ -268,14 +268,17 @@ void zox_tst_maths_quaternions_check(ecs* world) {
 #include "ballistics.c"
 #include "clip.c"
 #include "seed_stream.c"
+#include "seed_chances.c"
 #include "powers.c"
 #include "fmod.c"
 #include "directions.c"
 #include "closest_point.c"
 #include "obb.c"
 #include "planes.c"
+#include "byte3_steps.c"
 #include "bench.c"
 #include "perf_shapes.c"
+#include "float3_axes.c"
 
 void zox_tsts_maths() {
     zox_tst_add("maths_noise_seed", zox_tst_maths_ready, zox_tst_noise_seed_check, 30);
@@ -290,11 +293,14 @@ void zox_tsts_maths() {
     zox_tst_add("maths_clip", zox_tst_maths_ready, zox_tst_maths_clip_check, 30);
     zox_tst_add("maths_seed_stream", zox_tst_maths_ready, zox_tst_seed_stream_check, 30);
     zox_tst_add("maths_seed_of", zox_tst_maths_ready, zox_tst_seed_of_check, 30);
+    zox_tst_add("maths_seed_chances", zox_tst_maths_ready, zox_tst_maths_seed_chances_check, 30);
     zox_tst_add("maths_powers", zox_tst_maths_ready, zox_tst_maths_powers_check, 30);
     zox_tst_add("maths_fmod", zox_tst_maths_ready, zox_tst_maths_fmod_check, 30);
     zox_tst_add("maths_directions", zox_tst_maths_ready, zox_tst_maths_directions_check, 30);
     zox_tst_add("maths_closest_point", zox_tst_maths_ready, zox_tst_maths_closest_point_check, 30);
     zox_tst_add("maths_obb", zox_tst_maths_ready, zox_tst_maths_obb_check, 30);
     zox_tst_add("maths_planes", zox_tst_maths_ready, zox_tst_maths_planes_check, 30);
+    zox_tsts_byte3_steps();
     zox_tsts_perf_shapes();
+    zox_tsts_float3_axes();
 }

@@ -2,12 +2,14 @@
 //  their layouts (spawn.c), chunks carving them as they generate (states.c), bare entities; a chunk's generate steps
 //  in order (chunk_generate.c); a character inside one (in_dungeon.c); its marker on a map (map_marker.c)
 #include "layout.c"
+#include "dungeon_cells.c"
 #include "chunks.c"
 #include "spawn.c"
 #include "states.c"
 #include "chunk_generate.c"
 #include "in_dungeon.c"
 #include "map_marker.c"
+#include "inside.c"
 
 // pure tests: ready on their first frame
 byte zox_tst_dungeons_pure_ready(ecs* world) {
@@ -17,6 +19,10 @@ byte zox_tst_dungeons_pure_ready(ecs* world) {
 
 void zox_tsts_dungeons() {
     zox_tst_add("dungeon_layouts", zox_tst_dungeons_pure_ready, zox_tst_dungeon_layouts_check, 10);
+    zox_tst_add("dungeon_cells", zox_tst_dungeons_pure_ready, zox_tst_dungeon_cells_check, 10);
+    zox_tst_set_setup("dungeon_cells", NULL, 1);
+    zox_tst_add("dungeon_inside", zox_tst_dungeon_inside_ready, zox_tst_dungeon_inside_check, 10);
+    zox_tst_set_setup("dungeon_inside", NULL, 1);
     zox_tst_add("dungeon_chunks", zox_tst_dungeons_pure_ready, zox_tst_dungeon_chunks_check, 10);
     zox_tst_add("dungeons_spawn", zox_tst_dungeons_spawn_ready, zox_tst_dungeons_spawn_check, 10);
     zox_tst_set_setup("dungeons_spawn", NULL, 1);

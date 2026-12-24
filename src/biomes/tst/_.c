@@ -142,10 +142,15 @@ void zox_tst_biome_map_check(ecs* world) {
     zox_tst_check(!missing, "[%i] of [%i] biomes never appear", missing, zox_tst_biomes_count);
 }
 
+#include "climate_spread.c"
 #include "nearest.c"
+#include "climate_units.c"
 
 void zox_tsts_biomes() {
     zox_tst_add("biome_heights", zox_tst_biomes_ready, zox_tst_biome_heights_check, 30);
     zox_tst_add("biome_map", zox_tst_biomes_ready, zox_tst_biome_map_check, 30);
     zox_tst_add("biome_nearest", zox_tst_biomes_ready, zox_tst_biome_nearest_check, 30);
+    zox_tst_add("climate_units", zox_tst_biomes_ready, zox_tst_climate_units_check, 30);
+    zox_tst_set_setup("climate_units", NULL, 1);
+    zox_tst_add("climate_spread", zox_tst_biomes_ready, zox_tst_climate_spread_check, 30);
 }

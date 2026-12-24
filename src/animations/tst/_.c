@@ -13,12 +13,15 @@ static byte zox_tst_animation_ready(ecs* world) {
 
 #include "tween_end.c"
 #include "tween_curves.c"
+#include "easing.c"
 #include "alpha.c"
 #include "shake.c"
 #include "tween_replace.c"
 #include "lerp_gone.c"
 
 void zox_tsts_animations(ecs* world) {
+    zox_tst_add("easing_curves", zox_tst_easing_curves_ready, zox_tst_easing_curves_check, 10);
+    zox_tst_set_setup("easing_curves", NULL, 1);
     zox_tst_add("tween_end", zox_tst_tween_end_ready, zox_tst_tween_end_check, 20);
     zox_tst_set_setup("tween_end", NULL, 1);
     zox_on_add(zox_tst_tween_ended, [none] AnimationEnded);
