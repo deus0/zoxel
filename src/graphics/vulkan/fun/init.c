@@ -8,6 +8,8 @@ byte vulkan_initialize(int2 size) {
     if (!vulkan_create_device() || !vulkan_create_frames()) {
         return 0;
     }
+    // not with the target: cameras make their depth buffers before there is one, if the window starts minimised
+    vk_depth_format = vulkan_pick_depth_format();
     vk_meshes_staged = vulkan_pick_meshes_staged();
     zox_log("+ vulkan meshes [%s]", vk_meshes_staged ? "gpu only, staged" : "host visible gpu memory");
     VkPhysicalDeviceProperties properties;

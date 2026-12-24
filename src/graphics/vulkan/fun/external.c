@@ -97,9 +97,6 @@ static inline VkRenderPass vulkan_create_external_pass(VkFormat format, byte beg
 
 // the passes, made at the first target (their format the targets')
 static inline byte vulkan_external_passes(VkFormat format) {
-    if (!vk_depth_format) {
-        vk_depth_format = vulkan_pick_depth_format();
-    }
     if (!vk_pass_external) {
         vk_pass_external = vulkan_create_external_pass(format, 1, 0);
         vk_pass_external_load = vulkan_create_external_pass(format, 0, 0);

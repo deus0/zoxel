@@ -316,7 +316,6 @@ byte vulkan_create_target() {
         vk_pass_clear = vk_pass_load = VK_NULL_HANDLE;
     }
     if (!vk_pass_clear) {
-        vk_depth_format = vulkan_pick_depth_format();
         vk_final_layout = vk_surface ? VK_IMAGE_LAYOUT_PRESENT_SRC_KHR : VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
         vk_pass_clear = vulkan_create_pass(1);
         vk_pass_load = vulkan_create_pass(0);
