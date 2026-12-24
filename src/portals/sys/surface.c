@@ -15,7 +15,7 @@ void portal_surface_system(iter* it) {
         const entity terrain = zox_get_link(world, e, TerrainLink);
         const quad3 q = portal_quad(world, e);
         if (zox_valid(terrain) && portal_surface(world, terrain, &q) == portal_surface_none) {
-            zox_delete(e);
+            portal_close(world, e);
         }
     }
     zox_sys_on_end();

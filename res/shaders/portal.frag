@@ -9,8 +9,10 @@ uniform float open;     // 1 shows its view
 uniform float time;     // seconds, 0 to 2 pi
 out vec4 frag_color;
 
-const float CORNER = 0.2;   // its corners' radius, metres
+const float CORNER = 0.2;   // its corners' radius, metres, and of its width at most
+const float CORNER_MOST = 0.35;
 const float RIM = 0.06;     // the rim's width
+const float RIM_MOST = 0.08;
 const float RIM_GLOW = 1.4;
 
 vec3 swirl() {
@@ -21,13 +23,15 @@ vec3 swirl() {
 }
 
 void main() {
-    vec2 q = abs(place) - size.xy * 0.5 + CORNER;
-    float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - CORNER;    // metres past its edge
+    float narrow = min(size.x, size.y);
+    float corner = min(CORNER, narrow * CORNER_MOST), wide = min(RIM, narrow * RIM_MOST);
+    vec2 q = abs(place) - size.xy * 0.5 + corner;
+    float edge = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - corner;    // metres past its edge
     if (edge > 0.0) {
         discard;
     }
     // its view's picture has its fog already, the way there and all
     vec3 inside = open > 0.5 ? texture(view_texture, view_point.xy / view_point.z * 0.5 + 0.5).rgb : zox_fog(swirl());
-    float rim = smoothstep(-RIM, -RIM * 0.5, edge);
+    float rim = smoothstep(-wide, -wide * 0.5, edge);
     frag_color = vec4(mix(inside, zox_fog(tint.rgb * RIM_GLOW), rim), 1.0);
 }

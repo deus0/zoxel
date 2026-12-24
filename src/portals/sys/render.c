@@ -22,17 +22,20 @@ void portal_render3_system(iter* it) {
     zox_sys_in(Color);
     zox_sys_in(MeshGPULink);
     zox_sys_in(MeshRenderCount);
+    zox_sys_in(PortalOpened);
     camera_filtering_begin();
     byte begun = 0;
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
         zox_sys_i(Rotation3D, rotation);
-        zox_sys_i(Size2, size);
+        zox_sys_i(Size2, whole);
         zox_sys_i(Color, tint);
         zox_sys_i(MeshGPULink, mesh);
         zox_sys_i(MeshRenderCount, indicies);
-        if (!indicies->value || !mesh->value.x || !mesh->value.y) {
+        zox_sys_i(PortalOpened, opened);
+        const float2 size = float2_multiply_float(whole->value, opened->value);
+        if (opened->value <= 0 || !indicies->value || !mesh->value.x || !mesh->value.y) {
             continue;
         }
         camera_filtering_check();
@@ -45,17 +48,17 @@ void portal_render3_system(iter* it) {
         const entity view = !zox_valid(other) ? 0 : portal_view_of(world, e, renderer_camera);
         const PortalPicture* picture = view ? zox_get(view, PortalPicture) : NULL;
         const byte open = picture && picture->drawn && picture->texture && zox_getv(view, PortalSeen) == zox_current_time;
-        const float4x4 model = float4x4_transform_scale3(position->value, rotation->value, (float3) { size->value.x, size->value.y, 1 });
+        const float4x4 model = float4x4_transform_scale3(position->value, rotation->value, (float3) { size.x, size.y, 1 });
         zox_gpu_float4x4(attributes->mvp_matrix, float4x4_multiply(model, render_camera_matrix));
         if (open) {
             // a point on it comes out of the other mirrored across: its own model there (quad3_carry)
             const float4x4 there = float4x4_transform_scale3(zox_getv(other, Position3D), zox_getv(other, Rotation3D),
-                (float3) { -size->value.x, size->value.y, -1 });
+                (float3) { -size.x, size.y, -1 });
             zox_gpu_float4x4(attributes->view_matrix, float4x4_multiply(there, picture->matrix));
             zox_gpu_bind_texture(picture->texture);
         }
         zox_gpu_float(attributes->open, open);
-        zox_gpu_float4(attributes->size, (float4) { size->value.x, size->value.y, 0, 0 });
+        zox_gpu_float4(attributes->size, (float4) { size.x, size.y, 0, 0 });
         zox_gpu_float4(attributes->tint, color_to_float4(tint->value));
         zox_gpu_bind_buffer_element(mesh->value.x);
         opengl_enable_vertex_buffer(attributes->vertex_position, mesh->value.y);

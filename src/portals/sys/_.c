@@ -28,9 +28,10 @@ void zox_systems_portals(ecs* world) {
         [out] vrays.RaycastVoxelData,
         [none] !raycasts.RaycastHanded
     );
-    zox_system(
+    // main thread: closing one spawns its tween
+    zox_system_1(
         portal_surface_system,
-        zoxp_update,
+        zoxp_spawn,
         [out] portals.PortalAttached,
         [none] portals.Portal
     );
@@ -116,7 +117,7 @@ void zox_systems_portals(ecs* world) {
         [in] colorz.Color,
         [in] rendering.MeshGPULink,
         [in] rendering.MeshRenderCount,
-        [none] portals.Portal,
+        [in] portals.PortalOpened,      // a closing one isn't a Portal any more
         [none] !core.Initialize,
         [none] !core.Disabled
     );

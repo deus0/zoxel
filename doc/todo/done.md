@@ -18,6 +18,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [zoxel] the chicken head went in the hat slot: a body part now, for the head slot
 - 2026-12-25 [controllers] nothing could be hit in third person: attacks were first person's only and the ray began at the camera; a character's ray is now its raycaster's, an entity on a player's head bone in both views (tst view_hits); third person has no crosshair
 - 2026-12-25 [cameras] walking shook the first person view: it took all of the body's bob, 2.7cm a step (3.4 running), now 0.3 of it (tst walk_bob)
+- 2026-12-25 [skills] a portal is its caster's size in whole blocks, on their grid, and grows open and shrinks shut (tst portal_skill portal_link portal_walk)
 - 2026-12-25 [portals] a player's portals are saved with them, and lead to each other again when the game's continued (tst portal_save portal_saves)
 
 ## 2026-12-24

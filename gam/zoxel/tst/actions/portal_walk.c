@@ -146,7 +146,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 zox_tst_pw_fbos = zox_gpu_fbos_live;
                 zox_tst_pw_rbos = zox_gpu_rbos_live;
             }
-            const float3 target = zox_tst_pw_stage == 2 ? zox_tst_pw_at(zox_tst_pw_x, 2.2f, 2, scale) : zox_tst_pw_at(1, 2.2f, zox_tst_pw_z, scale);
+            const float3 target = zox_tst_pw_stage == 2 ? zox_tst_pw_at(zox_tst_pw_x, 1.8f, 2, scale) : zox_tst_pw_at(1, 1.8f, zox_tst_pw_z, scale);
             if (zox_tst_pw_face(world, character, target) && t > 0.6) {
                 zox_setv(zox_tst_pw_skill, ActivateBegin, zox_dirty_trigger);
                 zox_tst_pw_next();
@@ -165,6 +165,11 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             if (!zox_valid(p[slot])) {
                 return 1;
             }
+            const float2 size = zox_getv(p[slot], Size2);
+            const float3 body = zox_getv(character, Bounds3D);
+            zox_log("[tst] portal_walk: a body [%.2f %.2f %.2f] opens one [%.2f %.2f]", body.x * 2, body.y * 2, body.z * 2, size.x, size.y);
+            zox_tst_check(size.x == scale && size.y == scale * 2, "it's [%.2f %.2f], not a block across and two up", size.x, size.y);
+            zox_tst_check(fabsf(zox_getv(p[slot], Position3D).y - zox_tst_pw_at(0, 1, 0, scale).y) < 0.01f, "it doesn't stand on the floor");
             const float3 at = zox_getv(p[slot], Position3D), n = float4_rotate_float3(zox_getv(p[slot], Rotation3D), (float3) { 0, 0, 1 });
             zox_log("[tst] portal_walk: [%i] at [%.2f %.2f %.2f] facing [%.1f %.1f %.1f]", slot, at.x, at.y, at.z, n.x, n.y, n.z);
             zox_tst_pw_next();
@@ -188,11 +193,11 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 return 0;
             }
             const float3 door = zox_getv(p[0], Position3D);
-            const float3 at = { door.x - 0.6f, zox_getv(character, Position3D).y, door.z };
+            const float3 at = { door.x - 0.6f, zox_getv(character, Position3D).y, door.z + 0.15f };     // not quite straight at it
             if (t < 0.5) {
                 zox_setv(character, Position3D, at);
             }
-            zox_tst_pw_face(world, character, (float3) { door.x, door.y - 0.9f, door.z });
+            zox_tst_pw_face(world, character, (float3) { door.x, door.y - 0.4f, door.z });
             if (t > 1) {
                 zox_tst_pw_last = zox_getv(character, Position3D);
                 // its aim goes in too: the floor past the other, not the wall this one is on

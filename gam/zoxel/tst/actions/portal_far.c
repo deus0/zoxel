@@ -55,8 +55,8 @@ byte zox_tst_portal_far_ready(ecs* world) {
             }
             const float3 door = zox_tst_pw_at(zox_tst_pw_x, 2.1f, 2, scale), other = { door.x + away, door.y, door.z };
             const float4 facing = quaternion_from_normal_up((float3) { -1, 0, 0 }, float3_up);
-            p[0] = spawn_portal(world, prefab_portal, terrain, door, facing, portal_cast_size, portal_cast_colors[0], 0);
-            p[1] = spawn_portal(world, prefab_portal, terrain, other, facing, portal_cast_size, portal_cast_colors[1], 0);
+            p[0] = spawn_portal(world, prefab_portal, terrain, door, facing, portal_door_size, portal_cast_colors[0], 0);
+            p[1] = spawn_portal(world, prefab_portal, terrain, other, facing, portal_door_size, portal_cast_colors[1], 0);
             zox_tst_pfar_next();
             return 0;
         }

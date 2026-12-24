@@ -175,7 +175,8 @@ void portal_traverse_system(iter* it) {
         const obb there = hole ? obb_new(quad3_carry(&hole->in, &hole->out, position->value),
             quaternion_rotate(quad3_turn(&hole->in, &hole->out), rotation->value), bounds->value) : box;
         if (hole && (hole->e == exit || portal_exit_clear(world, terrain, &hole->out, there))) {
-            zox_setv(e, ColliderHole, portal_hole(&hole->in, size * 2 + ahead + 0.5f));
+            zox_setv(e, ColliderHole, portal_hole(&hole->in, &box, point, zox_valid(terrain) && zox_has(terrain, BlockScale) ? zox_getv(terrain, BlockScale) : 0,
+                size * 2 + ahead + 0.5f));
             const MeshSplit split = portal_body_split(&hole->in, &hole->out);
             mesh_split_set(world, e, &split);
         } else if (zox_has(e, ColliderHole)) {

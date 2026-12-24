@@ -8,8 +8,14 @@
 //  twice it
 #define portal_lead 0.03f
 
+#define portal_side_room 0.15f       // metres either side of a body: with less it isn't moved to fit across a portal
+
 // a body coming out against its gravity (out of a floor) clears the portal by this, metres, its slowest
 #define portal_exit_rise 0.15f
+
+static const float2 portal_door_size = { 1, 2 };     // a doorway's, metres: what one is unless its opener says
+#define portal_open_time 0.3         // seconds it grows as it opens, shrinks as it closes (portal_open_in, portal_close)
+#define portal_close_time 0.2
 
 #define portal_surface_rate 0.2      // seconds between looks at what an attached portal is on
 byte portal_stream_far = 6;          // chunk columns streamed round the way out, fewer than a player's (--portal-far)

@@ -14,7 +14,8 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
 
 ## Using them
 
-- open a pair: `spawn_portal` twice, `portals_link(world, a, b)`. Shut it: `portals_unlink`, or destroy either
+- open a pair: `spawn_portal` twice, `portals_link(world, a, b)`. Shut it: `portals_unlink`, or either gone: `portal_close` shrinks it
+  away, a delete is at once
 - on the ground, checked first: `portal_surface_fit`, then `portal_place`; add `PortalAttached` for it to go with its wall
 - something of its own that goes through: `portal_crossing`, then `quad3_carry` and `quad3_turn` of the pair it gives
 - know a body went through: an observer of `PortalTraversed` on it
@@ -36,6 +37,19 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
 - A portal without a link is shut
 - Nothing else is stored about the pair: the way through is worked out from where both are now, so either can move
 
+## Its size, opening and closing
+
+- `Size2` is its opener's to give: a doorway's `portal_door_size` (1 by 2 metres, two blocks by four) unless it says. The
+  skill's are its caster's size
+- `portal_open_in(world, e)`: a new one grows to its size in `portal_open_time`. It can be gone through at once: only its
+  picture grows (`PortalOpened`), never past its size, it'd cut into the blocks by it
+- `portal_close(world, e)`: it's no portal at once, its other shut, and what's left shrinks away in `portal_close_time`.
+  Both spawn a tween, so from the main thread
+- Replacing one: link its other to the new one, then `portal_shrink` the old, not `portal_close`: a link taken off in the
+  frame it's set wins
+- A narrow one's hole is as wide as the body in front of it, so walked at a little off its middle nobody catches on its
+  sides, and they come out as far across as they went in
+
 ## Saved
 
 - A portal under a saved entity is saved with it ([saves](saves.md#gameplay-trees)): its place, `Size2`, `Color` and
@@ -48,9 +62,9 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
 
 ## On a surface
 
-- `portal_surface_fit(world, terrain, &quad, except)` finds a portal room before it's opened: solid blocks behind all of
-  it, nothing in front, over no other portal. Where it's asked for, else the nearest place along the surface up to half
-  its size away; 0 without one. `except` is the portal it replaces
+- `portal_surface_fit(world, terrain, &quad, step, except)` finds a portal room before it's opened: solid blocks behind all of
+  it, nothing in front, over no other portal. Where it's asked for, else the nearest place along the surface, `step` metres
+  at a time, up to half its size away or a block; 0 without one. `except` is the portal it replaces
 - `portal_place` moves a portal there: its pair, its colour and its view stay
 - `PortalAttached`, for one that goes with its surface: `portal_surface_system` looks behind it every
   `portal_surface_rate` seconds, and it's gone once a block there is. Chunks not loaded, or coarser far away, say nothing
@@ -155,7 +169,7 @@ A view costs what a camera does, so views are what's capped. The first lines' te
 ## Tests
 
 - `maths_quad3`: facing on any surface, through a pair and back, what counts as a crossing
-- `portal_link`: pairs, relinking, destroying, lifetimes
+- `portal_link`: pairs, relinking, destroying, lifetimes, closing, opening in
 - `portal_traverse`: walking in, falling in, out of a floor, in at a ceiling and out of one, round and round between a
   floor and a ceiling, 60 metres a second, a blocked way out, a shut portal, beside one, and standing on the line
 - `portal_stream`: which of a pair loads the ground round it as a camera comes and goes

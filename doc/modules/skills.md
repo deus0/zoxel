@@ -16,10 +16,11 @@ skillbook (skills) or the inventory (items, stacked as a pickup's). `tst give_co
 
 - used, its user shoots a ball the way it looks (`portal_cast_system`): the first blue, the second red, in turn
   (`PortalSlot`, on the skill the next one's)
-- where the ball lands on the terrain a portal opens, 1 by 2 metres (`portal_ball_system`, `portal_cast_open`). It's
-  moved along the surface if it has to be, up to half its size
+- where the ball lands on the terrain a portal opens (`portal_ball_system`, `portal_cast_open`), its caster's size in
+  whole blocks (`portal_cast_size`: a person's is one across and two up) and on the blocks' grid. It's moved along the
+  surface if it has to be, up to half its size and a block at least; on a wall, a block off the floor, it stands on it
 - a caster has two, its children (`portal_cast_of`), gone with it, linked while both are open in one world. Another
-  cast moves the one of its colour
+  cast of a colour closes the one there was and opens one where it lands
 - a player's are saved with their character, and which colour is next ([portals.md](portals.md#saved))
 - no room: the ball fizzles, both portals stay as they were, and that colour is the next again
 - the ball flies past people and grass, and through open portals. So do the other projectiles go through those

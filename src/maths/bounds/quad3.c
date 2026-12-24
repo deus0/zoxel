@@ -19,6 +19,18 @@ static inline float3 quad3_world(const quad3* q, float3 local) {
     return float3_add(q->position, float4_rotate_float3(q->rotation, local));
 }
 
+// moved along itself until its edges are on a grid through 0, `step` apart: one that faces along an axis, its up along another
+static inline quad3 quad3_snap(const quad3* q, float step) {
+    const float3 axes[2] = { float4_rotate_float3(q->rotation, (float3) { 1, 0, 0 }), float4_rotate_float3(q->rotation, (float3) { 0, 1, 0 }) };
+    const float halves[2] = { q->half.x, q->half.y };
+    quad3 snapped = *q;
+    for (int i = 0; i < 2; i++) {
+        const float edge = float3_dot(q->position, axes[i]) - halves[i];
+        snapped.position = float3_add(snapped.position, float3_scale(axes[i], roundf(edge / step) * step - edge));
+    }
+    return snapped;
+}
+
 // how far a point is from any of it
 static inline float quad3_distance(const quad3* q, float3 point) {
     const float3 local = quad3_local(q, point);

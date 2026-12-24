@@ -77,7 +77,8 @@ static byte portal_surface(ecs* world, entity terrain, const quad3* q) {
 // does a quad overlap a portal in its world, but for one
 static byte portal_overlaps(ecs* world, entity terrain, const quad3* q, entity except) {
     const float thick = 0.1f;
-    const obb box = obb_new(q->position, q->rotation, (float3) { q->half.x, q->half.y, thick });
+    const float side = 0.01f;     // two side by side don't
+    const obb box = obb_new(q->position, q->rotation, (float3) { q->half.x - side, q->half.y - side, thick });
     byte overlaps = 0;
     zox_each_begin(Portal);
         if (overlaps || e == except || zox_get_link(world, e, TerrainLink) != terrain) {
@@ -93,22 +94,23 @@ static byte portal_overlaps(ecs* world, entity terrain, const quad3* q, entity e
 }
 
 // finds a portal room on the surface it's put on: where it is, else the nearest place along it, up to half its size away
+//  - `step` metres at a time, at least a block away
 //  - all of it on solid blocks (a chunk that isn't there has none), nothing in front of it, over no other portal (`except` aside: the one it replaces)
 //  - 0 without any, the quad as it was
-byte portal_surface_fit(ecs* world, entity terrain, quad3* q, entity except) {
+byte portal_surface_fit(ecs* world, entity terrain, quad3* q, float step, entity except) {
     byte cells[256];
     collider_grid3 grid;
     if (!zox_valid(terrain) || !portal_ground(world, terrain, cells, &grid)) {
         return 0;
     }
     const ChunkLinks* chunks = zox_get(terrain, ChunkLinks);
-    const obb box = obb_new(q->position, q->rotation, (float3) { q->half.x * 2, q->half.y * 2, grid.scale });
+    const float2 away_most = { float_max(q->half.x, grid.scale), float_max(q->half.y, grid.scale) };
+    const obb box = obb_new(q->position, q->rotation, (float3) { q->half.x + away_most.x, q->half.y + away_most.y, grid.scale });
     const int held = portal_ground_hold(&grid, &box);
     collider_tree3 trees[held];
     spinlock* locks[held];
     const int locked = voxel_ground_trees(world, chunks, &grid, trees, locks);
-    const float step = grid.scale * 0.25f;
-    const int across = q->half.x / step, up = q->half.y / step;
+    const int across = away_most.x / step + 0.01f, up = away_most.y / step + 0.01f;
     float nearest = FLT_MAX;
     quad3 best = *q;
     for (int y = -up; y <= up; y++) {

@@ -48,6 +48,9 @@ void zox_tst_maths_quad3_check(ecs* world) {
     zox_tst_check(fabsf(quad3_distance(&q, (float3) { 3.5f, 5, 0 }) - 5) < epsilon, "a point past its corner isn't as far as the corner is");
     zox_tst_check(fabsf(quad3_crossing(&q, (float3) { 0, 0, 1 }, (float3) { 0, 0, -3 }) - 0.25f) < epsilon, "a way straight in doesn't cross a quarter along");
     zox_tst_check(quad3_crossing(&q, (float3) { 0, 0, -1 }, (float3) { 0, 0, 1 }) < 0, "it's crossed from behind");
+    const quad3 off = { { 6, 3.3f, 1.9f }, quaternion_from_normal_up((float3) { -1, 0, 0 }, (float3) { 0, 1, 0 }), { 0.25f, 0.5f } };
+    const quad3 on = quad3_snap(&off, 0.5f);
+    zox_tst_check(zox_tst_maths_error3(on.position, (float3) { 6, 3.5f, 1.75f }) < epsilon, "onto a grid it moved to [%f %f %f]", on.position.x, on.position.y, on.position.z);
     plane window[6];
     quad3_window_planes(&q, (float3) { 0, 0, -1 }, window);     // half a metre more to each side a metre in front
     zox_tst_check(is_sphere_in_frustum(window, (float3) { 0.9f, 0, 1 }, 0), "through a window it doesn't see what's in it");

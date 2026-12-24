@@ -79,6 +79,7 @@ alone. Its prototype is on the `terrain-shapes` branch.
   entities and blocks from it
 
 ## Towns
+- Portal houses (2026-12-25): a town's portal in a building of its own, a doorway's size, to another town
 - play test: make towns feel more natural (less grid like)
 - Windows in homes: a transparent block light passes through, in some home types only; for now, holes as windows
 - Town age: older towns are flatter (heights), bigger, with more buildings

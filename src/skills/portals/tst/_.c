@@ -4,6 +4,7 @@
 //  - one shot low on a wall is nudged up off the floor; on the pillar there's no room: both stay, that ball is shot again
 //  - a ball shot into a portal comes out of the other and opens one where it lands from there
 //  - one lands on the ceiling too; a second caster's two are its own: neither moves, takes or links to the other's
+//  - each is its caster's size in whole blocks, on their grid; one a block off the floor stands on it; it grows as it opens
 //  - a block dug from behind one closes it, and its other is shut; a caster gone, so are theirs, the other's stay open
 //  - run: bash bsh/tst.sh portal_skill
 typedef struct {
@@ -18,10 +19,11 @@ const zox_tst_psk_shot zox_tst_psk_shots[] = {
     { "first", { 6, 4, 3 }, 0, { 6, 4, 3 }, { -1, 0, 0 } },
     { "second", { 3, 4, 6 }, 1, { 3, 4, 6 }, { 0, 0, -1 } },
     { "moved to the floor", { 2, 2, 2 }, 0, { 2, 2, 2 }, { 0, 1, 0 } },
-    { "nudged off the floor", { 6, 2.3f, 3 }, 1, { 6, 3, 3 }, { -1, 0, 0 } },
+    { "nudged off the floor", { 6, 2.3f, 3 }, 1, { 6, 2.5f, 3 }, { -1, 0, 0 } },
     { "no room", { 4.75f, 4.2f, 4.5f }, 0, { 0, 0, 0 }, { 0, 0, 0 } },
     { "through the floor's", { 2, 2, 2 }, 0, { 0.5f, 0, 0 }, { 1, 0, 0 } },
-    { "the ceiling", { 2.75f, 7.5f, 4.25f }, 1, { 2.75f, 7.5f, 4.25f }, { 0, -1, 0 } },
+    { "the ceiling", { 2.75f, 7.5f, 4.25f }, 1, { 3, 7.5f, 4.5f }, { 0, -1, 0 } },
+    { "off the grid, a block up", { 0.5f, 3.2f, 1.7f }, 0, { 0.5f, 2.5f, 1.5f }, { 1, 0, 0 } },
     { "another caster's first", { 4, 4, 0.5f }, 0, { 4, 4, 0.5f }, { 0, 0, 1 }, 1 },
     { "another caster's second", { 6, 4, 5 }, 1, { 6, 4, 5 }, { -1, 0, 0 }, 1 },
 };
@@ -75,10 +77,20 @@ static void zox_tst_psk_check_shot(ecs* world, const zox_tst_psk_shot* s) {
     const float off = s->at.y || none ? float3_distance(q.position, want) : fabsf(q.position.x - want.x);
     zox_tst_check(off < 0.15f, "[%s] it's [%.2f] from where it should be", s->label, off);
     zox_tst_check(none || float3_dot(normal, s->normal) > 0.99f, "[%s] it doesn't face out of its surface", s->label);
+    // a metre of body each way: two blocks
+    const float2 size = zox_getv(e, Size2);
+    const float3 low = quad3_world(&q, (float3) { -q.half.x, -q.half.y, -portal_surface_offset });
+    zox_tst_check(size.x == 1 && size.y == 1, "[%s] it's [%.2f %.2f] big, its caster 1 by 1", s->label, size.x, size.y);
+    for (int i = 0; i < 3; i++) {
+        const float at = (&low.x)[i] * 2;
+        zox_tst_check(fabsf(at - roundf(at)) < 0.01f, "[%s] its corner's off the blocks, [%.2f %.2f %.2f]", s->label, low.x, low.y, low.z);
+    }
+    zox_tst_check(none || zox_getv(e, PortalOpened) < 0.5f, "[%s] it opened all at once", s->label);
     zox_tst_check(color_equals(zox_getv(e, Color), portal_cast_colors[s->slot]), "[%s] it isn't its colour", s->label);
     zox_tst_check(zox_getv(zox_tst_psk_skills[s->caster], PortalSlot) == (none ? s->slot : !s->slot), "[%s] the next ball isn't the right one", s->label);
     if (zox_valid(portals[!s->slot])) {
-        zox_tst_check(zox_get_link(world, e, PortalLink) == portals[!s->slot], "[%s] the two aren't linked", s->label);
+        zox_tst_check(zox_get_link(world, e, PortalLink) == portals[!s->slot] && zox_get_link(world, portals[!s->slot], PortalLink) == e,
+            "[%s] the two don't lead to each other", s->label);
     }
 }
 

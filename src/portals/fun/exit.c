@@ -2,9 +2,11 @@
 
 // a body's box kept inside a portal's edges, its middle's place across it (it straddles the portal: its half behind is in
 //  the hole, as wide as the portal); one bigger than the portal is centred
+//  - one with little room either side comes out as far across as it went in, not pulled to the middle: its hole's wider
 static inline float3 portal_fit(const quad3* q, const obb* box, float3 position) {
     float3 local = quad3_local(q, position);
-    const float x = float_max(0, q->half.x - obb_reach(box, float4_rotate_float3(q->rotation, (float3) { 1, 0, 0 })));
+    const float room = q->half.x - obb_reach(box, float4_rotate_float3(q->rotation, (float3) { 1, 0, 0 }));
+    const float x = room < portal_side_room ? q->half.x : room;
     const float y = float_max(0, q->half.y - obb_reach(box, float4_rotate_float3(q->rotation, (float3) { 0, 1, 0 })));
     local.x = clampf(local.x, -x, x);
     local.y = clampf(local.y, -y, y);
@@ -12,8 +14,12 @@ static inline float3 portal_fit(const quad3* q, const obb* box, float3 position)
 }
 
 // the way through the blocks behind a portal for a body going in or coming out, `deep` past its surface
-static inline obb portal_hole(const quad3* q, float deep) {
-    obb hole = obb_new(q->position, q->rotation, (float3) { q->half.x, q->half.y, deep * 0.5f });
+//  - as wide as the body where it is, and a block's middle more, if its point's in front of the portal: it doesn't catch
+//    on the blocks either side of a narrow one
+static inline obb portal_hole(const quad3* q, const obb* box, float3 point, float scale, float deep) {
+    const float across = fabsf(quad3_local(q, box->centre).x) + obb_reach(box, float4_rotate_float3(q->rotation, (float3) { 1, 0, 0 }));
+    const byte wider = across > q->half.x && fabsf(quad3_local(q, point).x) < q->half.x;
+    obb hole = obb_new(q->position, q->rotation, (float3) { wider ? across + scale * 0.5f : q->half.x, q->half.y, deep * 0.5f });
     hole.centre = float3_sub(hole.centre, float3_scale(hole.axes[2], deep * 0.5f));
     return hole;
 }

@@ -10,7 +10,8 @@ entity spawn_prefab_portal(ecs* world) {
     zox_add(e, DisableParentTransform);
     zox_setv(e, Position3D, float3_zero);
     zox_setv(e, Rotation3D, quaternion_identity);
-    zox_setv(e, Size2, ((float2) { 1, 2 }));
+    zox_setv(e, Size2, portal_door_size);
+    zox_setv(e, PortalOpened, 1);
     zox_setv(e, Color, color_white);
     zox_add(e, Mesh);
     zox_setv(e, MeshIndicies, 0);

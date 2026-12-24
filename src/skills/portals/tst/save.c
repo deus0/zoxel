@@ -41,7 +41,7 @@ static void zox_tst_psv_check_back(ecs* world, entity caster, byte slot, byte op
     zox_tst_check(float3_distance(zox_getv(e, Position3D), zox_tst_psv_places[slot]) < 0.001f, "portal [%i] moved", slot);
     zox_tst_check(float3_dot(float4_rotate_float3(zox_getv(e, Rotation3D), (float3) { 0, 0, 1 }), zox_tst_psv_normal[slot]) > 0.999f,
         "portal [%i] turned", slot);
-    zox_tst_check(size.x == portal_cast_size.x && size.y == portal_cast_size.y, "portal [%i] is [%.2f %.2f] big", slot, size.x, size.y);
+    zox_tst_check(size.x == portal_door_size.x && size.y == portal_door_size.y, "portal [%i] is [%.2f %.2f] big", slot, size.x, size.y);
     zox_tst_check(color_equals(zox_getv(e, Color), portal_cast_colors[slot]), "portal [%i] isn't its colour", slot);
     zox_tst_check(zox_has(e, PortalAttached) && zox_has(e, MeshGPULink), "portal [%i] isn't a whole one", slot);
     zox_tst_check(zox_get_link(world, e, PortalLink) == (open ? portal_cast_of(world, caster, !slot) : 0),

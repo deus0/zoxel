@@ -1,5 +1,6 @@
 zox_tag(Portal);            // a doorway on a surface: its Rotation3D's +z out of it, +y up it, Size2 its width and height
 zox_tag(PortalLink);        // portal -> the portal it leads to, both ways (portals_link); none, it's shut
+zoxc_float(PortalOpened);    // how much of its size it's drawn, 0 to 1 (portal_open_in, portal_close): its looks only
 zoxc_double(PortalAttached); // it goes when the blocks behind it do (sys/surface.c): when it last looked, the engine's time
 // on a body by a portal
 zoxc_float3(PortalPoint);   // where the point of it that goes through was a frame ago (portal_body_point)
@@ -27,6 +28,7 @@ void zox_components_portals(ecs* world) {
     zox_add(zox_id(PortalLink), SavedLink);
     zox_add(zox_id(Size2), Saved);
     zox_add(zox_id(Color), Saved);
+    zoxd_float(PortalOpened);
     zoxd_double(PortalAttached);
     zoxd_float3(PortalPoint);
     zoxd_nf_link(PortalExit);
