@@ -53,19 +53,23 @@ object_needs_build() {
 }
 
 # compile_object source object_folder name flags: compiles it if it or anything it includes changed
+#  - the object's time is when its compile began: a file saved during it is newer than the object, so built next time
 compile_object() {
     local source=$1 folder=$2 name=$3 flags=$4
     local object="$folder/$name.o" dep="$folder/$name.d" stage
     if object_needs_build "$source" "$object" "$dep"; then
         echo "+ Compiling [$source]"
         stage=$(mktemp -d "$folder/.build.XXXXXX")
+        : > "$stage/began"
         if ! ${compile_launcher} $compiler $flags -MMD -MP -MF "$stage/$name.d" -MT "$object" -c "$source" -o "$stage/$name.o"; then
             rm -rf -- "$stage"
             return 1
         fi
+        touch -r "$stage/began" "$stage/$name.o"
         mv "$stage/$name.d" "$dep"
         mv "$stage/$name.o" "$object"
         rm -rf -- "$stage"
+        relink=1
     fi
 }
 
