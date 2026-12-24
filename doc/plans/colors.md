@@ -23,7 +23,7 @@ Research:
 
 ## Tools and tests
 
-- `bash bsh/tool.sh color_themes`: 12 seeds' themes as a grid, tst/colorz/color_themes/color_themes.png (a row a seed, a block a
+- `bash bsh/tool.sh color_themes`: 12 seeds' themes as a grid, out/color_themes/<seed>_color_themes.png (a row a seed, a block a
   harmony, dark mid light down, muted vivid across).
 - tst colors_oklch (conversion, a theme's tags and links), colors_themes (12 seeds' themes apart: the closest pair
   over 0.06 OKLab apart, the mean over 0.12; ramps and chromas sane).

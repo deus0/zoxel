@@ -13,9 +13,9 @@ byte zox_tst_continent_climate_ready(ecs* world) {
     float warmest = 0, coldest = 0;
     lint inside = 0, across = 0;
     for (int seed = 0; seed < zox_tst_climate_seeds; seed++) {
-        zox_tst_Continent c, east;
-        zox_tst_continent_make(seed, int2_zero, &c);
-        zox_tst_continent_make(seed, (int2) { 1, 0 }, &east);
+        continent_plan c, east;
+        continent_sheet_plan(seed, int2_zero, &c);
+        continent_sheet_plan(seed, (int2) { 1, 0 }, &east);
         byte warm = 0, cold = 255;
         for (int i = 0; i < 32 * 32; i++) {
             warm = byte_max(warm, c.climate[i].x);

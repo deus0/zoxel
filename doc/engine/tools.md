@@ -6,10 +6,12 @@ own that does one job and quits, and writes what it found in `tst/<tool>/`. Run 
 run them, nothing passes or fails), but tests can call the same functions.
 
 How a tool is made: it lives in its module's `dbg/`, never in `tst/`. A launch argument of its own (`--maps`, `spawn_launch_args`) turns on a main thread
-system (registered disabled, `zox_set_enabled_id`) that sets up what it needs, waits for it, writes its output and
+system (its query needs a tag only that argument adds, so it costs nothing till then) that sets up what it needs, waits for it, writes its output and
 calls `engine_end()`. The script builds, runs the dev binary with the flag (hidden: `--background --nosaves`) and turns
 its `.bmp`s into `.png`s if imagemagick is there.
 
+Its script sources bsh/devops/pictures.sh, which builds and runs the game with no display and leaves pngs (bsh/tools/color_themes.sh
+with src/colors/dbg/themes_view.c is the shortest example).
 Older captures still run through the test runner (`zox_tst_set_tool`, listed as `[tst] tool: <name>`, in no suite): screenshot,
 flyby, view_town, view_particles, view_dungeon, view_chest and others. They move to `dbg/` ([refactors](../todo/refactors.md)).
 

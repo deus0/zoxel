@@ -15,6 +15,7 @@ byte continent_dividor = 32;
 #include "ins/_.c"
 #include "fun/_.c"
 #include "sys/_.c"
+#include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -24,6 +25,7 @@ void import_continents(ecs* world) {
     zox_components_continents(world);
     zox_prefabs_continents(world);
     zox_systems_continents(world);
+    spawn_continent_sheet(world);
 #ifdef zox_tests
     zox_tsts_continents(world);
 #endif

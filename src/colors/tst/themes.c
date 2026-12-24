@@ -2,9 +2,6 @@
 //  for tag (their OKLab distance, a just seen difference ~0.02), the closest pair still far, the mean farther
 //  - and each theme sane: dark under mid under light, vivid more chroma than muted, neutral near grey
 //  - run: bash bsh/tst.sh colors_themes
-// tool: color_themes, the themes as a grid (bsh/tools/color_themes.sh, its module's folder): a
-//  row a seed, a block a harmony (base, analogous, complement, split, triadic, neutral), in it dark mid light down,
-//  muted then vivid across
 #define zox_tst_themes_count 12
 entity zox_tst_themes[zox_tst_themes_count];
 
@@ -70,25 +67,4 @@ void zox_tst_colors_themes_check(ecs* world) {
     }
     zox_tst_check(!dull, "[%i] vivid colours have no more chroma than their muted", dull);
     zox_tst_check(!coloured, "[%i] neutrals aren't near grey", coloured);
-}
-
-// the grid: a row a theme, its 6 harmony blocks (2 across, 3 down), cells of 20 pixels, gaps between
-void zox_tst_color_themes_tool_check(ecs* world) {
-    const int cell = 20, gap = 6;
-    const int block = cell * 2 + gap, row = cell * 3 + gap;
-    const int2 size = { gap + block * 6, gap + row * zox_tst_themes_count };
-    byte* rgb = malloc((size_t) size.x * size.y * 3);
-    memset(rgb, 24, (size_t) size.x * size.y * 3);
-    for (int i = 0; i < zox_tst_themes_count; i++) for (byte h = 0; h < 6; h++)
-        for (byte l = 0; l < 3; l++) for (byte c = 0; c < 2; c++) {
-        const color_rgb value = oklch_to_color_rgb(zox_tst_theme_lch(world, zox_tst_themes[i], h, l, c));
-        const int x0 = gap + h * block + c * cell, y0 = gap + i * row + (2 - l) * cell;
-        for (int y = 0; y < cell; y++) for (int x = 0; x < cell; x++) {
-            byte* p = &rgb[((size_t) (y0 + y) * size.x + x0 + x) * 3];
-            p[0] = value.r; p[1] = value.g; p[2] = value.b;
-        }
-    }
-    zox_save_bmp(zox_tst_path("color_themes.bmp"), rgb, size);
-    free(rgb);
-    zox_log("[tst] color_themes [%i] themes in [%s]", zox_tst_themes_count, zox_tst_path("color_themes.bmp"));
 }

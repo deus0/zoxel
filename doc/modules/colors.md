@@ -65,4 +65,4 @@ The owner is a theme or has one as a child (a realm, the game's own).
 
 - tst `colors_oklch` (its matches too), `block_motif` (a block's three hues apart, its first the most of it),
   `colors_themes` (12 seeds' themes far apart), `colors_hsv`.
-- `bash bsh/tool.sh color_themes`: themes as a grid, tst/colorz/color_themes/color_themes.png.
+- `bash bsh/tool.sh color_themes`: themes as a grid, out/color_themes/<seed>_color_themes.png (the game's `--color-themes`, src/colors/dbg).

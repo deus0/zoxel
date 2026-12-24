@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Draws realms' colour themes as a grid (src/colors/tst/themes.c): a row a seed, a block a harmony
+# Realms' colour themes as a grid, 12 from a seed on (the game's --color-themes, src/colors/dbg/themes_view.c)
+#   bash bsh/tool.sh color_themes [<seed>] [--out <folder>] [--nobuild]
+#   - a row a seed, a block a harmony, dark mid light down, muted vivid across: out/color_themes/<seed>_color_themes.png
 set -uo pipefail
-zox_tst_dir=tst bash bsh/tst.sh color_themes "$@"
-code=$?
-bmp=tst/colorz/color_themes/color_themes.bmp
-if [[ -f "${bmp}" ]]; then
-    magick "${bmp}" -filter point -resize 200% "${bmp%.bmp}.png"
-    echo "> ${bmp%.bmp}.png"
-fi
-exit "$code"
+cd "$(dirname "$0")/../.."
+source bsh/devops/pictures.sh
+pictures_begin out/color_themes "$@"
+pictures_run colors --color-themes "${seed}" --color-themes-out "${shots}"
