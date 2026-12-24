@@ -55,6 +55,9 @@ void zox_event_give_quest(iter* it) {
             if (zox_valid(marker)) {
                 zox_setv(marker, DestroyInTime, 3);
             }
+        } else if (zox_has(node, NodeRewardQuest)) {
+            request_quest_reward(world, quest_taker, get_user_quest(world, quest_taker, quest));
+            continue;
         } else {
             continue;
         }

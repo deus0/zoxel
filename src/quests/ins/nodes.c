@@ -15,6 +15,10 @@ entity spawn_node_handin_quest(ecs* world, entity quest) {
     return spawn_node_quest(world, prefab_node_handin_quest, quest, "hand in quest");
 }
 
+entity spawn_node_reward_quest(ecs* world, entity quest) {
+    return spawn_node_quest(world, prefab_node_reward_quest, quest, "reward quest");
+}
+
 entity spawn_node_has_quest(ecs* world, entity quest) {
     return spawn_node_quest(world, prefab_node_has_quest, quest, "has quest");
 }

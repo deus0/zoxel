@@ -423,6 +423,7 @@ void zox_tst_quest_dialogue_check(ecs* world) {
     zox_tst_check(zox_tst_qd_lines_count[2] >= 3 && zox_tst_qd_said(zox_tst_qd_lines[2][1], "You did well...") &&
         zox_tst_qd_said(zox_tst_qd_lines[2][2], "I shall reward thee."), "the third talk didn't reward the done quest");
     zox_tst_check(zox_valid(user_quest) && zox_has(user_quest, QuestHandedin), "the done quest wasn't handed in");
+    zox_tst_check(zox_valid(user_quest) && zox_has(user_quest, QuestRewarded), "the handed in quest wasn't rewarded");
     zox_tst_check(zox_tst_qd_lines_count[3] == 2 && zox_tst_qd_said(zox_tst_qd_lines[3][1], "You did well..."),
         "the fourth talk said [%i] lines, not only that it was done well", zox_tst_qd_lines_count[3]);
     zox_tst_check(zox_tst_qd_columns > 0, "the dialogue box has no wrap width");

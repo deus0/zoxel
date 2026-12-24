@@ -6,13 +6,16 @@ zox_tag(QuestGiver);
 zox_tag(QuestDone);
 zox_tag(QuestHandedin);
 zox_tag(QuestHandinRequested); // a user quest to hand in (sys/handin.c)
+zox_tag(QuestRewarded);         // a handed in user quest that gave its reward, once
+zox_tag(QuestRewardRequested);  // a user quest to reward (sys/handin.c)
 zox_tag(QuestGiven);
 zox_tag(SlayQuest);
 zox_tag(CollectQuest);       // hold QuestTarget of its realm quest's item (ItemLink), taken as it's handed in
 zox_tag(FindQuest);          // done by talking to someone in a town (quests_found_town)
 zox_tag(NodeActionQuest);
 zox_tag(NodeGiveQuest);
-zox_tag(NodeHandinQuest);
+zox_tag(NodeHandinQuest);     // takes its items
+zox_tag(NodeRewardQuest);     // gives its reward, after (its items' slots are free)
 zox_tag(NodeHasQuest);
 zox_tag(NodeHasQuestStarted);
 zox_tag(NodeHasQuestDone);
@@ -41,6 +44,7 @@ void zox_components_quests(ecs* world) {
     zoxd_tag(NodeGiveQuest);
     zoxd_tag(NodeHasQuest);
     zoxd_tag(NodeHandinQuest);
+    zoxd_tag(NodeRewardQuest);
     zoxd_tag(NodeHasQuestStarted);
     zoxd_tag(NodeHasQuestDone);
     zoxd_tag(NodeHasQuestHandedin);
@@ -52,6 +56,8 @@ void zox_components_quests(ecs* world) {
     zoxd_tag(QuestDone);
     zoxd_tag(QuestHandedin);
     zoxd_tag(QuestHandinRequested);
+    zoxd_tag(QuestRewarded);
+    zoxd_tag(QuestRewardRequested);
     // Links
     zoxd_nf_link(QuestLink);
     zoxd_nf_link(StartingQuestLink);
@@ -62,5 +68,6 @@ void zox_components_quests(ecs* world) {
     zox_add(zox_id(QuestDoing), Saved);
     zox_add(zox_id(QuestDone), Saved);
     zox_add(zox_id(QuestHandedin), Saved);
+    zox_add(zox_id(QuestRewarded), Saved);
     zox_add(zox_id(QuestGiven), Saved);
 }

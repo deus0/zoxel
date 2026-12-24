@@ -15,7 +15,7 @@ static inline entity link_option(ecs* world, entity node, const char* label) {
 // a quest's dialogue (its root a QuestDialogue linked to its quest, QuestLink) under parent: greets, then
 //  - without the quest: leads on, asks, Accept gives it and says it's given, Decline says lines[8] (asked again later)
 //  - doing it: says it's still to do
-//  - done it: says so, rewards, hands it in, says bye; handed in already: says it's done
+//  - done it: says so, hands it in, rewards, says bye; handed in already: says it's done
 //  - lines: greet, lead on, ask, given, still doing, done (and after handed in), reward, bye, declined
 entity spawn_quest_dialogue(ecs* world, entity parent, entity quest, const char* const* lines) {
     const entity root = spawn_node_speech(world, lines[0]);
@@ -51,9 +51,14 @@ entity spawn_quest_dialogue(ecs* world, entity parent, entity quest, const char*
     const entity reward = link_speech(world, done, lines[6]);
     const entity handin = spawn_node_handin_quest(world, quest);
     new_link_single_node(world, reward, handin);
-    link_speech(world, handin, lines[7]);
-    const entity handedin = spawn_node_speech(world, lines[5]);
-    zox_add(handedin, NodeTrue);
-    new_link_single_node(world, has_handedin, handedin);
+    // its items taken first, then its reward has their slots
+    const entity rewarded = spawn_node_reward_quest(world, quest);
+    new_link_single_node(world, handin, rewarded);
+    link_speech(world, rewarded, lines[7]);
+    // a talk ended between the two: the next one rewards it (nothing if it has been)
+    const entity owed = spawn_node_reward_quest(world, quest);
+    zox_add(owed, NodeTrue);
+    new_link_single_node(world, has_handedin, owed);
+    link_speech(world, owed, lines[5]);
     return root;
 }

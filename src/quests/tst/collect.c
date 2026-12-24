@@ -8,6 +8,7 @@
 // tst: quest_slay, a slay quest counts its kills: only its target's, done at its target, the tracker says so
 // tst: quest_choice, a quest dialogue's Accept and Decline choices
 //  - Decline: its reply, no quest; talking again offers it again; Accept: the quest given, its reply
+//  - handed in with no reward yet (a talk ended between the two): the next talk rewards it
 static entity zox_tst_collect_character, zox_tst_collect_quest, zox_tst_collect_user_quest;
 static entity zox_tst_collect_cookie, zox_tst_collect_hat, zox_tst_collect_coin, zox_tst_collect_inventory, zox_tst_collect_tracker;
 
@@ -134,15 +135,18 @@ static byte zox_tst_quest_collect_ready(ecs* world) {
                 zox_defer_begin();
                 request_quest_handin(world, character, zox_tst_collect_user_quest);
                 request_quest_handin(world, character, zox_tst_collect_user_quest);
+                request_quest_reward(world, character, zox_tst_collect_user_quest);
+                request_quest_reward(world, character, zox_tst_collect_user_quest);
                 zox_defer_end();
             }
             break;
         default:
-            if (!zox_has(zox_tst_collect_user_quest, QuestHandedin)) {
+            if (!zox_has(zox_tst_collect_user_quest, QuestRewarded)) {
                 return 0;
             }
             zox_tst_check(!request_quest_handin(world, character, zox_tst_collect_user_quest),
                 "an already handed-in quest accepted a second hand-in");
+            zox_tst_check(!request_quest_reward(world, character, zox_tst_collect_user_quest), "a rewarded quest was rewarded again");
             return 1;
     }
     step++;
@@ -276,9 +280,28 @@ static byte zox_tst_quest_choice_ready(ecs* world) {
             }
             zox_tst_choice_begin(world);
             break;
-        case 5:
+        case 5: {
             zox_tst_waiting = "the accept reply";
-            return zox_tst_choice_talk(world, "thanks");
+            if (!zox_tst_choice_talk(world, "thanks")) {
+                return 0;
+            }
+            // handed in, the talk gone before its reward
+            const entity quest = get_user_quest(world, zox_tst_collect_character, zox_tst_collect_quest);
+            zox_add(quest, QuestDone);
+            zox_add(quest, QuestHandedin);
+            delayed_node_end(world, zox_tst_choice_process);
+            break;
+        }
+        case 6:
+            zox_tst_waiting = "the accepted talk to end";
+            if (zox_valid(zox_tst_choice_process)) {
+                return 0;
+            }
+            zox_tst_choice_begin(world);
+            break;
+        case 7:
+            zox_tst_waiting = "the handed in reply";
+            return zox_tst_choice_talk(world, "done");
     }
     step++;
     return 0;
@@ -288,6 +311,8 @@ static void zox_tst_quest_choice_check(ecs* world) {
     zox_tst_check(zox_tst_choice_declined, "declining gave the quest");
     zox_tst_check(zox_tst_choice_reoffered, "talking again after declining didn't offer the quest again");
     zox_tst_check(zox_valid(get_user_quest(world, zox_tst_collect_character, zox_tst_collect_quest)), "accepting didn't give the quest");
+    zox_tst_check(zox_has(get_user_quest(world, zox_tst_collect_character, zox_tst_collect_quest), QuestRewarded),
+        "a quest handed in and not rewarded wasn't by the next talk");
 }
 
 void zox_tsts_quest_collect(ecs* world) {

@@ -92,7 +92,8 @@ behaviour to rely on.
 | Node | Behaviour |
 |---|---|
 | `NodeGiveQuest` | Gives the node's `QuestLink` quest; also tagged `NodeActionQuest` |
-| `NodeHandinQuest` | Hands in the linked quest; also tagged `NodeActionQuest` |
+| `NodeHandinQuest` | Hands in the linked quest, its items taken; also tagged `NodeActionQuest` |
+| `NodeRewardQuest` | Gives a handed in quest its reward, once; also tagged `NodeActionQuest` |
 | `NodeHasQuestStarted` | Branches on whether the linked quest is started |
 | `NodeHasQuestDone` | Branches on whether its objectives are done |
 | `NodeHasQuestHandedin` | Branches on whether it has already been handed in |
