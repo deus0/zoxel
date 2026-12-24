@@ -58,4 +58,5 @@ void zox_tsts_colors(ecs* world) {
     zox_tst_add("colors_hsv", zox_tst_colors_ready, zox_tst_colors_hsv_check, 30);
     zox_tst_add("colors_oklch", zox_tst_colors_oklch_ready, zox_tst_colors_oklch_check, 30);
     zox_tst_add("colors_themes", zox_tst_colors_themes_ready, zox_tst_colors_themes_check, 30);
+    zox_tst_add("color_linear", zox_tst_colors_oklch_ready, zox_tst_color_linear_check, 30);
 }

@@ -46,6 +46,7 @@ zox_tag(ColorVivid);
 #ifdef zox_tests
 #include "tst/oklch.c"
 #include "tst/themes.c"
+#include "tst/linear.c"
 #include "tst/hsv.c"
 #include "tst/merge.c"
 #endif
