@@ -15,6 +15,7 @@
 #include "xr/_.c"
 #include "npc_clothes.c"
 #include "town_guards.c"
+#include "camera_mode_presses.c"
 #include "build_views.c"
 #include "realm_generate.c"
 #include "realm_biomes.c"
@@ -123,6 +124,7 @@ void zox_tst_menu_music_check(ecs* world) {
 void zox_tsts_zoxel(ecs* world) {
     zox_tsts_npc_clothes(world);
     zox_tsts_town_guards(world);
+    zox_tsts_camera_mode_presses(world);
     zox_tsts_build_views(world);
     zox_tsts_zoxel_sky(world);
     zox_tsts_zoxel_maps(world);
