@@ -10,7 +10,7 @@ int3 find_closest_point(const int3* points, const int points_length, const int3 
     }
     int3 closest_point = points[0];
     float closest_distance = int3_distance(points[0], target); // 1000000;
-    for (byte i = 1; i < points_length; i++) {
+    for (int i = 1; i < points_length; i++) {
         float distance = int3_distance(points[i], target);
         if (distance < closest_distance) {
             closest_distance = distance;
@@ -33,7 +33,7 @@ int2 find_closest_point2(const int2* streamers, int length, int2 target) {
     }
     int2 closest = streamers[0];
     float closest_distance = int2_distance(streamers[0], target); // 1000000;
-    for (byte i = 1; i < length; i++) {
+    for (int i = 1; i < length; i++) {
         const float distance = int2_distance(streamers[i], target);
         if (distance < closest_distance) {
             closest_distance = distance;

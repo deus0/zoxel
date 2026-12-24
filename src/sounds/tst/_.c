@@ -419,6 +419,7 @@ void zox_tst_jingles_check(ecs* world) {
 #include "file_processing.c"
 #include "voice_lifecycle.c"
 #include "mixer_costs.c"
+#include "distance.c"
 #ifdef zox_sdl
 #include "wav_decode.c"
 #endif
@@ -445,8 +446,10 @@ void zox_tsts_sounds() {
     zox_tst_set_setup("sound_file_processing", NULL, 1);
     zox_tst_add("sound_voice_lifecycle", zox_tst_sound_mixer_ready, zox_tst_sound_voice_lifecycle_check, 30);
     zox_tst_set_setup("sound_voice_lifecycle", NULL, 1);
+    zox_tst_add("sound_distance", zox_tst_sound_mixer_ready, zox_tst_sound_distance_check, 30);
 #ifdef zox_sdl
     zox_tst_add("sound_wav_decode", zox_tst_sound_mixer_ready, zox_tst_sound_wav_decode_check, 30);
+    zox_tst_set_args("sound_wav_decode", "--window 64x64");
     zox_tst_set_setup("sound_wav_decode", NULL, 1);
     zox_tst_set_app("sound_wav_decode");
 #endif

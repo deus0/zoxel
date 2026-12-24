@@ -267,6 +267,12 @@ void zox_tst_maths_quaternions_check(ecs* world) {
 #include "quad3.c"
 #include "clip.c"
 #include "seed_stream.c"
+#include "powers.c"
+#include "fmod.c"
+#include "directions.c"
+#include "closest_point.c"
+#include "obb.c"
+#include "planes.c"
 #include "bench.c"
 #include "perf_shapes.c"
 
@@ -282,5 +288,11 @@ void zox_tsts_maths() {
     zox_tst_add("maths_clip", zox_tst_maths_ready, zox_tst_maths_clip_check, 30);
     zox_tst_add("maths_seed_stream", zox_tst_maths_ready, zox_tst_seed_stream_check, 30);
     zox_tst_add("maths_seed_of", zox_tst_maths_ready, zox_tst_seed_of_check, 30);
+    zox_tst_add("maths_powers", zox_tst_maths_ready, zox_tst_maths_powers_check, 30);
+    zox_tst_add("maths_fmod", zox_tst_maths_ready, zox_tst_maths_fmod_check, 30);
+    zox_tst_add("maths_directions", zox_tst_maths_ready, zox_tst_maths_directions_check, 30);
+    zox_tst_add("maths_closest_point", zox_tst_maths_ready, zox_tst_maths_closest_point_check, 30);
+    zox_tst_add("maths_obb", zox_tst_maths_ready, zox_tst_maths_obb_check, 30);
+    zox_tst_add("maths_planes", zox_tst_maths_ready, zox_tst_maths_planes_check, 30);
     zox_tsts_perf_shapes();
 }
