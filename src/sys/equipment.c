@@ -241,6 +241,7 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
             // worn on the back, its skill (slash) on the action bar draws it into the hand, held by its grip
             const entity sword = spawn_item_model(world, prefab_item_active, realm, name, model, depth);
             zox_add(sword, Sword);
+            zox_add(sword, EquipItem);  // put back on by hand (the gear window)
             char key[48];
             ore_thing_key(world, ore, "sword", key, sizeof(key));
             zox_set_persistent_name(world, sword, key);
