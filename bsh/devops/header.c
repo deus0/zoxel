@@ -14,6 +14,9 @@
 #include <ctype.h>
 #include <limits.h>
 #include <unistd.h>
+#ifdef _WIN32
+    #include <windows.h>
+#endif
 
 typedef struct { char* data; size_t size, capacity; } text;
 
@@ -41,6 +44,24 @@ static char* read_file(const char* path) {
     return s;
 }
 
+static char* copy_text(const char* s, size_t n) {
+    char* copy = malloc(n + 1);
+    memcpy(copy, s, n);
+    copy[n] = 0;
+    return copy;
+}
+
+// a file's whole path with / between folders, 0 if there is no such file
+static int full_path(const char* path, char* result) {
+#ifdef _WIN32
+    if (access(path, 0) || !_fullpath(result, path, PATH_MAX)) return 0;
+    for (char* c = result; *c; c++) if (*c == '\\') *c = '/';
+    return 1;
+#else
+    return realpath(path, result) != NULL;
+#endif
+}
+
 static char module[PATH_MAX];
 static char seen[4096][PATH_MAX];
 static int seen_count;
@@ -48,7 +69,7 @@ static int seen_count;
 // Joins the module's files into one text, each module include in its place, comments taken out
 static void load(const char* path, text* out) {
     char real[PATH_MAX];
-    if (!realpath(path, real)) { fprintf(stderr, "header: missing %s\n", path); exit(1); }
+    if (!full_path(path, real)) { fprintf(stderr, "header: missing %s\n", path); exit(1); }
     for (int i = 0; i < seen_count; i++) if (!strcmp(seen[i], real)) return;
     strcpy(seen[seen_count++], real);
     char* s = read_file(real);
@@ -76,7 +97,7 @@ static void load(const char* path, text* out) {
                 snprintf(next, sizeof next, "%s/%s", dir, name);
                 char next_real[PATH_MAX];
                 while (*p && *p != '\n') p++;
-                if (realpath(next, next_real) && !strncmp(next_real, module, strlen(module)) &&
+                if (full_path(next, next_real) && !strncmp(next_real, module, strlen(module)) &&
                         next_real[strlen(module)] == '/') {
                     load(next_real, out);
                     put(out, "\n", 1);
@@ -215,7 +236,7 @@ static void add_privates(const char* s, size_t n) {
         if (c == '(' || c == '[' || c == '{') depth++;
         if (c == ')' || c == ']' || c == '}') depth--;
         if (depth == 0 && (c == ',' || c == ';' || c == '=') && name && length && privates_count < 4096) {
-            privates[privates_count++] = strndup(name, length);
+            privates[privates_count++] = copy_text(name, length);
             name = NULL;
             length = 0;
             while (c == '=' && i + 1 < n && !(depth == 0 && s[i + 1] == ',')) { // the initializer, to the next one
@@ -331,7 +352,7 @@ static void scan(const char* s, text* out, int expansion) {
                     if (name && name_end - name < 256) {
                         memcpy(statics_name[statics_count], name, name_end - name);
                         statics_name[statics_count][name_end - name] = 0;
-                        statics[statics_count] = strndup(start, n);
+                        statics[statics_count] = copy_text(start, n);
                         statics_inline[statics_count] = has_word(start, head, "inline");
                         char marker[32];
                         snprintf(marker, sizeof marker, "\2%d\2", statics_count++);
@@ -384,7 +405,7 @@ static void drop_variant_macros(void) {
             for (int i = 0; i < count; i++) {
                 if ((size_t) (end - name) == strlen(names[i]) && !strncmp(names[i], name, end - name)) found = i;
             }
-            if (found < 0 && count < 8192) { names[count] = strndup(name, end - name); counts[count++] = 1; }
+            if (found < 0 && count < 8192) { names[count] = copy_text(name, end - name); counts[count++] = 1; }
             else if (found >= 0) counts[found]++;
         }
         p = *line_end ? line_end + 1 : line_end;
@@ -417,24 +438,28 @@ static char** expand_calls(int argc, char** argv) {
     char** expanded = calloc(calls + 1, sizeof(char*));
     if (!calls) return expanded;
     drop_variant_macros();
-    char input[] = "/tmp/zox_header_XXXXXX.c";
-    int fd = mkstemps(input, 2);
-    if (fd < 0 || write(fd, expand_input.data, expand_input.size) != (ssize_t) expand_input.size) {
+    const char* folder = getenv("TMPDIR");
+    if (!folder) folder = getenv("TEMP");
+    char input[PATH_MAX];
+    snprintf(input, sizeof input, "%s/zox_header_%d.c", folder ? folder : "/tmp", (int) getpid());
+    FILE* file = fopen(input, "wb");
+    if (!file || fwrite(expand_input.data, 1, expand_input.size, file) != expand_input.size) {
         fprintf(stderr, "header: can't write %s\n", input);
         exit(1);
     }
-    close(fd);
+    fclose(file);
     text command = { 0 };
     const char* cc = getenv("HOST_CC");
     puts_(&command, cc ? cc : "cc");
     puts_(&command, " -E -P -w");
     for (int i = 0; i < argc; i++) {
-        puts_(&command, " '");
+        puts_(&command, " \"");    // cmd.exe takes no single quotes
         puts_(&command, argv[i]);
-        puts_(&command, "'");
+        puts_(&command, "\"");
     }
-    puts_(&command, " ");
+    puts_(&command, " \"");
     puts_(&command, input);
+    puts_(&command, "\"");
     FILE* pipe = popen(command.data, "r");
     text result = { 0 };
     char buffer[65536];
@@ -447,7 +472,7 @@ static char** expand_calls(int argc, char** argv) {
         int index = atoi(p + 10);
         char* start = strchr(p + 10, '@') + 1;
         char* next = strstr(start, "@zox_call ");
-        if (index >= 0 && index < calls) expanded[index] = strndup(start, next ? (size_t) (next - start) : strlen(start));
+        if (index >= 0 && index < calls) expanded[index] = copy_text(start, next ? (size_t) (next - start) : strlen(start));
         p = next;
     }
     return expanded;
@@ -482,7 +507,7 @@ static void resolve(const char* s, text* out, char** expanded, const char* used)
 
 int main(int argc, char** argv) {
     if (argc < 2) { fprintf(stderr, "usage: header src/<module> [cpp flags]\n"); return 2; }
-    if (!realpath(argv[1], module)) { fprintf(stderr, "header: no module %s\n", argv[1]); return 1; }
+    if (!full_path(argv[1], module)) { fprintf(stderr, "header: no module %s\n", argv[1]); return 1; }
     char path[PATH_MAX];
     snprintf(path, sizeof path, "%s/_.c", argv[1]);
     text source = { 0 }, scanned = { 0 }, out = { 0 };
@@ -570,5 +595,10 @@ int main(int argc, char** argv) {
     if (!f) { fprintf(stderr, "header: can't write %s\n", temporary); return 1; }
     fwrite(out.data, 1, out.size, f);
     fclose(f);
+#ifdef _WIN32
+    // windows' rename doesn't replace a file
+    return MoveFileExA(temporary, path, MOVEFILE_REPLACE_EXISTING) ? 0 : 1;
+#else
     return rename(temporary, path) ? 1 : 0;
+#endif
 }

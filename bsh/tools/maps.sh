@@ -30,6 +30,7 @@
 #   --side <road>: one road of the last dump from the side, by its id in highways.tsv
 set -uo pipefail
 cd "$(dirname "$0")/../.."
+source bsh/devops/host.sh
 seed=666
 build=1
 mode="--maps"
@@ -43,7 +44,7 @@ out="$(realpath -m "${zox_maps_out:-tst/maps}")"
 tool=bin/maps
 if [[ ! -x ${tool} || -n "$(find bsh/tools/maps -newer ${tool})" ]]; then
     mkdir -p bin
-    cc -std=gnu99 -O3 -Wall bsh/tools/maps/_.c -lm -o "${tool}" || exit 1
+    "$(host_cc)" -std=gnu99 -O3 -Wall bsh/tools/maps/_.c -lm -o "${tool}" || exit 1
 fi
 while [[ $# -gt 0 ]]; do
     case "$1" in

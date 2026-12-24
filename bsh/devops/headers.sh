@@ -5,6 +5,9 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 source bsh/devops/objects.sh
+source bsh/devops/host.sh
+HOST_CC=$(host_cc)
+export HOST_CC   # header.c runs its preprocessor
 export LC_ALL=C
 
 # every header this script writes: one per split module, one per game, the modules' order
@@ -39,10 +42,10 @@ fi
 
 # the order first: src/modules.h, from the modules' sources
 bash bsh/devops/module_deps.sh --write
-tool=obj/header
+tool=obj/header${host_exe}
 if [[ ! -x $tool || bsh/devops/header.c -nt $tool ]]; then
-    "${HOST_CC:-cc}" -std=gnu99 -O2 bsh/devops/header.c -o "$tool.$$"
-    mv "$tool.$$" "$tool"
+    "$HOST_CC" -std=gnu99 -O2 bsh/devops/header.c -o "obj/header.$$${host_exe}"
+    mv "obj/header.$$${host_exe}" "$tool"
 fi
 # a module's macro calls are expanded with flecs' macros and the headers of the modules before it
 lower=(-Iinc/flecs -include flecs.h)

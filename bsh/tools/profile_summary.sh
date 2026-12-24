@@ -7,10 +7,11 @@
 #   writes its summary.txt there too; bsh/tools/profile.c, built into bin/ when it changes
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source bsh/devops/host.sh
 folder=${1:?usage: $0 <profile folder> [slowest frames shown]}
 tool=bin/profile_summary
 if [[ ! -x $tool || bsh/tools/profile.c -nt $tool ]]; then
     mkdir -p bin
-    cc -std=gnu99 -O2 -Wall bsh/tools/profile.c -o "$tool"
+    "$(host_cc)" -std=gnu99 -O2 -Wall bsh/tools/profile.c -o "$tool"
 fi
 "$tool" "$folder" "${2:-10}" | tee "$folder/summary.txt"

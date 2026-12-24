@@ -5,10 +5,11 @@
 #     disk driver, a new game, 40 seconds), then checked: tst/sounds/game.raw.wav to listen to
 set -euo pipefail
 cd "$(dirname "$0")/../.."
+source bsh/devops/host.sh
 tool=bin/wav_check
 if [[ ! -x ${tool} || bsh/tools/wav_check.c -nt ${tool} ]]; then
     mkdir -p bin
-    cc -std=gnu99 -O2 -Wall bsh/tools/wav_check.c -o "${tool}" -lm
+    "$(host_cc)" -std=gnu99 -O2 -Wall bsh/tools/wav_check.c -o "${tool}" -lm
 fi
 if [[ "${1:-}" != "--game" ]]; then
     [[ $# -gt 0 ]] || { echo "usage: bash bsh/tool.sh wav_check <wav files> | --game <bin> [seconds]" >&2; exit 2; }

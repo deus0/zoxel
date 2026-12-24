@@ -4,6 +4,7 @@ set -euo pipefail
 export LC_ALL=C
 script_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 cd -- "$script_dir/../.."
+source bsh/devops/host.sh
 
 usage() {
     cat <<'EOF'
@@ -67,11 +68,11 @@ temporary=$(mktemp -d)
 trap 'rm -rf -- "$temporary"' EXIT
 
 # the scanner, kept built in obj (every build runs --write)
-scanner=obj/module_graph
+scanner=obj/module_graph${host_exe}
 if [[ ! -x $scanner || $script_dir/module_graph.c -nt $scanner ]]; then
     mkdir -p obj
-    "${CC:-cc}" -std=gnu99 -O2 "$script_dir/module_graph.c" -o "$scanner.$$"
-    mv "$scanner.$$" "$scanner"
+    "$(host_cc)" -std=gnu99 -O2 bsh/devops/module_graph.c -o "obj/module_graph.$$${host_exe}"
+    mv "obj/module_graph.$$${host_exe}" "$scanner"
 fi
 
 modules=()

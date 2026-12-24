@@ -3,12 +3,15 @@
 #include <ctype.h>
 #include <errno.h>
 #include <limits.h>
-#include <regex.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#ifdef _WIN32
+    #include <fcntl.h>
+    #include <io.h>
+#endif
 
 typedef struct {
     char **items;
@@ -259,8 +262,6 @@ static char *clean_source(const char *source) {
 }
 
 static int directive_kind(const char *line, char **kind, const char **expression) {
-    static const regex_t *unused;
-    (void) unused;
     const char *cursor = line;
     while (*cursor == ' ' || *cursor == '\t') cursor++;
     if (*cursor++ != '#') return 0;
@@ -318,46 +319,228 @@ static char *isolate_source(const char *source) {
     return result;
 }
 
-static regex_t re_define;
-static regex_t re_macro;
-static regex_t re_typedef;
-static regex_t re_function;
-static regex_t re_data;
-static regex_t re_local;
-static regex_t re_namespace;
-static regex_t re_add_module;
-static regex_t re_include;
-static regex_t re_pointer;
-static regex_t re_array;
-static regex_t re_parentheses;
+// The patterns this looks for, matched by hand (windows has no regex.h). A span is where the name is in the text, end
+//  is just past the whole match.
+typedef struct {
+    const char *start;
+    size_t length;
+    const char *end;
+} Span;
 
-static void compile_regex(regex_t *regex, const char *pattern) {
-    int error = regcomp(regex, pattern, REG_EXTENDED);
-    if (error) {
-        char message[256];
-        regerror(error, regex, message, sizeof(message));
-        fprintf(stderr, "regex: %s\n", message);
-        exit(1);
+static const char *blanks = " \t";
+static const char *spaces = " \t\r\n";
+
+static const char *skip(const char *cursor, const char *set) { return cursor + strspn(cursor, set); }
+
+static int is_word(char c) { return isalnum((unsigned char) c) || c == '_'; }
+
+// [a-zA-Z_][a-zA-Z_0-9]*: past the name at cursor, NULL if there is none
+static const char *skip_name(const char *cursor) {
+    if (!isalpha((unsigned char) *cursor) && *cursor != '_') return NULL;
+    while (is_word(*cursor)) cursor++;
+    return cursor;
+}
+
+static int read_name(const char *cursor, Span *name) {
+    const char *end = skip_name(cursor);
+    if (!end) return 0;
+    *name = (Span) { cursor, (size_t) (end - cursor), end };
+    return 1;
+}
+
+static char *span_text(Span span) { return xstrndup(span.start, span.length); }
+
+// #define NAME
+static int match_define(const char *line, Span *name) {
+    const char *cursor = skip(line, blanks);
+    if (*cursor != '#') return 0;
+    cursor = skip(cursor + 1, blanks);
+    if (strncmp(cursor, "define", 6)) return 0;
+    cursor += 6;
+    return skip(cursor, blanks) != cursor && read_name(skip(cursor, blanks), name);
+}
+
+// zoxc_byte(NAME, zox_tag(NAME: a macro that makes a component
+static int match_macro(const char *line, Span *name) {
+    const char *cursor = skip(line, blanks);
+    if (strncmp(cursor, "zoxc", 4) && strncmp(cursor, "zox_tag", 7)) return 0;
+    cursor = skip_name(cursor);
+    return *cursor == '(' && read_name(skip(cursor + 1, blanks), name);
+}
+
+// } NAME;
+static int match_typedef(const char *line, Span *name) {
+    const char *cursor = skip(line, blanks);
+    return *cursor == '}' && read_name(skip(cursor + 1, blanks), name) && *skip(name->end, blanks) == ';';
+}
+
+// type words and stars, then NAME( : the name is the last word before the line's first bracket
+static int match_function(const char *line, Span *name) {
+    const char *first = skip(line, blanks);
+    const char *first_end = skip_name(first);
+    if (!first_end) return 0;
+    const char *open = first_end;
+    while (is_word(*open) || *open == ' ' || *open == '\t' || *open == '*') open++;
+    if (*open != '(') return 0;
+    const char *end = open;
+    while (end > first && (end[-1] == ' ' || end[-1] == '\t')) end--;
+    const char *start = end;
+    while (start > first && is_word(start[-1])) start--;
+    return start > first_end && read_name(start, name) && name->end == end;
+}
+
+// between a type and its name: blanks, or stars with blanks around them. NULL if neither
+static const char *skip_separator(const char *cursor) {
+    const char *end = skip(cursor, blanks);
+    if (*end == '*') return skip(skip(end, "*"), blanks);
+    return end == cursor ? NULL : end;
+}
+
+// type words, NAME, any [sizes], then = or ;
+static int match_data(const char *line, Span *name) {
+    const char *cursor = skip_name(line);
+    if (!cursor) return 0;
+    int words = 1, starred = 0;
+    while (!starred) {
+        const char *next = skip_separator(cursor);
+        if (!next || !read_name(next, name)) break;
+        starred = next[-1] == '*' || memchr(cursor, '*', (size_t) (next - cursor)) != NULL;
+        cursor = name->end;
+        words++;
     }
+    if (words < 2) return 0;
+    cursor = skip(cursor, blanks);
+    if (*cursor == '=' || *cursor == ';') return 1;
+    if (*cursor != '[') return 0;
+    for (cursor++; *cursor && *cursor != ';' && *cursor != '\n'; cursor++) {
+        if (*cursor != ']') continue;
+        const char *after = skip(cursor + 1, blanks);
+        if (*after == '=' || *after == ';') return 1;
+    }
+    return 0;
 }
 
-static void regexes_initialize(void) {
-    compile_regex(&re_define, "^[ \t]*#[ \t]*define[ \t]+([a-zA-Z_][a-zA-Z_0-9]*)");
-    compile_regex(&re_macro, "^[ \t]*(zoxc|zox_tag)[a-zA-Z_0-9]*\\([ \t]*([a-zA-Z_][a-zA-Z_0-9]*)");
-    compile_regex(&re_typedef, "^[ \t]*\\}[ \t]*([a-zA-Z_][a-zA-Z_0-9]*)[ \t]*;");
-    compile_regex(&re_function, "^[ \t]*(static[ \t]+|inline[ \t]+)*[a-zA-Z_][a-zA-Z_0-9]*[a-zA-Z_0-9 \t*]*[ \t*]+([a-zA-Z_][a-zA-Z_0-9]*)[ \t]*\\(");
-    compile_regex(&re_data, "^([a-zA-Z_][a-zA-Z_0-9]*[ \t]+)*[a-zA-Z_][a-zA-Z_0-9]*([ \t]+|[ \t]*\\*+[ \t]*)([a-zA-Z_][a-zA-Z_0-9]*)[ \t]*(\\[[^;\n]*\\][ \t]*)*[=;]");
-    compile_regex(&re_local, "^[ \t]+(const[ \t]+)?[a-zA-Z_][a-zA-Z_0-9]*([ \t]+|[ \t]*\\*+[ \t]*)([a-zA-Z_][a-zA-Z_0-9]*)[ \t]*(\\[[^]]*\\])?[ \t]*(=[^;]*)?;");
-    compile_regex(&re_namespace, "zox_module[ \t\r\n]*\\([ \t\r\n]*([a-zA-Z_][a-zA-Z_0-9]*)");
-    compile_regex(&re_add_module, "zox_add_module[ \t]*\\([ \t]*([a-zA-Z_][a-zA-Z_0-9]*)");
-    compile_regex(&re_include, "#[ \t]*include[ \t]*\"([^\"]+)\"");
-    compile_regex(&re_pointer, "\\([ \t\r\n]*\\*[ \t\r\n]*([a-zA-Z_][a-zA-Z_0-9]*)[ \t\r\n]*\\)");
-    compile_regex(&re_array, "\\[[^]]*\\]");
-    compile_regex(&re_parentheses, "\\([^()]*\\)");
+// type NAME, one [size], a value, then ;
+static int match_local_type(const char *type, Span *name) {
+    const char *cursor = skip_name(type);
+    if (!cursor || !(cursor = skip_separator(cursor)) || !read_name(cursor, name)) return 0;
+    cursor = skip(name->end, blanks);
+    if (*cursor == '[') {
+        cursor = strchr(cursor, ']');
+        if (!cursor) return 0;
+        cursor = skip(cursor + 1, blanks);
+    }
+    return *cursor == ';' || (*cursor == '=' && strchr(cursor, ';'));
 }
 
-static char *match_text(const char *source, regmatch_t match) {
-    return xstrndup(source + match.rm_so, (size_t) (match.rm_eo - match.rm_so));
+// an indented local, const or not
+static int match_local(const char *line, Span *name) {
+    const char *type = skip(line, blanks);
+    if (type == line) return 0;
+    if (!strncmp(type, "const", 5) && skip(type + 5, blanks) != type + 5 &&
+        match_local_type(skip(type + 5, blanks), name)) return 1;
+    return match_local_type(type, name);
+}
+
+// the first call(NAME in the text, set is the blanks allowed in it
+static int find_call(const char *text, const char *call, const char *set, Span *name) {
+    for (const char *at = text; (at = strstr(at, call)); at++) {
+        const char *cursor = skip(at + strlen(call), set);
+        if (*cursor == '(' && read_name(skip(cursor + 1, set), name)) return 1;
+    }
+    return 0;
+}
+
+static int find_namespace(const char *text, Span *name) { return find_call(text, "zox_module", spaces, name); }
+
+static int find_add_module(const char *text, Span *name) { return find_call(text, "zox_add_module", blanks, name); }
+
+// #include "PATH"
+static int find_include(const char *line, Span *path) {
+    for (const char *at = line; (at = strchr(at, '#')); at++) {
+        const char *cursor = skip(at + 1, blanks);
+        if (strncmp(cursor, "include", 7)) continue;
+        cursor = skip(cursor + 7, blanks);
+        if (*cursor != '"') continue;
+        const char *end = strchr(++cursor, '"');
+        if (!end || end == cursor) continue;
+        *path = (Span) { cursor, (size_t) (end - cursor), end + 1 };
+        return 1;
+    }
+    return 0;
+}
+
+// #include "MODULE/_.h" at the line's start
+static int match_module_include(const char *line, Span *module) {
+    const char *start = line + 10;
+    if (strncmp(line, "#include \"", 10)) return 0;
+    const char *end = start;
+    while (is_word(*end)) end++;
+    if (end == start || (strncmp(end, "/_.c\"", 5) && strncmp(end, "/_.h\"", 5))) return 0;
+    *module = (Span) { start, (size_t) (end - start), end + 5 };
+    return 1;
+}
+
+// (*NAME), before is its opening bracket
+static int find_pointer(const char *text, const char **before, Span *name) {
+    for (const char *at = text; (at = strchr(at, '(')); at++) {
+        const char *cursor = skip(at + 1, spaces);
+        if (*cursor != '*' || !read_name(skip(cursor + 1, spaces), name)) continue;
+        cursor = skip(name->end, spaces);
+        if (*cursor != ')') continue;
+        *before = at;
+        name->end = cursor + 1;
+        return 1;
+    }
+    return 0;
+}
+
+// the first [..]
+static int find_array(const char *text, Span *span) {
+    const char *open = strchr(text, '[');
+    const char *close = open ? strchr(open, ']') : NULL;
+    if (!close) return 0;
+    *span = (Span) { open, (size_t) (close + 1 - open), close + 1 };
+    return 1;
+}
+
+// the first (..) with no brackets inside
+static int find_parentheses(const char *text, Span *span) {
+    const char *open = NULL;
+    for (const char *cursor = text; *cursor; cursor++) {
+        if (*cursor == '(') open = cursor;
+        else if (*cursor == ')' && open) {
+            *span = (Span) { open, (size_t) (cursor + 1 - open), cursor + 1 };
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// a file's whole path with / between folders, 0 if there is no such file
+static int full_path(const char *path, char *result) {
+#ifdef _WIN32
+    if (access(path, 0) || !_fullpath(result, path, PATH_MAX)) return 0;
+    for (char *c = result; *c; c++) if (*c == '\\') *c = '/';
+    return 1;
+#else
+    return realpath(path, result) != NULL;
+#endif
+}
+
+// the file's next line into *line, without its line end, 0 at the file's end. frees the line before it, start at NULL
+static int read_line(char **line, FILE *file) {
+    size_t length = 0, capacity = 256;
+    free(*line);
+    *line = xmalloc(capacity);
+    **line = 0;
+    while (fgets(*line + length, (int) (capacity - length), file)) {
+        length += strlen(*line + length);
+        if (length && (*line)[length - 1] == '\n') break;
+        if (length + 1 == capacity) *line = xrealloc(*line, capacity *= 2);
+    }
+    (*line)[strcspn(*line, "\r\n")] = 0;
+    return length > 0;
 }
 
 static char *next_line(const char *source, size_t *offset) {
@@ -373,25 +556,25 @@ static void extract_declarations(SourceFile *file) {
     while (file->clean[offset]) {
         size_t line_start = offset;
         char *line = next_line(file->clean, &offset);
-        regmatch_t matches[5];
-        if (!regexec(&re_define, line, 2, matches, 0)) {
-            char *name = match_text(line, matches[1]);
+        Span match;
+        if (match_define(line, &match)) {
+            char *name = span_text(match);
             add_named(&owners, name, file->module);
             free(name);
         }
-        if (!regexec(&re_macro, line, 3, matches, 0)) {
-            char *name = match_text(line, matches[2]);
+        if (match_macro(line, &match)) {
+            char *name = span_text(match);
             add_named(&owners, name, file->module);
             free(name);
         }
-        if (!regexec(&re_typedef, line, 2, matches, 0)) {
-            char *name = match_text(line, matches[1]);
+        if (match_typedef(line, &match)) {
+            char *name = span_text(match);
             add_named(&owners, name, file->module);
             free(name);
         }
         const char *statement = line;
         while (*statement == ' ' || *statement == '\t') statement++;
-        if (!regexec(&re_function, line, 5, matches, 0) &&
+        if (match_function(line, &match) &&
             strncmp(statement, "return", 6) && strncmp(statement, "if", 2) && strncmp(statement, "while", 5) &&
             strncmp(statement, "for", 3) && strncmp(statement, "switch", 6)) {
             const char *signature = file->clean + line_start;
@@ -400,7 +583,7 @@ static void extract_declarations(SourceFile *file) {
                 const char *open = strchr(signature, '(');
                 const char *close = strstr(open ? open : "", ")");
                 if (open && close && close < end) {
-                    char *name = match_text(line, matches[2]);
+                    char *name = span_text(match);
                     add_named(&owners, name, file->module);
                     free(name);
                 }
@@ -414,12 +597,12 @@ static void extract_data(SourceFile *file) {
     size_t offset = 0;
     while (file->clean[offset]) {
         char *line = next_line(file->clean, &offset);
-        regmatch_t matches[6];
+        Span match;
         if (isalpha((unsigned char) line[0]) || line[0] == '_') {
             if (strncmp(line, "extern", 6) && strncmp(line, "typedef", 7) && strncmp(line, "return", 6) &&
                 strncmp(line, "static", 6) &&   // private to its module
-                !regexec(&re_data, line, 6, matches, 0)) {
-                char *name = match_text(line, matches[3]);
+                match_data(line, &match)) {
+                char *name = span_text(match);
                 add_named(&data_owners, name, file->module);
                 free(name);
             }
@@ -432,12 +615,12 @@ static void extract_namespaces(SourceFile *file) {
     size_t offset = 0;
     size_t length = strlen(file->clean);
     while (offset < length) {
-        regmatch_t matches[2];
-        if (regexec(&re_namespace, file->clean + offset, 2, matches, 0)) break;
-        char *name = match_text(file->clean + offset, matches[1]);
+        Span match;
+        if (!find_namespace(file->clean + offset, &match)) break;
+        char *name = span_text(match);
         add_named(&namespaces, name, file->module);
         free(name);
-        offset += (size_t) matches[0].rm_eo;
+        offset = (size_t) (match.end - file->clean);
     }
 }
 
@@ -508,9 +691,9 @@ static Hash local_variables(SourceFile *file) {
     int depth = 0;
     while (file->clean[offset]) {
         char *line = next_line(file->clean, &offset);
-        regmatch_t matches[6];
-        if (depth > 0 && !regexec(&re_local, line, 6, matches, 0)) {
-            char *name = match_text(line, matches[3]);
+        Span match;
+        if (depth > 0 && match_local(line, &match)) {
+            char *name = span_text(match);
             hash_set(&locals, name, (void *) 1);
             free(name);
         }
@@ -554,9 +737,9 @@ static void collect_edges(SourceFile *file) {
         size_t line_offset = 0;
         size_t length = strlen(line);
         while (line_offset < length) {
-            regmatch_t matches[2];
-            if (regexec(&re_add_module, line + line_offset, 2, matches, 0)) break;
-            char *name = match_text(line + line_offset, matches[1]);
+            Span match;
+            if (!find_add_module(line + line_offset, &match)) break;
+            char *name = span_text(match);
             char *import = malloc(strlen(name) + 8);
             if (!import) exit(1);
             sprintf(import, "import_%s", name);
@@ -564,7 +747,7 @@ static void collect_edges(SourceFile *file) {
             if (provider) add_edge(file->module, provider, "Flecs import", name, file->path, line_number);
             free(import);
             free(name);
-            line_offset += (size_t) matches[0].rm_eo;
+            line_offset = (size_t) (match.end - line);
         }
         const char *cursor = line;
         while (*cursor) {
@@ -597,7 +780,7 @@ static void include_edges(SourceFile *file) {
     size_t raw_offset = 0;
     int line_number = 0;
     char cwd[PATH_MAX];
-    if (!getcwd(cwd, sizeof(cwd))) exit(1);
+    if (!full_path(".", cwd)) exit(1);
     char *source_root = xmalloc(strlen(cwd) + 6);
     sprintf(source_root, "%s/src/", cwd);
     while (file->clean[clean_offset]) {
@@ -607,9 +790,9 @@ static void include_edges(SourceFile *file) {
         const char *cursor = clean;
         while (*cursor == ' ' || *cursor == '\t') cursor++;
         if (cursor[0] == '#' && cursor[1] && strstr(cursor, "include")) {
-            regmatch_t matches[2];
-            if (!regexec(&re_include, raw, 2, matches, 0)) {
-                char *include = match_text(raw, matches[1]);
+            Span match;
+            if (find_include(raw, &match)) {
+                char *include = span_text(match);
                 char *parent = xstrdup(file->path);
                 char *slash = strrchr(parent, '/');
                 if (slash) *slash = 0;
@@ -620,7 +803,7 @@ static void include_edges(SourceFile *file) {
                     char *candidate = xmalloc(length);
                     snprintf(candidate, length, "%s/%s", prefixes[i], include);
                     char resolved[PATH_MAX];
-                    if (realpath(candidate, resolved)) {
+                    if (full_path(candidate, resolved)) {
                         if (!strncmp(resolved, source_root, strlen(source_root))) {
                             const char *relative = resolved + strlen(source_root);
                             const char *end = strchr(relative, '/');
@@ -646,11 +829,12 @@ static void include_edges(SourceFile *file) {
 static char *replace_pointer_names(char *declaration) {
     size_t offset = 0;
     while (declaration[offset]) {
-        regmatch_t matches[2];
-        if (regexec(&re_pointer, declaration + offset, 2, matches, 0)) break;
-        char *name = match_text(declaration + offset, matches[1]);
-        size_t before = offset + (size_t) matches[0].rm_so;
-        size_t after = offset + (size_t) matches[0].rm_eo;
+        const char *open;
+        Span match;
+        if (!find_pointer(declaration + offset, &open, &match)) break;
+        char *name = span_text(match);
+        size_t before = (size_t) (open - declaration);
+        size_t after = (size_t) (match.end - declaration);
         size_t length = strlen(declaration) - (after - before) + strlen(name) + 2;
         char *result = xmalloc(length);
         memcpy(result, declaration, before);
@@ -665,13 +849,13 @@ static char *replace_pointer_names(char *declaration) {
     return declaration;
 }
 
-static char *replace_regex_with_space(char *declaration, regex_t *regex) {
+static char *replace_with_space(char *declaration, int (*find)(const char *, Span *)) {
     size_t offset = 0;
     while (declaration[offset]) {
-        regmatch_t match;
-        if (regexec(regex, declaration + offset, 1, &match, 0)) break;
-        size_t before = offset + (size_t) match.rm_so;
-        size_t after = offset + (size_t) match.rm_eo;
+        Span match;
+        if (!find(declaration + offset, &match)) break;
+        size_t before = (size_t) (match.start - declaration);
+        size_t after = (size_t) (match.end - declaration);
         size_t length = strlen(declaration) - (after - before) + 2;
         char *result = xmalloc(length);
         memcpy(result, declaration, before);
@@ -718,8 +902,8 @@ static void extern_edges(SourceFile *file) {
         for (const char *scan = file->clean; scan < cursor; scan++) if (*scan == '\n') line++;
         char *declaration = xstrndup(after, (size_t) (end - after));
         declaration = replace_pointer_names(declaration);
-        declaration = replace_regex_with_space(declaration, &re_array);
-        declaration = replace_regex_with_space(declaration, &re_parentheses);
+        declaration = replace_with_space(declaration, find_array);
+        declaration = replace_with_space(declaration, find_parentheses);
         char *part = declaration;
         while (part) {
             char *comma = strchr(part, ',');
@@ -807,9 +991,7 @@ static void print_report(const char *order_path, const char *focus) {
     FILE *file = fopen(order_path, "r");
     if (!file) exit(1);
     char *line = NULL;
-    size_t capacity = 0;
-    while (getline(&line, &capacity, file) >= 0) {
-        line[strcspn(line, "\r\n")] = 0;
+    while (read_line(&line, file)) {
         if (*line) list_add(&order, line);
     }
     free(line);
@@ -861,9 +1043,7 @@ static void load_files(const char *path, int isolated) {
         exit(1);
     }
     char *line = NULL;
-    size_t capacity = 0;
-    while (getline(&line, &capacity, list) >= 0) {
-        line[strcspn(line, "\r\n")] = 0;
+    while (read_line(&line, list)) {
         char *separator = strchr(line, '\t');
         if (!separator) continue;
         *separator = 0;
@@ -886,7 +1066,9 @@ static int run(int argc, char **argv) {
     hash_init(&module_names);
     hash_init(&edge_map);
     hash_init(&manual_error_map);
-    regexes_initialize();
+#ifdef _WIN32
+    _setmode(_fileno(stdout), _O_BINARY);   // the scripts read this: \n alone ends a line
+#endif
     int isolated = atoi(argv[2]);
     load_files(argv[1], isolated);
     for (size_t i = 0; i < file_count; i++) {
@@ -947,9 +1129,8 @@ static Hash load_manifest(const char *path) {
         exit(1);
     }
     char *line = NULL;
-    size_t capacity = 0;
     int number = 0;
-    while (getline(&line, &capacity, file) >= 0) {
+    while (read_line(&line, file)) {
         number++;
         char *comment = strchr(line, '#');
         if (comment) *comment = 0;
@@ -989,9 +1170,7 @@ static void load_imports(const char *path) {
     FILE *file = fopen(path, "r");
     if (!file) exit(1);
     char *line = NULL;
-    size_t capacity = 0;
-    while (getline(&line, &capacity, file) >= 0) {
-        line[strcspn(line, "\r\n")] = 0;
+    while (read_line(&line, file)) {
         char *separator = strchr(line, '\t');
         if (!separator) continue;
         *separator = 0;
@@ -1152,19 +1331,16 @@ static int inferred_universe(const char *target, const char *current) {
     StringList current_imports = {0};
     FILE *file = fopen(current, "r");
     if (!file) return 1;
-    regex_t include_module;
-    compile_regex(&include_module, "^#include \"([a-zA-Z_0-9]+)/_\\.[ch]\"");
     char *line = NULL;
-    size_t capacity = 0;
-    while (getline(&line, &capacity, file) >= 0) {
-        regmatch_t matches[2];
-        if (!regexec(&include_module, line, 2, matches, 0)) {
-            char *module = match_text(line, matches[1]);
+    while (read_line(&line, file)) {
+        Span match;
+        if (match_module_include(line, &match)) {
+            char *module = span_text(match);
             if (hash_get(&selected, module)) list_add(&current_includes, module);
             free(module);
         }
-        if (!regexec(&re_add_module, line, 2, matches, 0)) {
-            char *name = match_text(line, matches[1]);
+        if (find_add_module(line, &match)) {
+            char *name = span_text(match);
             list_add(&current_imports, name);
             free(name);
         }

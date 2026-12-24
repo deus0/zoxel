@@ -24,6 +24,10 @@ One guide: what to run, where the binaries land, and every flag it takes.
 - ▶ **flecs**    — Rebuild Flecs ECS
 - ▶ **convert**  — Convert raw/ assets (fonts, music) into res/, kept out of game builds
 
+On Windows make works from PowerShell or Git Bash. It needs [Git for Windows](https://git-scm.com), whose bash runs
+the scripts, and the build installs its compiler (WinLibs) with winget if there is none. `res` in a build's folder is a
+junction there, so no admin rights or developer mode. A folder an older build copied is kept beside it as `res.copied`.
+
 ## Building directly: bsh/build.sh
 
 The make targets above call `bash bsh/build.sh`; you can run it yourself with the

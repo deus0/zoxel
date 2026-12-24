@@ -3,9 +3,12 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 root=$PWD
+source bsh/devops/host.sh
+HOST_CC=$(host_cc)
+export HOST_CC
 fixture=$(mktemp -d)
 trap 'rm -rf -- "$fixture"' EXIT
-cc -std=gnu99 -O2 bsh/devops/header.c -o "$fixture/header"
+"$HOST_CC" -std=gnu99 -O2 bsh/devops/header.c -o "$fixture/header"
 mkdir -p "$fixture/probe/sub"
 cat > "$fixture/outside.c" <<'C'
 int probe_outside = 1;
@@ -78,9 +81,9 @@ grep -q '^static inline int probe_helper' "$h" || fail "a static the header call
 grep -q '^#ifdef probe_flag' "$h" && grep -q '^int probe_flagged(void);' "$h" || fail "#ifdef not kept"
 [[ $(grep -c '^int probe_sub(void);' "$h") == 1 ]] || fail "a file included twice"
 ! grep -q 'probe_private\|probe_hidden\|probe_outside\|#include' "$h" || fail "a static or outside file leaked"
-cc -std=gnu99 -Werror -Wall -Wno-unused-const-variable -c "$fixture/probe/_.c" -o "$fixture/probe.o"
-cc -std=gnu99 -Werror -Wall -Wno-unused-function -I"$fixture" -c "$fixture/caller.c" -o "$fixture/caller.o"
-cc "$fixture/probe.o" "$fixture/caller.o" -o "$fixture/run"
+"$HOST_CC" -std=gnu99 -Werror -Wall -Wno-unused-const-variable -c "$fixture/probe/_.c" -o "$fixture/probe.o"
+"$HOST_CC" -std=gnu99 -Werror -Wall -Wno-unused-function -I"$fixture" -c "$fixture/caller.c" -o "$fixture/caller.o"
+"$HOST_CC" "$fixture/probe.o" "$fixture/caller.o" -o "$fixture/run"
 [[ $("$fixture/run") == 40 ]] || fail "linked values wrong: $("$fixture/run")"
 touch -d '2000-01-01' "$h"
 "$fixture/header" "$fixture/probe"

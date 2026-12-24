@@ -2,6 +2,18 @@
 # 	- remembers last picked game
 
 
+# Windows: git bash runs the recipes, whatever shell make starts from (powershell's own bash is wsl's)
+ifeq ($(OS),Windows_NT)
+    BIN_EXT := exe
+    ifndef MSYSTEM
+        SHELL := $(shell git --exec-path)/../../../bin/bash.exe
+        # not the default flags, or make runs simple lines itself and finds the wrong bash
+        .SHELLFLAGS := +e -c
+    endif
+else
+    BIN_EXT := bin
+endif
+
 SRC_DIR 	:= src
 SRC    		:= src/main.c
 SRCS 		:= $(shell find $(SRC_DIR) -name "*.c") # Change Detection
@@ -9,9 +21,6 @@ SRCS 		:= $(shell find $(SRC_DIR) -name "*.c") # Change Detection
 LIBS 		:= -lm -lpthread
 GAMES_DIR	:= $(SRC_DIR)/../gam
 DFLAGS		:= -Iinc
-
-# shell paths
-pkg_config = $(shell which pkg-config)
 
 # Build Args
 build_args = ""
@@ -59,20 +68,9 @@ ifeq ($(origin game), undefined)
 else
     GAME := $(game)
 endif
-target_release  	:= bin/$(GAME).bin
-target_dev 	:= bin/$(GAME)-dev.bin
+target_release  	:= bin/$(GAME).$(BIN_EXT)
+target_dev 	:= bin/$(GAME)-dev.$(BIN_EXT)
 DFLAGS 		+= -Dzox_game=$(GAME)
-
-# Add SDL
-LIBS += $(shell $(pkg_config) --libs sdl2)
-DFLAGS += -Dzox_sdl
-
-# Find and add GL Libaries
-LIBS_GL := $(shell $(pkg_config) --libs egl glesv2)
-ifeq ($(LIBS_GL),)
-	LIBS_GL := $(shell $(pkg_config) --libs gl)
-endif
-LIBS += $(LIBS_GL)
 
 # Flecs Direct Support Now
 ifeq ("$(wildcard inc/flecs/flecs.c)","")

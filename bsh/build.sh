@@ -511,7 +511,10 @@ build_engine() {
     if [[ ${os} == "windows" && -z $module_name && -f "gam/${game_name}/icon.ico" ]]; then
         mkdir -p "$target"
         if [[ ! "$target/icon.res.o" -nt "gam/${game_name}/icon.ico" ]]; then
-            echo "1 ICON \"gam/${game_name}/icon.ico\"" | x86_64-w64-mingw32-windres -o "$target/icon.res.o"
+            # winlibs has it without the prefix
+            local windres=x86_64-w64-mingw32-windres
+            command -v "$windres" > /dev/null 2>&1 || windres=windres
+            echo "1 ICON \"gam/${game_name}/icon.ico\"" | "$windres" -o "$target/icon.res.o"
         fi
         libs+=" $target/icon.res.o"
     fi
@@ -540,7 +543,7 @@ fi
 if [[ ${is_build_check} == "1" || -n $module_name ]]; then
     mkdir -p "${bin_folder}"
     if [[ -n $module_name ]]; then
-        ln -sfn "${up}/res" "${bin_folder}/res"
+        link_folder "${up}/res" "${bin_folder}/res"
         if [[ ${window_lib} == sdl && ${is_static} == 1 ]]; then
             ln -sfn "${up}/${sdl_runtime}" "${bin_folder}/$(basename "${sdl_runtime}")"
         fi
@@ -555,7 +558,7 @@ fi
 # Setup our build folder
 mkdir -p "${bin_folder}"
 # Link our resources
-ln -sfn "${up}/res" "${bin_folder}/res"
+link_folder "${up}/res" "${bin_folder}/res"
 # Link our libraries
 if [[ "${window_lib}" == "sdl" && "${is_static}" == "1" ]]; then
     ln -sfn "${up}/${sdl_runtime}" \
@@ -583,6 +586,12 @@ echo "+ Completed Build [${bin_path}]"
 # TODO: Check if on host platform here - dont if cross compiling
 [[ "${out_name}" != */* ]] && ln -sfn "${bin_folder#${output_folder}/}/$(basename "${bin_path}")" \
     "${output_folder}/${bin_filename}.${output_extension}"
+# windows loads dlls from beside the program it was told to run, so bin/ needs them too
+if [[ ${os} == "windows" && "${out_name}" != */* ]]; then
+    for dll in "${bin_folder}"/*.dll; do
+        if [[ -f "${dll}" ]]; then cp -u "${dll}" "${output_folder}/"; fi
+    done
+fi
 
 # ---- Packaging ----
 if [[ ${package} == "1" ]]; then
