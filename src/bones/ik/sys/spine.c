@@ -56,9 +56,8 @@ static inline float4 spine_lean_now(ecs* world, entity skeleton, float4 lean) {
     return quaternion_rotate(lean, skeleton_motion_lean(world, skeleton));
 }
 
-// a first person skeleton's lean now, from its camera's pitch and how it moves (identity for one without LookLean):
-//  head_look_system turns the head back by it the same frame the chest leans by it
-float4 look_lean_now(ecs* world, entity skeleton) {
+// a first person skeleton's lean by its look, from its camera's pitch (identity for one without LookLean)
+static inline float4 look_lean_pitch(ecs* world, entity skeleton) {
     if (!zox_valid(skeleton) || !zox_has(skeleton, LookLean)) {
         return quaternion_identity;
     }
@@ -69,7 +68,16 @@ float4 look_lean_now(ecs* world, entity skeleton) {
     const float3 ahead = float4_rotate_float3(look, (float3) { 0, 0, -1 });
     const float pitch = asinf(float_max(-1, float_min(1, ahead.y)));
     const float lean = float_min(look_lean_most, float_max(0, pitch) * look_lean_share);
-    return quaternion_rotate(quaternion_from_euler((float3) { -lean, 0, 0 }), skeleton_motion_lean(world, skeleton));
+    return quaternion_from_euler((float3) { -lean, 0, 0 });
+}
+
+// all of a first person skeleton's lean now, its look's and how it moves (identity for one without LookLean):
+//  head_look_system turns the head back by it the same frame the chest leans by it (spine_lean_now)
+float4 look_lean_now(ecs* world, entity skeleton) {
+    if (!zox_valid(skeleton) || !zox_has(skeleton, LookLean)) {
+        return quaternion_identity;
+    }
+    return spine_lean_now(world, skeleton, look_lean_pitch(world, skeleton));
 }
 
 void look_lean_system(iter* it) {
@@ -96,7 +104,9 @@ void look_lean_system(iter* it) {
             zox_set(e, HipsShift, { float3_zero });
             continue;
         }
-        zox_setv(e, SpineLean, look_lean_now(world, e));
+        // its look's only: spine_lean_now adds how it moves (in here too, a running chest leant twice as far as the
+        //  head turned back, the view tipped down: tst walk_view)
+        zox_setv(e, SpineLean, look_lean_pitch(world, e));
     }
     zox_sys_on_end();
 } zoxd_system(look_lean_system);

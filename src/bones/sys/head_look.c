@@ -35,13 +35,18 @@ void head_look_system(iter* it) {
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
         const entity target = zox_valid(skeleton) ? zox_getv(skeleton, LookTarget) : 0;
         const float twist = zox_valid(skeleton) ? zox_getv(skeleton, SpineTwistHead) : 0;
-        float4 ahead = twist ? quaternion_from_euler((float3) { 0, -twist, 0 }) : quaternion_identity;
+        const float4 untwist = twist ? quaternion_from_euler((float3) { 0, -twist, 0 }) : quaternion_identity;
         // a first person body's lean (back looking up) turned back off it too, so the view holds (ik/sys/spine.c)
         const float4 lean = look_lean_now(world, skeleton);
-        const byte leaning = !float4_equals(lean, quaternion_identity);
-        if (leaning) {
-            // the chest leans then twists: the twist off first (the other way round a punch looking up tipped the view)
-            ahead = quaternion_rotate(ahead, quaternion_inverse(lean));
+        // the chest leans then twists: the twist off first (the other way round a punch looking up tipped the view)
+        const float4 ahead = quaternion_rotate(untwist, quaternion_inverse(lean));
+        // its own turn, off its lean's last (the twist's change is already on it, spine_twist_system): that's eased, the
+        //  lean's change at once (eased with it, the view tipped each time a run stopped at a step: tst walk_view)
+        float4 own = rotation->value;
+        if (zox_valid(skeleton)) {
+            SpineLeanHead* leaned = zox_getm(skeleton, SpineLeanHead);
+            own = quaternion_rotate(leaned->value, quaternion_rotate(quaternion_inverse(untwist), rotation->value));
+            leaned->value = lean;
         }
         float4 look = ahead;
         float3 point;
@@ -68,8 +73,8 @@ void head_look_system(iter* it) {
         } else if (!has_point && float4_equals(rotation->value, ahead)) {
             continue;
         }
-        // leaning with no point: on the lean at once, its view held (eased, it bobbed as the mouse pitched)
-        rotation->value = leaning && !has_point ? look : quaternion_slerp(rotation->value, look, blend);
+        rotation->value = quaternion_normalize2(quaternion_rotate(ahead,
+            quaternion_slerp(own, quaternion_rotate(quaternion_inverse(ahead), look), blend)));
     }
     zox_sys_on_end();
 } zoxd_system(head_look_system);

@@ -94,14 +94,6 @@ void zox_systems_bones(ecs *world) {
         [none] Skeleton
     );
     zox_system(
-        head_look_system,
-        zoxp_update,
-        [in] transforms3.Position3D,
-        [out] transforms3.LocalRotation3D,
-        [none] HeadBone,
-        [none] !HeadHeld
-    );
-    zox_system(
         head_animate_system,
         zoxp_update,
         [none] bones.Skeleton,
@@ -137,6 +129,15 @@ void zox_systems_bones(ecs *world) {
         [out] bones.LandDip,
         [out] bones.JumpCrouch,
         [none] bones.Skeleton
+    );
+    // after the run it takes off the head (RunBlend): before it, a frame behind the chest
+    zox_system(
+        head_look_system,
+        zoxp_update,
+        [in] transforms3.Position3D,
+        [out] transforms3.LocalRotation3D,
+        [none] HeadBone,
+        [none] !HeadHeld
     );
     zox_system(
         shoulder_raise_system,

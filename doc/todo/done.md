@@ -5,6 +5,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [bones] running tipped the first person view down 14 degrees and a step snapped it: the chest leant twice, the head turned back once and a frame late (tst walk_view)
+- 2026-12-24 [bones] a punch swung the first person view 34 degrees: near bones went past their pose, now they slow in time and a first person body is joined to its pose (tst bone_pose touch_punch)
+- 2026-12-24 [touch] the attack button sat on the jump one on narrow screens (tst touch_punch), and finger places were read after sdl3 freed them
+- 2026-12-24 [builds] an edited include rebuilds on windows: gcc's dependency lines end in a carriage return there
 - 2026-12-24 [animations] a game ended while an item flew to its picker crashed, reading a place that was gone (tst lerp_gone)
 - 2026-12-24 [sky] a game starts in its biome's sky colour, the game's own replaced it as play began, till the next chunk (tst sky_game_palette)
 - 2026-12-24 [portals] linked portals on any surface: seen through, walked, fallen and shot through, a body half in one shows on both sides ([portals.md](../modules/portals.md); tst portal_link portal_traverse portal_views portal_split portal_stream portal_walk)
