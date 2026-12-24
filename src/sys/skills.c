@@ -116,6 +116,13 @@ void skills_realm_spawn_system(iter* it) {
                 realm_color(world, e, (theme_pick) theme_pick_magic));
             skill_set_cast(world, play_dead, 0, 1);
         }
+        // Portal: a ball that opens a portal where it lands, the first and the second linked (/give skill me portal)
+        {
+            const entity portal = spawn_realm_skill(world, e, prefab_skill_portal, "portal", "portal", (color) { 90, 110, 255, 255 });
+            zox_link(world, portal, SkillResource, mana);
+            zox_setv(portal, SkillCost, 1);
+            skill_set_cast(world, portal, 0, 0.4f);
+        }
         // Aura Skill
         {
             color ecolor = (color) { 5, 5, 5, 122 };
