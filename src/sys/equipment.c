@@ -256,7 +256,8 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
     }
 }
 
-// made from the head item, so after the body parts (GenerateBodies)
+// a head to swap for one's own (the Head slot, a hat over it), made from the head item, so after the body parts
+//  (GenerateBodies)
 static void spawn_realm_chicken_head(ecs* world, entity realm) {
     const entity head_item = child_named(world, realm, zox_id(Head), "head");
     const entity head = head_item ? zox_get_link(world, head_item, ModelLink) : 0;
@@ -266,8 +267,9 @@ static void spawn_realm_chicken_head(ecs* world, entity realm) {
         return;
     }
     const entity blueprint = spawn_blueprint_chicken_head(world, realm, head, detail);
-    spawn_realm_item_equip_blueprint(world, realm, zox_getv(realm, Seed), zox_getv(head, NodeDepth),
-        "chicken head", zox_slot_hat, blueprint);
+    const entity2 item = spawn_zoxel_body_part(world, realm, zox_getv(realm, Seed), zox_getv(head, NodeDepth),
+        "chicken head", zox_slot_head, blueprint, player_head_scale, 0);
+    zox_add(item.x, Head);
 }
 
 // a realm's gear: hats from vox files, clothes, plate and swords by graphs
@@ -342,7 +344,7 @@ void realm_gear_generate_event(iter* it) {
     generate_steps_begin(it, zox_id(GenerateGear));
 }
 
-// a realm's gear made from its body parts: the chicken head, a head's model with a chicken's
+// a realm's parts made from its body parts: the chicken head, a head's model with a chicken's
 void part_gear_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();

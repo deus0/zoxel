@@ -172,7 +172,7 @@ void character3_realm_spawn_system(iter* it) {
             // ecs_defer_begin(world);
             character_seed += seed_shift;
         }
-        const entity chicken_head = child_named(world, e, zox_id(EquipItem), "chicken head");
+        const entity chicken_head = child_named(world, e, zox_id(Head), "chicken head");
         // Spawn our Vox Files
         int count = 5; // count of below array
         char* vox_names[] = {
