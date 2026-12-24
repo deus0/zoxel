@@ -4,6 +4,7 @@
 #include "placement_box.c"
 #include "placement_preview.c"
 #include "give.c"
+#include "sword_off.c"
 #include "realm_skills.c"
 #include "castbar_fill.c"
 
@@ -13,6 +14,7 @@ void zox_tsts_actions(ecs* world) {
     zox_tsts_placement_box(world);
     zox_tsts_placement_preview(world);
     zox_tsts_give(world);
+    zox_tsts_sword_off(world);
     zox_tst_add("action_realm_skills", zox_tst_action_realm_skills_ready, NULL, 10);
     zox_tst_set_setup("action_realm_skills", NULL, 1);
     zox_tst_add("castbar_fill", zox_tst_castbar_fill_ready, NULL, 10);

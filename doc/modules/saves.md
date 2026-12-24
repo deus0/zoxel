@@ -140,6 +140,7 @@ Gameplay modules declare what persists, Saves writes it:
 - The body (its part slots, gear slots, body part items) regenerates from the realm each load, unsaved. Worn
   gear carries a saved `Equipped` (parts/equipment), and a restored body wears it again
   (`character_restored_equips_system`), its saved bonus taken off first so it counts once.
+  What its wearer took off carries a saved `TakenOff`: a sword on the action bar isn't worn again by itself.
 - A restored root carries `Loaded`: one-time gifts (starting items, gear, quests, the punch skill) skip it, systems
   that fill what's missing (base stats) run as for a new one.
 - Values written in place are notified (`zox_modified`) when they change meaningfully: the character's place at

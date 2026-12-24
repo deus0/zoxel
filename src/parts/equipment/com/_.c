@@ -3,6 +3,7 @@ zox_tag(GenerateGear);  // a realm's gear to make: its work
 zox_tag(GeneratePartGear);  // a realm's gear made from its body parts: its work
 zox_tag(EquipSlot);
 zox_tag(Equipped);       // an item worn in an equip slot, saved: a restored body wears it again
+zox_tag(TakenOff);       // an item its wearer took off, saved: not worn again by itself (a sword put on the action bar)
 zox_tag(HatSlot);
 zox_tag(MenuEquipment);
 zox_tag(EquipFrame);
@@ -54,6 +55,8 @@ void zox_components_equipment(ecs* world) {
     zoxd_tag(EquipSlot);
     zoxd_tag(Equipped);
     zox_add(zox_id(Equipped), Saved);
+    zoxd_tag(TakenOff);
+    zox_add(zox_id(TakenOff), Saved);
     zoxd_tag(HatSlot);
     zoxd_tag(MenuEquipment);
     zoxd_tag(EquipFrame);

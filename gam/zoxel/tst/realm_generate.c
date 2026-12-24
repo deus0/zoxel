@@ -160,6 +160,7 @@ void zox_tst_realm_generate_check(ecs* world) {
     zox_tst_check(dialogues == data_quests, "[%u] quest dialogues, not one a quest [%u]", dialogues, data_quests);
     const entity sword = zox_get_child_by_id(world, realm, zox_id(Sword));
     zox_tst_check(zox_valid(sword) && zox_valid(zox_get_link(world, sword, WieldSkill)), "the realm's sword has no slash");
+    zox_tst_check(zox_valid(sword) && zox_has(sword, EquipItem), "the realm's sword can't be put back in its gear slot");
 }
 
 // tst: realm_restart, a realm told to start while it still generates is held, then made again once it's done
