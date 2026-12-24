@@ -6,6 +6,7 @@
 //  - the look (orbit_look_input): the mouse right turns it right, up lowers the camera; a stick (x left) left turns it
 //    left, up raises it; both were inverted (2026-11-27, play test)
 //  - W walked towards the camera before (2026-11-27, the play test): its yaw came from a pitched euler
+//  - the camera swings behind a walk ahead, not one back towards it (orbit_follow_yaw): S went round and round
 //  - run: bash bsh/tst.sh third_person_moves
 byte zox_tst_third_person_moves_ready(ecs* world) {
     (void) world;
@@ -63,6 +64,19 @@ void zox_tst_third_person_moves_check(ecs* world) {
     const float wrapped = orbit_follow_yaw(M_PI - 0.01f, float3_forward, 0.5f);
     zox_tst_check(wrapped > M_PI - 0.01f && wrapped < M_PI + 0.01f,
         "follow-behind took the long way around the yaw wrap to [%f]", wrapped);
+    // walking towards the camera (S, and either diagonal back) leaves it; ahead's diagonals swing it as ever
+    for (int i = 0; i < 4; i++) {
+        const float yaw = 0.3f + i * M_PI / 2;
+        for (int d = -45; d <= 45; d += 45) {
+            const float way = yaw + d * M_PI / 180;
+            const float3 back = { 2 * sinf(way), 0, 2 * cosf(way) };
+            const float kept = orbit_follow_yaw(yaw, back, 0.5f);
+            zox_tst_check(kept == yaw, "backing [%i] degrees off the camera at [%.2f] turned it to [%.3f]", d, yaw, kept);
+            const float swung = orbit_follow_yaw(yaw, float3_scale(back, -1), 0.5f);
+            zox_tst_check(fabsf(swung - (yaw + d * M_PI / 360)) < 0.0001f,
+                "walking [%i] degrees off ahead, the camera at [%.2f] turned to [%.3f]", d, yaw, swung);
+        }
+    }
 }
 
 void zox_tsts_third_person_moves(ecs* world) {

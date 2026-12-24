@@ -7,7 +7,6 @@
 #include "auto_jump.c"
 #include "trigger.c"
 #include "flying.c"
-#include "cameras.c"
 #include "shortcuts.c"
 #include "actions.c"
 #include "dialogue_begin.c"
@@ -19,6 +18,7 @@
 #include "raycaster.c"
 #include "walk.c"
 #include "freeroam.c"
+#include "cameras.c"
 
 void zox_systems_controllers3(ecs *world) {
     zox_system(
@@ -82,13 +82,6 @@ void zox_systems_controllers3(ecs *world) {
         zoxp_update,
         [in] players.PlayerState,
         [none] players.Player
-    );
-    // third person (F2, the right stick pushed)
-    zox_system_1(
-        player_toggle_camera_system,
-        zoxp_spawn,
-        [in] inputs.ZeviceButton,
-        [none] controllers3.ActionCameraMode
     );
     // flying (free roam, F1): debug builds only
 // #ifdef zox_debug

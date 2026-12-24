@@ -35,7 +35,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, only a test sets it (`trigger.c` would, its key never read) |
 | action step | wheel (locked) | LB, RB, dpad left and right (XR: LB RB only) | tap the icon | `actions_shortcut_system` (action) |
 | action pick | 1 to 0 | none | tap the icon | `actions_shortcut_system` (action), `touch_select_action` |
-| camera mode | F2 | R3 (not XR) | none | `player_toggle_camera_system` (action) |
+| camera mode | F2 | R3 (not XR) | none | the game's action (zoxel's `camera_mode_zoxel_event`: first person and third, back and forth; other games have none) |
 | camera zoom | wheel | none | none | `orbit_camera_system` (third person) |
 | free camera | F1; right button roams | none | none | `free_roam_toggle_system` (action), `free_camera_toggle_system` |
 | pause (and play on, paused) | escape, enter | start (XR: menu) | pause button | `player_pause_system` (action); `button_event_pause_game` |
@@ -116,4 +116,5 @@ one thing in each and no reader checks the terminal. The readers move over one a
   prefab's children) and
   `bind_key(world, zox_id(MapGameplay), zox_id(ActionWave), zox_key_g)` (`bind_button`, `bind_input` for the rest)
 - its reader: a system with `[in] inputs.ZeviceButton, [none] zoxgame.ActionWave`, its player by
-  `get_input_action_player`; several at once by `get_input_button(world, player, zox_id(ActionWave))`
+  `get_input_action_player`, or an observer of its press: `zox_on_add(wave_event, [none] zoxgame.ActionWave,
+  [none] inputs.KeyDown)` (gam/zoxel/eve/camera.c); several at once by `get_input_button(world, player, zox_id(ActionWave))`

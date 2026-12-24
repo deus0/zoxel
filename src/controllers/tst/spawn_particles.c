@@ -34,7 +34,7 @@ byte zox_tst_spawn_particles_ready(ecs* world) {
         if (!zox_valid(camera)) {
             return 0;
         }
-        set_camera_mode(world, camera, zox_camera_state_third_person);
+        set_camera_mode(world, camera, zox_tst_player_character(world), zox_camera_state_third_person);
         set_camera_transform(world, camera, 0, zox_camera_state_third_person);    // attached: no character needed
         zox_tst_spawn_particles_stage = 1;
         return 0;

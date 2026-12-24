@@ -147,4 +147,14 @@ void fill_input_actions(ecs* world, entity actions) {
             }
         }
     }
+    // a press to observe, as a key's: KeyDown, with the action's own tag
+    it = zox_children(world, actions);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has(e, ZeviceButton) && devices_get_pressed_this_frame(zox_getv(e, ZeviceButton))) {
+                zox_add(e, KeyDown);
+            }
+        }
+    }
 }

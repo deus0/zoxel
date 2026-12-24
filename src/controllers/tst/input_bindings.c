@@ -470,9 +470,11 @@ static void zox_tst_ib_check_camera(ecs* world, entity character) {
     zox_tst_check(zox_getv(camera, CameraState) == zox_camera_state_first_person && !zox_has(camera, Roaming),
         "F1 didn't put the camera back");
     zox_set_parent(world, camera, zox_get_link(world, get_skeleton(world, character), HeadBoneLink));
-    // F2 and R3: first person, third, topdown
-    zox_tst_ib_key(world, zox_key_F2, zox_id(player_toggle_camera_system));
-    zox_tst_check(zox_getv(camera, CameraState) == zox_camera_state_third_person, "F2: camera state [%i]", zox_getv(camera, CameraState));
+    // third person (F2 and R3 are the game's: tst camera_mode_presses)
+    zox_defer_begin();
+    set_player_camera_mode(world, dbg_player, zox_camera_state_third_person);
+    zox_defer_end();
+    zox_tst_check(zox_getv(camera, CameraState) == zox_camera_state_third_person, "third person: camera state [%i]", zox_getv(camera, CameraState));
     // the wheel zooms the orbit camera, up closer
     const float distance = zox_getv(camera, OrbitDistance);
     zox_tst_ib_wheel(world, 1, zox_id(orbit_camera_system));
@@ -482,8 +484,6 @@ static void zox_tst_ib_check_camera(ecs* world, entity character) {
     zox_tst_ib_drag(world, zox_tst_ib_mouse, (int2) { 10, 0 }, zox_id(orbit_camera_system));
     zox_tst_check(zox_tst_ib_near(zox_getv(camera, Euler).y, yaw - 0.04f), "the mouse right turned the orbit camera [%.4f]",
         zox_getv(camera, Euler).y - yaw);
-    zox_tst_ib_pad_button(world, zox_btn_right_stick_push, zox_id(player_toggle_camera_system));
-    zox_tst_check(zox_getv(camera, CameraState) == zox_camera_state_topdown, "R3: camera state [%i]", zox_getv(camera, CameraState));
 }
 
 static byte zox_tst_input_bindings_ready(ecs* world) {

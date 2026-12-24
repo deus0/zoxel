@@ -1,12 +1,12 @@
 // The orbit camera (third person): not a child of its target (CameraTarget), it orbits it
 //  - the mouse (locked), a right-finger swipe or a right stick turns it round (orbit_look_input) (Euler: pitch x, yaw y, in radians), the wheel zooms
 //  - it looks at the target's head height from its OrbitDistance away (orbit_distance to start), eased there (orbit_follow a second)
-//  - after a manual look it holds that view, then lazily swings behind the direction its target runs
+//  - after a manual look it holds that view, then lazily swings behind the direction its target runs, not one that
+//    backs towards it: "back" is the camera's, it would turn with it, round and round
 //  - on a poly terrain (its target's TerrainLink) it stays over the ground
 //  - the character walks along its facing (movement.c), not turned by the mouse (rotation.c)
 float orbit_distance_min = 2;
 float orbit_distance_max = 20;
-float orbit_height = 1.2f;          // looks at this over the target's position
 float orbit_pitch_min = -0.3f;      // radians: under the target a little
 float orbit_pitch_max = 1.3f;       // nearly overhead
 float orbit_follow = 12;            // how fast it eases to where it should be (a second)
@@ -34,7 +34,9 @@ static inline float orbit_follow_yaw(float yaw, float3 velocity, float amount) {
     }
     const float wanted = atan2f(-velocity.x, -velocity.z);
     const float delta = atan2f(sinf(wanted - yaw), cosf(wanted - yaw));
-    return yaw + delta * amount;
+    // all of it from ahead to straight sideways, fading to none at 30 degrees back
+    const float weight = clampf(1 + 2 * cosf(delta), 0, 1);
+    return yaw + delta * amount * weight;
 }
 
 // the device inputs that turn and zoom it: mouse delta (when locked), right stick, the wheel
@@ -122,10 +124,8 @@ void orbit_camera_system(iter* it) {
             euler.y = orbit_follow_yaw(euler.y, zox_getv(target, Velocity3D), amount);
         }
         const float distance = clampf(zox_getv(camera, OrbitDistance) + input.z, orbit_distance_min, orbit_distance_max);
-        // behind the target: from its head along the camera's back (+z turned by yaw, raised by pitch)
-        const float3 look = float3_add(zox_getv(target, Position3D), (float3) { 0, orbit_height, 0 });
-        const float3 back = { sinf(euler.y) * cosf(euler.x), sinf(euler.x), cosf(euler.y) * cosf(euler.x) };
-        float3 wanted = float3_add(look, float3_scale(back, distance));
+        const float3 look = orbit_look_point(zox_getv(target, Position3D));
+        float3 wanted = orbit_position(look, euler, distance);
         wanted.y = fmaxf(wanted.y, orbit_ground(world, target, wanted));
         const float ease = fminf(1, orbit_follow * zox_delta_time);
         const float3 position = float3_lerp(zox_getv(camera, Position3D), wanted, ease);

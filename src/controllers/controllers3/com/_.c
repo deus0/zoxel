@@ -12,7 +12,6 @@ zox_tag(Respawning);                // on a player: its next character is a resp
 zox_tag(ActionStepNext);
 zox_tag(ActionStepBack);
 zox_tag(ActionPick);        // its stick: the place picked, from 0
-zox_tag(ActionCameraMode);
 zox_tag(ActionFreeCamera);
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
@@ -23,7 +22,6 @@ void zox_components_controllers3D(ecs *world) {
     zoxd_tag(ActionStepNext);
     zoxd_tag(ActionStepBack);
     zoxd_tag(ActionPick);
-    zoxd_tag(ActionCameraMode);
     zoxd_tag(ActionFreeCamera);
     zoxd_tag(SettingAutoJump);
     zoxd_tag(SettingPhysicsTurn);

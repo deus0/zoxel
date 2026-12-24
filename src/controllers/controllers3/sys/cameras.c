@@ -1,34 +1,33 @@
-byte toggle_camera_mode(ecs *world, entity camera) {
-    byte mode = zox_getv(camera, CameraState);
-    if (mode == zox_camera_state_first_person) {
-        mode = zox_camera_state_third_person;
-    } else if (mode == zox_camera_state_third_person) {
-        mode = zox_camera_state_topdown;
-    } else {
-        mode = zox_camera_state_first_person;
+// a first person camera on its character put on its head at once: only a skeleton's rebuild does it otherwise
+//  (place_camera_head_system), and the mouse only pitches a camera on the head
+static void camera_to_head(ecs* world, entity camera, entity character) {
+    const entity skeleton = get_skeleton(world, character);
+    const entity head = zox_valid(skeleton) ? camera_view_bone(world, skeleton) : 0;
+    if (zox_valid(head)) {
+        zox_setv(camera, LocalPosition3D, head_camera_offset(world, skeleton, head));
+        zox_set_parent(world, camera, head);
     }
-    set_camera_mode(world, camera, mode);
-    return mode;
 }
 
-void player_toggle_camera_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_world();
-    zox_sys_begin();
-    zox_sys_in(ZeviceButton);
-    for (int i = 0; i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(ZeviceButton, button);
-        const entity player = get_input_action_player(world, e);
-        const entity camera = zox_get_link(world, player, CameraLink);
-        if (!devices_get_pressed_this_frame(button->value) || !zox_valid(camera)) {
-            continue;
-        }
-        const byte mode = toggle_camera_mode(world, camera);
-        const entity crosshair = zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink), zox_id(Crosshair));
-        if (zox_valid(crosshair)) {
-            zox_set_tag(crosshair, Invisible, mode != zox_camera_state_first_person);
-        }
+// a player's camera put in a mode on its character, its crosshair shown in first person only: which and when is the
+//  game's (its eve/, i.e. gam/zoxel/eve/camera.c)
+void set_player_camera_mode(ecs* world, entity player, byte mode) {
+    const entity camera = zox_get_link(world, player, CameraLink);
+    const entity character = zox_get_link(world, player, CharacterLink);
+    if (!zox_valid(camera) || !zox_valid(character)) {
+        return;
     }
-    zox_sys_on_end();
-} zoxd_system(player_toggle_camera_system);
+    // flying free, it lands first (freeroam.c)
+    if (zox_getv(camera, CameraState) == zox_camera_state_free) {
+        zox_remove(camera, Roaming);
+        attach_camera_to_character(world, camera, character);
+    }
+    set_camera_mode(world, camera, character, mode);
+    if (mode == zox_camera_state_first_person) {
+        camera_to_head(world, camera, character);
+    }
+    const entity crosshair = zox_get_child_by_id(world, zox_get_link(world, player, CanvasLink), zox_id(Crosshair));
+    if (zox_valid(crosshair)) {
+        zox_set_tag(crosshair, Invisible, mode != zox_camera_state_first_person);
+    }
+}

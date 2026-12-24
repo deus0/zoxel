@@ -480,6 +480,7 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "free_roam_pose.c"
 #include "third_person.c"
 #include "third_person_inputs.c"
+#include "player_camera.c"
 #include "move_feel.c"
 #include "gpu_restore_game.c"
 #include "coop_skybox.c"
@@ -608,10 +609,12 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("tooltip_flick", NULL, 1);
     zox_tst_add("free_roam_pose", zox_tst_free_roam_pose_ready, zox_tst_free_roam_pose_check, 60);
     zox_tst_set_setup("free_roam_pose", zox_tst_void_setup, 1);    // the body alone, in the void
+    zox_tst_add("player_camera", zox_tst_player_camera_ready, zox_tst_player_camera_check, 60);
+    zox_tst_set_setup("player_camera", zox_tst_void_setup, 1);
     static const char* app_tests[] = {
         "action_wheel", "auto_jump", "coop_continue", "coop_gamepad_reconnect", "coop_join_continue", "coop_skybox",
         "crouch", "free_roam_pose", "gamepad_reconnect_keyboard", "gpu_restore_game", "move_feel",
-        "move_feel_10fps", "music_crossfade", "pipeline_syncs", "player_spawn", "player_states", "screenshot",
+        "move_feel_10fps", "music_crossfade", "pipeline_syncs", "player_camera", "player_spawn", "player_states", "screenshot",
         "spawn_particles", "third_person_moves", "tooltip_flick",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {

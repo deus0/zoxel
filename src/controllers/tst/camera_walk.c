@@ -192,7 +192,7 @@ byte zox_tst_camera_walk_ready(ecs* world) {
     zox_tst_pad_stick = zox_tst_pad_look = float2_zero;
     memset(zox_tst_pad_held, 0, sizeof(zox_tst_pad_held));
     if (++zox_tst_cw_view < zox_tst_cw_views) {
-        set_camera_mode(world, camera, zox_camera_state_third_person);
+        set_player_camera_mode(world, dbg_player, zox_camera_state_third_person);
         zox_getm(skeleton, CrouchState)->value = 0;
         zox_tst_cw_stage = 1;
         zox_tst_cw_time = zox_current_time;

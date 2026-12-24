@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-25
+- 2026-12-25 [cameras] F2 went on from third person to top down, and back in first person the camera wasn't on the head: first and third now, the action and the opening mode the game's; walking back in third person turned it round and round (tst player_camera, camera_mode_presses)
 - 2026-12-25 [items] swords stacked, one a slot now as all gear (item_stacks)
 - 2026-12-25 [actions] a sword moved off its gear slot to the action bar was worn again by itself: TakenOff, saved, keeps it off (tst sword_off)
 - 2026-12-25 [quests] a reward with no room in the action bar and inventory drops at the character's feet, it was lost (tst quest_reward_drop)

@@ -65,7 +65,7 @@ byte zox_tst_third_person_inputs_ready(ecs* world) {
     if (zox_tst_tpi_stage == 0) {
         zox_tst_waiting = "the orbit camera";
         if (zox_tst_tpi_frames == 1) {
-            set_camera_mode(world, camera, zox_camera_state_third_person);
+            set_player_camera_mode(world, zox_players[0], zox_camera_state_third_person);
         }
         zox_tst_mouse(middle, zox_tst_tpi_frames >= 5 && zox_tst_tpi_frames < 9);     // a click: the mouse's mode
         if (zox_tst_tpi_frames < 30) {

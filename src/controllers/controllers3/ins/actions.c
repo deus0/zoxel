@@ -1,7 +1,7 @@
 // the actionbar's and the camera's actions, and what presses them
 void spawn_actions_controllers3(ecs* world) {
     const entity buttons[] = {
-        zox_id(ActionStepNext), zox_id(ActionStepBack), zox_id(ActionCameraMode), zox_id(ActionFreeCamera),
+        zox_id(ActionStepNext), zox_id(ActionStepBack), zox_id(ActionFreeCamera),
     };
     for (uint i = 0; i < sizeof(buttons) / sizeof(*buttons); i++) {
         add_input_action(world, buttons[i], 1, 0);
@@ -18,7 +18,5 @@ void spawn_actions_controllers3(ecs* world) {
     for (byte i = 0; i < 10; i++) {
         bind_key_axis(world, map, zox_id(ActionPick), i == 9 ? zox_key_0 : zox_key_1 + i, (float2) { i, 0 });
     }
-    bind_key(world, map, zox_id(ActionCameraMode), zox_key_F2);
-    bind_button(world, map, zox_id(ActionCameraMode), zox_btn_right_stick_push);
     bind_key(world, zox_id(MapGlobal), zox_id(ActionFreeCamera), zox_key_F1);     // in any state
 }

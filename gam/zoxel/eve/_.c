@@ -1,4 +1,5 @@
 #include "input.c"
+#include "camera.c"
 
 // we should just add dirty hook to the settings entities
 
@@ -45,7 +46,7 @@ void game_state_zoxel(iter* it) {
     }
 }
 
-// the player's state changed (its core Dirty): the ui it plays with
+// the player's state changed (its core Dirty): the ui it plays with, its camera
 static void player_ui_zoxel(iter* it) {
     player_state_each(it, player_state_crosshair);
     player_state_each(it, player_state_actionbar);
@@ -53,6 +54,7 @@ static void player_ui_zoxel(iter* it) {
     player_state_each(it, player_state_stats_ui);
     player_state_each(it, player_state_quest_tracker);
     player_state_each(it, player_state_minimaps);
+    player_state_each(it, player_state_camera);
 }
 
 static void app_initialize_zoxel_event(iter* it) {
@@ -68,6 +70,7 @@ void zox_events_zoxel(ecs* world) {
 #endif
     zox_on_add(game_state_zoxel, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_on_add(player_ui_zoxel, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
+    zox_on_add(camera_mode_zoxel_event, [none] zoxgame.ActionCameraMode, [none] inputs.KeyDown);
     zox_on_add(app_initialize_zoxel_event, [none] apps.App, [none] core.Initialize);
     zox_on_add(character_music_event, [none] towns.InTown, [none] players.PlayerCharacter);
     zox_on_add(character_music_event, [none] towns.TownLeft, [none] players.PlayerCharacter);

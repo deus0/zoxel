@@ -107,7 +107,7 @@ byte zox_tst_view_hits_ready(ecs* world) {
         zox_tst_viewhit_hits[view] = zox_melee_player_hits - zox_tst_viewhit_hits[view];
         if (!view) {
             zox_tst_viewhit_view = 1;
-            set_camera_mode(world, camera, zox_camera_state_third_person);
+            set_player_camera_mode(world, dbg_player, zox_camera_state_third_person);
             player_state_crosshair(world, dbg_player, zox_player_state_pause_begin);
             zox_tst_viewhit_next(4);
             return 0;

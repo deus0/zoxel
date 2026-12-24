@@ -58,9 +58,13 @@ static void zox_tst_input_actions_check(ecs* world) {
     zox_remove(keyboard, Disabled);
     // the button
     keyboard_set_key(world, space, 1);
+    const entity button = get_input_action(world, player, zox_id(TstActionButton));
     zox_tst_input_actions_button(world, player, "space pressed", 1, 1, 0);
+    zox_tst_check(zox_has(button, KeyDown), "space pressed: its action has no KeyDown");
+    zox_remove(button, KeyDown);      // as the frame's reset does
     keyboard_set_key(world, space, 1);
     zox_tst_input_actions_button(world, player, "space held", 1, 0, 0);
+    zox_tst_check(!zox_has(button, KeyDown), "space held: its action's down again");
     zox_setm(pointer, ZevicePointer, process_input_button(process_input_button(0, 1), 1));
     keyboard_set_key(world, space, 0);
     zox_tst_input_actions_button(world, player, "space let go, the mouse button held", 1, 0, 0);

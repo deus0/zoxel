@@ -58,6 +58,7 @@ void spawn_player_screen(
             set_camera_mode(
                 world,
                 game_camera,
+                0,
                 zox_game_camera_mode);
         }
         entity canvas = spawn_canvas(

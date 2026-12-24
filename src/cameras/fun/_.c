@@ -1,7 +1,7 @@
+#include "camera.c"
 #include "camera_mode.c"
 #include "position.c"
 #include "viewport.c"
-#include "camera.c"
 #include "debug.c"
 #include "filters.c"
 #include "projection_angles.c"
