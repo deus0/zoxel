@@ -131,7 +131,7 @@ char* convert_to_ascii_text(byte *input, int length) {
 
 char* convert_to_ascii_text_at(byte *input, int length, byte at_index) {
     char *output = malloc(sizeof(char) * (length + 1));
-    for (byte i = at_index; i < at_index + length; i++) {
+    for (int i = at_index; i < at_index + length; i++) {
         output[(i - at_index)] = convert_to_ascii(input[i]);
     }
     output[length] = '\0';

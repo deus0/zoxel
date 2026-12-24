@@ -1,5 +1,12 @@
 # Mistakes to avoid
 
+## A byte counting a list that can pass 255, 2026-12-24
+`for (byte i = 0; i < length; i++)` never ends once the length is an int over 255: the byte goes from 255 back to 0. A realm's
+map colours and the closest point both hung this way.
+- Count with an int unless the bound is a small constant (an octree's 8 children) or a byte itself
+- A count kept in a byte is the same mistake: 256 things read as none
+- To find them, clang-tidy's `bugprone-too-small-loop-variable` over the units `write_split_units` makes (bsh/devops/objects.sh)
+
 ## Profile the systems before searching history, 2026-12-20
 
 A terrain load slowed (16s to 61s). I compared old commits and bisected 353 of them, an hour of builds for a step a
