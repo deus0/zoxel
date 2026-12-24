@@ -24,6 +24,7 @@ void portal_cast_system(iter* it) {
         if (ball) {
             zox_setv(ball, PortalSlot, slot->value);
             slot->value = !slot->value;
+            zox_modified(e, PortalSlot);    // saved
         }
     }
     zox_sys_on_end();

@@ -9,7 +9,8 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
   twice (rendering3), land round a point (streaming)
 - `src/skills/portals`: the skill that shoots them, whose they are, their colours ([skills](skills.md))
 - `src/maths/bounds/quad3.c`: the maths of the way through
-- a portal is its terrain's child, a view its camera's and its portal's: each goes with what it's on
+- a portal is its terrain's child, or its caster's (the skill's), a view its camera's and its portal's: each goes with
+  what it's on
 
 ## Using them
 
@@ -34,6 +35,16 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
   `portals_unlink` shuts one, and a destroyed portal shuts its other
 - A portal without a link is shut
 - Nothing else is stored about the pair: the way through is worked out from where both are now, so either can move
+
+## Saved
+
+- A portal under a saved entity is saved with it ([saves](saves.md#gameplay-trees)): its place, `Size2`, `Color` and
+  `PortalLink`, by their ids. The skill's are their caster's children, so they're in a player's journal
+- Not in it: its views, cameras, textures and buffers, made again when it's seen, and its land
+- Back, it's on no terrain until its caster is (`portal_land_system`), so nothing goes in it, and its wall isn't looked
+  at until its blocks are loaded. A wall gone since closes it
+- One spawned on a terrain (`spawn_portal` with one) isn't saved: its maker makes it again
+- A respawn starts a new character: its portals go with the old one
 
 ## On a surface
 
@@ -136,7 +147,6 @@ A view costs what a camera does, so views are what's capped. The first lines' te
 ## What it can't do yet
 
 - another world: both of a pair are on one terrain
-- it isn't saved: portals go with their game
 - XR: portals there are only their colour, and a hand's ray stops at one
 - light and sound don't come through, nor does an npc's path or its sight
 - a portal's picture ends where the land streamed round its way out does (`portal_stream_far`)
@@ -159,6 +169,8 @@ A view costs what a camera does, so views are what's capped. The first lines' te
 - `portal_walk` (the game): the skill shot by a player, seen through, walked through, a body half in, a villager through,
   a third shot moving the first to the floor and a fall into it out of the wall, the realm unloaded with the pair open;
   its pictures to look at
+- `portal_save` (skills): a caster and its two written and read back twice, on no land, then on it; one of them gone
+- `portal_saves` (the game): two opened, the game left and continued: the same two on their walls, and walked through
 - `portal_far` (the game): a pair twenty chunks apart: the land there comes before the player, a little of it, then the
   rest, and the land it left goes
 - `perf_portals` (the game): the table above

@@ -1,5 +1,6 @@
 #include "cast.c"
 #include "ball.c"
+#include "land.c"
 
 void zox_systems_portal_skills(ecs* world) {
     // main thread: both spawn
@@ -17,5 +18,11 @@ void zox_systems_portal_skills(ecs* world) {
         [in] physics3.Velocity3D,
         [in] portal_skills.PortalSlot,
         [none] portal_skills.PortalBall
+    );
+    zox_system(
+        portal_land_system,
+        zoxp_update,
+        [in] portal_skills.PortalSlot,
+        [none] portals.Portal
     );
 }

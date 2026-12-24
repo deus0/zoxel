@@ -27,7 +27,7 @@ void portal_ball_system(iter* it) {
         const entity caster = zox_get_link(world, e, ProjectileUser), skill = zox_get_link(world, e, ProjectileSkill);
         const entity portal = zox_valid(caster) ? portal_cast_open(world, caster, slot->value, terrain, point, normal, way) : 0;
         if (!portal && zox_valid(skill)) {
-            zox_setm(skill, PortalSlot, slot->value);
+            zox_setv(skill, PortalSlot, slot->value);
         }
         spawn_sound_effect(world, portal ? sound_effect_door_open : sound_effect_out_of_range, portal ? portal : caster);
         zox_delete(e);

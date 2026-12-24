@@ -22,6 +22,11 @@ zoxc_custom(PortalPicture);
 void zox_components_portals(ecs* world) {
     zoxd_tag(Portal);
     zoxd_nf_link(PortalLink);
+    // a portal in a saved tree (a caster's, skills/portals) keeps its size, its colour and where it leads
+    zox_add(zox_id(PortalLink), Saved);
+    zox_add(zox_id(PortalLink), SavedLink);
+    zox_add(zox_id(Size2), Saved);
+    zox_add(zox_id(Color), Saved);
     zoxd_double(PortalAttached);
     zoxd_float3(PortalPoint);
     zoxd_nf_link(PortalExit);

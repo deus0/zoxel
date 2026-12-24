@@ -37,7 +37,7 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 | `realm.txt` | seed, name, seconds played, last played | a new realm, loading it, ending a game | the load menu, loading |
 | `blocks.txt` | each block index's persistent ID, a line each | after the realm's blocks generate | the same, to remap chunks |
 | `chunk_<x>_<y>_<z>.dat` | a chunk's voxels and block data | edited chunks, on save | the chunk streaming in |
-| `player.journal` | the player's character tree: place, seed, bed, stats, skills, quests, items, slots | its changes, each save phase | a continued game |
+| `player.journal` | the player's character tree: place, seed, bed, stats, skills, quests, items, slots, portals | its changes, each save phase | a continued game |
 | `player.dat` | an older realm's character: position, heading, bed | no longer | migrating a realm without a journal |
 
 ### realm.txt
@@ -119,7 +119,8 @@ is gone: the journal compares what changed.
 Gameplay modules declare what persists, Saves writes it:
 
 - A module marks its components `Saved` (links also `SavedLink`) after defining them: characters3 (Position3D,
-  Rotation3D, Seed), players (HomePosition), stats, skills, quests, items (Quantity), slots (DataLink).
+  Rotation3D, Seed), players (HomePosition), stats, skills, quests, items (Quantity), slots (DataLink),
+  portals (Size2, Color, PortalLink).
 - A spawn function calls `save_identify_child(world, child, parent)`: a child of an identified (or waiting) parent
   gets `SaveIdentify`, and the frame's end gives it its ID (`save_identify_system`, immediate at `zoxp_writable`:
   an ID needs a writable world, and there no workers wait on it), every one waiting that frame (a growable array, no batch limit; tst save_identify_batch). One

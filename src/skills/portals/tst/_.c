@@ -184,8 +184,12 @@ void zox_tst_portal_skill_check(ecs* world) {
     zox_tst_check(!zox_tst_psk_portals(world), "[%i] portals outlived their caster", zox_tst_psk_portals(world));
 }
 
+#include "save.c"
+
 void zox_tsts_portal_skills(ecs* world) {
     (void) world;
+    zox_tst_add("portal_save", zox_tst_portal_save_ready, zox_tst_portal_save_check, 20);
+    zox_tst_set_setup("portal_save", NULL, 1);
     zox_tst_add("portal_skill", zox_tst_portal_skill_ready, zox_tst_portal_skill_check, 40);
     zox_tst_set_setup("portal_skill", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("portal_skill");

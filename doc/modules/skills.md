@@ -18,13 +18,14 @@ skillbook (skills) or the inventory (items, stacked as a pickup's). `tst give_co
   (`PortalSlot`, on the skill the next one's)
 - where the ball lands on the terrain a portal opens, 1 by 2 metres (`portal_ball_system`, `portal_cast_open`). It's
   moved along the surface if it has to be, up to half its size
-- a caster has two (`PortalCaster`, a link that takes the portal with its caster), linked while both are open in one
-  world. Another cast moves the one of its colour
+- a caster has two, its children (`portal_cast_of`), gone with it, linked while both are open in one world. Another
+  cast moves the one of its colour
+- a player's are saved with their character, and which colour is next ([portals.md](portals.md#saved))
 - no room: the ball fizzles, both portals stay as they were, and that colour is the next again
 - the ball flies past people and grass, and through open portals. So do the other projectiles go through those
   (`projectile_portal`); the ball isn't theirs to hit with (`ProjectileOwnHit`)
 - its sizes, speed and colours: src/skills/portals/set
-- tests: `portal_skill` (skills)
+- tests: `portal_skill`, `portal_save` (skills), `portal_saves` (the game)
 
 ## Play dead
 

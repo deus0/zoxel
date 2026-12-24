@@ -1,9 +1,13 @@
-// a caster's portal in a slot, 0 for none
+// a caster's portal in a slot, 0 for none: its child, saved and gone with it
 entity portal_cast_of(ecs* world, entity caster, byte slot) {
     entity found = 0;
-    zox_each_linked(world, PortalCaster, caster, e) {
-        if (zox_getv(e, PortalSlot) == slot) {
-            found = e;
+    iter it = zox_children(world, caster);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has(e, Portal) && zox_has(e, PortalSlot) && zox_getv(e, PortalSlot) == slot) {
+                found = e;
+            }
         }
     }
     return found;
@@ -33,10 +37,11 @@ entity portal_cast_open(ecs* world, entity caster, byte slot, entity terrain, fl
     if (zox_valid(e)) {
         zox_delete(e);      // left in another world
     }
-    e = spawn_portal(world, prefab_portal, terrain, q.position, q.rotation, portal_cast_size, portal_cast_colors[slot], 0);
+    e = spawn_portal(world, prefab_portal_cast, 0, q.position, q.rotation, portal_cast_size, portal_cast_colors[slot], 0);
     zox_setv(e, PortalSlot, slot);
-    zox_setv(e, PortalAttached, 0);
-    zox_link(world, e, PortalCaster, caster);
+    zox_link(world, e, TerrainLink, terrain);
+    zox_set_parent_non_fragment(world, e, caster);
+    save_identify_child(world, e, caster);      // a saved character's portals are saved too
     const entity other = portal_cast_of(world, caster, !slot);
     if (zox_valid(other) && zox_get_link(world, other, TerrainLink) == terrain) {
         portals_link(world, e, other);
