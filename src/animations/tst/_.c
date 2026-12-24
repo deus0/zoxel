@@ -16,6 +16,7 @@ static byte zox_tst_animation_ready(ecs* world) {
 #include "alpha.c"
 #include "shake.c"
 #include "tween_replace.c"
+#include "lerp_gone.c"
 
 void zox_tsts_animations(ecs* world) {
     zox_tst_add("tween_end", zox_tst_tween_end_ready, zox_tst_tween_end_check, 20);
@@ -29,4 +30,6 @@ void zox_tsts_animations(ecs* world) {
     zox_tst_set_setup("animation_shake", NULL, 1);
     zox_tst_add("tween_replace", zox_tst_animation_ready, zox_tst_tween_replace_check, 20);
     zox_tst_set_setup("tween_replace", NULL, 1);
+    zox_tst_add("lerp_gone", zox_tst_animation_ready, zox_tst_lerp_gone_check, 20);
+    zox_tst_set_setup("lerp_gone", NULL, 1);
 }

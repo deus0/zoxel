@@ -18,7 +18,7 @@ void lerp_to_entity_system(iter* it) {
         zox_sys_i(AnimationLength, length);
         zox_sys_o(Position3D, position);
 
-        if (state->value != zox_animate_position_entity && !zox_valid(target->value)) {
+        if (state->value != zox_animate_position_entity || !zox_valid(target->value)) {
             continue;
         }
 
