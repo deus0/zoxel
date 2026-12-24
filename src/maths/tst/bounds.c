@@ -2,6 +2,7 @@
 //  - point_in_aabb: inside, on the faces, just outside each face
 //  - ray_intersects_aabb: rays from outside at the box's middle hit it at its face's distance; rays aimed away,
 //      or passing beside it, miss; a ray from inside hits (its entry clamped to 0)
+//  - obb_axes_contact, a box against many cells: as obb_contact, turned and not
 //  - run: bash bsh/tst.sh maths_bounds
 void zox_tst_maths_bounds_check(ecs* world) {
     (void) world;
@@ -47,7 +48,24 @@ void zox_tst_maths_bounds_check(ecs* world) {
         // from inside
         from_inside_wrong += !ray_intersects_aabb(in, aimed, box, &tmin, &tmax) || tmin != 0;
     }
+    int contacts = 0, contacts_wrong = 0;
+    for (int i = 0; i < zox_tst_maths_samples; i++) {
+        const float3 half = { 0.2f, 0.5f, 0.3f };
+        const float3 centre = zox_tst_maths_rand3(1);
+        const obb body = i % 2 ? obb_aligned(centre, half) : obb_new(centre, zox_tst_maths_rand_rotation(), half);
+        const obb cell = obb_aligned(float3_zero, float3_single(0.25f));
+        const obb_axes axes = obb_axes_new(&body, &cell);
+        float3 normal = float3_zero, normal2 = float3_zero;
+        float depth = 0, depth2 = 0;
+        const byte hit = obb_contact(&body, &cell, &normal, &depth);
+        const byte hit2 = obb_axes_contact(&axes, float3_sub(body.centre, cell.centre), &normal2, &depth2);
+        contacts += hit;
+        // a touch may fall either side of 0 in an optimised build
+        contacts_wrong += fabsf(depth - depth2) > 1e-4f || (hit != hit2 && depth + depth2 > 1e-4f) ||
+            (hit && hit2 && float3_dot(normal, normal2) < 0.999f);
+    }
     zox_log("[tst] [metric] maths_bounds hits off by up to [%f]", distance_worst);
+    zox_tst_check(contacts > 100 && !contacts_wrong, "[%i] of [%i] contacts by a box's axes were others", contacts_wrong, contacts);
     zox_tst_check(!inside_wrong, "[%i] points inside a box weren't in it", inside_wrong);
     zox_tst_check(!outside_wrong, "[%i] points past a face were in the box", outside_wrong);
     zox_tst_check(!hit_wrong, "[%i] rays at a box's middle missed it", hit_wrong);

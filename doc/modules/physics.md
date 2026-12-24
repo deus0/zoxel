@@ -137,11 +137,9 @@ contact ([colliders.md](colliders.md) Cells) and physics3 answers (`src/physics/
 `physics3_box_move` is steps 1 and 2 and the doors, then its parts push it (`physics3_box_push`), and
 `physics3_box_settle` is steps 3 to 5 and the contacts' spin. Its steps:
 
-1. **Sweep** (fast movers only): when a frame's move is over `physics3_step_scale` of the smallest of half
-   a block and the box's half extent, it's redone from where the body started, one axis at a time (y first,
-   so a fall lands before it slides), stopping at the first solid face. This is what stops tunneling.
-2. **Push-out**: out of every solid voxel it overlaps, along the smallest overlap. A face buried in another
-   solid voxel (a seam) is skipped, so bodies don't snag or bob on block and chunk seams.
+1. **Sweep** (fast movers only): a move over `physics3_step_scale` of the smallest of half a block and the box's half
+   extent is redone from where the body started, one axis at a time, up first, so a fall lands before it slides.
+2. **Push-out**: out of the deepest contact along its way out, up to 4 times, then out of moving solids (doors).
 3. **Last line of defence**: if the centre is still in a solid block, walk it back the way it came (or up).
 4. **Bounce**: velocity into a face is flipped and scaled by `bounce_lost_force` (x and z keep 32%, y 0). A body with a
    `Bounce` (a coin's 0.35) keeps that much of a landing faster than 0.6 m/s, so it hops and then settles.

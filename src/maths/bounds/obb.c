@@ -41,18 +41,28 @@ static inline float obb_overlap_on(const obb* a, const obb* b, const float3 d, f
     return obb_reach(a, *n) + obb_reach(b, *n) - fabsf(along);
 }
 
+// the i-th axis they can be apart along: the 6 face axes, then their 9 edge crosses; 0 for parallel edges, a face axis
+//  covers those
+static inline byte obb_axis(const obb* a, const obb* b, const int i, float3* n) {
+    *n = i < 3 ? a->axes[i] : i < 6 ? b->axes[i - 3] : float3_cross(a->axes[(i - 6) / 3], b->axes[(i - 6) % 3]);
+    const float length = float3_length(*n);
+    if (length < 1e-3f) {
+        return 0;
+    }
+    *n = float3_scale(*n, 1 / length);
+    return 1;
+}
+
 // separating axis test: 1 when they overlap, with the way out for a (unit, away from b) and how deep it's in along it
-//  - the 6 face axes, then their 9 edge crosses, an edge only when clearly shallower (a face is steadier)
+//  - the face axes, then the edges, an edge only when clearly shallower (a face is steadier)
 static inline byte obb_contact(const obb* a, const obb* b, float3* normal, float* depth) {
     const float3 d = float3_sub(a->centre, b->centre);
     float best = 1e9f;
     for (int i = 0; i < 15; i++) {
-        float3 n = i < 3 ? a->axes[i] : i < 6 ? b->axes[i - 3] : float3_cross(a->axes[(i - 6) / 3], b->axes[(i - 6) % 3]);
-        const float length = float3_length(n);
-        if (length < 1e-3f) {
-            continue;   // parallel edges, a face axis covers it
+        float3 n;
+        if (!obb_axis(a, b, i, &n)) {
+            continue;
         }
-        n = float3_scale(n, 1 / length);
         const float overlap = obb_overlap_on(a, b, d, &n);
         if (overlap <= 0) {
             return 0;
@@ -60,6 +70,54 @@ static inline byte obb_contact(const obb* a, const obb* b, float3* normal, float
         if (i < 6 ? overlap < best : overlap < best * 0.95f - 0.001f) {
             best = overlap;
             *normal = n;
+        }
+    }
+    *depth = best;
+    return 1;
+}
+
+// those axes and both boxes' reach along each, worked out once for a box against many of one size and turn (cells)
+typedef struct {
+    float3 axes[15];
+    float reach[15];
+    byte faces, count;      // the faces' come first; 0 until they're worked out
+} obb_axes;
+
+// none of its axes turned off the world's
+static inline byte obb_is_aligned(const obb* b) {
+    return b->axes[0].x == 1 && b->axes[0].y == 0 && b->axes[0].z == 0 && b->axes[1].x == 0 && b->axes[1].y == 1 &&
+        b->axes[1].z == 0 && b->axes[2].x == 0 && b->axes[2].y == 0 && b->axes[2].z == 1;
+}
+
+// two boxes not turned have 3 axes, the others are the same ones again
+static inline obb_axes obb_axes_new(const obb* a, const obb* b) {
+    obb_axes to;
+    const int most = obb_is_aligned(a) && obb_is_aligned(b) ? 3 : 15;
+    to.count = to.faces = 0;
+    for (int i = 0; i < most; i++) {
+        float3 n;
+        if (!obb_axis(a, b, i, &n)) {
+            continue;
+        }
+        to.axes[to.count] = n;
+        to.reach[to.count++] = obb_reach(a, n) + obb_reach(b, n);
+        to.faces += i < 6;
+    }
+    return to;
+}
+
+// obb_contact by its axes, `d` from b's centre to a's: the same answer
+static inline byte obb_axes_contact(const obb_axes* to, const float3 d, float3* normal, float* depth) {
+    float best = 1e9f;
+    for (int i = 0; i < to->count; i++) {
+        const float along = float3_dot(d, to->axes[i]);
+        const float overlap = to->reach[i] - fabsf(along);
+        if (overlap <= 0) {
+            return 0;
+        }
+        if (i < to->faces ? overlap < best : overlap < best * 0.95f - 0.001f) {
+            best = overlap;
+            *normal = along < 0 ? float3_scale(to->axes[i], -1) : to->axes[i];
         }
     }
     *depth = best;

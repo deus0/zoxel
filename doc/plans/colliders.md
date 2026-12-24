@@ -1,9 +1,8 @@
 # Colliders: one module for shapes, contacts and queries
-Steps 1 to 4 approved 2026-12-24 and built, with step 0 (the baseline and the recording). Of step 4 the octree lock and the
-quicker box test are left. 5 is a proposal. How the
-built part works is in [modules/colliders.md](../modules/colliders.md).
+Approved 2026-12-24 and built, all but the octrees' lock (Open questions). How it works is in
+[modules/colliders.md](../modules/colliders.md).
 
-Collision code is in five places today. The plan gives it one owner, `src/colliders`, that knows shapes and trees of
+Collision code was in five places. The plan gives it one owner, `src/colliders`, that knows shapes and trees of
 cells and nothing of chunks, blocks or terrains. Each step lands only if it is no slower, and the voxel step only if its
 results are the same bit for bit.
 
@@ -142,9 +141,10 @@ Each lands alone, with the `perf_` tests run in turns before and after on one ma
 1. [x] `src/colliders`: the components, shapes and sphere pairs move, bounds.c goes to bones. Physics no longer uses chunks or blocks.
 2. [x] Tiles: the quadtree shape and sweep, the response to physics2.
 3. [x] Smooth terrain: capsule, triangle and height field shapes, the response to physics3.
-4. Voxels, the moves done: the table first (colliders can't look a block up), the octree shape, then lookup, contacts, sweep and doors move one at a time, compared after each; last the response
-   to physics3. The order of blocks, axes and contacts is kept. Left: the octree lock and the quicker box test, each a commit, measured.
-5. Docs: doc/modules/colliders.md, physics.md shortened to the response.
+4. [x] Voxels: the table first (colliders can't look a block up), the octree shape, then lookup, contacts, sweep and doors one at a
+   time, compared after each; last the response to physics3. The order of blocks, axes and contacts is kept. Then the quicker box test.
+   Not done: the octrees' lock.
+5. [x] Docs: modules/colliders.md, physics.md shortened to the response, thread_safety.md.
 
 ## Results
 Step 2, three batches a side in turns, 2026-12-24, the middle one of each, same machine and build as the baseline.
@@ -193,6 +193,21 @@ Step 4's moves, the same way.
   gravity; up to 400 m/s; frames of 0 to 250ms; skeletons and turned boxes. The recording is the same too.
 - Not covered: chunks changed by another thread while a body reads them, and voxels past the realm's blocks (read past the
   list's end before, air now).
+
+The quicker box test, the same way: a box's axes against the cells worked out once a query, 3 for a box not turned.
+
+| ns a body (slowest frame) | Before | After |
+|---|---|---|
+| 4096 voxel bodies still | 4624 (5703) | 2700 (3307) |
+| walking over steps | 4780 (5968) | 2699 (3230) |
+| thrown at 40 m/s, swept | 5196 (6280) | 3161 (3797) |
+| tumbling | 2400 (3059) | 1814 (2310) |
+| 512 with 16 parts each | 7375 (9806) | 5272 (6406) |
+| 1024 beside 64 doors | 8150 (10070) | 6571 (9461) |
+| push out of one block; of four | 729; 3007 | 339; 767 |
+
+- The same results bit for bit, over the same 3.8 million steps and the recording. 2 of those steps differ from the code before
+  step 4, by the cap of 4096 chunks: bodies going hundreds of blocks in a frame.
 
 ## Baseline
 Ryzen 9 7940HS, release, one thread, 36dd82ed8. An average of 10 to 20 runs, with the slowest run and, for crowds, the slowest frame.
@@ -243,8 +258,8 @@ Compare in the debug build only, and on one machine: an optimised build may roun
 
 ## Risks
 - Contacts are kept deepest first and the first of equals wins, so a changed loop order changes results. The recording shows it.
-- `terrain_collision_system` reads octrees without their lock, though doc/engine/thread_safety.md says it locks, and
-  chunks load in the same phase. Gathering the trees once makes one clear place to lock. Locks on 1 to 8 trees a body have a cost to measure.
+- `terrain_collision_system` reads octrees without their lock ([thread_safety.md](../engine/thread_safety.md) Known risks). The
+  trees are gathered in one place (`voxel_ground_trees`), so one place to lock.
 - A ray that leaves the loaded chunks hits the last one's blocks again (a floor in the air at its top), found here and not fixed
   (doc/todo/bugs.md). Rays down the shared tree must not copy it.
 - The recording's worlds are 2 chunks that never change. Real play has loading chunks, so each voxel step is played too.
@@ -252,7 +267,6 @@ Compare in the debug build only, and on one machine: an optimised build may roun
 ## Open questions
 | Question | Recommended |
 |---|---|
-| Lock the octrees in step 4? | yes, once measured, as a commit of its own |
-| `Collision` `CollisionDistance` `LastPosition3D` `LastUnstuck3`: 37 bytes each character carries that no running system reads for collisions | move them as they are, leave them off the character prefab after |
+| How are the octrees made safe to read? Their lock, one reader at a time, is up to 3.5 times slower on 16 workers | readers sharing the lock, no cost measured: a core change, to be decided |
+| `Collision` `CollisionDistance` `LastPosition3D` `LastUnstuck3`, 37 bytes a character, off the character prefab? | kept, 2026-12-24: each is still read, by `grow_bounds3` (`LastPosition3D`), `collision_debug_system` (off, `is_debug_collisions`) and `debug_label_collisions` (unused). None of it changes a collision |
 | `OverlapEvent` is a function pointer a pair: keep it? | until bodies pair up, then an event tag |
-| A quicker test for boxes that aren't turned | the first step after this work, it helps most |

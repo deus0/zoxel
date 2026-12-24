@@ -19,6 +19,8 @@ static inline byte collider_grid3_overlaps(collider_grid3* grid, obb box, float3
     const float skin = grid->scale * 0.001f;
     box.centre = centre;
     int3 from, to, cell;
+    obb_axes axes;
+    axes.count = 0;
     collider_grid3_range(grid, &box, skin, &from, &to);
     for (cell.x = from.x; cell.x <= to.x; cell.x++) {
         for (cell.y = from.y; cell.y <= to.y; cell.y++) {
@@ -29,7 +31,10 @@ static inline byte collider_grid3_overlaps(collider_grid3* grid, obb box, float3
                 const obb other = collider_cell_box(cell, grid->scale);
                 float3 normal;
                 float depth;
-                if (obb_contact(&box, &other, &normal, &depth) && depth > skin) {
+                if (!axes.count) {
+                    axes = obb_axes_new(&box, &other);
+                }
+                if (obb_axes_contact(&axes, float3_sub(box.centre, other.centre), &normal, &depth) && depth > skin) {
                     return 1;
                 }
             }
@@ -46,6 +51,8 @@ static inline byte collider_grid3_deepest(collider_grid3* grid, const obb* box, 
     byte found = 0;
     *depth = 0;
     int3 from, to, cell;
+    obb_axes axes;
+    axes.count = 0;
     collider_grid3_range(grid, box, 0, &from, &to);
     for (cell.x = from.x; cell.x <= to.x; cell.x++) {
         for (cell.y = from.y; cell.y <= to.y; cell.y++) {
@@ -56,7 +63,10 @@ static inline byte collider_grid3_deepest(collider_grid3* grid, const obb* box, 
                 const obb other = collider_cell_box(cell, grid->scale);
                 float3 n;
                 float d;
-                if (!obb_contact(box, &other, &n, &d) || d <= *depth) {
+                if (!axes.count) {
+                    axes = obb_axes_new(box, &other);
+                }
+                if (!obb_axes_contact(&axes, float3_sub(box->centre, other.centre), &n, &d) || d <= *depth) {
                     continue;   // touching, not in it, or shallower
                 }
                 const byte axis = float3_main_axis(n);

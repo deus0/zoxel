@@ -143,13 +143,28 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
     return push;
 }
 
+// the chunks a body may hold at once, their trees on its worker's stack (96KB): a real body holds 1 to 8
+#define collision_trees_most 4096
+
 // the chunks round the way a body came, `margin` blocks past it: how many
-static int collision_hold(collider_grid3* grid, const physics3_box* b, int margin) {
+//  - a way over more than collision_trees_most (hundreds of blocks a frame on every axis) stops half way, again until it fits
+static int collision_hold(collider_grid3* grid, physics3_box* b, int margin) {
     const float most = collider_sweep_most * grid->scale;
-    const float3 from = float3_sub(b->position, b->move);
-    const float3 to = float3_add(from, (float3) { clampf(b->move.x, -most, most), clampf(b->move.y, -most, most), clampf(b->move.z, -most, most) });
-    return collider_grid3_hold(grid, collider_grid3_cell(grid, float3_sub(float3_min(from, to), b->reach)),
-        collider_grid3_cell(grid, float3_add(float3_max(from, to), b->reach)), margin);
+    for (byte halved = 0; ; halved++) {
+        const float3 from = float3_sub(b->position, b->move);
+        const float3 to = float3_add(from, (float3) { clampf(b->move.x, -most, most), clampf(b->move.y, -most, most), clampf(b->move.z, -most, most) });
+        const int held = collider_grid3_hold(grid, collider_grid3_cell(grid, float3_sub(float3_min(from, to), b->reach)),
+            collider_grid3_cell(grid, float3_add(float3_max(from, to), b->reach)), margin);
+        if (held > 0 && held <= collision_trees_most) {
+            return held;
+        }
+        if (halved == 16) {     // not its way but its own size
+            grid->size = (int3) { int_min(grid->size.x, 16), int_min(grid->size.y, 16), int_min(grid->size.z, 16) };
+            return grid->size.x * grid->size.y * grid->size.z;
+        }
+        b->move = float3_scale(b->move, 0.5f);
+        b->position = float3_sub(b->position, b->move);
+    }
 }
 
 void terrain_collision_system(iter* it) {
@@ -237,11 +252,11 @@ void terrain_collision_system(iter* it) {
         body.move = float3_scale(velocity->value, move_scale);
 
         // the chunks round it; asked for a block past those (pushed far, a long limb, walked back out of a block) it starts
-        //  over with more, up to 125 blocks each way, past that is air
-        const physics3_box came = body;
+        //  over with more, up to 25 blocks each way, past that is air
+        physics3_box came = body;
         collider_grid3 grid = ground;
         float grip = 1;
-        for (int margin = 1; margin < 200; margin *= 5) {
+        for (int margin = 1; margin <= 25; margin *= 5) {
             collider_tree3 trees[collision_hold(&grid, &came, margin)];
             voxel_ground_trees(world, chunks, &grid, trees);
             body = came;
