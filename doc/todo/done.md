@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [tests] today's test changes reviewed: gpu_restore waits for the screen to fade in and allows less change, gpu_restore_game no longer passes on two black pictures
 - 2026-12-24 [todo] chunks and lod meshes fading in and out was done (rendering/sys/mesh_fade.c, tst mesh_fade)
 - 2026-12-24 [vrays] a ray leaving the loaded land hit blocks of the chunk it had left, land not loaded is air to it (tst raycast_unloaded)
 - 2026-12-24 [tests] mesh_fade waits for the view to open after the load, a fast machine took its pictures in the dark

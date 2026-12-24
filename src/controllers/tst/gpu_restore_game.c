@@ -198,7 +198,8 @@ void zox_tst_gpu_restore_game_check(ecs* world) {
     zox_tst_check(zox_tst_grg_drawing_after >= zox_tst_grg_drawing_before * 9 / 10, "restored, [%i] meshes drawing, [%i] before",
         zox_tst_grg_drawing_after, zox_tst_grg_drawing_before);
     zox_tst_check(!zox_tst_grg_undrawn, "restored, [%i] meshes drawing before not drawing after 600 frames", zox_tst_grg_undrawn);
-    zox_log("[tst] [metric] the picture's average colour changed [%.1f] by the restore", zox_tst_grg_changed);
+    zox_log("[tst] [metric] the picture's average colour [%.1f] changed [%.1f] by the restore", zox_tst_gr_light, zox_tst_grg_changed);
+    zox_tst_check(zox_tst_gr_light > 20, "restored, the picture is nearly black [%.1f]", zox_tst_gr_light);
     zox_tst_check(zox_tst_grg_changed <= 5,
         "restored, the settled picture's average colour changed [%.1f]", zox_tst_grg_changed);
     // ones it had before are another bug (doc/todo/bugs.md), not the restore's

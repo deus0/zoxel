@@ -1,7 +1,8 @@
 // tst: gpu_restore, disposing every gpu resource and restoring them (an app minimized, android's lost context, or a
 //  fullscreen alt tab: opengl_dispose_resources then opengl_restore_resources) gives the same picture back
 //  - on the main menu (ui meshes, textures, shaders, materials, the render camera's buffers)
-//  - counts each gpu link that holds something, takes a screenshot (two, to see how much it moves on its own)
+//  - counts each gpu link that holds something, takes two screenshots, again till they match: the screen fades in from
+//    black by the clock, a small window was drawn before it ended
 //  - disposes: every gpu link is let go of (0), it stops rendering
 //  - restores: as many gpu links hold something as before, no opengl errors, a screenshot like the one before (its
 //    average colour: the sky came back magenta, the skybox didn't keep its menu colours)
@@ -37,6 +38,7 @@ static int zox_tst_gr_busy(ecs* world) {
     return zox_count_types(Generating) + zox_count_types(MeshDirty);
 }
 float zox_tst_gr_moves = 0, zox_tst_gr_changed = 0;   // average colour changes (0 to 765): on its own, and by a restore
+float zox_tst_gr_light = 0;     // the last compared second screenshot's average colour, 0 a black one
 
 // how many of a gpu link's entities hold something
 #define zox_tst_gr_count_links(T, holds)\
@@ -112,8 +114,10 @@ float zox_tst_gr_compare(const char* file_a, const char* file_b) {
         }
         const double pixels = (double) size_a.x * size_a.y;
         difference = 0;
+        zox_tst_gr_light = 0;
         for (int c = 0; c < 3; c++) {
             difference += fabs(sum_a[c] - sum_b[c]) / pixels;
+            zox_tst_gr_light += sum_b[c] / pixels;
         }
     }
     free(a);
@@ -212,12 +216,6 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
     }
     zox_tst_gr_frames++;
     zox_tst_progress(zox_tst_gr_stage * 1000 + zox_tst_gr_frames);
-    // time held still from the first screenshot (a delta of 0 each frame, as physics tests fix theirs): animated
-    //  geometry otherwise changes the picture over the restore's ~75 frames, now only the restore can
-    if (zox_tst_gr_stage >= 1) {
-        zox_delta_time_override = 0;
-        zox_delta_time_override_count = 2;
-    }
     // time held still once settled: the menu's cube spins and its label fades with time, and a restore under load took
     //  longer than the 5 frames between the shots before it, so the pictures differed by that (14 in a loaded suite)
     if (zox_tst_gr_stage > 0) {
@@ -253,6 +251,12 @@ byte zox_tst_gpu_restore_ready(ecs* world) {
             return 0;
         }
         zox_tst_gr_moves = zox_tst_gr_compare("gpu_restore_a.bmp", "gpu_restore_b.bmp");
+        // still black or fading in: both again
+        if (zox_tst_gr_moves > 1 || zox_tst_gr_light < 1) {
+            zox_tst_waiting = "the screen to fade in";
+            zox_tst_gr_stage = 0;
+            return 0;
+        }
         zox_tst_gr_count(world, zox_tst_gr_before);
         zox_tst_gr_live(zox_tst_gr_live_before);
 #ifndef zox_headless
@@ -363,8 +367,9 @@ void zox_tst_gpu_restore_check(ecs* world) {
         "the instance and sway shaders unexpectedly share a vertex source");
     zox_tst_check(zox_get_link(world, sway_shader, ShaderFragmentLink) == fragment,
         "the instance and sway shaders don't share their fragment source");
-    zox_log("[tst] [metric] screenshots' average colour: [%.1f] changed on its own, [%.1f] after a restore (tst/gpu_restore_b.bmp, c)",
-        zox_tst_gr_moves, zox_tst_gr_changed);
-    zox_tst_check(zox_tst_gr_changed <= zox_tst_gr_moves + 12, "restored, the picture's average colour changed [%.1f] (on its own [%.1f])",
+    zox_log("[tst] [metric] screenshots' average colour: [%.1f] lit, [%.1f] changed on its own, [%.1f] after a restore (tst/gpu_restore_b.bmp, c)",
+        zox_tst_gr_light, zox_tst_gr_moves, zox_tst_gr_changed);
+    zox_tst_check(zox_tst_gr_changed <= zox_tst_gr_moves + 5, "restored, the picture's average colour changed [%.1f] (on its own [%.1f])",
         zox_tst_gr_changed, zox_tst_gr_moves);
+    zox_tst_check(zox_tst_gr_light > 20, "restored, the picture is nearly black [%.1f]", zox_tst_gr_light);
 }

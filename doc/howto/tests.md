@@ -90,6 +90,10 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   every menu. An XR test that reads an eye's middle takes a square one (`xr_ui_over`, 240x240).
 - **A load's dark wait is skipped**: `zox_tst_player_spawn_ready` and what waits through it end the 3 seconds a load stays
   dark (`zox_tst_skip_fade`); a test that waits on a load its own way calls it too.
+- **A picture waits for the view**: the screen fades in from black as the app starts, and the eyes take a second to open
+  after a load (`CameraLids`), both by the clock, so a small window draws many frames before either ends. Wait for the
+  state (`mesh_fade`) or for two shots that match and are lit (`gpu_restore`), never for a number of frames.
+- **Two pictures compared are lit too**: two black ones match, so check there is something in them.
 - **Shot the least**: one shot per state checked; outputs live in `tst/<folder>/<test>/`, every run overwrites them.
 - **Antithesis at the small size**: break the drawing (a black shader, no mesh) and see the check fail at that window,
   a check at 64x64 must still tell a drawn frame from an empty one.
