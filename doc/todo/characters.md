@@ -37,7 +37,7 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 	- the upper body leans a little ahead crouched (the spine's lean is XR's now and owns the root's place: share it)
 	- a smaller collision body crouched (Bounds3D lower, stand up only with room above), to fit under low gaps
 	- crouched you don't walk off a ledge (stop at the edge, as sneaking does)
-	- first person: the camera takes part of the walk's head bob (3.5cm on a 1m body), a setting for it
+	- first person: a setting for how much of the walk's bob the camera takes (`head_camera_bob`, 0.3)
 - Feel like a AAA game: weight, readable motion, the body reacting to the world (each with a gif test, tst walk_views)
 	- starts and stops: a lean into the first step, a settle when stopping, not the walk's blend alone
 	- turning: turn in place stepping (the feet planted past an angle), lean into turns walking and running

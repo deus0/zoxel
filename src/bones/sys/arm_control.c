@@ -55,6 +55,21 @@ static inline byte walk_leg_heights(ecs* world, entity thigh, float* upper, floa
     return 1;
 }
 
+// how much lower a body stands over its longer leg in a motion, its thigh and knee as walk_limb puts them (arm_swing.c)
+//  - running, less as the legs spread (its flight); in the air, none (its legs tuck under it)
+static inline float walk_legs_drop(ecs* world, const entity* bones, uint length, float leg, const walk_motion* motion) {
+    float reach = 0;
+    for (uint j = 0; j < length; j++) {
+        float upper, lower, thigh, knee, spread;
+        if (zox_has(bones[j], ThighBone) && zox_getv(bones[j], SwingState) && walk_leg_heights(world, bones[j], &upper, &lower)) {
+            walk_leg_angles(zox_getv(bones[j], SwingAngle), zox_getv(bones[j], LocalPosition3D).x, motion, 0,
+                &thigh, &knee, &spread);
+            reach = fmaxf(reach, upper * cosf(thigh * degrees_to_radians) + lower * cosf((thigh + knee) * degrees_to_radians));
+        }
+    }
+    return (leg - (reach > 0 ? reach : leg)) * (1 - walk_run_flight * motion->run) * (1 - motion->air);
+}
+
 void arm_control_system(iter* it) {
     zox_sys_on_begin();
     const float delta = zox_delta_time < swing_max_delta ? zox_delta_time : swing_max_delta;
@@ -72,6 +87,7 @@ void arm_control_system(iter* it) {
     zox_sys_out(AirBlend);
     zox_sys_out(LandDip);
     zox_sys_out(JumpCrouch);
+    zox_sys_out(WalkBob);
     const float air_t = 1.0f - expf(-walk_air_blend_rate * delta);
     const float dip_t = 1.0f - expf(-walk_land_dip_rate * delta);
     for (int i = 0; i < it->count; i++) {
@@ -85,6 +101,7 @@ void arm_control_system(iter* it) {
         zox_sys_o(AirBlend, air);
         zox_sys_o(LandDip, dip);
         zox_sys_o(JumpCrouch, takeoff);
+        zox_sys_o(WalkBob, bob);
         crouch->value += ((crouch_state->value ? 1.0f : 0.0f) - crouch->value) * crouch_t;
         if (crouch->value < 0.001f) {
             crouch->value = 0;
@@ -151,27 +168,22 @@ void arm_control_system(iter* it) {
             }
         }
         // the body over its stance foot: down by what the longer leg (its foot the lower) lost of its height, its
-        //  thigh and knee as walk_limb put them this frame (arm_swing.c)
+        //  thigh and knee this frame (walk_legs_drop)
         const entity root = zox_get_child_by_id(world, e, zox_id(Bone));
         // a leaning body (sys/spine.c keeps the root's rest place, RestPosition3D, and places it): a first person one's
         //  drop goes into its HipsShift (spine_lean_system lowers the chest by it), XR's own body sets its HipsShift
         //  (lost when first person bodies leant, 2026-11-22: they never crouched or bobbed, tst crouch, walk_bob)
         const byte leaning = zox_valid(root) && zox_has(root, RestPosition3D);
         const byte shifts = leaning && zox_has(e, LookLean) && zox_has(e, HipsShift);
+        bob->value = 0;
         if (leg > 0 && zox_valid(root) && (!leaning || shifts)) {
-            float reach = 0;
-            for (uint j = 0; j < length; j++) {
-                float upper, lower, thigh, knee, spread;
-                if (zox_has(bones[j], ThighBone) && zox_getv(bones[j], SwingState) && walk_leg_heights(world, bones[j], &upper, &lower)) {
-                    walk_leg_angles(zox_getv(bones[j], SwingAngle), zox_getv(bones[j], LocalPosition3D).x, &motion, 0,
-                        &thigh, &knee, &spread);
-                    reach = fmaxf(reach, upper * cosf(thigh * degrees_to_radians) + lower * cosf((thigh + knee) * degrees_to_radians));
-                }
-            }
             //  written in place, not deferred (zox_setv): a frame behind the legs it was most of a step at 10 fps
-            //  - running, less as the legs spread (its flight); in the air, none (its legs tuck under it)
-            const float drop = (leg - (reach > 0 ? reach : leg)) * (1 - walk_run_flight * motion.run) * (1 - motion.air);
+            const float drop = walk_legs_drop(world, bones, length, leg, &motion);
             if (shifts) {
+                // the walk's part of it: a crouch's and a landing's, standing in them, stay the view's
+                walk_motion still = motion;
+                still.blend = 0;
+                bob->value = drop - walk_legs_drop(world, bones, length, leg, &still);
                 zox_getm(e, HipsShift)->value = (float3) { 0, -drop, 0 };
                 continue;
             }

@@ -9,6 +9,11 @@
 //  pivot (BonePosition, the neck)
 #define head_eyes_ahead 0.054f      // metres (a block's a metre, default_vox_scale): two voxels of a depth 5 body
 
+// a head built, with a size to put eyes on (head_camera_offset)
+static inline byte head_has_eyes(ecs* world, entity head_bone) {
+    return zox_has(head_bone, BoneSize) && zox_has(head_bone, BoneCentre) && zox_has(head_bone, BonePosition);
+}
+
 float3 head_camera_offset(ecs* world, entity skeleton, entity head_bone) {
     const float3 head_centre = zox_getv(head_bone, BoneCentre);
     const float3 head_size = zox_getv(head_bone, BoneSize);
@@ -31,6 +36,32 @@ float3 head_camera_offset(ecs* world, entity skeleton, entity head_bone) {
     const float z = front - pivot.z + head_eyes_ahead * default_vox_scale;
     return (float3) { head_centre.x - pivot.x, head_centre.y - pivot.y + head_size.y * 0.15f, is_camera_positive_z ? z : -z };
 }
+
+// a first person camera takes a part of its body's walk bob (WalkBob), the rest taken off it: the whole of it, a
+//  sharp low at every footfall, was too strong; the body keeps it all, its feet on the ground (tst walk_bob)
+//  - not XR's: its eyes are the headset's
+const float head_camera_bob = 0.3f;
+
+void head_camera_bob_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(WalkBob);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(WalkBob, bob);
+        const entity head = zox_get_link(world, e, HeadBoneLink);
+        const entity camera = zox_valid(head) ? zox_get_child_by_id(world, head, zox_id(Camera)) : 0;
+        if (!zox_valid(camera) || !head_has_eyes(world, head) || zox_has(camera, XrCamera) || !zox_has(camera, LocalPosition3D) || !zox_has(camera, CameraState) ||
+            zox_getv(camera, CameraState) != zox_camera_state_first_person) {
+            continue;
+        }
+        float3 eyes = head_camera_offset(world, e, head);
+        eyes.y += bob->value * (1 - head_camera_bob);
+        zox_getm(camera, LocalPosition3D)->value = eyes;
+    }
+    zox_sys_on_end();
+} zoxd_system(head_camera_bob_system);
 
 // the bone the first person camera rides: the head, else the chest (the skeleton's root bone: a body built without a
 //  head still gets its view, the eyes open on it, load_dark_hold)

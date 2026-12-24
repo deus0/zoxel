@@ -63,6 +63,8 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 - The bob: the root goes down by what the longer leg lost of its height, from each leg's thigh and knee this frame
   and its bone heights (`walk_leg_heights`): `reach = upper cos(thigh) + lower cos(thigh + knee)`. The stance foot stays
   within 1cm of the ground, the head bobs 3.5cm in step. The head has no bob of its own (its random oscillation went).
+- A first person camera takes 0.3 of it (`head_camera_bob`, controllers3/sys/head_camera.c): `WalkBob` on the skeleton is
+  the walk's part of the drop, a crouch and a landing stay whole. The body keeps its bob, or its feet leave the ground.
 - Written in place (`zox_getm`), not `zox_setv`: deferred, the root moved a frame after the legs.
 - Not a body with `RestPosition3D` on its root: XR's, the spine places it.
 
@@ -185,5 +187,5 @@ magick /tmp/f_0[0-9].png -crop 960x540+0+0 +repage -resize 50% +append /tmp/stri
 
 - The upper body leaning a little crouched (the lean is the XR spine's now, it owns the root's place).
 - A smaller collision body crouched; not walking off edges crouched.
-- The first person head bob (3.5cm on a 1m body) might want the camera to take part of it.
+- A setting for how much of the walk's bob the first person camera takes (`head_camera_bob`).
 - A wider joint blend for sharp bends; animations to and from Blender (next.md, Bodies and Animations).

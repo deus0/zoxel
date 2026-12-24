@@ -104,6 +104,14 @@ void zox_systems_controllers3(ecs *world) {
         [none] bones.Skeleton,
         [none] bones.SkeletonUpdate,
     );
+    // after the walk's bob (arm_control_system, zoxp_update), before the hierarchy places the camera
+    zox_system(
+        head_camera_bob_system,
+        zoxp_follow,
+        [in] bones.WalkBob,
+        [none] bones.Skeleton,
+        [none] ik.LookLean
+    );
     // Shortcuts
     zox_system(
         qol_shortcuts_system,
