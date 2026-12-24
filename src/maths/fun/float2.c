@@ -68,10 +68,6 @@ static inline float2 float2_add(const float2 a, const float2 b) {
     return (float2) { a.x + b.x, a.y + b.y };
 }
 
-static inline float2 float2_subtract(const float2 a, const float2 b) {
-    return (float2) { a.x - b.x, a.y - b.y };
-}
-
 static inline float float2_highest(const float2 input) {
     if (input.x > input.y) return input.x;
     else return input.y;

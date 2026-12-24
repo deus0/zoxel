@@ -15,7 +15,7 @@ entity spawn_cloud(ecs* world, entity realm, float3 position, float3 size) {
     // the cube's vertices are a unit box (default_cube_size is half), stretched to the cloud's size
     float3 vertices[cube2_vertices_length];
     for (int i = 0; i < cube2_vertices_length; i++) {
-        vertices[i] = float3_mul(cube2_vertices[i], size);
+        vertices[i] = float3_multiply(cube2_vertices[i], size);
     }
     prefab_set_mesh_vertices_float3(world, e, vertices, cube2_vertices_length);
     return e;

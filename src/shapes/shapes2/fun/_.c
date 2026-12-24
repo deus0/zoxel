@@ -40,7 +40,7 @@ static Shape2Bounds shape2_bounds_path(ecs* world, entity shape, const ShapePath
             const float2 scale = zox_getv(shape, Shape2Scale);
             const float2 centre = { (input.lower.x + input.upper.x) / 2, (input.lower.y + input.upper.y) / 2 };
             const float2 half = { (input.upper.x - input.lower.x) * scale.x / 2, (input.upper.y - input.lower.y) * scale.y / 2 };
-            shape2_bounds_add(&bounds, float2_subtract(centre, half), float2_add(centre, half));
+            shape2_bounds_add(&bounds, float2_sub(centre, half), float2_add(centre, half));
         }
     }
     if (zox_has(shape, Shape2Union)) {

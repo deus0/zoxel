@@ -245,8 +245,8 @@ static inline void build_textured_grid(const voxel_grid* grid, terrain_build_dat
                             float3_scale(float3_subtract(vertices[3], vertices[0]), at.x),
                             float3_scale(float3_subtract(vertices[1], vertices[0]), at.y)));
                         clipped_uv[c] = float2_add(uv[0], float2_add(
-                            float2_multiply_float(float2_subtract(uv[3], uv[0]), at.x),
-                            float2_multiply_float(float2_subtract(uv[1], uv[0]), at.y)));
+                            float2_multiply_float(float2_sub(uv[3], uv[0]), at.x),
+                            float2_multiply_float(float2_sub(uv[1], uv[0]), at.y)));
                     }
                     zox_build_voxel_face(data.mesh_data, indices, clipped, clipped_uv, positionf, float3_single(voxel_scale));
                 }
