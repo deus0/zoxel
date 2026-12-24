@@ -16,4 +16,5 @@ if [[ ! "${name}" =~ ^[a-z_0-9]+$ || ! -f "bsh/tools/${name}.sh" ]]; then
     echo "!! no tool [${name}], see: bash bsh/tool.sh list" >&2
     exit 2
 fi
+export zox_tst_tool=1    # its tests draw at full size (bsh/tst.sh)
 exec bash "bsh/tools/${name}.sh" "$@"

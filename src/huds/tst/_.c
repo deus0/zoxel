@@ -42,6 +42,7 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("terminal_resize", zox_tst_terminal_resize_ready, zox_tst_ui_fixture_check, 30);
     zox_tst_huds_set_app("terminal_resize");
     zox_tst_add("taskbar_lifecycle", zox_tst_taskbar_ready, zox_tst_ui_fixture_check, 30);
+    zox_tst_set_args("taskbar_lifecycle", "--window 640x360");    // its layout needs the room
     zox_tst_huds_set_app("taskbar_lifecycle");
     zox_tst_add("taskbar_icons", zox_tst_taskbar_icons_ready, zox_tst_taskbar_icons_check, 20);
     zox_tst_huds_set_app("taskbar_icons");
@@ -56,6 +57,7 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_set_args("end_game_cleanup", "--far 2 --window 320x180");  // counts, not looks: less land to stream and free
     zox_tst_set_setup("menu_flow", zox_tst_level_setup, 1);
     zox_tst_add("realm_name_input", zox_tst_realm_name_input_ready, zox_tst_realm_name_input_check, 60);
+    zox_tst_set_args("realm_name_input", "--window 640x360");    // its layout needs the room
     zox_tst_huds_set_app("realm_name_input");
 #ifndef zox_module_universe
     // a game's level, two players: the full app's
@@ -100,6 +102,7 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_huds_set_app("options_resize");
 #endif
     zox_tst_add("ui_layout", zox_tst_ui_layout_ready, zox_tst_ui_layout_check, 90);
+    zox_tst_set_args("ui_layout", "--window 640x360");    // its layout needs the room
     zox_tst_huds_set_app("ui_layout");
     zox_tst_add("ui_scale_slider", zox_tst_ui_scale_slider_ready, zox_tst_ui_scale_slider_check, 60);
     zox_tst_huds_set_app("ui_scale_slider");

@@ -165,5 +165,8 @@ void zox_tsts_xr_ui_over(ecs* world) {
     zox_tst_set_setup("xr_ui_over", zox_tst_xr_stick_setup, 1);
     zox_tst_add("xr_ui_over_nopost", zox_tst_xr_ui_over_ready, zox_tst_xr_ui_over_check, 120);
     zox_tst_set_setup("xr_ui_over_nopost", zox_tst_xr_ui_over_nopost_setup, 1);
+    // square: a wide window moves what's straight ahead off each eye's middle, where the shots are read
+    zox_tst_set_args("xr_ui_over", "--window 240x240");
+    zox_tst_set_args("xr_ui_over_nopost", "--window 240x240");
     zox_tst_set_vulkan("xr_ui_over_nopost");
 }

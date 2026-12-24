@@ -255,6 +255,7 @@ void gpu_mesh_views_render_system(iter* it) {
 void zox_tsts_models_gpu(ecs* world) {
     zoxd_tag(GpuMeshViews);
     zox_tst_add("gpu_mesh_views", zox_tst_gpu_mesh_views_ready, zox_tst_gpu_mesh_views_check, 60);
+    zox_tst_set_args("gpu_mesh_views", "--window 128x128");
     zox_tst_set_setup("gpu_mesh_views", zox_tst_views_setup, 1);
     zox_tst_set_app("gpu_mesh_views");
     zox_render3_system(2,

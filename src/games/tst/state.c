@@ -40,9 +40,7 @@ static byte zox_tst_game_states_ready(ecs* world) {
         seen = state;
     }
     zox_tst_waiting = "the minimal game's next state";
-    if (zox_getv(game, GameStateTarget) == zox_game_load_fading) {
-        zox_setv(game, GameStateTime, zox_current_time - 3);
-    }
+    zox_tst_skip_fade(world, game);
     if (phase == 0 && state == zox_game_boot) {
         zox_setv(game, GameStateTarget, zox_game_load_start);
         phase = 1;

@@ -47,6 +47,7 @@ void zox_tst_check_camera_filter(ecs* world, entity e) {
 void zox_tsts_rendering3(ecs* world) {
     zox_tsts_vox_instance_overlap(world);
     zox_tsts_mesh_colors_wait(world);
+    zox_tst_set_args("mesh_colors_wait", "--window 128x128");
     zox_tst_set_app("mesh_colors_wait");
     zox_tsts_vox_instance_render(world);
 }

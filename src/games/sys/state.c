@@ -48,7 +48,7 @@ void game_state_system(iter* it) {
         if (target->value == zox_game_load_fading) {
             // NOTE: Waits for fade to finish
             double time_passed = zox_current_time - time->value;
-            if (zox_valid(realm) && time_passed >= 3) {
+            if (zox_valid(realm) && time_passed >= zox_game_fade_time) {
                 // zox_log("Time Passed [%f] -> [%f] - %f", time->value, zox_current_time, time_passed);
                 is_update = 1;
             }

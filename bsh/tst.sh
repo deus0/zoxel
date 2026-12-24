@@ -394,8 +394,12 @@ run_game() {
     fi
     local debugger=()
     local test_args=()
+    # drawn in software a frame costs its pixels: 1280x720 was a third of a whole game test's time (2026-12-24). A size of
+    #  the test's own (zox_tst_set_args) or passed comes after it and wins, a tool's pictures (bsh/tool.sh) keep the full one
+    [[ ${gpu} == "0" && -z ${zox_tst_tool:-} && " ${args[*]} " != *" --window "* ]] && test_args+=(--window 320x180)
     # a size passed (--far, --large, --tiny) wins: --medium after it set lod far 6 over a --far 16
-    [[ " ${medium_tests[*]} " == *" ${tst} "* && " ${args[*]} " != *" --far "* && " ${args[*]} " != *" --large "* ]] &&         test_args=(--medium)
+    [[ " ${medium_tests[*]} " == *" ${tst} "* && " ${args[*]} " != *" --far "* && " ${args[*]} " != *" --large "* ]] &&
+        test_args+=(--medium)
     [[ " ${far_tests[*]} " == *" ${tst} "* && " ${args[*]} " != *" --far "* ]] && test_args+=(--far 16)
     local perf_scale=0
     [[ " ${perf_tests[*]} " == *" ${tst} "* && "${name}" != "all" && ${user_size} == "0" ]] && perf_scale=1

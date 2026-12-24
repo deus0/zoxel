@@ -76,6 +76,7 @@ fi
 adb shell settings put global window_animation_scale 0
 adb shell settings put global transition_animation_scale 0
 adb shell settings put global animator_duration_scale 0
-adb shell settings put global immersive_mode_confirmations confirmed
+# no "viewing full screen" notice: it takes the focus as a test draws, and a game out of focus lets its gpu go
+adb shell settings put secure immersive_mode_confirmations confirmed
 adb shell input keyevent 82
 bash bsh/android/tst.sh "${apk}" "$@"

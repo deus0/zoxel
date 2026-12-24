@@ -102,6 +102,7 @@ void zox_tst_texture_restore_check(ecs* world) {
 
 void zox_tsts_texture_restore() {
     zox_tst_add("texture_restore", zox_tst_texture_restore_ready, zox_tst_texture_restore_check, 30);
+    zox_tst_set_args("texture_restore", "--window 64x64");
     zox_tst_set_setup("texture_restore", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("texture_restore");
 }

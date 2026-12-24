@@ -698,6 +698,7 @@ void zox_tst_aura_poison_check(ecs* world) {
 
 void zox_tsts_npc_attacks(ecs* world) {
     zox_tst_add("npc_attack_void", zox_tst_npc_attack_void_ready, zox_tst_npc_attack_void_check, 30);
+    zox_tst_set_args("npc_attack_void", "--window 128x128");
     zox_tst_set_setup("npc_attack_void", zox_tst_world_setup, 0);
     zox_tst_set_app("npc_attack_void");
     zox_tst_add("region_population", zox_tst_region_population_ready, zox_tst_region_population_check, 30);

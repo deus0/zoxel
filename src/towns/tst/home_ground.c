@@ -241,6 +241,7 @@ static void zox_tst_town_fixture_empty_check(ecs* world) {
 void zox_tsts_home_ground(ecs* world) {
     (void) world;
     zox_tst_add("home_ground", zox_tst_home_ground_ready, zox_tst_home_ground_check, 60);
+    zox_tst_set_args("home_ground", "--window 128x128");
     zox_tst_set_setup("home_ground", zox_tst_home_ground_setup, 1);
     zox_tst_set_app("home_ground");
     zox_tst_add("home_ground_view", zox_tst_home_ground_ready, zox_tst_home_ground_check, 60);

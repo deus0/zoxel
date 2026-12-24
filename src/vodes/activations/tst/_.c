@@ -179,14 +179,19 @@ void zox_tst_block_activate_check(ecs* world) {
 void zox_tsts_activations(ecs* world) {
     zox_tst_add("block_activate", zox_tst_block_activate_ready, zox_tst_block_activate_check, 60);
     zox_tst_set_setup("block_activate", NULL, 1);
+    zox_tst_set_args("block_activate", "--window 128x128");
     zox_tst_add("gravity_cube", zox_tst_gravity_cube_ready, zox_tst_gravity_cube_check, 60);
     zox_tst_set_setup("gravity_cube", NULL, 1);
+    zox_tst_set_args("gravity_cube", "--window 128x128");
     zox_tst_add("gravity_flip", zox_tst_gravity_flip_ready, zox_tst_gravity_flip_check, 60);
     zox_tst_set_setup("gravity_flip", NULL, 1);
+    zox_tst_set_args("gravity_flip", "--window 128x128");
     zox_tst_add("gravity_cube_vode", zox_tst_gravity_cube_vode_ready, zox_tst_gravity_cube_vode_check, 90);
     zox_tst_set_setup("gravity_cube_vode", NULL, 1);
+    zox_tst_set_args("gravity_cube_vode", "--window 128x128");
     zox_tst_add("door_rays", zox_tst_door_rays_ready, zox_tst_door_rays_check, 60);
     zox_tst_set_setup("door_rays", NULL, 1);
+    zox_tst_set_args("door_rays", "--window 128x128");
 #ifndef zox_module_universe
     static const char* app_tests[] = { "block_activate", "gravity_cube", "gravity_cube_vode", "gravity_flip", "door_rays" };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {

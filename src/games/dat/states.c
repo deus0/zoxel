@@ -16,3 +16,4 @@
 #define zox_game_state_the_end 12
 #define zox_game_state_the_clean 13
 // #define zox_game_state_end 12
+#define zox_game_fade_time 3        // seconds dark before a load begins (game_state_system)

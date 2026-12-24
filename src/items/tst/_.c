@@ -31,6 +31,13 @@ void zox_tsts_items(ecs* world) {
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }
+    zox_tst_set_args("furniture_fillers", "--window 128x128");
+    zox_tst_set_args("furniture_place", "--window 128x128");
+    zox_tst_set_args("ground_removed", "--window 128x128");
+    zox_tst_set_args("vode_links_unload", "--window 128x128");
+    zox_tst_set_args("vode_links_stream", "--window 128x128");
+    zox_tst_set_args("perf_vode_edits", "--window 128x128");
+    zox_tst_set_args("vode_edits_stress", "--window 128x128");
 #endif
     zox_tsts_item_sizes(world);
     zox_tsts_held_grip(world);

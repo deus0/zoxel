@@ -168,6 +168,7 @@ void zox_tsts_npcs(ecs* world) {
         zox_tst_set_app(app_tests[i]);
     }
     zox_tsts_stream_npcs(world);
+    zox_tst_set_args("stream_npcs", "--window 128x128");
     zox_tst_set_app("stream_npcs");
 #endif
 }

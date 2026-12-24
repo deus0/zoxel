@@ -7,7 +7,8 @@
 //    worn, its bonus counted (a bigger body's journal): restored, it's taken off, its stats as without it
 //  - its first save fails: kept, it saves when it can
 //  - left and continued twice, checked each time: the second catches what piles up on a load (stats, gear twice)
-//  - then, its regenerating stats filled, standing still: its journal writes nothing more (an unchanged state)
+//  - then, its regenerating stats filled, standing still: its journal writes nothing more (an unchanged state), without
+//    npcs about only
 //  - without its journal a new character spawns where the first did, its currency 0, another ID
 //  - run: bash bsh/tst.sh player_game_saves (player_game_saves_npcs: npcs about)
 int zox_tst_pgs_stage = 0;
@@ -136,6 +137,7 @@ static inline int zox_tst_pgs_quantity_sum(ecs* world, entity character) {
 }
 float4 zox_tst_pgs_still_rotation;
 static float4 zox_tst_pgs_idle_saved_place;
+static byte zox_tst_pgs_npcs = 0;     // npcs about: they hit it and push it, so no standing still (a hit is saved)
 ulong zox_tst_pgs_first_id = 0;
 int zox_tst_pgs_cycle = 0;
 byte zox_tst_pgs_failed_kept = 0;
@@ -232,6 +234,7 @@ void zox_tst_player_save_lost_setup() {
 // player_game_saves_npcs: the same with the realm's npcs about (they spawn, walk, fight): its continue's the same
 void zox_tst_player_game_saves_npcs_setup() {
     zox_tst_load_games_setup();
+    zox_tst_pgs_npcs = 1;
 }
 
 byte zox_tst_player_game_saves_ready(ecs* world) {
@@ -269,7 +272,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
         }
         case 1: {
             zox_tst_waiting = "the character to land, its currency set";
-            if (zox_current_time - zox_tst_pgs_time < 2) {
+            if (!zox_tst_pgs_npcs && zox_current_time - zox_tst_pgs_time < 2) {
                 return 0;
             }
             entity currency;
@@ -392,8 +395,8 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
                 const float3 position = zox_getv(character, Position3D);
                 const float4 rotation = zox_getv(character, Rotation3D);
                 const float3 moved = float3_sub(position, zox_tst_pgs_still);
-                if (zox_getv(character, GenerateCharacter) || float3_dot(moved, moved) > 0.03f * 0.03f ||
-                    fabsf(quaternion_to_euler_y2(rotation) - quaternion_to_euler_y2(zox_tst_pgs_still_rotation)) > 0.01f)
+                if (zox_getv(character, GenerateCharacter) || (!zox_tst_pgs_npcs && (float3_dot(moved, moved) > 0.03f * 0.03f ||
+                    fabsf(quaternion_to_euler_y2(rotation) - quaternion_to_euler_y2(zox_tst_pgs_still_rotation)) > 0.01f)))
                 {
                     zox_tst_pgs_still = position;
                     zox_tst_pgs_still_rotation = rotation;
@@ -407,7 +410,7 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
                 const entity root = save_tree_owner(world, character);
                 const SaveJournal* journal = root ? zox_get(root, SaveJournal) : NULL;
                 const save_journal_state* state = journal ? journal->value : NULL;
-                if (state && state->count) {
+                if (!zox_tst_pgs_npcs && state && state->count) {
                     return 0;
                 }
             }
@@ -420,11 +423,11 @@ byte zox_tst_player_game_saves_ready(ecs* world) {
             return 0;
         case 5:
             zox_tst_waiting = "it standing still for 3 seconds";
-            if (zox_current_time - zox_tst_pgs_time < 3) {
+            if (!zox_tst_pgs_npcs && zox_current_time - zox_tst_pgs_time < 3) {
                 return 0;
             }
             save_journal_trace = 0;
-            {
+            if (!zox_tst_pgs_npcs) {
                 // The save system compares to its last reported pose. Even a small slide during
                 // this window can cross that threshold and legitimately queue a transform.
                 const float3 moved = float3_sub(zox_getv(character, Position3D), zox_tst_pgs_still);
@@ -504,6 +507,6 @@ void zox_tst_player_game_saves_check(ecs* world) {
     zox_tst_check(value == 7, "its currency is [%.1f], it left with 7", value);
     const long idle = zox_tst_pgs_journal_bytes(world);
     zox_log("[tst] [metric] journal [%ld] bytes, [%ld] written in 3 idle seconds", idle, idle - zox_tst_pgs_idle_bytes);
-    zox_tst_check(idle == zox_tst_pgs_idle_bytes, "standing still, its journal grew [%ld] bytes",
+    zox_tst_check(zox_tst_pgs_npcs || idle == zox_tst_pgs_idle_bytes, "standing still, its journal grew [%ld] bytes",
         idle - zox_tst_pgs_idle_bytes);
 }

@@ -91,6 +91,7 @@ byte zox_tst_vox_instance_ready(ecs* world) {
 void zox_tsts_vox_instance_render(ecs* world) {
     (void) world;
     zox_tst_add("vox_instance_render", zox_tst_vox_instance_ready, zox_tst_vox_instance_check, 30);
+    zox_tst_set_args("vox_instance_render", "--window 128x128");
     zox_tst_set_setup("vox_instance_render", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("vox_instance_render");
 }

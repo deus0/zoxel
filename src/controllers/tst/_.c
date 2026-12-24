@@ -152,6 +152,7 @@ byte zox_tst_player_spawn_ready(ecs* world) {
     if (zox_tst_void) {
         return zox_tst_void_player_ready(world);
     }
+    zox_tst_skip_fade(world, local_game);
     if (!zox_tst_spawn_start) {
         zox_tst_spawn_start = zox_current_time;
     }
@@ -552,15 +553,19 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_add("coop_continue", zox_tst_coop_continue_ready, zox_tst_coop_continue_check, 120);
     zox_tst_set_setup("coop_continue", zox_tst_coop_continue_setup, 1);
     zox_tst_add("player_game_saves", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
+    zox_tst_set_args("player_game_saves", "--window 128x128");
     zox_tst_set_setup("player_game_saves", zox_tst_player_game_saves_setup, 1);
     zox_tst_set_app("player_game_saves");
     zox_tst_add("player_game_saves_npcs", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
+    zox_tst_set_args("player_game_saves_npcs", "--window 128x128");
     zox_tst_set_setup("player_game_saves_npcs", zox_tst_player_game_saves_npcs_setup, 1);
     zox_tst_set_app("player_game_saves_npcs");
     zox_tst_add("player_save_lost", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
+    zox_tst_set_args("player_save_lost", "--window 128x128");
     zox_tst_set_setup("player_save_lost", zox_tst_player_save_lost_setup, 1);
     zox_tst_set_app("player_save_lost");
     zox_tst_add("journal_failed", zox_tst_journal_failed_ready, zox_tst_journal_failed_check, 180);
+    zox_tst_set_args("journal_failed", "--window 128x128");
     zox_tst_set_setup("journal_failed", zox_tst_journal_failed_setup, 1);
     zox_tst_set_app("journal_failed");
     zox_tst_add("coop_join_continue", zox_tst_coop_continue_ready, zox_tst_coop_join_continue_check, 150);
@@ -593,6 +598,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("third_person_inputs", zox_tst_level_setup, 0);
     zox_tst_add("touch_actions", zox_tst_touch_actions_ready, zox_tst_touch_actions_check, 90);
     zox_tst_set_setup("touch_actions", zox_tst_player_spawn_setup, 0);
+    zox_tst_set_args("touch_actions", "--window 640x360");  // buttons apart enough to drag between
     zox_tst_set_app("touch_actions");
     zox_tst_add("tooltip_flick", zox_tst_tooltip_flick_ready, zox_tst_tooltip_flick_check, 90);
     zox_tst_set_setup("tooltip_flick", NULL, 1);

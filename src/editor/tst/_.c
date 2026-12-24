@@ -262,6 +262,7 @@ void zox_tsts_editor() {
     zox_tst_set_tool("nodegraph_capture");
     zox_tst_set_app("nodegraph_capture");
     zox_tst_add("nodegraph_view", zox_tst_nodegraph_view_ready, zox_tst_nodegraph_view_check, 30);
+    zox_tst_set_args("nodegraph_view", "--window 640x360");    // its layout needs the room
     zox_tst_add("nodegraph_layout", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_layout_check, 20);
     zox_tst_add("nodegraph_format", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_format_check, 20);
     zox_tst_add("nodegraph_pins", zox_tst_nodegraph_layout_ready, zox_tst_nodegraph_pins_check, 20);
@@ -272,6 +273,7 @@ void zox_tsts_editor() {
     zox_tst_add("nodegraph_save", zox_tst_nodegraph_save_ready, zox_tst_nodegraph_save_check, 30);
     zox_tst_add("nodegraph_sounds", zox_tst_nodegraph_sounds_ready, NULL, 40);
     zox_tst_add("music_editor", zox_tst_music_editor_ready, zox_tst_ui_fixture_check, 30);
+    zox_tst_set_args("music_editor", "--window 640x360");    // its layout needs the room
     zox_tst_add("graph_files", zox_tst_graph_files_ready, zox_tst_graph_files_check, 30);
     zox_tst_set_setup("nodegraph_layout", NULL, 1);
     zox_tst_add("title_icon", zox_tst_title_icon_ready, zox_tst_hierarchy_search_check, 20);

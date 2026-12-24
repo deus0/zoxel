@@ -120,10 +120,10 @@ void zox_tst_lit_mesh_check(ecs* world) {
         zox_tst_check(images[i], "[%s] wasn't saved", zox_tst_lit_files[i]);
     }
     if (images[0] && images[1]) {
-        // spots clear of the menu's title band (0.44 to 0.56 from the top)
-        const int left = zox_tst_lit_at(images[0], sizes[0], 0.25f, 0.28f);
+        // in each quad at any window size, clear of the menu's title band (0.44 to 0.56 from the top)
+        const int left = zox_tst_lit_at(images[0], sizes[0], 0.38f, 0.28f);
         const int right = zox_tst_lit_at(images[0], sizes[0], 0.7f, 0.28f);
-        const int left_shade = zox_tst_lit_at(images[1], sizes[1], 0.25f, 0.28f);
+        const int left_shade = zox_tst_lit_at(images[1], sizes[1], 0.38f, 0.28f);
         const int right_shade = zox_tst_lit_at(images[1], sizes[1], 0.7f, 0.28f);
         zox_log("[tst] sun: left [%i] right [%i], sun behind: left [%i] right [%i]", left, right, left_shade, right_shade);
         zox_tst_check(left_shade > 15 && right_shade > 15, "a quad isn't drawn [%i %i]", left_shade, right_shade);

@@ -9,20 +9,8 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 shopt -s nullglob
 
-# the app's default window size: default_window_size = { 1280, 720 } in src/apps
-default_window="?"
-for f in src/apps/set/*.c; do
-    line=$(grep -h 'default_window_size = {' "$f" | head -1) || true
-    [[ -n ${line:-} ]] || continue
-    nums=${line#*\{}          # " 1280, 720 };"
-    nums=${nums%%\}*}         # " 1280, 720 "
-    w=${nums%%,*}; h=${nums##*,}
-    w=${w// /}; h=${h// /}
-    if [[ $w == [0-9]* && $h == [0-9]* ]]; then
-        default_window="${w}x${h}"
-        break
-    fi
-done
+# the window of a test that sets none (bsh/tst.sh, in software)
+default_window=$(grep -m 1 -oP 'test_args\+=\(--window \K[0-9]+x[0-9]+' bsh/tst.sh) || default_window="?"
 
 {
 for dir in src/*/tst gam/*/tst src/*/*/tst gam/*/*/tst; do

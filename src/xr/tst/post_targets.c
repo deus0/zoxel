@@ -187,5 +187,6 @@ void zox_tst_xr_post_targets_check(ecs* world) {
 
 void zox_tsts_xr_post_targets(ecs* world) {
     zox_tst_add("xr_post_targets", zox_tst_xr_post_targets_ready, zox_tst_xr_post_targets_check, 90);
+    zox_tst_set_args("xr_post_targets", "--window 640x360");    // pixels enough for outlines and bloom to count
     zox_tst_set_setup("xr_post_targets", zox_tst_xr_sim_setup, 1);
 }

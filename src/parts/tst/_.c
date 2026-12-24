@@ -129,6 +129,7 @@ void zox_tsts_parts(ecs* world) {
     zox_tsts_body_builds(world);
 #ifndef zox_module_universe
     zox_tst_add("parts", zox_tst_parts_ready, zox_tst_parts_check, 90);
+    zox_tst_set_args("parts", "--window 128x128");
     zox_tst_set_app("parts");
 #endif
 }

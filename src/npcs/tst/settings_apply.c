@@ -88,4 +88,5 @@ void zox_tsts_settings_apply(ecs* world) {
     (void) world;
     zox_tst_add("settings_apply", zox_tst_settings_apply_ready, zox_tst_settings_apply_check, 30);
     zox_tst_set_setup("settings_apply", NULL, 1);
+    zox_tst_set_args("settings_apply", "--window 640x480");     // room for the ui scale it sets (1.5)
 }

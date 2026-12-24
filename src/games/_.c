@@ -15,11 +15,11 @@
  *      - Remove GameStateTarget and just set directly
  *
  * */
+#include "dat/_.c"
+#include "com/_.c"
 #ifdef zox_tests
 #include "tst/level.c"
 #endif
-#include "dat/_.c"
-#include "com/_.c"
 #include "pre/_.c"
 #include "fun/_.c"
 #include "sys/_.c"

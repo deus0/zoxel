@@ -72,20 +72,24 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 
 ## Render tests
 
-- **The smallest window its checks need.** A test's window is 1280x720 unless it says otherwise; a screenshot of it
-  is 2.7 MB, 64x64 is 12 KB. A check that reads a few pixels (a cube drawn, a colour past a threshold, two shots
+- **The smallest window its checks need.** A test's window is 320x180 in software unless it says
+  otherwise (`bsh/tst.sh`, 2026-12-24: at the app's 1280x720 drawing was a third of a whole game test), and the full
+  size with `--gpu` or run as a tool (`bsh/tool.sh`). A 1280x720 screenshot is 2.7 MB, 64x64 is 12 KB. A check that reads a few pixels (a cube drawn, a colour past a threshold, two shots
   differing) gets a small window: `zox_tst_set_args("render_smoke", "--window 64x64")` beside its `zox_tst_add`. Its
   list says `[tst] args: <name> <args>` and `bsh/tst.sh` launches it with them; any app argument works there.
   `bash bsh/tool.sh test_windows` lists every test's window, whether its file reads the screen and the KB its
-  screenshots take under `tst/`, biggest screenshot first: the window column shows what each test sets, or the app's
-  1280x720 default, so a test that grew a big window is easy to spot.
+  screenshots take under `tst/`, biggest screenshot first: the window column shows what each test sets, or the
+  default, so a test that grew a big window is easy to spot.
 - **A setting swept, not copied.** A test that must hold at every value of a setting (Block Res) is swept over it:
   `zox_tst_set_sweep("clothes", "--block-res", 4, block_depth_limits.y)`. Its list says `[tst] sweep: <name> <arg>
   <from> <to>`; `bsh/tst.sh` runs it a process a value (logs `<name>_<value>.log`), failing if any does. Never a copy
   of the test per value (`clothes_res6`).
 - **Size the checks to the window**: pixel positions from the screenshot's size or a projection (`camera_project_point`,
   a cell of `viewport_grid_cell`), never fixed coordinates, so a test runs at any size. A test whose subject has a
-  size (ui layout, text, a window's dock) keeps the window it needs, set by `--window WxH` too.
+  size (ui layout, text, a window's dock) keeps the window it needs, set by `--window WxH` too: 640x360 holds
+  every menu. An XR test that reads an eye's middle takes a square one (`xr_ui_over`, 240x240).
+- **A load's dark wait is skipped**: `zox_tst_player_spawn_ready` and what waits through it end the 3 seconds a load stays
+  dark (`zox_tst_skip_fade`); a test that waits on a load its own way calls it too.
 - **Shot the least**: one shot per state checked; outputs live in `tst/<folder>/<test>/`, every run overwrites them.
 - **Antithesis at the small size**: break the drawing (a black shader, no mesh) and see the check fail at that window,
   a check at 64x64 must still tell a drawn frame from an empty one.

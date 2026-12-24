@@ -27,3 +27,11 @@ void zox_tst_level_setup() {
     }
     zox_log("+ [tst] the test level: [%i] modules shrunk", zox_tst_level_count);
 }
+
+// a load's dark wait already over (game_state_system): tests don't watch it, each whole game load is that much shorter
+//  - called while waiting on a load, i.e. each frame of zox_tst_player_spawn_ready
+void zox_tst_skip_fade(ecs* world, entity game) {
+    if (zox_valid(game) && zox_getv(game, GameStateTarget) == zox_game_load_fading) {
+        zox_setv(game, GameStateTime, zox_current_time - zox_game_fade_time);
+    }
+}

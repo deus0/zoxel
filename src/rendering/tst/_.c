@@ -16,10 +16,13 @@ void zox_tst_chunk_mesh_work_event(iter* it) {
 void zox_tsts_rendering(ecs* world) {
     // a renderer and nothing else: these run in rendering's own rendered build (bsh/tst.sh verified_modules)
     zox_tst_add("gpu_links", zox_tst_gpu_links_ready, zox_tst_gpu_links_check, 30);
+    zox_tst_set_args("gpu_links", "--window 64x64");
     zox_tst_set_setup("gpu_links", zox_tst_renderer_setup_or(zox_tst_level_setup), 0);
     zox_tst_add("gpu_restore_pending", zox_tst_gpu_restore_pending_ready, zox_tst_gpu_restore_pending_check, 30);
+    zox_tst_set_args("gpu_restore_pending", "--window 64x64");
     zox_tst_set_setup("gpu_restore_pending", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_add("shader_requests", zox_tst_shader_requests_ready, zox_tst_shader_requests_check, 30);
+    zox_tst_set_args("shader_requests", "--window 64x64");
     zox_tst_set_setup("shader_requests", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("gpu_links");
     zox_tst_set_app("gpu_restore_pending");
