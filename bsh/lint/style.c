@@ -2,7 +2,7 @@
 //  - ecs: a raw ecs_ name outside the flecs layer (src/_), zox_ wrappers are for that
 //  - globals: a variable outside a function, or a static one inside it. State is in ECS. Not counted: tests, const tables,
 //    module settings (set/) and prefabs (prefab_*)
-//  - style <baseline> [--save] files: fails for a file over its count, --save writes today's counts
+//  - style <baseline> [--save] < files, a path a line (they are too many for a windows command line): fails for a file over its count, --save writes today's counts
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -208,33 +208,56 @@ static int allowed(const char* baseline, Check check, const char* path) {
     return found;
 }
 
+// the paths on stdin, a line each
+static char** read_paths(int* count) {
+    char line[512];
+    char** paths = NULL;
+    *count = 0;
+    while (fgets(line, sizeof(line), stdin)) {
+        line[strcspn(line, "\r\n")] = 0;
+        if (!line[0]) continue;
+        paths = realloc(paths, (*count + 1) * sizeof(char*));
+        paths[*count] = calloc(strlen(line) + 1, 1);
+        strcpy(paths[(*count)++], line);
+    }
+    return paths;
+}
+
 int main(int argc, char** argv) {
-    if (argc < 3) return 2;
-    const int save = !strcmp(argv[2], "--save");
+    if (argc < 2) return 2;
+    const int save = argc > 2 && !strcmp(argv[2], "--save");
+    int files_count;
+    char** files = read_paths(&files_count);
+    if (!files_count) {
+        fprintf(stderr, "no files to check\n");
+        return 2;
+    }
     FILE* out = save ? fopen(argv[1], "w") : NULL;
     int totals[checks_count] = { 0 }, over = 0, under = 0;
     for (int check = 0; check < checks_count; check++) {
-        for (int i = 2 + save; i < argc; i++) {
-            File file = { .path = argv[i], .print = -1 };
+        for (int i = 0; i < files_count; i++) {
+            File file = { .path = files[i], .print = -1 };
             if (!read_file(&file)) {
-                fprintf(stderr, "couldn't read [%s]\n", argv[i]);
+                fprintf(stderr, "couldn't read [%s]\n", files[i]);
                 return 2;
             }
             const int count = file.counts[check];
             totals[check] += count;
-            if (out && count) fprintf(out, "%s %s %d\n", check_names[check], argv[i], count);
+            if (out && count) fprintf(out, "%s %s %d\n", check_names[check], files[i], count);
             if (save) continue;
-            const int most = allowed(argv[1], (Check) check, argv[i]);
+            const int most = allowed(argv[1], (Check) check, files[i]);
             under += count < most;
             if (count > most) {
                 over++;
-                printf("[%s] %s has [%d], [%d] allowed:\n", check_names[check], argv[i], count, most);
+                printf("[%s] %s has [%d], [%d] allowed:\n", check_names[check], files[i], count, most);
                 file.print = check;
                 read_file(&file);
             }
         }
     }
     if (out) fclose(out);
+    for (int i = 0; i < files_count; i++) free(files[i]);
+    free(files);
     if (under) printf("[%d] files have fewer than their baseline: bash bsh/lint/style.sh --save\n", under);
     printf("[tst] [lint_style] %s [%d] raw ecs names, [%d] globals, [%d] files over their baseline\n",
         over ? "FAILED" : "PASSED", totals[check_ecs], totals[check_globals], over);

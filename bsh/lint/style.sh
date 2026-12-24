@@ -7,5 +7,4 @@ cd "$(dirname "$0")/../.."
 source bsh/devops/host.sh
 work=$(mktemp -d)
 "${CC:-$(host_cc)}" -std=gnu99 -O2 -Wall -Wextra -Werror bsh/lint/style.c -o "$work/style"
-mapfile -t files < <(find src gam -name '*.c' | LC_ALL=C sort)
-"$work/style" bsh/lint/style.txt "$@" "${files[@]}"
+find src gam -name '*.c' | LC_ALL=C sort | "$work/style" bsh/lint/style.txt "$@"
