@@ -5,12 +5,13 @@
 
 typedef struct {
     char out[200];
-    int seed;           // -1 till it's asked for
+    int seed;
     byte stage;
     int frames;         // in its stage
     entity songs[2];    // a playlist's as a realm's: the overworld's, its towns'
 } music_view;
 zoxc(MusicView, music_view);
+zox_tag(ViewMusic);         // drawing its pictures (--view-music): its system runs only then
 
 static void music_view_summary(int seed, byte track) {
     Song song;
@@ -115,9 +116,7 @@ void music_view_system(iter* it) {
     zox_sys_out(MusicView);
     for (int i = 0; i < it->count; i++) {
         zox_sys_o(MusicView, view);
-        if (view->value.seed >= 0) {
-            music_view_step(world, &view->value);
-        }
+        music_view_step(world, &view->value);
     }
     zox_sys_on_end();
 } zoxd_system(music_view_system);
@@ -129,9 +128,11 @@ static void process_launch_music_view(iter* it) {
         if (!launch_argument(world, it->entities[i], zox_lookup(world, "editor"), argv)) {
             continue;
         }
-        music_view* view = &zox_getm(zox_lookup(world, "music_view"), MusicView)->value;
+        const entity e = zox_lookup(world, "music_view");
+        music_view* view = &zox_getm(e, MusicView)->value;
         if (!strcmp(argv[1], "--view-music")) {
             view->seed = int_max(0, atoi(argv[2]));
+            zox_add(e, ViewMusic);
         } else if (!strcmp(argv[1], "--view-music-out")) {
             snprintf(view->out, sizeof(view->out), "%s", argv[2]);
         }
@@ -140,15 +141,17 @@ static void process_launch_music_view(iter* it) {
 
 static void spawn_music_view(ecs* world) {
     zoxd(MusicView);
+    zoxd_tag(ViewMusic);
     zox_system_1(
         music_view_system,
         zoxp_dbg_end,
-        [out] editor.MusicView
+        [out] editor.MusicView,
+        [none] editor.ViewMusic
     );
     static const char* launch_args[] = { "--view-music", "--view-music-out" };
     spawn_launch_args(world, zox_lookup(world, "editor"), launch_args, 2);
     zox_on_add(process_launch_music_view, [none] args.ArgInvoke);
     const entity e = zox_new();
     zox_set_name(e, "music_view");
-    zox_set(e, MusicView, { { .seed = -1, .out = "." } });
+    zox_set(e, MusicView, { { .out = "." } });
 }
