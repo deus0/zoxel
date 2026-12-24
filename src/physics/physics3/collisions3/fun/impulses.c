@@ -4,9 +4,10 @@
 #define physics3_patch 0.05f
 #endif
 
-// a Balanced body standing on the ground turns this freely about its up from a contact: its feet's friction holds
-//  most of a graze's turn (pressed into a wall it settles there, not spinning and grinding), a hard knock still turns
-//  it and its steering turns it back
+// a Balanced body turns this freely about its up from a contact: its feet's friction holds most of a graze's turn (pressed
+//  into a wall it settles there, not spinning and grinding), a hard knock still turns it and its steering turns it back
+//  - in the air too, it holds its heading itself: a block's corner clipped jumping turned it (and a first person view)
+//    20 degrees in a frame (tst camera_walk)
 #ifndef physics3_feet_grip
 #define physics3_feet_grip 0.1f
 #endif
@@ -32,7 +33,7 @@ static inline float physics3_into(const float4 rotation, const float3 r, const f
 // One contact's touching points (physics3_touching) stop moving into it, together: rigid body impulses per unit mass,
 //  each point's summed over passes and never pulling (projected Gauss Seidel), bouncing back by `bounce`, sliding along
 //  it otherwise; off the centre they turn the body (its Omega3D, in its frame, none without one)
-//  - `grip`: how freely it turns about its own up (1 free): a standing body's feet grip the ground (physics3_feet_grip)
+//  - `grip`: how freely it turns about its own up (1 free): a character holds most of its heading (physics3_feet_grip)
 static void physics3_impulses(const float4 rotation, const float3 half, const float3* points, const int count,
         const float3 normal, const float bounce, const float grip, float3* velocity, float3* omega) {
     const float3 n = physics3_world_to_body(rotation, normal);

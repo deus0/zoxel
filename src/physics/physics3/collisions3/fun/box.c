@@ -257,7 +257,7 @@ void physics3_box_settle(collider_grid3* grid, physics3_box* b) {
     }
     // each contact stops its point moving into it, sliding along it, and turns the body (physics3_respond)
     b->box.centre = b->position;
-    const float grip = b->hit_ground && b->balanced ? physics3_feet_grip : 1;
+    const float grip = b->balanced ? physics3_feet_grip : 1;
     physics3_respond(grid, &b->push, &b->box, b->rotation, up, grip, landing,
         &b->velocity, b->spins ? &b->omega : NULL);
 }

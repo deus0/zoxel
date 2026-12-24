@@ -118,7 +118,8 @@ Everything is in `zoxp_physics`, in this order:
   overlap, its touching corners stop moving into the surface by impulses that also turn it (`Omega3D`), so bodies
   tip and settle on their faces (tst terrain_tipping).
 - **Balance**: the `Balanced` tag (characters) holds a body upright on its gravity by a capped torque, so a knock
-  tips it and it rights itself; grounded, its heading isn't turned by contacts (its feet grip), only by its steering.
+  tips it and it rights itself. Contacts hardly turn its heading, on the ground or in the air (`physics3_feet_grip`),
+  its steering does.
 - **Rolling**: the `Rolling3D` tag (with `Grounded`, `Bounds3D`, `Omega3D`). While grounded it spins
   `up × v / radius`, so the point touching the ground stays still. Up is against its `Gravity3D` (`physics3_up`,
   +y without one), the radius its half extent along up (`physics3_half_along`).

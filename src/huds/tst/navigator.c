@@ -3,6 +3,7 @@
 entity zox_tst_pad = 0;
 byte zox_tst_pad_held[zox_btn_rt + 1];              // by button type (zox_btn_*)
 float2 zox_tst_pad_stick = { 0, 0 };    // the left stick, as SDL has it
+float2 zox_tst_pad_look = { 0, 0 };     // the right one, of a pad given one (spawn_zevice_stick)
 int zox_tst_nav2_stage = 0;
 int zox_tst_nav2_frames = 0;
 int zox_tst_nav2_grid_first = -1;       // navigator_grid: the selection's place in its window's NavigationElements
@@ -63,11 +64,12 @@ void zox_tst_pad_system(iter* it) {
         while (zox_children_next(it3)) {
             for (int j = 0; j < it3.count; j++) {
                 if (zox_has(it3.entities[j], ZeviceStick)) {
-                    zox_setm(it3.entities[j], ZeviceStick, zox_tst_pad_stick);
+                    const byte right = zox_getv(it3.entities[j], DeviceButtonType) == zox_device_stick_right;
+                    zox_setm(it3.entities[j], ZeviceStick, right ? zox_tst_pad_look : zox_tst_pad_stick);
                 }
             }
         }
-        any |= zox_tst_pad_stick.x != 0 || zox_tst_pad_stick.y != 0;
+        any |= zox_tst_pad_stick.x != 0 || zox_tst_pad_stick.y != 0 || zox_tst_pad_look.x != 0 || zox_tst_pad_look.y != 0;
     }
     zox_setm(zox_tst_pad, DeviceHasInput, any);
     zox_sys_on_end();
