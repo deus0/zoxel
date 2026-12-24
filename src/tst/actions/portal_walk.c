@@ -196,7 +196,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             if (t > 1) {
                 zox_tst_pw_last = zox_getv(character, Position3D);
                 // its aim goes in too: the floor past the other, not the wall this one is on
-                const RaycastVoxelData* aim = zox_get(character, RaycastVoxelData);
+                const RaycastVoxelData* aim = raycast_of(world, character);
                 const quad3 out = portal_quad(world, p[1]);
                 zox_tst_check(aim->result == rayhit_terrain && quad3_distance(&out, aim->hit) < 2, "through the portal it aims at [%i] [%.2f %.2f %.2f]",
                     aim->result, aim->hit.x, aim->hit.y, aim->hit.z);

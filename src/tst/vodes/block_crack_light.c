@@ -52,7 +52,7 @@ byte zox_tst_block_crack_light_ready(ecs* world) {
         zox_setv(camera, LocalRotation3D, euler_to_quaternion(euler));
     }
     const entity character = zox_get_link(world, zox_players[0], CharacterLink);
-    const RaycastVoxelData* ray = zox_has(character, RaycastVoxelData) ? zox_get(character, RaycastVoxelData) : NULL;
+    const RaycastVoxelData* ray = raycast_of(world, character);
     if (zox_tst_bcl_stage == 0) {
         zox_tst_waiting = "looking down, a glow stone set beside the block";
         if (zox_tst_bcl_frames < 60 || !ray || ray->result != rayhit_terrain || !zox_valid(ray->chunk)) {

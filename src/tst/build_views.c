@@ -31,8 +31,7 @@ byte zox_tst_build_views_ready(ecs* world) {
             // no terrain to collide with or aim at (as the void player)
             zox_remove(npc, InsideBlock);
             zox_remove(npc, TerrainLink);
-            zox_remove(npc, RaycastRange);
-            zox_remove(npc, RaycastVoxelData);
+            zox_delete_safe(zox_get_link(world, npc, RaycasterLink));
             zox_tst_builds_npcs[i] = npc;
         }
         return !zox_valid(villager);

@@ -67,7 +67,7 @@ byte zox_tst_place_hit_ready(ecs* world) {
         BlockPlace place;
         if (!zox_valid(zox_tst_phit_item) || !item_place_plan(world, zox_tst_phit_item, character, &place)) {
             // grazing a model (a bed beside it in its home): look further down, the aim steady before the press
-            if (zox_valid(zox_tst_phit_item) && zox_get(character, RaycastVoxelData)->result == rayhit_block_vox) {
+            if (zox_valid(zox_tst_phit_item) && raycast_of(world, character)->result == rayhit_block_vox) {
                 zox_tst_phit_pitch = fmaxf(zox_tst_phit_pitch - 0.05f, -1.55f);
             }
             zox_tst_phit_steady = 0;

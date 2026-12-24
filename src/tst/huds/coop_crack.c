@@ -126,7 +126,7 @@ byte zox_tst_coop_block_crack_ready(ecs* world) {
         int hit = 0;
         for (int p = 0; p < 2; p++) {
             const entity character = zox_get_link(world, zox_players[p], CharacterLink);
-            const RaycastVoxelData* ray = zox_has(character, RaycastVoxelData) ? zox_get(character, RaycastVoxelData) : NULL;
+            const RaycastVoxelData* ray = raycast_of(world, character);
             if (ray && ray->result == rayhit_terrain && zox_valid(ray->chunk)) {
                 // as damage_terrain_block (skills, after huds) queues it
                 BlockDamageQueue* queue = zox_getm(ray->chunk, BlockDamageQueue);
