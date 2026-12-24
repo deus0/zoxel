@@ -15,6 +15,7 @@ entity zox_tst_mfade_meshes[zox_tst_mfade_max];     // every shown solid one, it
 int zox_tst_mfade_count = 0;
 byte zox_tst_mfade_collect = 0;
 double zox_tst_mfade_collected = -1;   // the frame's time it was collected in
+double zox_tst_mfade_opened = -1;      // when the view was first seen open
 float zox_tst_mfade_first = -1;     // its fade when first drawn
 byte* zox_tst_mfade_images[zox_tst_mfade_images_count];    // whole, half in, hidden, half out, faded out
 int2 zox_tst_mfade_size;
@@ -79,12 +80,23 @@ byte zox_tst_mesh_fade_ready(ecs* world) {
             if (zox_has(e, MeshFading) || !zox_valid(local_terrain) || zox_has(local_terrain, Loading)) {
                 return 0;
             }
-            // its camera settled, then every shown one collected (the probe, a render after)
-            if (++zox_tst_mfade_frames == 90) {
+            // the eyes open after the load (seconds, not frames: a fast machine took its pictures in the dark)
+            if (!zox_valid(main_cameras[0]) || zox_getv(main_cameras[0], CameraLids) > 0) {
+                zox_tst_mfade_opened = -1;
+                return 0;
+            }
+            if (zox_tst_mfade_opened < 0) {
+                zox_tst_mfade_opened = zox_current_time;
+            }
+            if (zox_current_time - zox_tst_mfade_opened < 0.5) {
+                return 0;
+            }
+            // its exposure settled, then every shown one collected (the probe, a render after)
+            if (++zox_tst_mfade_frames == 1) {
                 zox_tst_mfade_count = 0;
                 zox_tst_mfade_collect = 1;
                 zox_tst_mfade_collected = -1;
-            } else if (zox_tst_mfade_frames > 90 && zox_tst_mfade_collected >= 0 && zox_tst_mfade_collected != zox_current_time) {
+            } else if (zox_tst_mfade_frames > 1 && zox_tst_mfade_collected >= 0 && zox_tst_mfade_collected != zox_current_time) {
                 zox_tst_mfade_collect = 0;
                 zox_tst_mfade_frames = 0;
                 zox_tst_mfade_stage++;
