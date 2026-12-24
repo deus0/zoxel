@@ -3,12 +3,14 @@
 set -euo pipefail
 wrapper=$(realpath bsh/devops/module_deps.sh)
 implementation=$(realpath bsh/devops/module_graph.c)
+host=$(realpath bsh/devops/host.sh)
 fixture=$(mktemp -d)
 trap 'rm -rf "$fixture"' EXIT
 cd "$fixture"
 mkdir -p src/{_,trees,layout} bsh/devops
 cp "$wrapper" bsh/devops/module_deps.sh
 cp "$implementation" bsh/devops/module_graph.c
+cp "$host" bsh/devops/host.sh
 echo 'int core_count = 0;' > src/_/_.c
 cat > src/trees/_.c <<'SRC'
 void import_trees(ecs* world) {}
