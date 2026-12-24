@@ -547,6 +547,9 @@ if [[ ${is_build_check} == "1" || -n $module_name ]]; then
         if [[ ${window_lib} == sdl && ${is_static} == 1 ]]; then
             ln -sfn "${up}/${sdl_runtime}" "${bin_folder}/$(basename "${sdl_runtime}")"
         fi
+        if [[ ${os} == "windows" && ${graphics_lib} == "vulkan" ]]; then
+            ln -sfn "${up}/ext/vulkan_windows/mingw64/bin/libshaderc_shared.dll" "${bin_folder}/libshaderc_shared.dll"
+        fi
     fi
     dflags+=" ${zox_extra_dflags-}"
     build_engine
