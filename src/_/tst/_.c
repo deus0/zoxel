@@ -368,7 +368,7 @@ void zox_tst_update(ecs* world) {
     }
 }
 
-// Runs on the first frame, after all modules have added their tests
+// Runs on the first frame, after all modules have added their tests (the list alone before it, zox_tst_setup_selected)
 void zox_tst_start() {
     for (int i = 0; i < zox_tsts_count; i++) {
         if (strcmp(zox_tsts[i].name, zox_tst_name) == 0) {
@@ -478,6 +478,9 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
 void zox_tst_setup_selected() {
     if (zox_profile_ids) {
         zox_count_ids_begin(zox_tst_world);
+    }
+    if (zox_tst_name && !zox_tst_selected) {
+        zox_tst_start();    // the list (or no such test), and out: before any frame, a rendered build has no gpu yet
     }
     static byte done;
     if (done || !zox_tst_selected || !zox_tst_selected->setup) {
