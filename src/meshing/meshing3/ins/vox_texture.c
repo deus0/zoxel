@@ -12,7 +12,7 @@ entity spawn_texture_from_vox(
         byte2_to_int2(size));
     {
         char name2[128];
-        sprintf(name2, "texture_%s", zox_getn(vox));
+        snprintf(name2, sizeof(name2), "texture_%s", zox_getn(vox));
         zox_set_unique_name(texture, name2);
     }
     // zox_set_name_e(texture, "bodys_texture_head");

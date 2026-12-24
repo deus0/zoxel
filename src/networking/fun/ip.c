@@ -21,8 +21,10 @@ struct sockaddr_in string_to_ip(char *text, ushort port) {
 char* ip4_to_string(struct sockaddr_in send_addr) {
     char *ip_string = inet_ntoa(send_addr.sin_addr);
     uint16_t port = ntohs(send_addr.sin_port); // in_port_t
-    char *result = malloc(strlen(ip_string) + 6);
-    sprintf(result, "%s:%u", ip_string, port);
+    const size_t length = strlen(ip_string) + 7; // a colon, 5 port digits, the end
+    char *result = malloc(length);
+    if (!result) return NULL;
+    snprintf(result, length, "%s:%u", ip_string, port);
     return result;
 }
 

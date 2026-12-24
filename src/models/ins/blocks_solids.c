@@ -13,7 +13,7 @@ entity spawn_model_soil(
         block_color);
     {
         char name2[64];
-        sprintf(name2, "model_%s", name);
+        snprintf(name2, sizeof(name2), "model_%s", name);
         zox_name(name2);
     }
     zox_add(e, BakeModel);

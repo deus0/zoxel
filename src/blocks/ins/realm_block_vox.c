@@ -37,7 +37,7 @@ entity spawn_realm_block_baked_model(
             vox_texture_size);
         {
             char name2[64];
-            sprintf(name2, "texture_%s", name);
+            snprintf(name2, sizeof(name2), "texture_%s", name);
             zox_set_unique_name(e2, name2);
             if (dbg_log) {
                 zox_log("Spawned Vox Texture [%s]:%i", name2, i);
