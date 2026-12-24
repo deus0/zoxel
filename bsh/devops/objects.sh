@@ -40,8 +40,9 @@ write_game_unit() {
 object_needs_build() {
     local source=$1 object=$2 dependencies=$3 line path
     [[ -f $object && -s $dependencies && ! $source -nt $object ]] || return 0
-    # GCC -MP writes one empty rule per included file after its dependency list.
+    # GCC -MP writes one empty rule per included file after its dependency list (on windows its lines end in \r).
     while IFS= read -r line; do
+        line=${line%$'\r'}
         [[ $line == *: ]] || continue
         path=${line%:}
         path=${path//\\ / }
