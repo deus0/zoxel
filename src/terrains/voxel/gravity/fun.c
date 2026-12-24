@@ -11,7 +11,7 @@ static inline float3 gravity_pull(byte value) {
     }
     const float strength = float3_length(zox_default_gravity);
     float3 pull = float3_zero;
-    *collision_axis_ptr(&pull, (value - 1) / 2) = (value - 1) % 2 ? strength : -strength;
+    *float3_axis(&pull, (value - 1) / 2) = (value - 1) % 2 ? strength : -strength;
     return pull;
 }
 

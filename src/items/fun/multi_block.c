@@ -134,7 +134,7 @@ byte block_toggle(ecs* world, entity terrain, entity realm, int3 base) {
 }
 
 // a solid block (its collider) at a world block position, as collisions see it: an open door's parts aren't
-//  (zox_block_open switched on, intersect2.c collision_block_solid); they held a headset's view out of an open doorway
+//  (zox_block_open switched on, collider_grid3_flags); they held a headset's view out of an open doorway
 static inline byte block_is_solid_at(ecs* world, entity terrain, entity realm, int3 block) {
     const entity b = realm_voxel_block(world, realm, terrain_voxel_at(world, terrain, block));
     const byte collider = !zox_valid(b) ? zox_block_air : zox_has(b, BlockCollider) ? zox_getv(b, BlockCollider) : zox_block_solid;

@@ -2,7 +2,7 @@
 //  - a villager (zox_tst_npc_world) on a brick floor in an air chunk (its top y 4), stairs (BlockStairs) up along +x:
 //    x 6 to 9, each a block over the last (y 4 to 7), a landing after (x 10 to 13, y 7)
 //  - walked along +x (its own move off: DisableMovement): its collider steps a whole block up onto each
-//    (collision_unblock), its skeleton (drawn, an XR view on its head) eases up after it (collision_step_ease): never
+//    (physics3_unblock), its skeleton (drawn, an XR view on its head) eases up after it (collision_step_ease): never
 //    faster than 15 blocks a second (a step's block in a frame: 20 at 20fps, 60 at 60), and up on the landing
 //  - its feet planted (PlantFeet, as XR's): a foot left on the step under its feet as it rises (FootLift a block
 //    down, collision_feet), its target there (bones/ik/sys/feet.c)

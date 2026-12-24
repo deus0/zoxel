@@ -1,5 +1,6 @@
 # Colliders: one module for shapes, contacts and queries
-Steps 1 to 3 approved 2026-12-24 and built, with step 0 (the baseline and the recording). 4 and 5 are proposals. How the
+Steps 1 to 4 approved 2026-12-24 and built, with step 0 (the baseline and the recording). Of step 4 the octree lock and the
+quicker box test are left. 5 is a proposal. How the
 built part works is in [modules/colliders.md](../modules/colliders.md).
 
 Collision code is in five places today. The plan gives it one owner, `src/colliders`, that knows shapes and trees of
@@ -41,28 +42,30 @@ src/colliders            the components every collider has
 
 ### The tree shape
 ```c
-typedef struct {            // one tree of cells
-    const void* root;       // an octree's node, its children found by type_offset (collections' octree_children)
-    const void* actives;    // a second tree of the same cells that lets some through, NULL for none
-    byte type_offset, depth;
-    int3 place;             // its first cell, in cells of the grid
+typedef struct {
+    const void* root;       // an octree's (collections), NULL where there's none
+    const void* actives;    // a second one of the same cells, what's on in it, NULL when nothing is
+    byte depth;             // 1 << depth cells a side, each over several of the grid's when it's coarser
 } collider_tree3;
-typedef struct {            // the trees round a body
-    const collider_tree3* trees;
-    int3 from, size;        // the block of trees it holds
-    const byte* solids;     // 256 bytes, what each value is
-    float scale;            // a cell's size
-    byte depth;             // of the grid: a tree may be coarser
+
+typedef struct {
+    const collider_tree3* trees;    // along x, then y, then z
+    int3 from, size;                // the block of them it holds, counted in trees
+    const byte* cells;              // 256, what a cell is by its value (collider_cell_*)
+    float scale;                    // a cell's size
+    byte depth;                     // 1 << depth cells a side of a tree
+    byte stride, type_offset, active_stride;    // its trees' nodes (collections)
+    byte missed;                    // it was asked for a cell it doesn't hold
 } collider_grid3;
 ```
-The 2D one is built (`collider_grid2`): a list of quadtrees and their places, and the 256 bytes inside it.
+Both are built. The 2D one (`collider_grid2`) is a list of quadtrees and their places, and the 256 bytes inside it.
 
 **The hand over** is one function in each owner, which fills an array on its caller's stack: no loop between modules, no
 table to keep by hand, no call through a pointer. Two ways, by how many trees there are:
 - **Tiles (built): every tree of the terrain, once a system run.** 226ns for 4 chunks, 1370ns for 64 (three searches for
   one), and a body then reads any of them for 5 to 22ns. Worlds of thousands of chunks would want the other way.
-- **Voxels: the trees under a body's box, one cell wider, once a body.** There are thousands of chunks, and `ChunkLinks`
-  finds one in 73ns.
+- **Voxels (built): the trees under a body's box, one cell wider, once a body.** There are thousands of chunks, and `ChunkLinks`
+  finds one in 73ns. A body that asks past them (pushed far, a long limb) starts over with more.
 
 **1. How solid reaches it (decided 2026-12-24).** A cell's value is looked up in 256 bytes of flags, made on the stack
 once a system run for each terrain, never kept: about 1000ns for 64 blocks. For voxels: `solid`, `open` (solid unless
@@ -71,7 +74,7 @@ words. Reading the block's entity for each voxel, as today, is 104ns a character
 255 by the table.
 
 **2. Seams.** The buried face rule asks for a block's neighbour, which may be in the next tree. The trees handed over reach
-a cell past the box, so the neighbour is always there; a missing tree is air, as a missing chunk is today.
+a cell past the box, so the neighbour is there, or the grid says it was missed; a missing tree is air, as a missing chunk is today.
 
 **3. Whole nodes.** A walk down the tree that leaves out nodes of air and nodes past the box, against the table read cell by cell:
 
@@ -139,8 +142,8 @@ Each lands alone, with the `perf_` tests run in turns before and after on one ma
 1. [x] `src/colliders`: the components, shapes and sphere pairs move, bounds.c goes to bones. Physics no longer uses chunks or blocks.
 2. [x] Tiles: the quadtree shape and sweep, the response to physics2.
 3. [x] Smooth terrain: capsule, triangle and height field shapes, the response to physics3.
-4. Voxels: the octree shape, then lookup, contacts, sweep and doors move one at a time, compared after each; last the response
-   to physics3. The order of blocks, axes and contacts is kept.
+4. Voxels, the moves done: the table first (colliders can't look a block up), the octree shape, then lookup, contacts, sweep and doors move one at a time, compared after each; last the response
+   to physics3. The order of blocks, axes and contacts is kept. Left: the octree lock and the quicker box test, each a commit, measured.
 5. Docs: doc/modules/colliders.md, physics.md shortened to the response.
 
 ## Results
@@ -171,6 +174,25 @@ Step 3, the same way.
   degrees, cliffs, the island; on the sides, the corners, over and under) and 400,000 pushes of tilted ones. It has no recording.
 - Its shapes are `static inline`, in the header: as functions of another module it was 15% slower, likely as the compiler no longer knew
   the capsule stands upright. Step 4's box tests need the same care.
+
+Step 4's moves, the same way.
+
+| ns a body (slowest frame) | Before | After |
+|---|---|---|
+| 4096 voxel bodies still | 5465 (6559) | 4627 (5786) |
+| walking over steps | 5704 (7014) | 4651 (5521) |
+| thrown at 40 m/s, swept | 6487 (7887) | 5158 (6169) |
+| tumbling | 2922 (3638) | 2456 (3594) |
+| 512 with 16 parts each | 8529 (12544) | 7257 (10940) |
+| 1024 beside 64 doors | 9025 (11055) | 8151 (10269) |
+| a block read; the next chunk | 22; 74 | 10; 10 |
+| push out of one block; of four; a sweep of 1m | 950; 3933; 132 | 760; 3019; 89 |
+
+- The same results as the old code bit for bit, debug and release, over 3.8 million steps of random bodies in 8 worlds: noise, stairs,
+  walls with 12 swinging doors, water, nearly solid; chunks removed, added, rewritten and coarser under them; holes; any
+  gravity; up to 400 m/s; frames of 0 to 250ms; skeletons and turned boxes. The recording is the same too.
+- Not covered: chunks changed by another thread while a body reads them, and voxels past the realm's blocks (read past the
+  list's end before, air now).
 
 ## Baseline
 Ryzen 9 7940HS, release, one thread, 36dd82ed8. An average of 10 to 20 runs, with the slowest run and, for crowds, the slowest frame.
@@ -223,7 +245,6 @@ Compare in the debug build only, and on one machine: an optimised build may roun
 - Contacts are kept deepest first and the first of equals wins, so a changed loop order changes results. The recording shows it.
 - `terrain_collision_system` reads octrees without their lock, though doc/engine/thread_safety.md says it locks, and
   chunks load in the same phase. Gathering the trees once makes one clear place to lock. Locks on 1 to 8 trees a body have a cost to measure.
-- A voxel past the realm's blocks is read past the list's end today (`collision_voxel_collider`). A 256 byte table ends that.
 - A ray that leaves the loaded chunks hits the last one's blocks again (a floor in the air at its top), found here and not fixed
   (doc/todo/bugs.md). Rays down the shared tree must not copy it.
 - The recording's worlds are 2 chunks that never change. Real play has loading chunks, so each voxel step is played too.

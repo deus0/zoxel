@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [colliders] voxel ground in the colliders module: finding is colliders', answering physics', the terrain gathers its chunks. The same results bit for bit, a body 14 to 20% quicker (tst collider_grid3 terrain_recording)
 - 2026-12-24 [dungeons] a dungeon has a name, a toast says it as you go in, and the map marks the 3 closest with a skull (tst in_dungeon map_town_markers names_generate)
 - 2026-12-24 [web] the game is drawn at full resolution on web too, it began at a quarter each way. The Downscale slider is there for a slow phone (tst camera_downscale)
 - 2026-12-24 [logs] a game log of a player's hits, kills, items, levels and quests: its new lines on screen one at a time, all in a window off the taskbar with filters (doc/modules/logs.md, tst game_log game_log_lines game_log_window)

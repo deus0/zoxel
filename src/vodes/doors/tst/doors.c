@@ -13,12 +13,15 @@ double zox_tst_doors_time = 0;
 int3 zox_tst_doors_base;
 entity zox_tst_doors_vode = 0;
 
-// solid to terrain collisions (the same check physics makes, intersect2.c)
+// solid to terrain collisions (the same check physics makes, voxel_ground)
 static inline byte zox_tst_doors_solid(ecs* world, entity terrain, entity realm, int3 block) {
-    const collision_terrain t = { world, zox_get(realm, BlockLinks), zox_get(terrain, ChunkLinks), zox_getv(terrain, NodeDepth),
-        zox_getv(terrain, BlockScale) };
-    collision_chunk_cache cache = { 0 };
-    return collision_block_solid(&t, &cache, block);
+    byte cells[256];
+    voxel_ground_cells(world, zox_get(realm, BlockLinks), cells);
+    collider_grid3 grid = voxel_ground(world, terrain, cells);
+    collider_tree3 tree[1];
+    collider_grid3_hold(&grid, block, block, 0);
+    voxel_ground_trees(world, zox_get(terrain, ChunkLinks), &grid, tree);
+    return collider_grid3_solid(&grid, block);
 }
 
 static inline int3 zox_tst_doors_top() {

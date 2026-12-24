@@ -201,3 +201,29 @@ static inline float float3_sign2(float3 value) {
         return (value.z < 0) ? -1.0f : ((value.z > 0) ? 1.0f : 0.0f);
     }
 }
+
+// one axis of v: 0 x, 1 y, 2 z
+static inline float float3_axis_value(float3 v, byte axis) {
+    return axis == 0 ? v.x : (axis == 1 ? v.y : v.z);
+}
+
+// a pointer to it
+static inline float* float3_axis(float3* v, byte axis) {
+    return axis == 0 ? &v->x : (axis == 1 ? &v->y : &v->z);
+}
+
+// the axis v is least along, the first of equals: x, then y, then z
+static inline byte float3_least_axis(float3 v) {
+    if (v.x <= v.y && v.x <= v.z) {
+        return 0;
+    }
+    if (v.y <= v.z) {
+        return 1;
+    }
+    return 2;
+}
+
+// the axis nearest a direction, either way along it
+static inline byte float3_main_axis(float3 n) {
+    return float3_least_axis((float3) { -fabsf(n.x), -fabsf(n.y), -fabsf(n.z) });
+}

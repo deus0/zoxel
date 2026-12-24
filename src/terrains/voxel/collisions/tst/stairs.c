@@ -1,5 +1,5 @@
 // tst: terrain_stairs, a body as big as a character (0.4 x 0.984 x 0.4) walks up stairs (zox_block_stairs, stepped a
-//  whole block up onto, intersect2.c's collision_unblock), not up a solid step a block high, pushed as the player's
+//  whole block up onto, physics3's physics3_unblock), not up a solid step a block high, pushed as the player's
 //  controls push (a force up to a top speed, Frictioned), terrain collisions only
 //  - its own terrain (frame.c), a chunk (x 0 to 8, z 0 to 8), the floor's top at y 2:
 //      - stairs: four, a block up and on each (x 4 to 6, y 2 to 4, z 0 to 4), a landing at y 4 after them (x 6 to 8)

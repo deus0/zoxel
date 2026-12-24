@@ -61,7 +61,6 @@ ecs src/stats/ui/eve/_.c 1
 ecs src/stats/ui/eve/icon.c 3
 ecs src/streaming/sys/frustum.c 4
 ecs src/streaming/sys/settings.c 5
-ecs src/terrains/voxel/collisions/sys/intersect2.c 3
 ecs src/terrains/voxel/tst/seams.c 1
 ecs src/towns/fun/town.c 4
 ecs src/transforms/motion/_.c 1

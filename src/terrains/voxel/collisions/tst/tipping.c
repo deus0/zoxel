@@ -1,4 +1,4 @@
-// tst: terrain_tipping, turned bodies tip and settle on the terrain by their contacts (collision_respond) and stand by
+// tst: terrain_tipping, turned bodies tip and settle on the terrain by their contacts (physics3_respond) and stand by
 //  their balance (balance3_system), doc/design/physics.md Rotations
 //  - its own terrain (frame.c), one chunk (x 0 to 8, z 0 to 8), the floor's top at y 2
 //  - bodies spin (Omega3D, Alpha3D) and are Frictioned, 3s at a fixed 60fps (10 and 30fps in _10fps and _30fps):

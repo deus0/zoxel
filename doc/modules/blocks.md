@@ -56,7 +56,7 @@ What the first byte holds today (`get_block_data` / `set_block_data`):
 - the door hook (`door_on_spawned`): a door's world block entity spawns open or closed.
 - `chunk3_raycast`: a filler's offset to its base, the ray goes into the base's model.
 - `multi_block_removed`: a removed part's fillers or base.
-- terrain collisions (`collision_block_solid`, intersect2.c): a block whose `BlockCollider` is `zox_block_open` (a
+- terrain collisions (`voxel_ground_cells`): a block whose `BlockCollider` is `zox_block_open` (a
   door, its filler) on in its chunk's `ActiveOctree` is passed through; other blocks switched on stay solid. Only
   looked up in chunks with something on; read without a lock, like the octree there (collisions and octree writes
   run in different phases).

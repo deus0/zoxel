@@ -7,11 +7,11 @@ How things move, spin, fall and hit the terrain, and the traps along the way.
 | `src/physics/` | shared tags (`Frictioned`, `Grounded`, `DisableGravity`, ...), the exact step (`fun/`), profiling, tests (`tst/`) |
 | `src/physics/physics2/` | 2D: `Velocity2D`, `Acceleration2D`, `Gravity2D`, `Torque2D` (spin), `Alpha2D`, `Bounds2D` (how far it may go from the middle) |
 | `src/physics/physics3/` | 3D: `Velocity3D`, `Acceleration3D`, `Gravity3D`, `Omega3D` (spin), `Alpha3D`, `Rolling3D`, `InitializePhysics3D` |
-| `src/physics/physics3/collisions3/` | how a hit answers: a capsule moved on heights, bounce and grip settings, drawing what was hit |
+| `src/physics/physics3/collisions3/` | how a hit answers: a box in a world of cells (`physics3_box`), a capsule moved on heights, bounce and grip settings, drawing what was hit |
 | `src/colliders/` | what a body is to a collision and what touches what, see [colliders.md](colliders.md) |
 | `src/terrains/tiles/` | 2D bodies on solid tiles, see Tiles |
 | `src/terrains/poly/collisions/` | capsules on smooth terrain, see [colliders.md](colliders.md) Heights |
-| `src/terrains/voxel/collisions/` | turned boxes (`obb`, src/maths/bounds/obb.c) against voxel terrain and doors: push-out along the contact, tunneling sweep, contact spin, `Grounded` |
+| `src/terrains/voxel/collisions/` | turned boxes on voxel terrain: gathers the ground, runs the box's steps, its parts, feet and the ground's grip, see Terrain collision |
 | `src/maths/` | vectors, quaternions (tested in `src/maths/tst`) |
 
 ## The one idea: exact steps
@@ -66,7 +66,7 @@ total once: a walk, gravity, a knockback and the wind all land. A system that se
 pushes away, and two that change it in place race (below).
 
 - Wanted motion goes through the move: `MoveDirection`, `FaceDirection` (characters3), it pushes and turns.
-- Exceptions: physics' own steps (`zoxp_physics`), collision response (the bounce and the contacts' spin, `intersect2.c`; the capsule's
+- Exceptions: physics' own steps (`zoxp_physics`), collision response (the bounce and the contacts' spin, `physics3_box_settle`; the capsule's
   slide, `physics3_move_capsule`), a body taken out of physics (`InitializePhysics3D`'s spawn hold, laid on a bed), the first
   person mouse look (turns `Rotation3D` at once, as aiming wants).
 - Kicks: `physics3_kick(world, e, dv)` (knockback, the pounce's leap). Still to move over: XR's body turning after
@@ -132,7 +132,12 @@ Everything is in `zoxp_physics`, in this order:
 `terrain_collision_system` (`src/terrains/voxel/collisions/sys/intersect2.c`), for boxes (`Bounds3D`, half extents,
 turned by `Rotation3D`) linked to a terrain (`TerrainLink`), not `NoClip`:
 
-1. **Sweep** (fast movers only): when a frame's move is over `collision_step_scale` of the smallest of half
+The system copies a body into a `physics3_box`, gathers the ground round it, and writes it back once. Colliders finds each
+contact ([colliders.md](colliders.md) Cells) and physics3 answers (`src/physics/physics3/collisions3/fun`):
+`physics3_box_move` is steps 1 and 2 and the doors, then its parts push it (`physics3_box_push`), and
+`physics3_box_settle` is steps 3 to 5 and the contacts' spin. Its steps:
+
+1. **Sweep** (fast movers only): when a frame's move is over `physics3_step_scale` of the smallest of half
    a block and the box's half extent, it's redone from where the body started, one axis at a time (y first,
    so a fall lands before it slides), stopping at the first solid face. This is what stops tunneling.
 2. **Push-out**: out of every solid voxel it overlaps, along the smallest overlap. A face buried in another
@@ -148,12 +153,12 @@ stops a landing (`bounce_lost_force.y` along up, `.x` along the others) and the 
 The tests run turned (`terrain_collisions_up`, `_x`, `_z`, `terrain_ledges_x`): the same terrain and bodies with
 gravity +y, +x and -z, checked in the turned frame.
 
-**Ledges and gaps** (`collision_unblock`): a body moving into a block, pushed back off it sideways, is instead
+**Ledges and gaps** (`physics3_unblock`): a body moving into a block, pushed back off it sideways, is instead
 
-- lifted onto it, when the block's top is within `collision_step_up` (half a block) over its feet, and only with
+- lifted onto it, when the block's top is within `physics3_step_up` (half a block) over its feet, and only with
   gravity: landing on a step while pressed against a wall over it (a house's door a block up: a body 1.969 blocks
   tall has 0.03 blocks of room, it used to be sent back off the step every time, `tst step_gap`)
-- slid sideways into a gap, up to `collision_slide` (a quarter block): a body 0.81 blocks wide used to get into a
+- slid sideways into a gap, up to `physics3_slide` (a quarter block): a body 0.81 blocks wide used to get into a
   gap a block wide only within 0.15 blocks of its middle
 - or both, whichever is the smallest move that leaves the box clear. A full block in front still stops it (a lift
   of a whole block is past the limit), and a gap narrower than the box stays shut. Colliders keep their size.
@@ -169,11 +174,11 @@ from an `EquipSlot`) are drawn, not collided; clothes have no bones. A swung doo
 (`ColliderOffset`, off its vox's middle); open, it has none (`CollisionDisabled`, doors/sys/swing.c).
 
 **Squeezing**: a body pressed from two sides (a door frame's edges on its sides, or on its front faces with its
-corner wedged between them, `collision_squeezed`) is turned about its up, the
-least way up to 45 degrees, to fit where it's going (`collision_turn_fit`): a body turned too wide for a doorway gets
+corner wedged between them, `physics3_squeezed`) is turned about its up, the
+least way up to 45 degrees, to fit where it's going (`physics3_turn_fit`): a body turned too wide for a doorway gets
 through shoulders first, and its facing (a torque, or XR's head) turns it back after (tst doorway_turned, doorway_wedged).
 
-**Stairs by the feet**: the collider still steps a whole block up (`collision_unblock`), but its skeleton (drawn, an
+**Stairs by the feet**: the collider still steps a whole block up (`physics3_unblock`), but its skeleton (drawn, an
 XR view on its head) is held where it was and eases up after it (`collision_step_ease`, `LocalPosition3D` on the
 skeleton). Each planted foot (`PlantFeet`) gets the ground under it over the body's feet (`FootLift` on its thigh,
 `collision_feet`), and `feet.c` stands it there: a foot stays on the step below as the body rises (tst body_stairs).

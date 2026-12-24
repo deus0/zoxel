@@ -35,7 +35,7 @@ static inline float3 zox_tst_tc_world(const float3 local) {
     const zox_tst_tc_frame* f = &zox_tst_tc_frames[zox_tst_tc_frame_index];
     float3 world;
     for (byte i = 0; i < 3; i++) {
-        *collision_axis_ptr(&world, i) = f->sign[i] * collision_axis_get(local, f->axis[i]);
+        *float3_axis(&world, i) = f->sign[i] * float3_axis_value(local, f->axis[i]);
     }
     return world;
 }
@@ -44,7 +44,7 @@ static inline float3 zox_tst_tc_local(const float3 world) {
     const zox_tst_tc_frame* f = &zox_tst_tc_frames[zox_tst_tc_frame_index];
     float3 local;
     for (byte i = 0; i < 3; i++) {
-        *collision_axis_ptr(&local, f->axis[i]) = f->sign[i] * collision_axis_get(world, i);
+        *float3_axis(&local, f->axis[i]) = f->sign[i] * float3_axis_value(world, i);
     }
     return local;
 }
@@ -54,7 +54,7 @@ static inline float3 zox_tst_tc_world_half(const float3 local) {
     const zox_tst_tc_frame* f = &zox_tst_tc_frames[zox_tst_tc_frame_index];
     float3 world;
     for (byte i = 0; i < 3; i++) {
-        *collision_axis_ptr(&world, i) = collision_axis_get(local, f->axis[i]);
+        *float3_axis(&world, i) = float3_axis_value(local, f->axis[i]);
     }
     return world;
 }
@@ -64,8 +64,8 @@ static inline int3 zox_tst_tc_local_block(const int3 world) {
     const zox_tst_tc_frame* f = &zox_tst_tc_frames[zox_tst_tc_frame_index];
     int3 local;
     for (byte i = 0; i < 3; i++) {
-        const int w = collision_axis_get_int(world, i);
-        *collision_axis_int(&local, f->axis[i]) = f->sign[i] > 0 ? w : -w - 1;
+        const int w = int3_axis_value(world, i);
+        *int3_axis(&local, f->axis[i]) = f->sign[i] > 0 ? w : -w - 1;
     }
     return local;
 }
@@ -74,8 +74,8 @@ static inline int3 zox_tst_tc_world_chunk(const int3 local) {
     const zox_tst_tc_frame* f = &zox_tst_tc_frames[zox_tst_tc_frame_index];
     int3 world;
     for (byte i = 0; i < 3; i++) {
-        const int l = collision_axis_get_int(local, f->axis[i]);
-        *collision_axis_int(&world, i) = f->sign[i] > 0 ? l : -l - 1;
+        const int l = int3_axis_value(local, f->axis[i]);
+        *int3_axis(&world, i) = f->sign[i] > 0 ? l : -l - 1;
     }
     return world;
 }
