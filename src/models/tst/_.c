@@ -8,6 +8,7 @@
 #include "furniture.c"
 #include "chest_mask.c"
 #include "vox_import.c"
+#include "vox_wide.c"
 #include "vox_export.c"
 #include "grass_tufts.c"
 #include "block_vox_graphs.c"
@@ -61,6 +62,7 @@ void zox_tsts_models() {
     zox_tst_add("vox_import", zox_tst_vox_import_ready, zox_tst_vox_import_check, 30);
     zox_tst_set_setup("vox_import", zox_tst_renderer_setup_or(NULL), 1);
     zox_tst_set_app("vox_import");
+    zox_tst_add("vox_wide", zox_tst_vox_wide_ready, zox_tst_vox_wide_check, 30);
     zox_tst_add("grass_tufts", zox_tst_grass_tufts_ready, zox_tst_grass_tufts_check, 30);
     zox_tst_add("block_vox_graphs", zox_tst_block_vox_graphs_ready, zox_tst_block_vox_graphs_check, 30);
     zox_tst_set_args("block_vox_graphs", "--window 128x128");
@@ -74,6 +76,7 @@ void zox_tsts_models() {
     zox_tst_add("colored_parent", zox_tst_colored_parent_ready, zox_tst_colored_parent_check, 30);
     zox_tst_add("colored_parent_shell", zox_tst_colored_parent_shell_ready, zox_tst_colored_parent_shell_check, 30);
     zox_tst_add("face_view", zox_tst_face_view_ready, zox_tst_face_view_check, 60);
+    zox_tst_set_args("face_view", "--window 640x360");    // its layout needs the room
     zox_tst_set_setup("face_view", zox_tst_face_view_setup, 1);
     zox_tst_set_app("face_view");
     zox_tst_add("face_views", zox_tst_face_view_ready, NULL, 60);

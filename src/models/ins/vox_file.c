@@ -36,8 +36,8 @@ void set_vox_file(
     }
     byte reduction_length = powers_of_two[reducer];
     const byte* voxels = vox->chunks[0].xyzi.voxels;
-    int3 size = vox->chunks[0].size.xyz;
-    byte3 ogsize = int3_to_byte3(size);
+    const int3 file_size = vox->chunks[0].size.xyz;
+    int3 size = file_size;
     byte node_depth = pick_node_depth(size);
     if (node_depth - reducer <= 0) {
         return;
@@ -45,7 +45,7 @@ void set_vox_file(
     node_depth -= reducer;
     int length = powers_of_two[node_depth];
     // int max_dim = int_max(size.x, int_max(size.y, size.z));
-    int3 rsize = size;  // reduce our ogsize too by shrinkiing
+    int3 rsize = size;  // the size it is shrunk to
     rsize.x /= reduction_length;
     rsize.y /= reduction_length;
     rsize.z /= reduction_length;
@@ -65,30 +65,29 @@ void set_vox_file(
     zox_setv(e, ChunkSize, rsize);
     VoxelNode* node = zox_getm(e, VoxelNode);
     // wheres our offset for our vox model into a new grid??
-    byte3 position;
+    int3 position;
     int vox_index;
     for (position.x = 0; position.x < size.x; position.x++) {
         for (position.y = 0; position.y < size.y; position.y++) {
             for (position.z = 0; position.z < size.z; position.z++) {
                 // at least bound it there
-                if (position.x >= ogsize.x || position.y >= ogsize.y || position.z >= ogsize.z) {
+                if (position.x >= file_size.x || position.y >= file_size.y || position.z >= file_size.z) {
                     continue;
                 }
                 // we need to adjust our position GET too
-                byte3 gpos = position;
+                int3 gpos = position;
                 gpos.x *= reduction_length;
                 gpos.y *= reduction_length;
                 gpos.z *= reduction_length;
-                if (gpos.x >= ogsize.x || gpos.y >= ogsize.y || gpos.z >= ogsize.z) {
+                if (gpos.x >= file_size.x || gpos.y >= file_size.y || gpos.z >= file_size.z) {
                     continue;
                 }
-                vox_index = byte3_array_index(gpos, ogsize);
+                vox_index = int3_array_index(gpos, file_size);
 
                 if (!voxels[vox_index]) {
                     continue;
                 }
-                byte3 ppos = position;
-                set_VoxelNode(node, node_depth, ppos, voxels[vox_index]);
+                set_VoxelNode(node, node_depth, int3_to_byte3(position), voxels[vox_index]);
             }
         }
     }
