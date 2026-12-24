@@ -128,6 +128,7 @@ static void nodegraph_step_label(ecs* world, entity node, char* label, uint size
         { zox_id(FillNode), "fill" }, { zox_id(FillShape2Node), "fill shape" },
         { zox_id(NoiseNode), "noise" }, { zox_id(VaryNode), "vary" }, { zox_id(BorderNode), "border" },
         { zox_id(BevelNode), "bevel" }, { zox_id(OutlineNode), "outline" },
+        { zox_id(GradientNode), "gradient" },
         { zox_id(WaterNode), "water" }, { zox_id(TextureOutputNode), "output" },
     };
     for (uint i = 0; i < sizeof(kinds) / sizeof(*kinds); i++) {

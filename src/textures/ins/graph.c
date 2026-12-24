@@ -186,7 +186,10 @@ entity spawn_texture_graph_frame(ecs* world) {
     const entity fill = texture_graph_fill_shape(world, graph, &last, 0, "fill");
     texture_node_wire(world, graph, fill, zox_id(PinCorner), "corner");
     texture_node_wire(world, graph, fill, zox_id(PinInset), "thickness");
-    texture_node_float(world, fill, zox_id(PinGradient), texture_frame_gradient);
+    const entity gradient = texture_graph_node(world, graph, &last, zox_id(GradientNode));
+    texture_node_wire(world, graph, gradient, zox_id(PinCorner), "corner");
+    texture_node_wire(world, graph, gradient, zox_id(PinInset), "thickness");
+    texture_node_float(world, gradient, zox_id(PinGradient), texture_frame_gradient);
     const entity bevel = texture_graph_node(world, graph, &last, zox_id(BevelNode));
     texture_node_wire(world, graph, bevel, zox_id(PinCorner), "corner");
     texture_node_wire(world, graph, bevel, zox_id(PinInset), "thickness");

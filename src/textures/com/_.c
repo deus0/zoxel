@@ -24,7 +24,8 @@ zox_tag(TextureGraph);       // a texture's graph (ins/graph.c): its processes' 
 zox_tag(TextureGraphPreview);
 // texture graphs' nodes (ins/graph.c): each draws on its "texture" input, out its "texture" output to the next
 zox_tag(FillNode);           // its "color" over the whole texture, made its size
-zox_tag(FillShape2Node);     // its "color" over its region: its "shape" (shapes2), "inset", "width", "corner"; "gradient"
+zox_tag(FillShape2Node);     // its "color" over its region: its "shape" (shapes2), "inset", "width", "corner"
+zox_tag(GradientNode);        // its region shaded lighter at its top and darker at its bottom by its "gradient"
 zox_tag(BevelNode);          // its region's first ring raised: "light", "dark"
 zox_tag(NoiseNode);          // its region brightened by up to its "amount", by its "seed"
 zox_tag(OutlineNode);        // its "fill" coloured shape's edge, "thickness" wide, its "color"; no "fill": round a model's picture
@@ -99,6 +100,7 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(TextureGraphPreview);
     zoxd_tag(FillNode);
     zoxd_tag(FillShape2Node);
+    zoxd_tag(GradientNode);
     zoxd_tag(BevelNode);
     zoxd_tag(NoiseNode);
     zoxd_tag(OutlineNode);

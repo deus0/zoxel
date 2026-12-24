@@ -83,12 +83,13 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
     if (zox_has(node, FillNode)) {
         generate_texture_fill(data->value, size, texture_input_color(run, zox_id(PinColor), color_white));
     } else if (zox_has(node, FillShape2Node) || zox_has(node, BevelNode) || zox_has(node, NoiseNode) ||
-        zox_has(node, BorderNode))
+        zox_has(node, BorderNode) || zox_has(node, GradientNode))
     {
         TextureRegion region = texture_step_region(run, size);
         if (zox_has(node, FillShape2Node)) {
-            draw_texture_fill_region(data->value, &region, texture_input_color(run, zox_id(PinColor), color_white),
-                texture_input_float(run, zox_id(PinGradient), 0));
+            draw_texture_fill_region(data->value, &region, texture_input_color(run, zox_id(PinColor), color_white));
+        } else if (zox_has(node, GradientNode)) {
+            draw_texture_gradient(data->value, &region, texture_input_float(run, zox_id(PinGradient), 0));
         } else if (zox_has(node, BevelNode)) {
             draw_texture_bevel(data->value, &region, texture_input_float(run, zox_id(PinLight), 1.25f),
                 texture_input_float(run, zox_id(PinDark), 0.75f));

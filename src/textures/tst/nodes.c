@@ -25,7 +25,7 @@ static void zox_tst_texture_nodes_pure(void) {
     shape2_depth_whole(size, 0, depth);
     TextureRegion ring = { size, depth, 1, 2 };
     generate_texture_fill(data, size, color_black);
-    draw_texture_fill_region(data, &ring, color_white, 0);
+    draw_texture_fill_region(data, &ring, color_white);
     zox_tst_check(color_equal(data[0], color_black) && color_equal(data[9], color_white) &&
         color_equal(data[18], color_white) && color_equal(data[27], color_black), "a fill's ring is wrong");
     const color grey = { 100, 100, 100, 255 };

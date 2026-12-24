@@ -30,16 +30,28 @@ static inline uint texture_noise_hash(int seed, int x, int y, int channel) {
     return h ^ (h >> 15);
 }
 
-// its region color, shaded lighter at its top (row 0) and darker at its bottom by gradient
-void draw_texture_fill_region(color* data, const TextureRegion* region, color c, float gradient) {
+// its region color c
+void draw_texture_fill_region(color* data, const TextureRegion* region, color c) {
     const int2 size = region->size;
     for (int y = 0; y < size.y; y++) {
-        const float t = size.y > 1 ? (float) y / (size.y - 1) : 0;
-        const color shaded = gradient ? texture_shade(c, 1 + gradient * (1 - 2 * t)) : c;
         for (int x = 0; x < size.x; x++) {
             const int index = y * size.x + x;
             if (texture_region_has(region, index)) {
-                data[index] = shaded;
+                data[index] = c;
+            }
+        }
+    }
+}
+
+// its region shaded lighter at its top (row 0) and darker at its bottom by gradient
+void draw_texture_gradient(color* data, const TextureRegion* region, float gradient) {
+    const int2 size = region->size;
+    for (int y = 0; y < size.y; y++) {
+        const float t = size.y > 1 ? (float) y / (size.y - 1) : 0;
+        for (int x = 0; x < size.x; x++) {
+            const int index = y * size.x + x;
+            if (texture_region_has(region, index)) {
+                data[index] = texture_shade(data[index], 1 + gradient * (1 - 2 * t));
             }
         }
     }
