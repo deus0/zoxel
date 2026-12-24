@@ -1,10 +1,10 @@
 // tst: mesh_fade, a chunk mesh fades in and out, no pop (rendering/sys/mesh_fade.c, doc/design/blocks.md)
 //  - the test level's biggest chunk mesh: shown, it reads hidden (MeshFade near 1) and fades to drawn whole (0,
 //      MeshFading off)
-//  - pixels, every shown solid chunk mesh's fade held (one's few pixels were the hand's and exposure's noise): whole, half faded in, hidden, half faded out (Disabled, MeshFadeOut: a lod swap's old
-//      mesh), then faded out in time: half in drops about half its pixels (the hidden frame's there) and keeps the
-//      rest, a dither not a blend; half out still draws, on the pixels half in dropped (the two cross fade, no holes);
-//      faded out it's gone; the player's hand and the exposure move between frames: about, not exact
+//  - pixels, the camera held still and every shown solid chunk mesh's fade held (one's few pixels were the hand's noise):
+//      whole, half faded in, hidden, half faded out (Disabled, MeshFadeOut: a lod swap's old mesh), then faded out in
+//      time: half in drops about half its pixels (the hidden frame's there) and keeps the rest, a dither not a blend;
+//      half out still draws, on the pixels half in dropped (the two cross fade, no holes); faded out it's gone
 //  - run: bash bsh/tst.sh mesh_fade (--vulkan)
 #define zox_tst_mfade_images_count 5
 int zox_tst_mfade_stage = 0;
@@ -92,8 +92,15 @@ byte zox_tst_mesh_fade_ready(ecs* world) {
             if (zox_current_time - zox_tst_mfade_opened < 0.5) {
                 return 0;
             }
-            // its exposure settled, then every shown one collected (the probe, a render after)
+            // the camera off the head and still (it breathes: lines a pixel over the longer a frame took), then every shown
+            //  one collected (the probe, a render after)
             if (++zox_tst_mfade_frames == 1) {
+                const entity camera = main_cameras[0];
+                const float3 eye = zox_getv(camera, Position3D);
+                const float4 look = zox_getv(camera, Rotation3D);
+                zox_set_parent(world, camera, 0);
+                zox_setv(camera, Position3D, eye);
+                zox_setv(camera, Rotation3D, look);
                 zox_tst_mfade_count = 0;
                 zox_tst_mfade_collect = 1;
                 zox_tst_mfade_collected = -1;
@@ -142,7 +149,7 @@ static inline int zox_tst_mfade_apart(const byte* a, const byte* b, int i) {
     return abs(a[i] - b[i]) + abs(a[i + 1] - b[i + 1]) + abs(a[i + 2] - b[i + 2]);
 }
 
-// a pixel nearer the hidden frame's than the whole's (the exposure drifts between frames: not the same, nearer)
+// a pixel nearer the hidden frame's than the whole's (the sky has grain: not the same, nearer)
 static inline byte zox_tst_mfade_hidden(const byte* frame, byte* const* images, int i) {
     return zox_tst_mfade_apart(frame, images[2], i) < zox_tst_mfade_apart(frame, images[0], i);
 }
