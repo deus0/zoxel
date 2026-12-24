@@ -4,9 +4,10 @@
 //  - the way out is seen through each; walking into the blue one it comes out of the red one, its view turned with it
 //  - near the blue one its aim is on the floor past the red one, what it sees there
 //  - then half in the blue one, seen from the side: its body on both sides
-//  - then the game ends: no portal, view or texture of one is left
-//  - saves portal_blue, portal_red, portal_in, portal_out and portal_half.bmp
-//  - run: bash bsh/tst.sh portal_walk, then look at the five
+//  - then a villager walks in: out of the red one the same, whole, its skeleton with it, once
+//  - then the game ends, its realm unloaded with both open: no portal or view is left, nor a frame or render buffer
+//  - saves portal_blue, portal_red, portal_in, portal_out, portal_half and portal_npc.bmp
+//  - run: bash bsh/tst.sh portal_walk, then look at the six
 #define zox_tst_pw_x 12     // the walls: across x, and z, blocks from its feet
 #define zox_tst_pw_z 8
 int zox_tst_pw_stage = 0, zox_tst_pw_frames = 0, zox_tst_pw_ends = 0;
@@ -14,6 +15,9 @@ double zox_tst_pw_time = 0;
 int3 zox_tst_pw_feet;
 entity zox_tst_pw_skill = 0, zox_tst_pw_portals[2];
 float3 zox_tst_pw_look, zox_tst_pw_last;
+entity zox_tst_pw_npc = 0;
+int zox_tst_pw_through = 0, zox_tst_pw_split = 0;     // the villager's: times through, frames on both sides
+int zox_tst_pw_fbos = 0, zox_tst_pw_rbos = 0;          // on the gpu before the portals
 
 static void zox_tst_pw_next(void) {
     zox_tst_pw_stage++;
@@ -134,6 +138,10 @@ byte zox_tst_portal_walk_ready(ecs* world) {
         case 2:
         case 4: {
             zox_tst_waiting = "a portal aimed and shot";
+            if (zox_tst_pw_stage == 2) {
+                zox_tst_pw_fbos = zox_gpu_fbos_live;
+                zox_tst_pw_rbos = zox_gpu_rbos_live;
+            }
             const float3 target = zox_tst_pw_stage == 2 ? zox_tst_pw_at(zox_tst_pw_x, 2.2f, 2, scale) : zox_tst_pw_at(1, 2.2f, zox_tst_pw_z, scale);
             if (zox_tst_pw_face(world, character, target) && t > 0.6) {
                 zox_setv(zox_tst_pw_skill, ActivateBegin, zox_dirty_trigger);
@@ -164,6 +172,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             zox_tst_pw_face(world, character, zox_getv(p[zox_tst_pw_stage - 6], Position3D));
             if (t > 1.5 && zox_tst_pw_frames < 100000) {
                 zox_tst_check(zox_tst_pw_views(world) > 0, "no view of the other side is drawn");
+                zox_tst_check(zox_gpu_fbos_live > zox_tst_pw_fbos && zox_gpu_rbos_live > zox_tst_pw_rbos, "a view has no buffers, nothing to give back");
                 zox_tst_pw_shoot(zox_tst_pw_stage == 6 ? "portal_blue.bmp" : "portal_red.bmp");
                 zox_tst_pw_next();
             }
@@ -262,6 +271,78 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             if (zox_screenshot_request[0]) {
                 return 0;
             }
+            zox_tst_pw_next();
+            return 0;
+        case 12: {
+            // a villager, the player out of the way
+            zox_tst_waiting = "a villager by the first";
+            const quad3 in = portal_quad(world, p[0]);
+            zox_setv(character, Position3D, float3_add(zox_tst_pw_at(-1, 0.1f, -6, scale), (float3) { 0, zox_getv(character, Bounds3D).y, 0 }));
+            zox_setv(character, Velocity3D, float3_zero);
+            if (!zox_tst_pw_npc) {
+                zox_tst_pw_npc = spawn_character3_npc(world, zox_tst_realm_humanoid(world, realm), realm, terrain, 1, 0, 0,
+                    (float3) { in.position.x - 1.5f, in.position.y + 0.1f, in.position.z }, quaternion_from_axis_angle(float3_up, M_PI / 2), NULL);
+                return 0;
+            }
+            if (t < 1.5) {
+                return 0;
+            }
+            zox_tst_check(zox_has(zox_tst_pw_npc, Npc) && zox_valid(get_skeleton(world, zox_tst_pw_npc)), "it isn't a villager with a body");
+            zox_setv(zox_tst_pw_npc, Position3D, ((float3) { in.position.x - 1.2f, zox_getv(zox_tst_pw_npc, Position3D).y, in.position.z }));
+            zox_tst_pw_last = zox_getv(zox_tst_pw_npc, Position3D);
+            zox_tst_pw_ends = 0;
+            zox_tst_pw_next();
+            return 0;
+        }
+        case 13: {
+            // walked in, then left to stand a second
+            zox_tst_waiting = "the villager to go through";
+            const entity e = zox_tst_pw_npc;
+            const quad3 in = portal_quad(world, p[0]), out = portal_quad(world, p[1]);
+            zox_setv(e, Behaviour, zox_behaviour_idle);
+            const float3 at = zox_getv(e, Position3D), v = zox_getv(e, Velocity3D);
+            zox_tst_pw_split += zox_has(e, MeshSplit);
+            if (float3_distance(at, zox_tst_pw_last) > 1 && !zox_tst_pw_through++) {
+                zox_log("[tst] portal_walk: the villager out at [%.2f %.2f %.2f], moving [%.2f %.2f %.2f]", at.x, at.y, at.z, v.x, v.y, v.z);
+                zox_tst_check(quad3_distance(&out, at) < 1 && float3_dot(v, quad3_normal(&out)) > 1, "the villager didn't walk out of the other");
+                const float3 facing = float4_rotate_float3(zox_getv(e, Rotation3D), (float3) { 0, 0, 1 });
+                zox_tst_check(float3_dot(facing, quad3_normal(&out)) > 0.8f, "the villager doesn't face the way it goes [%.2f]", float3_dot(facing, quad3_normal(&out)));
+                zox_tst_pw_time = zox_current_time;
+            }
+            zox_tst_pw_last = at;
+            if (!zox_tst_pw_through) {
+                zox_setv(e, Rotation3D, quaternion_from_axis_angle(float3_up, M_PI / 2));
+                zox_setv(e, Velocity3D, ((float3) { 2, v.y, 0 }));
+                if (in.position.x - at.x < 0.25f && !zox_tst_pw_ends) {
+                    zox_tst_pw_shoot("portal_npc.bmp");
+                    zox_tst_pw_ends = 1;
+                }
+                if (t > 6) {
+                    zox_tst_check(0, "the villager didn't go through, it's at [%.2f %.2f %.2f]", at.x, at.y, at.z);
+                    return 1;
+                }
+                return 0;
+            }
+            if (t < 0.5) {
+                zox_setv(e, Velocity3D, ((float3) { 0, v.y, quad3_normal(&out).z * 1.5f }));  // on, clear of it
+            }
+            if (t < 1.5) {
+                return 0;
+            }
+            const float body = float3_distance(zox_getv(get_skeleton(world, e), Position3D), at);
+            zox_tst_check(zox_tst_pw_through == 1, "the villager went through [%i] times", zox_tst_pw_through);
+            zox_tst_check(zox_tst_pw_split > 0, "the villager was never on both sides");
+            zox_tst_check(!zox_has(e, MeshSplit) && !zox_has(e, ColliderHole) && !zox_is_linked_any(world, e, PortalExit), "out of it the villager isn't whole again");
+            zox_tst_check(body < 1, "its skeleton is [%.2f] from it", body);
+            zox_tst_check(fabsf(at.y - in.position.y) < 1, "the villager fell out of the world, at [%.2f]", at.y);
+            zox_tst_pw_next();
+            return 0;
+        }
+        case 14:
+            if (zox_screenshot_request[0]) {
+                return 0;
+            }
+            zox_tst_check(zox_valid(zox_get_link(world, p[0], PortalLink)), "the pair isn't open as the game ends");
             is_end_game_delays = 0;
             zox_setv(local_game, GameStateTarget, zox_game_state_the_end);
             zox_tst_pw_ends = 0;
@@ -275,4 +356,7 @@ void zox_tst_portal_walk_check(ecs* world) {
     zox_tst_check(zox_tst_pw_stage == 100, "it stopped at stage [%i]", zox_tst_pw_stage);
     zox_tst_check(!zox_valid(zox_tst_pw_portals[0]) && !zox_valid(zox_tst_pw_portals[1]), "a portal outlived the game");
     zox_tst_check(!zox_tst_pw_views(world), "[%i] portal views outlived the game", zox_tst_pw_views(world));
+    zox_tst_check(!zox_valid(local_realm), "the realm outlived the game");
+    zox_tst_check(zox_gpu_fbos_live <= zox_tst_pw_fbos && zox_gpu_rbos_live <= zox_tst_pw_rbos, "the game left [%i] frame and [%i] render buffers",
+        zox_gpu_fbos_live - zox_tst_pw_fbos, zox_gpu_rbos_live - zox_tst_pw_rbos);
 }

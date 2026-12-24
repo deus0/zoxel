@@ -1,7 +1,7 @@
 // perf: perf_portals, what portals cost a frame, in portal_walk's room, the player still and looking at both its walls
 //  - two shut, two open, then the open ones with views half the size, and drawn every second frame; no portals first and
 //    last, what the others are over
-//  - its numbers: bash bsh/tst.sh perf_portals --release --gpu
+//  - its numbers: bash bsh/tst.sh perf_portals --release --gpu, the gpu's own with --vulkan
 typedef struct {
     const char* label;
     byte portals, open;
@@ -21,9 +21,20 @@ const zox_tst_pp_run zox_tst_pp_runs[] = {
 #define zox_tst_pp_frames 240
 int zox_tst_pp_at = -1, zox_tst_pp_frame = 0;
 double zox_tst_pp_began = 0, zox_tst_pp_ms[zox_tst_pp_count];
+double zox_tst_pp_cpu[zox_tst_pp_count], zox_tst_pp_gpu[zox_tst_pp_count];    // the portals' own systems, the gpu's frame (vulkan)
 entity zox_tst_pp_portals[2];
 
+static double zox_tst_pp_systems_ms(ecs* world) {
+    double ms = 0;
+    for (int i = 0; i < zox_tst_profile_systems_count; i++) {
+        const char* name = zox_get_name(zox_tst_profile_systems[i].system);
+        ms += name && !strncmp(name, "portal_", 7) ? zox_tst_profile_systems[i].frame_ms : 0;
+    }
+    return ms;
+}
+
 byte zox_tst_perf_portals_ready(ecs* world) {
+    zox_tst_profile_frame(world);
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
     }
@@ -72,7 +83,11 @@ byte zox_tst_perf_portals_ready(ecs* world) {
     } else if (zox_tst_pp_frame == zox_tst_pp_settle) {
         zox_tst_check(zox_tst_pw_views(world) == (run->open ? 2 : 0), "[%s] has [%i] views", run->label, zox_tst_pw_views(world));
         zox_tst_pp_began = get_time_ms();
-    } else if (zox_tst_pp_frame == zox_tst_pp_settle + zox_tst_pp_frames) {
+    } else if (zox_tst_pp_frame > zox_tst_pp_settle) {
+        zox_tst_pp_cpu[zox_tst_pp_at] += zox_tst_pp_systems_ms(world) / zox_tst_pp_frames;
+        zox_tst_pp_gpu[zox_tst_pp_at] += zox_gpu_frame_ms / zox_tst_pp_frames;
+    }
+    if (zox_tst_pp_frame == zox_tst_pp_settle + zox_tst_pp_frames) {
         zox_tst_pp_ms[zox_tst_pp_at++] = (get_time_ms() - zox_tst_pp_began) / zox_tst_pp_frames;
         zox_tst_pp_frame = 0;
     }
@@ -84,6 +99,7 @@ void zox_tst_perf_portals_check(ecs* world) {
     zox_tst_check(zox_tst_pp_at == zox_tst_pp_count, "it stopped at run [%i]", zox_tst_pp_at);
     const double none = (zox_tst_pp_ms[0] + zox_tst_pp_ms[zox_tst_pp_count - 1]) / 2;
     for (int i = 0; i < zox_tst_pp_at; i++) {
-        zox_log("[tst] [metric] perf_portals [%s]: [%.3fms] a frame, [%+.3fms] over none", zox_tst_pp_runs[i].label, zox_tst_pp_ms[i], zox_tst_pp_ms[i] - none);
+        zox_log("[tst] [metric] perf_portals [%s]: [%.3fms] a frame, [%+.3fms] over none, the portals' systems [%.3fms], the gpu [%.3fms]",
+            zox_tst_pp_runs[i].label, zox_tst_pp_ms[i], zox_tst_pp_ms[i] - none, zox_tst_pp_cpu[i], zox_tst_pp_gpu[i]);
     }
 }
