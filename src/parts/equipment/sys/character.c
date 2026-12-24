@@ -170,7 +170,7 @@ void character_player_equips_system(iter* it) {
         for (byte k = 0; k < 2; k++) {
             // the nth empty slot, the links made this frame aren't seen yet
             const entity slot = zox_get_empty_slot_n(world, inventory, placed);
-            if (!zox_valid(spares[k]) || zox_valid(slot)) {
+            if (!zox_valid(spares[k]) || !zox_valid(slot)) {
                 continue;
             }
             zox_set_link(world, slot, DataLink, spawn_user_item(world, e, spares[k]));

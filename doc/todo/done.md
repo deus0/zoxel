@@ -6,6 +6,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-24
 - 2026-12-24 [maps] towns and dungeons own their map markers, styles and toasts, maps and huds don't use them any more (tst map_town_markers map_dungeon_marker town_enter)
+- 2026-12-24 [parts] a new player's spare hat and shirt reach the inventory, they were skipped when there was a slot for them (tst spare_clothes)
 - 2026-12-24 [editor] the music window's picture tool is off until asked for: its system added a sync to every frame (tst pipeline_syncs)
 - 2026-12-24 [docks] the game view kept its old size when the window resized with panels docked: the docks place their camera themselves, and canvases lay out once a resize has placed the cameras, observers of one tag run in no fixed order (tst window_docks)
 - 2026-12-24 [colliders] voxel ground in the colliders module: finding is colliders', answering physics', the terrain gathers its chunks. The same results bit for bit, a body 14 to 20% quicker (tst collider_grid3 terrain_recording)
