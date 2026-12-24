@@ -59,16 +59,8 @@ byte zox_tst_lit_mesh_ready(ecs* world) {
         render_ambient_light = (float3) { 0.2f, 0.2f, 0.2f };
         render_sun_light = (float3) { 0.8f, 0.8f, 0.8f };
     }
-    zox_tst_waiting = "the screen fader to fade out";
-    byte fading = 0;
-    iter it = zox_each(world, CanvasOverlay);
-    while (zox_each_next(it)) {
-        for (int j = 0; j < it.count; j++) {
-            const entity overlay = it.entities[j];
-            fading |= !zox_is_prefab(overlay) && zox_has(overlay, Alpha) && zox_getv(overlay, Alpha) > 0.01f;
-        }
-    }
-    if (fading) {
+    if (zox_tst_screen_fading(world)) {
+        zox_tst_waiting = "the screen fader to fade out";
         return 0;
     }
     zox_tst_waiting = "the lit mesh to upload";

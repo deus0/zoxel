@@ -22,11 +22,11 @@ static entity zox_tst_dresize_handle(ecs* world, entity window, float2 anchor) {
 }
 
 static byte zox_tst_dialogue_resize_ready(ecs* world) {
-    static int step, frames;
+    static int step;
+    static double began;      // the step, by the clock
     static entity canvas, window, text, handle;
     static int2 before;
-    zox_tst_progress(step * 1000 + frames);
-    frames++;
+    zox_tst_progress(step);
     switch (step) {
         case 0:
             zox_tst_waiting = "the fixture canvas";
@@ -97,9 +97,9 @@ static byte zox_tst_dialogue_resize_ready(ecs* world) {
                 const int4 b = get_element_pointer_bounds(world, &viewport, body, zox_getv(body, Position2), body_size);
                 inside = t.x >= b.x && t.y <= b.y && t.z >= b.z && t.w <= b.w;
             }
-            // laid out and wrapped again, or a 120 frame cap for the checks to say which isn't
+            // laid out and wrapped again, or 5 seconds for the checks to say which isn't
             if ((box.x != body_size.x - 2 * margin || box.y != body_size.y - 2 * margin || !rewrapped || !inside) &&
-                frames < 120) {
+                zox_current_time - began < 5) {
                 return 0;
             }
             zox_tst_check(box.x == body_size.x - 2 * margin && box.y == body_size.y - 2 * margin,
@@ -117,6 +117,6 @@ static byte zox_tst_dialogue_resize_ready(ecs* world) {
         }
     }
     step++;
-    frames = 0;
+    began = zox_current_time;
     return 0;
 }

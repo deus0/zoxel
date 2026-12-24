@@ -28,6 +28,7 @@ const zox_tst_psk_shot zox_tst_psk_shots[] = {
 #define zox_tst_psk_count (int) (sizeof(zox_tst_psk_shots) / sizeof(zox_tst_psk_shots[0]))
 entity zox_tst_psk_terrain = 0, zox_tst_psk_casters[2], zox_tst_psk_skills[2];
 int zox_tst_psk_stage = 0, zox_tst_psk_frames = 0;
+double zox_tst_psk_dug = 0;      // when the block was dug
 byte zox_tst_psk_ball_seen = 0;
 float3 zox_tst_psk_before[2][2];   // each caster's, before the shot
 
@@ -142,13 +143,14 @@ byte zox_tst_portal_skill_ready(ecs* world) {
             // the block behind its middle dug
             const entity chunk = int3_hashmap_get(zox_get(zox_tst_psk_terrain, ChunkLinks)->value, int3_zero);
             set_VoxelNode(zox_getm(chunk, VoxelNode), zox_tst_tc_depth, (byte3) { 5, 15, 8 }, 0);
+            zox_tst_psk_dug = zox_current_time;
             zox_tst_psk_frames = 0;
             zox_tst_psk_stage++;
             return 0;
         }
         case 1:
             zox_tst_waiting = "the portal on the dug ceiling to close";
-            if (zox_valid(second) && zox_tst_psk_frames < 600) {
+            if (zox_valid(second) && zox_current_time - zox_tst_psk_dug < 5) {
                 return 0;
             }
             zox_tst_check(!zox_valid(second), "the portal outlived the block behind it");

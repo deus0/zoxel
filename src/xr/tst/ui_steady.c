@@ -69,6 +69,9 @@ byte zox_tst_xr_ui_steady_ready(ecs* world) {
     }
     const int f = ++zox_tst_xr_us_frames;
     zox_tst_progress(f);
+    // each frame 1/60s: its settle and its shots are at the same moments on any machine
+    zox_delta_time_override = 1 / 60.0;
+    zox_delta_time_override_count = 2;
     if (f == 1) {
         zox_tst_xr_us_spawn(world, zox_players[0]);
         // the body held still (it settled by a hundred thousandth of a metre a frame, a row of pixels on an edge)
@@ -76,6 +79,10 @@ byte zox_tst_xr_ui_steady_ready(ecs* world) {
         zox_add(character, NoClip);
         zox_add(character, DisableGravity);
         zox_setv(character, Velocity3D, float3_zero);
+        // the stat bars stay: idle 5 seconds they hide, by the clock, and a slow machine counted across it
+        zox_each_begin(AutoHide);
+            zox_setv(e, AutoHide, 1000);
+        zox_each_end();
     }
     zox_tst_waiting = "the frames counted, then the shots";
     // a frame's elements drawn (the last frame's render)

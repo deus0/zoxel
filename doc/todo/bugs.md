@@ -135,6 +135,8 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   from 1.27, and without drag, it stops. `physics3_move_capsule`; the voxel sweep already works its start back through the drag
 
 ## Game bugs
+- [ui] started with post processing off then switched on: the start menu label loses its panel, only its letters show. It shares
+  layer 0 with the game picture (src/huds/ins/start.c, ins/texture.c spawn_game_render_texture), it needs one above
 - [realms] a realm generated again (the editor, tests) makes its stats and instruments a second time beside the old ones (skills and items not checked),
   its sun and biomes don't: clear or keep them the same way (tst realm_restart, 2026-12-22). Only a test
   does it: the game and the editor delete a realm and make a new one, so it can wait

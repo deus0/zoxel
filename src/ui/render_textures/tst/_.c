@@ -32,6 +32,15 @@ void zox_tst_lids_make_void(ecs* world, entity camera) {
     zox_setv(camera, CameraBlur, 0);
 }
 
+// the screen fades in from black as the app starts, by the clock: a picture before it ends is of the fade
+byte zox_tst_screen_fading(ecs* world) {
+    byte fading = 0;
+    zox_each_begin(CanvasOverlay);
+        fading |= zox_has(e, Alpha) && zox_getv(e, Alpha) > 0.01f;
+    zox_each_end();
+    return fading;
+}
+
 byte zox_tst_eyelids_ready(ecs* world) {
     const entity camera = main_cameras[0];
     if (!zox_valid(camera) || !zox_has(camera, CameraLids)) {
@@ -49,16 +58,8 @@ byte zox_tst_eyelids_ready(ecs* world) {
         zox_tst_lids_void = 1;
     }
     // the screen's fader gone first (it fades out over time: a slower frame rate took the open view under it)
-    zox_tst_waiting = "the screen fader to fade out";
-    byte fading = 0;
-    iter it = zox_each(world, CanvasOverlay);
-    while (zox_each_next(it)) {
-        for (int j = 0; j < it.count; j++) {
-            const entity overlay = it.entities[j];
-            fading |= !zox_is_prefab(overlay) && zox_has(overlay, Alpha) && zox_getv(overlay, Alpha) > 0.01f;
-        }
-    }
-    if (fading) {
+    if (zox_tst_screen_fading(world)) {
+        zox_tst_waiting = "the screen fader to fade out";
         return 0;
     }
     zox_tst_waiting = "the lids' screenshots";

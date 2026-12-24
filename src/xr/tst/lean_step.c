@@ -50,6 +50,9 @@ byte zox_tst_xr_lean_step_ready(ecs* world) {
     }
     const int f = ++zox_tst_xr_lean_step_frames;
     zox_tst_progress(f);
+    // each frame 1/60s: its script is in frames, a fast machine read the step before the body had made it
+    zox_delta_time_override = 1 / 60.0;
+    zox_delta_time_override_count = 2;
     zox_tst_waiting = "leaning";
     if (f == 60) {
         zox_tst_xr_lean_step_reach = xr_lean_step_reach * zox_tst_xr_body_line(world, character);

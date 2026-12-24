@@ -60,6 +60,7 @@ static void zox_tst_mfade_hold(ecs* world, float hidden, byte out) {
 byte zox_tst_mesh_fade_ready(ecs* world) {
     const entity e = zox_tst_mfade_mesh;
     zox_tst_progress(zox_tst_mfade_stage + zox_tst_mfade_frames);
+    zox_noise_strength = 0;     // the film grain is new each frame
     switch (zox_tst_mfade_stage) {
         case 0:
             zox_tst_waiting = "a chunk mesh drawn";
@@ -111,7 +112,7 @@ byte zox_tst_mesh_fade_ready(ecs* world) {
         case 3:
             zox_tst_waiting = "the half faded in frame";
             if (zox_tst_mfade_capture(1)) {
-                zox_tst_mfade_hold(world, 1, 0);
+                zox_tst_mfade_hold(world, 0.999f, 0);   // not 1: a step this small rounds off it, done
             }
             return 0;
         case 4:
@@ -152,10 +153,11 @@ void zox_tst_mesh_fade_check(ecs* world) {
     zox_tst_check(zox_tst_mfade_stage == 7, "stopped at stage [%i]", zox_tst_mfade_stage);
     byte* const* images = zox_tst_mfade_images;
     if (zox_tst_mfade_stage == 7) {
-        // its pixels: whole differs from hidden; half in drops some (hidden's), half out keeps those (whole's)
+        // its pixels: whole differs from hidden, more than the sky's grain does (it runs by the clock); half in drops
+        //  some (hidden's), half out keeps those (whole's)
         int pixels = 0, dropped = 0, kept = 0, crossed = 0, gone = 0;
         for (int i = 0; i < zox_tst_mfade_size.x * zox_tst_mfade_size.y * 3; i += 3) {
-            if (zox_tst_mfade_apart(images[0], images[2], i) < 90) {
+            if (zox_tst_mfade_apart(images[0], images[2], i) < 180) {
                 continue;
             }
             pixels++;
@@ -170,10 +172,10 @@ void zox_tst_mesh_fade_check(ecs* world) {
         zox_log("[tst] [metric] mesh_fade of its [%i] pixels: half in dropped [%.2f] kept [%.2f], half out drew [%.2f] of those dropped, faded out [%.2f] gone",
             pixels, d, k, c, g);
         zox_tst_check(pixels > 1000, "the chunk drew only [%i] pixels", pixels);
-        zox_tst_check(d > 0.25f && d < 0.75f && k > 0.25f && k < 0.75f,
+        zox_tst_check(d > 0.4f && d < 0.6f,
             "half faded in dropped [%.2f] and kept [%.2f] of its pixels, not about half each", d, k);
-        zox_tst_check(c > 0.8f, "half faded out drew only [%.2f] of the pixels half in dropped", c);
-        zox_tst_check(g > 0.8f, "faded out, only [%.2f] of its pixels are gone", g);
+        zox_tst_check(c > 0.9f, "half faded out drew only [%.2f] of the pixels half in dropped", c);
+        zox_tst_check(g > 0.9f, "faded out, only [%.2f] of its pixels are gone", g);
     }
     for (int i = 0; i < zox_tst_mfade_images_count; i++) {
         free(zox_tst_mfade_images[i]);

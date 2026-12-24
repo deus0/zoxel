@@ -82,6 +82,9 @@ byte zox_tst_xr_body_script(ecs* world) {
     }
     const int f = ++zox_tst_xr_body_frames;
     zox_tst_progress(f);
+    // each frame 1/60s: its script is in frames, a fast machine read the walk at the wall before it got there
+    zox_delta_time_override = 1 / 60.0;
+    zox_delta_time_override_count = 2;
     zox_tst_waiting = "the head, stick and room";
     if (f > 60) {
         // the eyes in the view at the camera: the view's body, the head's centre on top (the sim's eyes straddle it)

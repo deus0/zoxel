@@ -4,8 +4,10 @@
 //  - recoloured by a timed event (zoxp_spawn, as a restyle) while some wait and some draw: all end the new colour
 //  - run: bash bsh/tst.sh texture_stack_budget
 #define zox_tst_tsb_count 300
+static const int2 zox_tst_tsb_size = { 192, 64 };     // big enough that no machine draws them all in a frame
 static entity zox_tst_tsb_textures[zox_tst_tsb_count];
 static int zox_tst_tsb_frames, zox_tst_tsb_most, zox_tst_tsb_stalls, zox_tst_tsb_queued = -1;
+static byte zox_tst_tsb_recolored;
 
 static int zox_tst_tsb_left(ecs* world) {
     int left = 0;
@@ -18,6 +20,7 @@ static int zox_tst_tsb_left(ecs* world) {
 static const color zox_tst_tsb_outline = { 255, 0, 0, 255 };
 
 static void zox_tst_tsb_recolor(ecs* world, entity e) {
+    zox_tst_tsb_recolored = 1;
     for (int i = 0; i < zox_tst_tsb_count; i++) {
         zox_setv(zox_tst_tsb_textures[i], OutlineColor, zox_tst_tsb_outline);
         texture_generate(world, zox_tst_tsb_textures[i]);
@@ -27,7 +30,7 @@ static void zox_tst_tsb_recolor(ecs* world, entity e) {
 byte zox_tst_texture_stack_budget_ready(ecs* world) {
     if (!zox_tst_tsb_frames++) {
         for (int i = 0; i < zox_tst_tsb_count; i++) {
-            const entity e = spawn_texture(world, prefab_texture, (int2) { 96, 32 });
+            const entity e = spawn_texture(world, prefab_texture, zox_tst_tsb_size);
             zox_setv(e, OutlineThickness, 2);
             zox_setv(e, FrameCorner, 3);
             set_texture_graph(world, e, texture_graph_frame);
@@ -44,8 +47,8 @@ byte zox_tst_texture_stack_budget_ready(ecs* world) {
         zox_tst_tsb_most = int_max(zox_tst_tsb_most, drawn);
         zox_tst_tsb_stalls += zox_tst_tsb_queued && !drawn;
     }
-    if (left || zox_tst_tsb_queued < 0) {
-        zox_tst_tsb_queued = left ? left : zox_tst_tsb_queued;
+    if (left || zox_tst_tsb_queued < 0 || !zox_tst_tsb_recolored) {   // a fast machine is done before the recolour
+        zox_tst_tsb_queued = left || zox_tst_tsb_queued >= 0 ? left : -1;
         zox_tst_waiting = "the queued frames drawn";
         return 0;
     }
@@ -59,7 +62,7 @@ void zox_tst_texture_stack_budget_check(ecs* world) {
     int stale = 0;
     for (int i = 0; i < zox_tst_tsb_count; i++) {
         const TextureData* data = zox_get(zox_tst_tsb_textures[i], TextureData);
-        stale += data->length != 96 * 32 || !color_equal(data->value[48], zox_tst_tsb_outline);    // an edge's middle
+        stale += data->length != zox_tst_tsb_size.x * zox_tst_tsb_size.y || !color_equal(data->value[zox_tst_tsb_size.x / 2], zox_tst_tsb_outline);    // an edge's middle
         zox_delete(zox_tst_tsb_textures[i]);
     }
     zox_tst_check(!stale, "[%i] not in their newest colour", stale);

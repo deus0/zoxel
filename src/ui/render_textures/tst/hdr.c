@@ -89,16 +89,8 @@ byte zox_tst_hdr_views_ready(ecs* world, const zox_tst_hdr_view* views, byte bac
             zox_setv(camera, Color, ((color) { 200, 200, 200, 255 }));
         }
     }
-    zox_tst_waiting = "the screen fader to fade out";
-    byte fading = 0;
-    iter it = zox_each(world, CanvasOverlay);
-    while (zox_each_next(it)) {
-        for (int j = 0; j < it.count; j++) {
-            const entity overlay = it.entities[j];
-            fading |= !zox_is_prefab(overlay) && zox_has(overlay, Alpha) && zox_getv(overlay, Alpha) > 0.01f;
-        }
-    }
-    if (fading) {
+    if (zox_tst_screen_fading(world)) {
+        zox_tst_waiting = "the screen fader to fade out";
         return 0;
     }
     zox_tst_waiting = "the cube's views";
