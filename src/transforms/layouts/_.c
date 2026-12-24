@@ -13,6 +13,9 @@ uint layouts2_children_capacity = 255;  // for big ass text
 #include "sys/_.c"
 #include "ins/_.c"
 #include "containers/_.c"
+#ifdef zox_tests
+#include "tst/_.c"
+#endif
 
 void import_layouts(ecs* world) {
     zox_module(layouts);
@@ -20,4 +23,7 @@ void import_layouts(ecs* world) {
     zox_systems_layouts2(world);
     spawn_prefabs_layouts2(world);
     zox_add_module(containers);
+#ifdef zox_tests
+    zox_tsts_layouts();
+#endif
 }

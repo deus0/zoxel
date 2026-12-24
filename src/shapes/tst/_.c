@@ -1,4 +1,6 @@
 #include "shapes2.c"
+#include "shape2_box.c"
+#include "shapes3.c"
 
 typedef struct {
     int count;
@@ -122,4 +124,8 @@ void zox_tsts_shapes() {
     zox_tst_set_setup("shape_geometry", NULL, 1);
     zox_tst_add("shape2_depth", zox_tst_shape_scale_ready, zox_tst_shape2_depth_check, 30);
     zox_tst_set_setup("shape2_depth", NULL, 1);
+    zox_tst_add("shape2_box", zox_tst_shape_scale_ready, zox_tst_shape2_box_check, 30);
+    zox_tst_set_setup("shape2_box", NULL, 1);
+    zox_tst_add("shape3_solids", zox_tst_shape_scale_ready, zox_tst_shape3_solids_check, 30);
+    zox_tst_set_setup("shape3_solids", NULL, 1);
 }
