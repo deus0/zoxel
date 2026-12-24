@@ -130,7 +130,6 @@ alone. Its prototype is on the `terrain-shapes` branch.
 	- a door's collider follows its mini voxels as it swings (bugs.md has it swinging through blocks)
 - Grass sways more as you walk through it, with better pass-through sounds
 - Block destruction:
-	- particles spew out of the block in the colours of its mini voxels
 	- hit a block's side and its popups fly out that way
 	- better popups: curved paths, changing colour
 - Tall grass: a second block, tall_grass, its model 2-3 blocks tall sometimes

@@ -5,7 +5,6 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 - A rare item (head2 rare): a purple frame in its slot, a "Rare" line in its tooltip, 2D sparkles over its icon
   (like a shiny); then rarity on every item, framed by it; rarity tags exist (src/_/com: Common..Legendary), colours
   from the realm (queued: rarity-realm-colours)
-- The placement gizmo shows more when placing several blocks; a 3D cube gizmo where a held block would go
 - Crafting (not implemented): recipes and a working crafting ui
 	- built from the ui modules, adding what they lack; the normal item ui, no crafting user references
 	- a recipe links its items; can a flecs link carry a quantity (9 dirt make one super dirt)?
@@ -20,7 +19,6 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 - Placing: the position locked from the click, the camera turning slower while locked (queued: placement-lock)
 
 ## Quests and Dialogue
-- The starting quest (find a town) tracked from the start, rewarded with a coin (a coin model)
 - A quest to craft a bed: the npc tells you how (the bed recipe, Items)
 - Direction at the start: a player feels lost. An npc that sees a new player comes up, talks to them and gives the
   town starter quest (a tag on the player for npcs to find)

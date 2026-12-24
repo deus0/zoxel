@@ -5,11 +5,26 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [models] a vox file over 128 voxels wide loads, its loop in bytes never ended (tst vox_wide)
 - 2026-12-24 [bones] running tipped the first person view down 14 degrees and a step snapped it: the chest leant twice, the head turned back once and a frame late (tst walk_view)
 - 2026-12-24 [bones] a punch swung the first person view 34 degrees: near bones went past their pose, now they slow in time and a first person body is joined to its pose (tst bone_pose touch_punch)
 - 2026-12-24 [touch] the attack button sat on the jump one on narrow screens (tst touch_punch), and finger places were read after sdl3 freed them
 - 2026-12-24 [builds] an edited include rebuilds on windows: gcc's dependency lines end in a carriage return there
+- 2026-12-24 [todo] two old items were done: heights shade the map's block colours (tunks/fun/map_colors.c), a broken block's particles are its mini voxels' colours (vodes3/fun/smash.c)
+- 2026-12-24 [saves] any number of saved worlds is listed: past 254 the load menu and continue found none (tst many_dirs)
+- 2026-12-24 [todo] four old items were done: a confirm before a realm is deleted (tst realm_forget), return and exit in the pause menu (end_game, exit_game), a tooltip on an empty part slot (slot_tooltip), GenerateCharacter's states as a byte
 - 2026-12-24 [animations] a game ended while an item flew to its picker crashed, reading a place that was gone (tst lerp_gone)
+- 2026-12-24 [continents] continent_land checks 40 seeds' continents, not 200: the same ranges, a fifth of its time
+- 2026-12-24 [quests] a player starts with the find a town quest and it pays coins, an old item found done
+- 2026-12-24 [actions] the placement gizmo shows a held block's whole box, a bed's two cells and a door's (tst placement_box), an old item found done
+- 2026-12-24 [tests] game and xr tests take a third to a half less time: a test's window is 320x180 in software unless it sets one, and a load's 3 dark seconds are skipped. On one machine, 8 at once: 154 game tests 59.5 to 37.4 minutes, 37 xr tests 18.7 to 9.3
+- 2026-12-24 [skills] projectiles are destroyed when they hit a character (sys/projectile_hit.c), an old item found done
+- 2026-12-24 [todo] two old items were done: npcs attack on sight (tst monster_sight), the light flood reads its neighbours locked
+- 2026-12-24 [parts] a worn shirt has its item's own colours and pattern, one seed for its builds
+- 2026-12-24 [tests] bugs.md's test items checked: the terrain and liquid smokes, terrain meshing views, xr_sim_eyes, particle_glow, gpu_restore_android and ui3_occlusion all pass on CI, a head in a wall fades (tst xr_wall_lids), clothes passes on the worlds it failed on
+- 2026-12-24 [tools] continent_sheet is a debug tool behind --continent-sheet, out of the test runner (src/continents/dbg/sheet.c), by any seed
+- 2026-12-24 [tools] color_themes is a debug tool behind --color-themes, out of the test runner (src/colors/dbg/themes_view.c), tools' pictures by one script (bsh/devops/pictures.sh)
+- 2026-12-24 [chunks] a body with more than 255 colours keeps every voxel, the closest colours merged (tst combine_colors)
 - 2026-12-24 [sky] a game starts in its biome's sky colour, the game's own replaced it as play began, till the next chunk (tst sky_game_palette)
 - 2026-12-24 [portals] linked portals on any surface: seen through, walked, fallen and shot through, a body half in one shows on both sides ([portals.md](../modules/portals.md); tst portal_link portal_traverse portal_views portal_split portal_stream portal_walk)
 - 2026-12-24 [skills] a portal skill: a ball opens a portal where it lands, the first blue, the second red (tst portal_skill, `/give skill me portal`)

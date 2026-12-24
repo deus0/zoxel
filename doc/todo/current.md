@@ -104,7 +104,6 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
       theme still generates by the old functions
 9. [ ] [xr] leave a game to the menu, start another: the camera's offset was read after it was removed (fixed with the
       spawn path), never tried on the headset or by a test
-10. [ ] [tests] clothes fails by world, a shirt never drawn: seed 3193637593 (3's item 1 has another seed)
 11. [ ] [tools] the maps tool's step costs by lod: a span only times a whole system. `--chunks` over 3 x 3 regions passed its
       600s once, on a busy machine: see if it does on a quiet one
 12. [ ] [tools] disk: and/ holds 7 GB of Android builds, which are old. obj/ clears its own now (2026-12-23, 18 to 5 GB)
@@ -123,15 +122,10 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
       passes); check on the headset which path opened two (the direct ActiveState writes only sync toggles). One path fixed
       2026-12-23: a window closed by resume or death left its frame on, and the next opening opened it again
 ## 3. Test fixes
-1. [ ] [parts] a shirt isn't worn at all by seed: clothes fails at Block Res 4 to 6 with seed 666 (zox_tst_seed=666), the
-      shirt's front 447 skin holes of 959 cells, none of its voxels or colours in the body. Not a ripped one (read
-      2026-12-22, it has no RippedCloth), and the same at 62ec5299c. Likely the same as the player's shirt not being
-      one of its builds' (above): find what the combine drops it for
-      - a body's colours past 255 are dropped, their voxels holes (none yet, the player's body uses 23). Agreed 2026-12-24: list
-        them all, then color_rgbs_merge to 255 (landed) in combine_vox_system (queued: combine-colors)
-      - found 2026-12-24, for the shirt fitting work: nothing is dropped. The body wears its build's own model
-        (part_build_model), the test looks for the item's. gear_builds_spawn gives each build another seed (seed + i * 1209),
-        so its colours differ from the item's. One seed for all, and the test reading the build's model, should do it
+8. [ ] [tests] shorter tests. From CI 2026-12-23: 53 minutes in all one after the other, 33 of them the 87 tests over 10s
+      (750 module tests 15.2 minutes, 196 game tests 34.3). Every test over 10s is reviewed for a smaller fixture or shorter
+      waits (queued 2026-12-24, 31 tasks), then the ones over 5s. The end goal, later: the module tests under 10 minutes, so
+      Codeberg can run them too (it only builds today)
 5. [ ] [tests] render tests' windows: each the smallest its checks need (zox_tst_set_args "--window WxH", app arg
       --window), screenshots 0.73 GB in tst/ (block_vox_graphs, font_glyphs_fill, hdr_bloom, hdr_target, xr_eyes, the
       post processing toggles most); doc/howto/tests.md's render tests section says how
@@ -139,6 +133,11 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
       draws the whole land (perf_terrain drew it twice, zox_tst_views_only only hides its view); perf_terrain uses
       the game camera till then, back to its own view after
 ## 4. Bugs
+7. [ ] [quests] the hand in and the reward as two dialogue nodes, one after the other: the first takes the quest's items, so
+      their slots are free as the second gives the reward. One node does both today (NodeHandinQuest, hand_in_quest in
+      src/quests/fun/reward.c). A reward that still doesn't fit drops at the character's feet as a pickup, it's lost
+      today: find quests too, which are handed in with no node (quests_found_town). Agreed 2026-12-24 for the week
+      after. Tests: bags full of the quest's items, bags full of others (queued 2026-12-24, the drop first, then the nodes)
 6. [ ] [xr] the options window about 90% of an eye's width on the Quest (62% in the simulator, half to 60% wanted:
       doc/design/ui.md); why the headset's differs
       - 12-21: capped at 35-40% (886c69641), level with the eyes; the Quest play test showed it ~30% wide, all in

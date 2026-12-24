@@ -14,32 +14,19 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
-- clothes (2026-12-23, some worlds): "[0] of [shirt]'s [2] colours in the body", the shirt never drawn on the body. World seed
-  3193637593 fails, 105353572 passes, so it reproduces: it is drawn, as its build's model in other colours (current.md 3,
-  item 1), with the shirt fitting
 - npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.
   Another run of that seed passed when a late shot landed, so its shots mostly miss
 - stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land
-- xr_navigator (CI xr simulator, 2026-12-16, once): the taskbar never opened ([0] of [0] uis), every check after it
-  failed. Passes 3 of 3 locally
-- particle_glow (CI 2026-12-17, once): 'the particles weren't drawn: [4] and [68] lit pixels'. Passes 4 of 4
-  locally, slowed too (tst/ci_fails.md)
-- gpu_restore_android (CI android_test, 2026-12-16, once): failed on the emulator, its log isn't in the job's output
 - quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); menu
   titles clipped by their panel ("Which", "Come"); the control pipe's `aim right yaw pitch` pitch unreliable.
   The headset dropped off adb before the icon and 7th tab checks
 ### Test fixes
 Failing tests from full runs, worked through slowly; making tests smaller and faster is ongoing too (onboarding
 section 7, doc/engine/tests.md). Each: what fails, solo or only under load, what's known.
-- terrain_smoke, liquid_smoke and liquids_smoke wait for a real terrain draw; terrain_meshing_view,
-  terrain_meshing_depth5 and chunk_mesh_faces stall waiting for viewport terrain draws; glow_views passes (2026-12-12, its stone
-  brighter than the room's corner; glow_view passed vacuously: fixed, module_tests.md lights); xr_sim_eyes draws only its clear colour. All reproduce solo on base commit 2dd05d3a6 as well as the
-  resource-refactor tree, so they are pre-existing rendering failures, not parallel-load flakes. gpu_light_views also failed
-  during the refactor but was fixed by requiring nonzero MaterialGPULink values before creating render-texture materials
 - window_resize_frames in the full app (`--unity`): its far edge wobbles 1-5px, the game's ui (maybe a real bug)
 - xr stick facing a flat wall directly: the body's own shallow collision bounds can put the near-plane probe in the
-  wall even with no stick lead; the original angled staircase wall doesn't. Head-in-wall fading is still not done
-  (doc/features/vr.md): decide the body clearance / fade behavior together and give direct penetration and recovery a test
+  wall even with no stick lead; the original angled staircase wall doesn't. The head in a
+  wall fades (tst xr_wall_lids); left is the body's clearance
 - aesthetic_town, aesthetic_particles: the player spawns after ~80s (far 16), slower since b53bd6fac's light budgets
   (2026-12-12: over 5 minutes on llvmpipe at far 16, 1080p, a loaded machine; a full run frames them small now)
 - worlds: tests on the whole game get a random world each run, so some fail only on some worlds; give a test a seed
@@ -82,9 +69,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   By design, read 2026-12-22: the test level turns them off (zox_tst_level_vodes, src/vodes/_.c). Left: say so in tests.md
 - tables_stream (terrains, headless) stalls in terrains' module build: "a small terrain stream step to settle (gpu
   buffers [0] ...)" (2026-12-12)
-- ui3_occlusion: a 3D ui under the ground shows through only inside the crosshair (its empty centre, ~60 pixels).
-  Its frame is placed where its ground lookup has no height map ("its ground [-1]" in every run): past the
-  fixture's loaded tunks. Next: the fixture's terrain reach, or the frame placed within it
 
 ## Play test findings
 - towns/glow_light (module suite) segfaulted once in CI (2026-12-18, run 50301845324) in getv_LightOctree, before the
@@ -145,19 +129,12 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   (`zoxd_nf_links`), i.e. unlinked twice in one merge: `flecs_sparse_remove_id` returns true for an id already removed
   (`flecs.c`, `type->count != old_type_count`). Found 2026-12-23 by the input maps, theirs fragments instead. To fix: a
   patch in `bsh/flecs_patches` that returns false there, a check in `links_api`
-- A rare crash in the light flood (lights3/sys/flood.c:77, reading a neighbour chunk's voxels): seen once each in
-  place_hit and load_lids by two runs (2026-12-14), not in 16 runs since. The flood reads a neighbour's VoxelNode
-  without its VoxelNodeLock (meshing, build_grid.c, takes it). Fixed 2026-12-18: the read under the neighbour's
-  VoxelNodeLock (flood.c, fetch_neighbors_voxel_locks); move to done.md once a few runs pass without it
 - A capsule on smooth terrain with drag passes through a thin ridge at low frame rates (2026-12-24): a move longer than its
   radius is redone from its end less `velocity * dt`, but drag took it further than that (`v g`, not `v_end dt`), so the start of the
   move isn't tested. At 10fps on the ground, thrown at 90 m/s from x 1.2, it's redone from 3.03 and a ridge at 2 is missed; at 60fps
   from 1.27, and without drag, it stops. `physics3_move_capsule`; the voxel sweep already works its start back through the drag
 
 ## Game bugs
-- a new player never gets the spare hat and shirt: character_player_equips_system skips a valid empty slot (2026-12-23,
-  read). Fixing it changes what a new player starts with
-- a quest handed in with the action bar and inventory full loses its reward (doc/engine/gameplay.md, 2026-12-23, read)
 - [realms] a realm generated again (the editor, tests) makes its stats and instruments a second time beside the old ones (skills and items not checked),
   its sun and biomes don't: clear or keep them the same way (tst realm_restart, 2026-12-22). Only a test
   does it: the game and the editor delete a realm and make a new one, so it can wait

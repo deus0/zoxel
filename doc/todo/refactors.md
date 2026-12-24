@@ -70,9 +70,8 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   pin types, model properties called directly (editor/ins/nodegraph/collect.c, value.c, preview.c). Each module registers
   its own, as add_graph_node_kind and add_node_preview do (from the review of the window, 2026-12-22).
 - The old capture tools leave the test runner for their module's `dbg/`, each behind a launch argument as `--blocks` is
-  (src/debug/dbg), its script in bsh/tools the same name (2026-12-23). `grep -rn "zox_tst_set_tool(" src gam` lists them, 24:
-  - src: color_themes, screenshot, block_views, nodegraph_capture, face_views, hand_poses, lod_flyby, xr_wrist_stats,
-    continent_sheet
+  (src/debug/dbg), its script in bsh/tools the same name (2026-12-23). `grep -rn "zox_tst_set_tool(" src gam` lists them, 22 (color_themes is the example, src/colors/dbg/themes_view.c):
+  - src: screenshot, block_views, nodegraph_capture, face_views, hand_poses, lod_flyby, xr_wrist_stats
   - gam: build_views, guard_view, move_views, dungeon_view, big_map, graph_view, editor_playtest, sky_clouds, terrain_playtest,
     occlusion_count, aesthetic_town, aesthetic_particles, view_home, chest_view, cave_view
   - Any that checks something (xr_wrist_stats and sky_clouds do) stays a test and only loses its tool mark
@@ -459,7 +458,6 @@ it, an Update variant tag the update systems read as a [none] term)
 
 - Npc spawning: faster, and closer to the player (fewer npcs for now)
 - Characters: the vox model and mesh as children, not on the character
-- GenerateCharacter states as a byte
 - Characters loaded by a system with a load state; streaming apart from character positioning
 - A CombatState on characters
 

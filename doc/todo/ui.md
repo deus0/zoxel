@@ -5,7 +5,6 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - xr: the options window is too big in view, its close button hard to reach; sized to the view (2026-12-16)
 - Sliders: on integers they snap to them on release, and show their points with little arrows
 - The ui scale setting on uis already open but the options menu (it opens again as its slider is let go)
-- More options in the pause menu (return, exit game), with tests: they regress, test them in game too
 - Textures from blueprints, as models are: frames, icons and others as nodes, for reuse
 - A slider's text at depth 5 while sliding
 - A float Size2 on ui elements, for mesh resizing
@@ -15,7 +14,6 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - A smaller close button: a square with a circle pattern, an icon instead of the X
 - Glyphs for keys and buttons
 - Loading screen: a cancel button (queued: loading-cancel), what the realm is doing (queued: loading-realm-stage)
-- A confirm screen before deleting a realm (huds/eve/realm_load.c has a TODO for it)
 - The game log ([logs.md](../modules/logs.md)), to decide or do (2026-12-24):
   - only kills, items, levels and quests come up on screen, every hit stays in the window (a big fight pushes the rest out)
   - a kill and its xp as one line, a warmer colour for damage taken
@@ -23,7 +21,6 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
   - a line wider than its row wraps in the window, a phone's letters larger, saved with the character
   - tried with a gamepad, in vr and in split screen
 - An item's quantity label as the icon's child, held by the mouse too
-- Tooltips on empty part slot frames
 - A selected icon's frame outline updated; a selected text option's glyph colours
 - A label under the stats panel: the selected block or npc (queued: selected-label)
 - A generated mouse cursor texture (an arrow)
@@ -34,7 +31,7 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
 
 ## Map
 - Markers on the map and minimap (players, npcs by kind and quest givers' ! and ? are in: maps/ins/npc_marker.c):
-	- outlines so they're seen (in, each style its own colour and width; a check of them in tst map_npc_markers is left)
+	- outlines so they're seen (in, each style its own colour and width, tst map_npc_markers)
 - A mask round the map
 - Only changed pieces update, not the whole map; the map texture apart (spawned with the map, a tunk's child,
   disabled while its ui is closed, updated as its chunks change)
@@ -43,7 +40,6 @@ What the audit found that needs a yes: [ui_audit.md](../plans/ui_audit.md) (2026
 - Fog of war: chunks the player explored; a region's explored share, and its name
 - Opening the map fades it in from the player, a piece at a time
 - Town names over towns: they have names now (ZoxName, 2026-12-23), the map doesn't show them
-- Heights blended into the voxel colours, for a mappier look
 
 ## Inputs
 - A player's target window: the last one selected

@@ -26,7 +26,6 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - Monster spawn zones per kind, none round towns; npcs spawned from spawn maps in tunks
 - Npc labels spawned and removed as npcs come near the player
 - Npcs being baited by the player keep running round them, or run away
-- Some npcs attack you on sight
 - An AOE skill npcs use at low health, with particles
 - Npcs' skill range: their raycast range from their skill's range, ActiveAction on npcs (active_action_range_system) (queued: npc-skill-range)
 - A death event for characters: xp to the killer, a sound: the xp is there (stats/sys/experience.c), its sound and the event left
@@ -106,7 +105,6 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - Gear stats in tooltips: i.e. a +5 movement speed item, its stat as a line in its tooltip
 - General damage and defence stats (DamageStat, DefenceStat) with Physical and Magical tags; auras and projectiles
   deal magical damage
-- Projectiles destroyed when they hit a character (the way pickups are)
 - A simple skill tree: hold a skill's unlock button to unlock it, with a screen shake and particles; a new game
   starts with 3 skills, to try each combat style
 - Low health: the camera's view shrinks more (a camera property)
