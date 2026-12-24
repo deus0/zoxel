@@ -118,8 +118,10 @@ char* get_folder_name(const char *path) {
     if (*last_slash == '/' || *last_slash == '\\')
         last_slash++;
 
-    char *folder = malloc(strlen(last_slash) + 1);
-    strcpy(folder, last_slash);
+    const size_t length = path + len - last_slash;
+    char *folder = malloc(length + 1);
+    memcpy(folder, last_slash, length);
+    folder[length] = 0;
     return folder;
 }
 

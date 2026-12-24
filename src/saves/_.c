@@ -28,6 +28,7 @@
 #include "tst/files.c"
 #include "ins/files.c"
 #ifdef zox_tests
+#include "tst/file_names.c"
 #include "tst/binary_size.c"
 #endif
 #include "fun/_.c"
@@ -71,6 +72,7 @@ void import_saves(ecs* world) {
         "        --nosaves           saves go to a temp folder, real saves untouched\n");
     zox_systems_settings(world);
 #ifdef zox_tests
+    zox_tst_add("file_names", zox_tst_file_names_ready, zox_tst_file_names_check, 30);
     zox_tst_add("binary_size", zox_tst_binary_size_ready, zox_tst_binary_size_check, 30);
     zox_tst_add("save_journal_unload", zox_tst_save_roundtrip_ready, zox_tst_save_journal_unload_check, 30);
     zox_tst_add("save_tree_schema", zox_tst_save_roundtrip_ready, zox_tst_save_tree_schema_check, 30);
