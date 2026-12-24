@@ -20,6 +20,8 @@ byte portal_stream_far = 6;          // chunk columns streamed round the way out
 float portal_view_scale = 1;        // a view's picture to the screen it's seen on, across and up (--portal-scale)
 float portal_view_distance = 48;    // metres a camera sees through a portal from, past it only its colour; 0 never (--portal-distance)
 byte portal_view_rate = 1;          // frames to a view's picture, 1 every one (--portal-rate)
-byte portal_views_most = 4;         // views a camera has at once, its nearest portals (--portal-views)
+byte portal_views_most = 4;         // views a camera has at once, its nearest portals, then the ones seen in them (--portal-views)
+byte portal_view_depth = 3;         // portals seen through one in another, past it only their colour (--portal-depth)
+#define portal_view_depth_most 16
 #define portal_view_keep 5.0        // seconds a view not wanted keeps its texture
 #define portal_view_clip 0.02f      // metres behind the way out it draws from: no gap along the floor it stands on

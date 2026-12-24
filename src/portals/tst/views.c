@@ -3,18 +3,22 @@
 //    and a green one, a blue one right behind it
 //  - its picture against the same camera carried through by hand, the portals and the blue cube gone: each pixel inside the
 //    portal is the same one, so it's in the right place, as big, the right way round and nothing behind the way out shows
+//  - two facing each other: each is in the other, over and over, a view for every one until portal_view_depth. The same
+//    camera a portal further, its depth one less, sees the same
 //  - a camera's views: only of the portals in its view, open, near enough; gone with their textures once they aren't wanted
 //  - run: bash bsh/tst.sh portal_views (--vulkan)
 typedef struct {
     const char* label;
     float3 in, in_normal, out, out_normal;
     float3 eye;         // from the way in, as it faces
+    byte deep;          // its portals stay, this many views one in another
 } zox_tst_pv_case;
 const zox_tst_pv_case zox_tst_pv_cases[] = {
     { "wall to wall", { 0, 1000, 0 }, { 0, 0, 1 }, { 60, 1010, 20 }, { 1, 0, 0 }, { 0.3f, 0.2f, 2.2f } },
     { "aside", { 0, 1000, 0 }, { 0, 0, 1 }, { 60, 1010, 20 }, { 0, 0, 1 }, { -0.7f, 0.6f, 1.4f } },
     { "wall to floor", { 0, 1000, 0 }, { -1, 0, 0 }, { 60, 1010, 20 }, { 0, 1, 0 }, { 0.5f, -0.4f, 2 } },
     { "ceiling to slope", { 0, 1000, 0 }, { 0, -1, 0 }, { 60, 1010, 20 }, { 0.6f, 0.8f, 0 }, { 0.2f, 0.3f, 2.5f } },
+    { "facing each other", { 0, 1000, 0 }, { 0, 0, 1 }, { 0, 1000, 6 }, { 0, 0, -1 }, { 0.3f, 0.2f, 2.2f }, 3 },
 };
 #define zox_tst_pv_count (sizeof(zox_tst_pv_cases) / sizeof(zox_tst_pv_cases[0]))
 #define zox_tst_pv_settle 6     // camera passes from a change to its picture
@@ -96,6 +100,7 @@ byte zox_tst_portal_views_ready(ecs* world) {
         }
         zox_setv(zox_tst_pv_camera, Position3D, eye);
         zox_setv(zox_tst_pv_camera, Rotation3D, look);
+        portal_view_depth = c->deep ? c->deep : 3;
         zox_tst_pv_portals[0] = zox_tst_pv_portal(world, &in, (color) { 60, 140, 255, 255 });
         zox_tst_pv_portals[1] = zox_tst_pv_portal(world, &out, (color) { 255, 140, 40, 255 });
         portals_link(world, zox_tst_pv_portals[0], zox_tst_pv_portals[1]);
@@ -110,9 +115,10 @@ byte zox_tst_portal_views_ready(ecs* world) {
         zox_tst_waiting = "the portal's picture";
         const entity view = portal_view_of(world, zox_tst_pv_portals[0], zox_tst_pv_camera);
         const byte drawn = view && zox_get(view, PortalPicture)->drawn;
-        if (!zox_tst_pv_settled() || !drawn) {
+        if (!zox_tst_pv_settled() || !drawn || (c->deep && (zox_tst_pv_views(world) < c->deep || zox_tst_camera_render_passes - zox_tst_pv_passes < 80))) {
             return 0;
         }
+        zox_tst_check(zox_tst_pv_views(world) == (c->deep ? c->deep : 1), "[%s] has [%i] views", c->label, zox_tst_pv_views(world));
         zox_tst_check(!portal_view_of(world, zox_tst_pv_portals[1], zox_tst_pv_camera), "[%s] the way out, out of sight, has a view", c->label);
         zox_tst_pv_shown[zox_tst_pv_case_at] = 1;
         zox_tst_pv_quads[zox_tst_pv_case_at] = portal_quad(world, zox_tst_pv_portals[0]);
@@ -125,8 +131,12 @@ byte zox_tst_portal_views_ready(ecs* world) {
         const quad3 a = portal_quad(world, zox_tst_pv_portals[0]), b = portal_quad(world, zox_tst_pv_portals[1]);
         zox_setv(zox_tst_pv_camera, Position3D, quad3_carry(&a, &b, eye));
         zox_setv(zox_tst_pv_camera, Rotation3D, quaternion_rotate(quad3_turn(&a, &b), look));
-        zox_delete(zox_tst_pv_portals[0]);
-        zox_delete(zox_tst_pv_portals[1]);
+        if (c->deep) {
+            portal_view_depth = c->deep - 1;
+        } else {
+            zox_delete(zox_tst_pv_portals[0]);
+            zox_delete(zox_tst_pv_portals[1]);
+        }
         zox_delete(zox_tst_pv_cubes[2]);
         zox_tst_pv_passes = zox_tst_camera_render_passes;
         zox_tst_pv_stage = 3;
@@ -134,16 +144,20 @@ byte zox_tst_portal_views_ready(ecs* world) {
     }
     if (zox_tst_pv_stage == 3) {
         zox_tst_waiting = "the view from there";
-        if (!zox_tst_pv_settled()) {
+        if (!zox_tst_pv_settled() || (c->deep && zox_tst_camera_render_passes - zox_tst_pv_passes < 80)) {
             return 0;
         }
-        zox_tst_check(!zox_tst_pv_views(world), "[%s] a view is left after its portals", c->label);
+        zox_tst_check(c->deep || !zox_tst_pv_views(world), "[%s] a view is left after its portals", c->label);
         zox_tst_pv_shoot("there");
         zox_tst_pv_stage = 4;
         return 0;
     }
     zox_delete(zox_tst_pv_cubes[0]);
     zox_delete(zox_tst_pv_cubes[1]);
+    if (c->deep) {
+        zox_delete(zox_tst_pv_portals[0]);
+        zox_delete(zox_tst_pv_portals[1]);
+    }
     zox_tst_pv_stage = 0;
     return ++zox_tst_pv_case_at == zox_tst_pv_count;
 }
@@ -179,7 +193,7 @@ void zox_tst_portal_views_check(ecs* world) {
                     off += abs(a[0] - b[0]) + abs(a[1] - b[1]) + abs(a[2] - b[2]) > 30;
                     red += a[0] > a[1] + 60 && a[0] > a[2] + 60;
                     green += a[1] > a[0] + 60 && a[1] > a[2] + 60;
-                    blue += a[2] > a[0] + 60 && a[2] > a[1] + 60;
+                    blue += a[2] > a[0] + 60 && a[2] > a[1] + 60 && !(b[2] > b[0] + 60 && b[2] > b[1] + 60);   // not a blue rim
                 }
             }
             zox_log("[tst] [%s] [%i] points on the portal: [%i] not as they are there, [%i] red [%i] green [%i] blue", label, points, off, red, green, blue);

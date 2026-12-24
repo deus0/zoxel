@@ -6,7 +6,9 @@ placed as the first is to the first portal, so what it draws is what's seen thro
 clipped at the way out (CameraClip): the wall the way out is on isn't in its way. It draws first (CameraEarly) into its
 texture, which the portal shows (sys/render.c).
 
-Not in a view: it shows portals as their colour, so there's no end of them nor a texture drawn while it's read.
+A view has views of its own, of the portals seen through its portal: a view of a view, portal_view_depth deep, the last
+shows them as their colour. The deepest draws first (CameraEarlyOrder), so none is read before it's drawn. All a camera's
+are within its portal_views_most: the portals it sees itself first, then the ones in the nearest of those.
 */
 
 // a portal's view for a camera, 0 without one
@@ -20,10 +22,11 @@ static entity portal_view_of(ecs* world, entity portal, entity viewer) {
     return found;
 }
 
-static entity spawn_portal_view(ecs* world, entity portal, entity viewer, entity terrain, int2 size, float fov) {
+static entity spawn_portal_view(ecs* world, entity portal, entity viewer, entity terrain, int2 size, float fov, byte depth) {
     const entity e = spawn_camera(world, prefab_portal_view, float3_zero, quaternion_identity, 0, fov, int2_zero, size, float4_zero);
     zox_link(world, e, PortalView, portal);
     zox_link(world, e, PortalViewer, viewer);
+    zox_setv(e, CameraEarlyOrder, depth);
     const entity realm = zox_valid(terrain) ? zox_get_link(world, terrain, RealmLink) : 0;
     if (zox_valid(realm)) {
         zox_link(world, e, RealmLink, realm);   // its sky's light (camera_sky_system)
@@ -31,25 +34,60 @@ static entity spawn_portal_view(ecs* world, entity portal, entity viewer, entity
     return e;
 }
 
-// how far the open portals a camera has views of are from it, FLT_MAX for the others: its nearest, in view, seen from
-//  their front
-static void portal_views_pick(const portal_door* doors, int count, float3 position, float4 rotation, float4x4 projection, float* distances) {
-    plane planes[6];
-    planes_from_view_projection(float4x4_multiply(float4x4_inverse(float4x4_transform(position, rotation)), projection), planes);
-    float all[count];
-    for (int d = 0; d < count; d++) {
-        const quad3* q = &doors[d].in;
-        const float distance = quad3_distance(q, position);
-        all[d] = distance < portal_view_distance && quad3_local(q, position).z > 0 &&
-            is_sphere_in_frustum(planes, q->position, hypotf(q->half.x, q->half.y)) ? distance : FLT_MAX;
+// a camera, or a view of one, looking for portals
+typedef struct {
+    entity camera;
+    float3 position;
+    float4 rotation;
+    const quad3* window;    // the way out a view looks through, NULL for the camera itself
+    byte depth;             // portals it's through already
+    byte draws;             // it's drawn this frame
+} portal_look;
+
+// a camera's views: what's the same for all of them
+typedef struct {
+    const portal_door* doors;
+    int count, left;        // left: views it may still have
+    byte spawns;            // makes the missing ones, else places those there are
+    int2 size;
+    float fov, nearest, farthest;
+    float4x4 projection;
+    FogColor fog;
+    const color* sky;       // its Color, NULL without one
+} portal_views;
+
+// the open portals it sees through, its nearest first: in view, in its window, seen from their front. How many of `most`
+static int portal_views_pick(const portal_views* v, const portal_look* look, int* picked, int most) {
+    plane planes[6], window[6];
+    planes_from_view_projection(float4x4_multiply(float4x4_inverse(float4x4_transform(look->position, look->rotation)), v->projection), planes);
+    if (look->window) {
+        quad3_window_planes(look->window, look->position, window);
     }
-    for (int d = 0; d < count; d++) {
-        int nearer = 0;
-        for (int o = 0; o < count; o++) {
-            nearer += all[o] < all[d] || (all[o] == all[d] && o < d);
+    float distances[most + 1];
+    int count = 0;
+    for (int d = 0; most && d < v->count; d++) {
+        const quad3* q = &v->doors[d].in;
+        const float distance = quad3_distance(q, look->position), radius = hypotf(q->half.x, q->half.y);
+        if (distance >= portal_view_distance || quad3_local(q, look->position).z <= 0 || !is_sphere_in_frustum(planes, q->position, radius) ||
+            (look->window && !is_sphere_in_frustum(window, q->position, radius))) {
+            continue;
         }
-        distances[d] = nearer < portal_views_most ? all[d] : FLT_MAX;
+        int at = count;
+        while (at > 0 && distances[at - 1] > distance) {
+            at--;
+        }
+        if (at >= most) {
+            continue;
+        }
+        count = int_min(count + 1, most);
+        for (int k = count - 1; k > at; k--) {
+            distances[k] = distances[k - 1];
+            picked[k] = picked[k - 1];
+        }
+        distances[at] = distance;
+        picked[at] = d;
     }
+    return count;
 }
 
 static int2 portal_view_size(int2 size) {
@@ -57,50 +95,68 @@ static int2 portal_view_size(int2 size) {
     return (int2) { int_max(1, size.x * scale), int_max(1, size.y * scale) };
 }
 
-// the views cameras don't have yet, moved from the next frame on (portal_views_system)
-void portal_views_spawn_system(iter* it) {
-    zox_sys_on_begin();
-    zox_sys_query();
-    zox_sys_world();
-    const int portals = portal_view_distance > 0 && portal_views_most ? portal_doors_count(world, query) : 0;
-    portal_door doors[portals + 1];
-    const int count = portals ? portal_doors_get(world, query, doors, portals) : 0;
-    float distances[portals + 1];
-    zox_sys_begin();
-    zox_sys_in(Position3D);
-    zox_sys_in(Rotation3D);
-    zox_sys_in(PixelSize);
-    zox_sys_in(FieldOfView);
-    zox_sys_in(ProjectionMatrix);
-    for (int i = 0; count && i < it->count; i++) {
-        zox_sys_e();
-        zox_sys_i(Position3D, position);
-        zox_sys_i(Rotation3D, rotation);
-        zox_sys_i(PixelSize, size);
-        zox_sys_i(FieldOfView, fov);
-        zox_sys_i(ProjectionMatrix, projection);
-        if (size->value.x <= 0 || size->value.y <= 0) {
-            continue;
-        }
-        portal_views_pick(doors, count, position->value, rotation->value, projection->value, distances);
-        for (int d = 0; d < count; d++) {
-            if (distances[d] < FLT_MAX && !portal_view_of(world, doors[d].e, e)) {
-                spawn_portal_view(world, doors[d].e, e, doors[d].terrain, portal_view_size(size->value), fov->value);
+// a view placed past its portal, 1 if it's drawn this frame
+static byte portal_view_place(ecs* world, const portal_views* v, const portal_door* door, const portal_look* look, byte viewer_draws) {
+    const entity view = look->camera;
+    zox_setm(view, PortalSeen, zox_current_time);
+    PortalPicture* picture = zox_getm(view, PortalPicture);
+    // one in another as often as the one it's in
+    const byte draws = look->depth > 1 ? viewer_draws : !picture->drawn || ++picture->age >= portal_view_rate;
+    zox_set_tag(view, CameraIdle, !draws);
+    if (!draws) {
+        return 0;   // where its picture was drawn from
+    }
+    picture->age = 0;
+    if (!zox_has(view, Streamer)) {
+        zox_add(view, Streamer);    // chunks only it sees are drawn too (chunk_frustum_system)
+    }
+    float4 clip = quad3_plane(&door->out);
+    clip.w += portal_view_clip;
+    zox_setm(view, Position3D, look->position);
+    zox_setm(view, Rotation3D, look->rotation);
+    zox_setm(view, CameraClip, clip);
+    zox_setm(view, PixelSize, portal_view_size(v->size));
+    zox_setm(view, FieldOfView, v->fov);
+    zox_setm(view, CameraNearDistance, v->nearest);
+    zox_setm(view, CameraFarDistance, v->farthest);
+    zox_setm(view, FogColor, v->fog.value);
+    if (v->sky) {
+        zox_setv(view, Color, *v->sky);
+    }
+    return 1;
+}
+
+// the views of a camera, or of a view of it, then theirs
+static void portal_views_walk(ecs* world, portal_views* v, const portal_look* look) {
+    const int most = int_min(v->left, v->count);
+    int picked[most + 1];
+    const int count = portal_views_pick(v, look, picked, most);
+    v->left -= count;
+    for (int i = 0; i < count; i++) {
+        const portal_door* door = &v->doors[picked[i]];
+        const entity view = portal_view_of(world, door->e, look->camera);
+        if (!view) {
+            if (v->spawns) {
+                spawn_portal_view(world, door->e, look->camera, door->terrain, portal_view_size(v->size), v->fov, look->depth);
             }
+            continue;   // its own once it's there
+        }
+        portal_look next = { view, quad3_carry(&door->in, &door->out, look->position),
+            float4_normalize(quaternion_rotate(quad3_turn(&door->in, &door->out), look->rotation)), &door->out, look->depth + 1, 0 };
+        next.draws = v->spawns || portal_view_place(world, v, door, &next, look->draws);
+        if (next.depth < portal_view_depth) {
+            portal_views_walk(world, v, &next);
         }
     }
-    zox_sys_on_end();
-} zoxd_system(portal_views_spawn_system);
+}
 
-// each camera's views placed past its portals, as it is before them
-void portal_views_system(iter* it) {
-    zox_sys_on_begin();
+// every camera's views: the ones it doesn't have yet made, or the ones it has placed
+static void portal_views_cameras(iter* it, byte spawns) {
     zox_sys_query();
     zox_sys_world();
     const int portals = portal_view_distance > 0 && portal_views_most ? portal_doors_count(world, query) : 0;
     portal_door doors[portals + 1];
     const int count = portals ? portal_doors_get(world, query, doors, portals) : 0;
-    float distances[portals + 1];
     zox_sys_begin();
     zox_sys_in(Position3D);
     zox_sys_in(Rotation3D);
@@ -123,40 +179,24 @@ void portal_views_system(iter* it) {
         if (size->value.x <= 0 || size->value.y <= 0) {
             continue;
         }
-        portal_views_pick(doors, count, position->value, rotation->value, projection->value, distances);
-        for (int d = 0; d < count; d++) {
-            const entity view = distances[d] < FLT_MAX ? portal_view_of(world, doors[d].e, e) : 0;
-            if (!view) {
-                continue;
-            }
-            zox_setm(view, PortalSeen, zox_current_time);
-            PortalPicture* picture = zox_getm(view, PortalPicture);
-            const byte redraw = !picture->drawn || ++picture->age >= portal_view_rate;
-            zox_set_tag(view, CameraIdle, !redraw);
-            if (!redraw) {
-                continue;   // where its picture was drawn from
-            }
-            picture->age = 0;
-            if (!zox_has(view, Streamer)) {
-                zox_add(view, Streamer);    // chunks only it sees are drawn too (chunk_frustum_system)
-            }
-            const quad3* in = &doors[d].in;
-            const quad3* out = &doors[d].out;
-            float4 clip = quad3_plane(out);
-            clip.w += portal_view_clip;
-            zox_setm(view, Position3D, quad3_carry(in, out, position->value));
-            zox_setm(view, Rotation3D, float4_normalize(quaternion_rotate(quad3_turn(in, out), rotation->value)));
-            zox_setm(view, CameraClip, clip);
-            zox_setm(view, PixelSize, portal_view_size(size->value));
-            zox_setm(view, FieldOfView, fov->value);
-            zox_setm(view, CameraNearDistance, nearest->value);
-            zox_setm(view, CameraFarDistance, farthest->value);
-            zox_setm(view, FogColor, fog->value);
-            if (zox_has(e, Color)) {
-                zox_setv(view, Color, zox_getv(e, Color));
-            }
-        }
+        portal_views views = { doors, count, portal_views_most, spawns, size->value, fov->value, nearest->value, farthest->value,
+            projection->value, *fog, zox_has(e, Color) ? &zox_get(e, Color)->value : NULL };
+        const portal_look look = { e, position->value, rotation->value, NULL, 0, 1 };
+        portal_views_walk(world, &views, &look);
     }
+}
+
+// the views cameras don't have yet, placed from the next frame on (portal_views_system)
+void portal_views_spawn_system(iter* it) {
+    zox_sys_on_begin();
+    portal_views_cameras(it, 1);
+    zox_sys_on_end();
+} zoxd_system(portal_views_spawn_system);
+
+// each camera's views placed past its portals, as it is before them
+void portal_views_system(iter* it) {
+    zox_sys_on_begin();
+    portal_views_cameras(it, 0);
     zox_sys_on_end();
 } zoxd_system(portal_views_system);
 

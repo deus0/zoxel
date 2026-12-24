@@ -1,5 +1,5 @@
-// draws portals: each shows the camera drawing now its own view past the other one, or without one (shut, too far, seen in
-//  another portal, in xr) its colour
+// draws portals: each shows the camera drawing now its own view past the other one, or without one (shut, too far, too
+//  many portals deep, in xr) its colour
 void portal_render3_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -42,7 +42,7 @@ void portal_render3_system(iter* it) {
             zox_gpu_float(attributes->time, (float) fmod(zox_current_time, 2 * M_PI));
         }
         const entity other = zox_get_link(world, e, PortalLink);
-        const entity view = own || !zox_valid(other) ? 0 : portal_view_of(world, e, renderer_camera);
+        const entity view = !zox_valid(other) ? 0 : portal_view_of(world, e, renderer_camera);
         const PortalPicture* picture = view ? zox_get(view, PortalPicture) : NULL;
         const byte open = picture && picture->drawn && picture->texture && zox_getv(view, PortalSeen) == zox_current_time;
         const float4x4 model = float4x4_transform_scale3(position->value, rotation->value, (float3) { size->value.x, size->value.y, 1 });

@@ -1,6 +1,7 @@
 // tst: maths_quad3, a rectangle's facing on any surface (quaternion_from_normal_up), and the way from one to another
 //  - in at the front comes out at the other's front, moving away from it; there and back is where it began
 //  - a crossing counts only from the front, inside the edges
+//  - an eye behind one sees through it what's in front of it, between its sides (quad3_window_planes)
 //  - run: bash bsh/tst.sh maths_quad3
 void zox_tst_maths_quad3_check(ecs* world) {
     (void) world;
@@ -47,6 +48,13 @@ void zox_tst_maths_quad3_check(ecs* world) {
     zox_tst_check(fabsf(quad3_distance(&q, (float3) { 3.5f, 5, 0 }) - 5) < epsilon, "a point past its corner isn't as far as the corner is");
     zox_tst_check(fabsf(quad3_crossing(&q, (float3) { 0, 0, 1 }, (float3) { 0, 0, -3 }) - 0.25f) < epsilon, "a way straight in doesn't cross a quarter along");
     zox_tst_check(quad3_crossing(&q, (float3) { 0, 0, -1 }, (float3) { 0, 0, 1 }) < 0, "it's crossed from behind");
+    plane window[6];
+    quad3_window_planes(&q, (float3) { 0, 0, -1 }, window);     // half a metre more to each side a metre in front
+    zox_tst_check(is_sphere_in_frustum(window, (float3) { 0.9f, 0, 1 }, 0), "through a window it doesn't see what's in it");
+    zox_tst_check(!is_sphere_in_frustum(window, (float3) { 1.1f, 0, 1 }, 0), "through a window it sees past its side");
+    zox_tst_check(!is_sphere_in_frustum(window, (float3) { 0, -2.1f, 1 }, 0), "through a window it sees under it");
+    zox_tst_check(!is_sphere_in_frustum(window, (float3) { 0, 0, -0.5f }, 0), "through a window it sees what's behind it");
+    zox_tst_check(is_sphere_in_frustum(window, (float3) { 1.1f, 0, 1 }, 0.2f), "through a window it doesn't see what's half in it");
     zox_tst_check(quad3_crossing(&q, (float3) { 0.6f, 0, 1 }, (float3) { 0.6f, 0, -1 }) < 0, "it's crossed past its side");
     zox_tst_check(quad3_crossing(&q, (float3) { 0, 0, 2 }, (float3) { 0, 0, 1 }) < 0, "it's crossed before it's reached");
 }

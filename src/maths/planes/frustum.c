@@ -69,3 +69,20 @@ byte is_in_frustum(const plane *planes, bounds b, byte inwards) {
     }
     return 1; // inside or intersecting
 }
+
+// what an eye behind it sees through it, as a frustum's planes (is_sphere_in_frustum): its four sides, and its front (twice)
+static inline void quad3_window_planes(const quad3* q, float3 eye, plane* planes) {
+    const float2 corners[4] = { { -1, -1 }, { 1, -1 }, { 1, 1 }, { -1, 1 } };
+    for (int i = 0; i < 4; i++) {
+        const float2 a = corners[i], b = corners[(i + 1) % 4];
+        const float3 one = float3_sub(quad3_world(q, (float3) { a.x * q->half.x, a.y * q->half.y, 0 }), eye);
+        const float3 two = float3_sub(quad3_world(q, (float3) { b.x * q->half.x, b.y * q->half.y, 0 }), eye);
+        float3 normal = float3_normalize(float3_cross(one, two));
+        if (float3_dot(normal, float3_sub(q->position, eye)) < 0) {
+            normal = float3_scale(normal, -1);
+        }
+        planes[i] = (plane) { normal, float3_dot(normal, eye) };
+    }
+    const float3 front = quad3_normal(q);
+    planes[4] = planes[5] = (plane) { front, float3_dot(front, q->position) };
+}

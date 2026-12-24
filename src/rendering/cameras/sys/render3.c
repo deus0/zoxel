@@ -5,9 +5,13 @@ static void (*test_camera_depth)(entity, const char*, float4x4, float3, float2, 
 uint zox_tst_camera_render_passes = 0;
 #endif
 
-// draws cameras' 3D: early, the ones the others show the texture of (CameraEarly)
+static inline byte camera_early_order(ecs* world, entity e) {
+    return zox_has(e, CameraEarlyOrder) ? zox_getv(e, CameraEarlyOrder) : 0;
+}
+
+// draws cameras' 3D: early, the ones of an order the others show the texture of (CameraEarly, CameraEarlyOrder)
 // NOTE: NO need to time as it runs systems inside it
-static void camera_render3(iter* it, byte early) {
+static void camera_render3(iter* it, byte early, byte early_order) {
     byte dbg_log = 0;
     if (!rendering) {
         return;
@@ -34,6 +38,9 @@ static void camera_render3(iter* it, byte early) {
         zox_sys_i(ScreenPosition, screen_position);
         zox_sys_i(PixelSize, screen_size);
         zox_sys_i(FogColor, fog);
+        if (early && camera_early_order(world, e) != early_order) {
+            continue;
+        }
         // pass these data to systems
         renderer_camera = e;
         render_camera_fov = fov->value;
@@ -124,14 +131,31 @@ static void camera_render3(iter* it, byte early) {
     render_outlines = 0;
 }
 
+// once a frame: the highest order first, each drawn before the ones that show it
 void camera_render3_early_system(iter* it) {
     zox_sys_on_begin();
-    camera_render3(it, 1);
+    zox_sys_query();
+    zox_sys_world();
+    int highest = -1;
+    {
+        zox_sys_query_begin();
+        while (zox_sys_query_loop()) {
+            for (int j = 0; j < it2.count; j++) {
+                highest = int_max(highest, camera_early_order(world, it2.entities[j]));
+            }
+        }
+    }
+    for (int order = highest; order >= 0; order--) {
+        zox_sys_query_begin();
+        while (zox_sys_query_loop()) {
+            camera_render3(&it2, 1, order);
+        }
+    }
     zox_sys_on_end();
 } zoxd_system(camera_render3_early_system);
 
 void camera_render3_system(iter* it) {
     zox_sys_on_begin();
-    camera_render3(it, 0);
+    camera_render3(it, 0, 0);
     zox_sys_on_end();
 } zoxd_system(camera_render3_system);

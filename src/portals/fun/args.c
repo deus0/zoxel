@@ -23,6 +23,8 @@ void process_arguments_portals(ecs* world, char* args[], int count) {
             portal_view_rate = (byte) value;
         } else if (strcmp(name, "--portal-views") == 0 && portal_arg_number(name, text, (float2) { 0, 255 }, &value)) {
             portal_views_most = (byte) value;
+        } else if (strcmp(name, "--portal-depth") == 0 && portal_arg_number(name, text, (float2) { 1, portal_view_depth_most }, &value)) {
+            portal_view_depth = (byte) value;
         } else if (strcmp(name, "--portal-far") == 0 && portal_arg_number(name, text, (float2) { 1, 64 }, &value)) {
             portal_stream_far = (byte) value;
         }

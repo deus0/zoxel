@@ -4,6 +4,7 @@ entity spawn_prefab_portal_view(ecs* world) {
     zox_prefab_child(prefab_camera3);
     zox_prefab_name("portal_view");
     zox_add(e, CameraEarly);
+    zox_setv(e, CameraEarlyOrder, 0);
     zox_add(e, CameraIdle);
     zox_add(e, RenderCamera);
     add_prefab_render_camera(world, e);

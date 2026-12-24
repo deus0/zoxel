@@ -30,6 +30,7 @@ zox_tag(ViewportCamera);
 zox_tag(RenderCamera);
 zox_tag(CameraViewport);     // an extra view in its part of the screen (spawn_viewport_camera): its own screen texture
 zox_tag(CameraEarly);        // a render camera drawn before the others: they show its texture in the world (a portal's view)
+zoxc_byte(CameraEarlyOrder);   // an early one before those of a lower order: they show its texture (0 without it)
 zox_tag(CameraIdle);         // not drawn now
 zoxc_float4(CameraClip);     // a plane in the world (xyz its normal, w): only what's on its side is drawn, zero for none
 zox_tag(RenderTextureLink);    // camera -> the render texture it draws to
@@ -80,6 +81,7 @@ void zox_components_cameras(ecs *world) {
     zoxd_float(OrbitIdle);
     // Filters
     zoxd_tag(CameraEarly);
+    zoxd_byte(CameraEarlyOrder);
     zoxd_tag(CameraIdle);
     zoxd_float4(CameraClip);
     zoxd_tag(CameraFilter);

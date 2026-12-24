@@ -2,6 +2,24 @@
 
 Two places joined: what goes in one comes out of the other. `src/portals`; it knows nothing of what opens them.
 
+## Who owns what
+
+- `src/portals`: portals, pairs, their views, going through, the ground past them. It asks others for what they have:
+  holes in the ground ([colliders](colliders.md)), a camera drawn into a texture ([cameras](cameras.md)), a mesh drawn
+  twice (rendering3), land round a point (streaming)
+- `src/skills/portals`: the skill that shoots them, whose they are, their colours ([skills](skills.md))
+- `src/maths/bounds/quad3.c`: the maths of the way through
+- a portal is its terrain's child, a view its camera's and its portal's: each goes with what it's on
+
+## Using them
+
+- open a pair: `spawn_portal` twice, `portals_link(world, a, b)`. Shut it: `portals_unlink`, or destroy either
+- on the ground, checked first: `portal_surface_fit`, then `portal_place`; add `PortalAttached` for it to go with its wall
+- something of its own that goes through: `portal_crossing`, then `quad3_carry` and `quad3_turn` of the pair it gives
+- know a body went through: an observer of `PortalTraversed` on it
+- played: `/give skill me portal`, then the skill's slot and the use button. The first ball opens the blue one, the
+  second the red, the next moves the blue again
+
 ## A portal
 
 - A flat rectangle on a surface, `Size2` wide and high (metres), coloured by its `Color`
@@ -58,8 +76,13 @@ at what it sees there. Not an XR hand's yet.
 ## The ground past it
 
 `portal_stream_system`: a camera that loads its terrain (`Streamer`), `portal_stream_distance` (32m) from a portal, makes
-the other of the pair a streamer too, so its chunks are there before anyone goes through. It stops at 40m: a streamer
-loads as much as a player does. Until they're there the way in stays shut (Going through, 1).
+the other of the pair a streamer too, so its chunks are there before anyone goes through. It stops at 40m. Until they're
+there the way in stays shut (Going through, 1).
+
+- `portal_stream_far` (6) chunks round it (`StreamerFar`), not a player's `terrain_lod_far` (16): 169 columns, not 1089.
+  The rest comes once someone's there
+- not when the camera's own ground, whole, is there already: a pair in one room loads nothing more
+- the land of a pair that's gone goes the next time a player moves a chunk
 
 ## Seeing through
 
@@ -71,14 +94,14 @@ from anywhere.
 - It's clipped at the way out (`CameraClip`): the wall it's on, and what's behind, isn't in the way
 - Only for open portals in view, seen from the front, nearer than `portal_view_distance` (48m), a camera's nearest
   `portal_views_most` (4). Else a portal is its colour, turning slowly
-- In a view portals are their colour too: no portals in portals in portals, nor a texture drawn while it's read. In XR
-  as well, for now
+- A portal seen through a portal: a view has views of its own (its viewer the view, not the camera), `portal_view_depth`
+  (3) deep, the last portal its colour. Only of the portals seen in the way out it looks through (`quad3_window_planes`)
+- The deepest is drawn first (`CameraEarlyOrder`), so no texture is drawn while it's read
+- `portal_views_most` is for all of a camera's, those in each other too: the ones it sees itself first, then the ones in
+  the nearest of those. However many portals there are, or facing each other, it's never more
+- In XR portals are their colour, for now
 - `portal_view_scale` its resolution to the screen's, `portal_view_rate` frames to a picture (it stays lined up between,
-  a picture keeps the matrix it was drawn with). All four are launch arguments ([commands](../engine/commands.md))
-- What it costs (`perf_portals`, release, a desktop gpu, two portals in view, shut nothing measurable):
-  - OpenGL, a 17ms frame: open 3.0ms more, 1.7ms at half `portal_view_scale`, 1.9ms at a `portal_view_rate` of 2
-  - Vulkan, a 2.9ms frame: open 1.3ms more, mostly the cpu drawing two more cameras; the portals' own systems 0.04ms,
-    the gpu 0.25 to 0.5ms. The two settings make no clear difference there
+  a picture keeps the matrix it was drawn with). Each is a launch argument, the depth and how far it streams too ([commands](../engine/commands.md))
 - `portal_views_spawn_system` makes views on the main thread, `portal_views_system` moves them on the workers
 - A view not wanted stops drawing at once, and goes with its texture after 5 seconds, or with its portal or its camera
 
@@ -90,20 +113,54 @@ each. Its meshes draw twice, where they are and carried, each cut at its own por
 so the two halves make one body. Whole meshes draw as before, their plane zero. Chunk culling doesn't hide a split mesh:
 its other half may be in view.
 
+## What it costs
+
+`perf_portals` (2026-12-24, release, an AMD Radeon desktop, no vsync): milliseconds a frame over the same room with no
+portals, measured before and after each. In brackets the portals' own systems, the rest is drawing their views.
+
+| In view | Views | OpenGL, a 19ms frame | Vulkan, a 6ms frame | Vulkan, the gpu's |
+|---|---:|---:|---:|---:|
+| a pair shut | 0 | -0.1 (0.04) | -0.1 (0.03) | 0.0 |
+| a pair | 2 | 3.4 (0.08) | 1.5 (0.05) | 0.3 |
+| a pair, half `portal_view_scale` | 2 | 2.0 | 1.6 | 0.3 |
+| a pair, `portal_view_rate` 2 | 2 | 1.5 | 1.1 | 0.2 |
+| a pair, each in the other | 4 | 6.0 | 2.4 | 1.1 |
+| two pairs | 4 | 6.6 | 2.3 | 1.1 |
+| four pairs | 4 | 7.0 | 2.6 | 1.0 |
+| four pairs, `portal_views_most` 8 | 8 | 12.2 | 5.1 | 2.4 |
+| sixteen pairs shut | 0 | 0.5 (0.06) | 0.2 (0.06) | 0.0 |
+| sixteen pairs open behind the camera | 0 | 0.2 (0.11) | 0.0 (0.09) | 0.0 |
+
+A view costs what a camera does, so views are what's capped. The first lines' tenths are the measure's own noise.
+
+## What it can't do yet
+
+- another world: both of a pair are on one terrain
+- it isn't saved: portals go with their game
+- XR: portals there are only their colour, and a hand's ray stops at one
+- light and sound don't come through, nor does an npc's path or its sight
+- a portal's picture ends where the land streamed round its way out does (`portal_stream_far`)
+- its settings are launch arguments, not in Options
+
 ## Tests
 
 - `maths_quad3`: facing on any surface, through a pair and back, what counts as a crossing
 - `portal_link`: pairs, relinking, destroying, lifetimes
-- `portal_traverse`: walking in, falling in, out of a floor, 60 metres a second, a blocked way out, a shut portal, beside
-  one, and standing on the line
+- `portal_traverse`: walking in, falling in, out of a floor, in at a ceiling and out of one, round and round between a
+  floor and a ceiling, 60 metres a second, a blocked way out, a shut portal, beside one, and standing on the line
 - `portal_stream`: which of a pair loads the ground round it as a camera comes and goes
-- `portal_skill` (skills): room for a portal, along its surface or none, and its wall dug away
+- `portal_skill` (skills): room for a portal, along its surface or none, on a ceiling, two casters' pairs apart, its
+  surface dug away, a caster gone
 - `portal_gone`: the wall is shut again to a body leaning into portals as they're destroyed
 - `portal_views`: a portal's picture is pixel for pixel what a camera carried through by hand sees, on walls, floors,
-  ceilings and slopes, and nothing behind the way out shows
+  ceilings and slopes, and nothing behind the way out shows. Two facing each other, a view for each until the depth
 - `portal_dispose`: textures, frame and render buffers back to what they were, its portals destroyed, their terrain or
   their camera gone, or shut
 - `portal_walk` (the game): the skill shot by a player, seen through, walked through, a body half in, a villager through,
-  the realm unloaded with the pair open; its pictures to look at. `perf_portals`: a frame's cost
+  a third shot moving the first to the floor and a fall into it out of the wall, the realm unloaded with the pair open;
+  its pictures to look at
+- `portal_far` (the game): a pair twenty chunks apart: the land there comes before the player, a little of it, then the
+  rest, and the land it left goes
+- `perf_portals` (the game): the table above
 - `maths_clip`: planes through matrices, a near plane laid on any plane
 - `portal_split`: a mesh half through shows both halves, they add up to the whole and neither shows behind its portal

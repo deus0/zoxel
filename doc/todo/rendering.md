@@ -23,10 +23,9 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
 	- only render mirrors in view and near, at a lower resolution, skip them when off screen (Disabled)
 	- tst: a mirror in front of a coloured cube, the screenshot shows the cube flipped
 - Portals ([portals.md](../modules/portals.md)), what's left:
-	- recursion (a portal seen through a portal) to a depth, now it's flat colour
 	- between realms or dungeons: the other side's chunks streamed around the exit
 	- in XR: a view an eye, and a hand's ray through one
-	- sliders in Options for a view's resolution, distance and rate (launch arguments now)
+	- sliders in Options for a view's resolution, distance, rate and depth (launch arguments now)
 	- a mirror from the same view cameras, above
 - A slight directional light over the AO on coloured voxes
 - Texture outlines as a separate mask texture (0 or 1), so outlines are easier to change; a mask in the generation

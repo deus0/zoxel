@@ -18,6 +18,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-24 [todo] two old items were done: heights shade the map's block colours (tunks/fun/map_colors.c), a broken block's particles are its mini voxels' colours (vodes3/fun/smash.c)
 - 2026-12-24 [saves] any number of saved worlds is listed: past 254 the load menu and continue found none (tst many_dirs)
 - 2026-12-24 [todo] four old items were done: a confirm before a realm is deleted (tst realm_forget), return and exit in the pause menu (end_game, exit_game), a tooltip on an empty part slot (slot_tooltip), GenerateCharacter's states as a byte
+- 2026-12-24 [portals] portals seen through portals, three deep, all of a camera's within its four views (tst portal_views)
+- 2026-12-24 [portals] the land past a portal is streamed 6 chunks round, not a player's 16, and not at all when it's there already (tst portal_far portal_stream)
 - 2026-12-24 [terrains] land left and come back to in the same frame was unloaded and never came back (tst stream_unload)
 - 2026-12-24 [animations] a game ended while an item flew to its picker crashed, reading a place that was gone (tst lerp_gone)
 - 2026-12-24 [continents] continent_land checks 40 seeds' continents, not 200: the same ranges, a fifth of its time
@@ -32,7 +34,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-24 [tools] color_themes is a debug tool behind --color-themes, out of the test runner (src/colors/dbg/themes_view.c), tools' pictures by one script (bsh/devops/pictures.sh)
 - 2026-12-24 [chunks] a body with more than 255 colours keeps every voxel, the closest colours merged (tst combine_colors)
 - 2026-12-24 [sky] a game starts in its biome's sky colour, the game's own replaced it as play began, till the next chunk (tst sky_game_palette)
-- 2026-12-24 [portals] linked portals on any surface: seen through, walked, fallen and shot through, a body half in one shows on both sides ([portals.md](../modules/portals.md); tst portal_link portal_traverse portal_views portal_split portal_stream portal_walk)
+- 2026-12-24 [portals] linked portals on any surface: seen through, walked, fallen and shot through, a body half in one shows on both sides ([portals.md](../modules/portals.md); tst portal_link portal_traverse portal_views portal_split portal_stream portal_dispose portal_walk)
 - 2026-12-24 [skills] a portal skill: a ball opens a portal where it lands, the first blue, the second red (tst portal_skill, `/give skill me portal`)
 - 2026-12-24 [sky] a game begun while the sky still blended kept that blend's colour, pink over blue fog: the new palette came in the merge that dropped the upload's tag (tst sky_colors_lost gpu_restore_game)
 - 2026-12-24 [chunks] readers share the octree lock, terrain collisions take it too ([thread_safety.md](../engine/thread_safety.md)); no speed change measured, tst spinlock_threads

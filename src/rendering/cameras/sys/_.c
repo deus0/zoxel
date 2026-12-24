@@ -16,9 +16,8 @@ void zox_systems_rendering_cameras(ecs *world) {
         [none] render_cameras.RenderCameraDirty,
     );
     // rendering
-    zox_system_1(
-        camera_render3_early_system,
-        zoxp_render,
+    zox_filter(
+        early_cameras,
         [in] cameras.ViewProjectionMatrix,
         [in] transforms3.Position3D,
         [in] cameras.FieldOfView,
@@ -30,6 +29,7 @@ void zox_systems_rendering_cameras(ecs *world) {
         [none] !cameras.CameraUI,
         [none] !cameras.XrCamera
     );
+    zox_system_ctx_1(camera_render3_early_system, zoxp_render, early_cameras, 0);
     zox_system_1(
         camera_render3_system,
         zoxp_render,
