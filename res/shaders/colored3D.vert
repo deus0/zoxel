@@ -7,7 +7,11 @@ uniform float brightness;          // the sky's light on it (Brightness)
 uniform float block_brightness;    // blocks' light on it (BlockBrightness)
 out vec3 vertex_color_frag;
 
+uniform vec4 split_plane;     // half through a portal (MeshSplit): what's behind it is cut, 0 0 0 0 none
+out float split_side;
+
 void main() {
     gl_Position = zox_eye(mvp_matrix * vec4(vertex_position, 1));
+    split_side = dot(split_plane, vec4(vertex_position, 1));
     vertex_color_frag = vertex_color.rgb * (1.0 + vertex_color.a * GLOW) * zox_lit(brightness, block_brightness, vertex_color.a);
 }

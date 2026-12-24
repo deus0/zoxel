@@ -68,6 +68,14 @@ static float4 portal_body_turn(ecs* world, entity body, const portal_eye* eye, f
     return stood;
 }
 
+// its meshes on both sides while it's in one: cut a little behind each portal, no gap between the halves
+static inline MeshSplit portal_body_split(const quad3* in, const quad3* out) {
+    MeshSplit split = { quad3_carry_matrix(in, out), quad3_plane(in), quad3_plane(out) };
+    split.here.w += portal_surface_offset;
+    split.there.w += portal_surface_offset;
+    return split;
+}
+
 // a camera orbiting a body (not carried by it) round to the same side of it
 static void portal_orbit_turn(ecs* world, entity body, float3 from, float4 rotation_from, float3 to, float4 rotation_to) {
     const entity camera = zox_get_link(world, body, CameraLink);

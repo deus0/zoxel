@@ -9,7 +9,12 @@ uniform float outline;
 out vec4 frag_color;
 #endif
 
+in float split_side;     // behind the plane it's cut at (MeshSplit): under 0
+
 void main() {
+    if (split_side < 0.0) {
+        discard;
+    }
     frag_color = vec4(zox_fog(vertex_color_frag), alpha);
 #ifdef zox_outlines
     // its depth exactly as the depth buffer has it: the pass drops it where something nearer hides it

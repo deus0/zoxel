@@ -6,9 +6,11 @@ in vec3 vertex_color_frag;
 in vec2 uv;
 out vec4 frag_color;
 
+in float split_side;     // behind the plane it's cut at (MeshSplit): under 0
+
 void main() {
     vec4 texture_color = texture(zexture, uv);
-    if (texture_color.a <= alpha_cutoff || zox_faded(fade)) {
+    if (texture_color.a <= alpha_cutoff || split_side < 0.0 || zox_faded(fade)) {
         discard;
     }
     vec3 mix_color = texture_color.xyz * vertex_color_frag * brightness;

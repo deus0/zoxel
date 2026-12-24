@@ -15,6 +15,7 @@ typedef struct {
     gint fill_color;
     gint outline_color;
     gint clip;          // 3D uis' (ui3D.frag): a masked list's rows cut at its edges, -1 for the rest
+    gint split_plane;   // a half of it cut (MeshSplit), -1 for a 3D ui's
 } MaterialTextured3D;
 zoxc_custom(MaterialTextured3D);
 
@@ -32,7 +33,8 @@ MaterialTextured3D create_MaterialTextured3D(guint material) {
         .mask = zox_gpu_get_material_property(material, "mask"),
         .fill_color = zox_gpu_get_material_property(material, "fill_color"),
         .outline_color = zox_gpu_get_material_property(material, "outline_color"),
-        .clip = zox_gpu_get_material_property(material, "clip")
+        .clip = zox_gpu_get_material_property(material, "clip"),
+        .split_plane = zox_gpu_get_material_property(material, "split_plane")
     };
 }
 

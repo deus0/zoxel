@@ -21,6 +21,9 @@ vec4 bone_skin(int bone, vec4 p) {
     return vec4(dot(bone_rows[bone * 3], p), dot(bone_rows[bone * 3 + 1], p), dot(bone_rows[bone * 3 + 2], p), 1);
 }
 
+uniform vec4 split_plane;     // half through a portal (MeshSplit): what's behind it is cut, 0 0 0 0 none
+out float split_side;
+
 void main() {
     // blended at joints: moved by both bones, by the second's weight
     int a = int(bone_index.x * 255.0 + 0.5);
@@ -29,5 +32,6 @@ void main() {
     vec4 position_b = bone_skin(b, vec4(vertex_position, 1));
     vec4 final_position = mix(position_a, position_b, bone_index.z);
     gl_Position = zox_eye(mvp_matrix * final_position);
+    split_side = dot(split_plane, final_position);
     vertex_color_frag = paint_weights > 0.5 ? mix(bone_paint(a), bone_paint(b), bone_index.z) : vertex_color.rgb * (1.0 + vertex_color.a * GLOW) * zox_lit(brightness, block_brightness, vertex_color.a);
 }

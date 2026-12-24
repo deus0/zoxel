@@ -10,6 +10,7 @@ typedef struct {
     gint outline;           // its outline id in the mask (doc/features/outlines.md)
     gint fade;              // its character's (MeshFade: streamed in or out)
     gint alpha;             // bonet.frag's: a see through body's (a ghost's material Alpha), the debug view's bonet_debug_alpha
+    gint split_plane;       // a half of it cut (MeshSplit)
 } MaterialBone;
 #define bonet_debug_alpha 0.35f
 zoxc_custom(MaterialBone);
@@ -26,7 +27,8 @@ MaterialBone create_MaterialBone(guint material) {
         zox_gpu_get_material_property(material, "paint_weights"),
         zox_gpu_get_material_property(material, "outline"),
         zox_gpu_get_material_property(material, "fade"),
-        zox_gpu_get_material_property(material, "alpha")
+        zox_gpu_get_material_property(material, "alpha"),
+        zox_gpu_get_material_property(material, "split_plane")
     };
 }
 

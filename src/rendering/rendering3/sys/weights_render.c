@@ -108,12 +108,6 @@ static void skeleton3_render(iter* it, byte see_through) {
             }
             bone_rows(float4x4_multiply(zox_getv(bone, TransformMatrix), inverse), zox_getv(bone, BonePosition), &rows[j * 3]);
         }
-        float4x4 mvp_matrix = float4x4_multiply(
-            matrix->value,
-            render_camera_matrix);
-        zox_gpu_float4x4(
-            material_attributes->mvp_matrix,
-            mvp_matrix);
         zox_gpu_float4_array(material_attributes->bone_rows, rows, bones->length * 3);
         zox_gpu_array_buffer_byte4(material_attributes->bone_index, bone_indicies->value);
         zox_gpu_bind_buffer_element(mesh->value.x);
@@ -126,8 +120,14 @@ static void skeleton3_render(iter* it, byte see_through) {
             opengl_enable_color_buffer(material_attributes->vertex_color, colors->value);
         }
         // zox_gpu_float4x4(material_attributes->transform_matrix, matrix->value);
-        zox_gpu_render3(count);
-        zox_drawn_skeleton_meshes++;
+        const MeshSplit* split = zox_has(e, MeshSplit) ? zox_get(e, MeshSplit) : NULL;
+        for (byte half = 0; half < mesh_split_count(split); half++) {
+            const float4x4 model = mesh_split_begin(split, half, matrix->value, material_attributes->split_plane);
+            zox_gpu_float4x4(material_attributes->mvp_matrix, float4x4_multiply(model, render_camera_matrix));
+            zox_gpu_render3(count);
+            zox_drawn_skeleton_meshes++;
+        }
+        mesh_split_end(split, material_attributes->split_plane);
     }
     if (has_set_material) {
         zox_gpu_disable_attribute(material_attributes->vertex_color);

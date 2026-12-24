@@ -43,6 +43,8 @@ typedef struct {
     float in_speed;
     int through;
     int wall_frames;            // its middle in a wall, not by a portal it's going through
+    int split_frames;           // split in two (MeshSplit)
+    int split_wrong;            // split with no way in, or whole with one
 } zox_tst_pt_body;
 zox_tst_pt_body zox_tst_pt_bodies[zox_tst_pt_count];
 zox_tst_clock zox_tst_pt_clock;
@@ -98,6 +100,8 @@ byte zox_tst_portal_traverse_ready(ecs* world) {
         if ((p.x > 6.1f || p.z > 6.1f) && !zox_is_linked_any(world, b->e, PortalExit) && !zox_has(b->e, ColliderHole)) {
             b->wall_frames++;
         }
+        b->split_frames += zox_has(b->e, MeshSplit);
+        b->split_wrong += zox_has(b->e, MeshSplit) != zox_has(b->e, ColliderHole);
         if (c->force.x != 0 && !b->through) {
             zox_getm(b->e, Acceleration3D)->value.x += c->force.x;
         }
@@ -122,6 +126,7 @@ void zox_tst_portal_traverse_check(ecs* world) {
         zox_log("[tst] [%s] through [%i], out at [%.2f %.2f %.2f] going [%.2f %.2f %.2f] (in at [%.2f] m/s), ended at [%.2f %.2f %.2f]", c->label,
             b->through, b->out.x, b->out.y, b->out.z, b->out_velocity.x, b->out_velocity.y, b->out_velocity.z, b->in_speed, p.x, p.y, p.z);
         zox_tst_check(b->through == c->through, "[%s] went through [%i] times, not [%i]", c->label, b->through, c->through);
+        zox_tst_check(!b->split_wrong && !b->split_frames == !b->through, "[%s] was split [%i] frames, [%i] of them wrong", c->label, b->split_frames, b->split_wrong);
         zox_tst_check(!b->wall_frames, "[%s] was in a wall [%i] frames", c->label, b->wall_frames);
         zox_tst_check(p.x < 6 && p.z < 6.05f && p.y > 2.15f, "[%s] ended up in a wall or under the floor", c->label);
         if (!b->through) {
@@ -175,5 +180,6 @@ void zox_tst_portal_gone_check(ecs* world) {
     zox_tst_check(zox_tst_pg_had_hole, "it never had a way in, nothing was tested");
     zox_tst_check(!zox_has(zox_tst_pg_body, ColliderHole), "it kept its hole");
     zox_tst_check(!zox_has(zox_tst_pg_body, PortalPoint), "it's still followed");
+    zox_tst_check(!zox_has(zox_tst_pg_body, MeshSplit), "it's still split in two");
     zox_tst_check(p.x < 5.85f, "it walked into the wall, to [%.2f]", p.x);
 }

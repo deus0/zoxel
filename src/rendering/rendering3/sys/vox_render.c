@@ -133,10 +133,6 @@ static inline void vox_render_meshes(iter* it, byte see_through) {
                 last_block = block;
                 zox_gpu_float(attributes->block_brightness, block);
             }
-            zox_gpu_float4x4(attributes->mvp_matrix, float4x4_multiply(matrix->value, render_camera_matrix));
-            if (lit) {
-                zox_gpu_float4x4(lit->model_matrix, matrix->value);
-            }
             if (faces) {
                 colored3D_faces_set(faces, zox_get(e, FaceLights), matrix->value);
             }
@@ -149,7 +145,16 @@ static inline void vox_render_meshes(iter* it, byte see_through) {
                 opengl_enable_vertex_buffer(attributes->vertex_position, mesh->value.y);
                 opengl_enable_color_buffer(attributes->vertex_color, colors->value);
             }
-            zox_gpu_render3(counts[i]);
+            const MeshSplit* split = zox_has(e, MeshSplit) ? zox_get(e, MeshSplit) : NULL;
+            for (byte half = 0; half < mesh_split_count(split); half++) {
+                const float4x4 model = mesh_split_begin(split, half, matrix->value, attributes->split_plane);
+                zox_gpu_float4x4(attributes->mvp_matrix, float4x4_multiply(model, render_camera_matrix));
+                if (lit) {
+                    zox_gpu_float4x4(lit->model_matrix, model);
+                }
+                zox_gpu_render3(counts[i]);
+            }
+            mesh_split_end(split, attributes->split_plane);
         }
         vox_render_unbind(attributes, see_through);
     }

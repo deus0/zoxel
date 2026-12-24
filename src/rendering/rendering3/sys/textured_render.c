@@ -1,10 +1,9 @@
 // draws a textured mesh with its material: alpha its see through ones' (MaterialTextured3D's alpha, -1 none)
 static inline void textured3_draw(float4x4 matrix, guint2 mesh, guint uvs, guint colors, int indicies, guint material,
-    guint texture, const MaterialTextured3D* attributes, float alpha)
+    guint texture, const MaterialTextured3D* attributes, float alpha, const MeshSplit* split)
 {
     zox_gpu_material(material);
     zox_gpu_bind_texture(texture);
-    zox_gpu_float4x4(attributes->mvp_matrix, float4x4_multiply(matrix, render_camera_matrix));
     zox_gpu_float(attributes->brightness, 1);
     if (attributes->alpha >= 0) {
         zox_gpu_float(attributes->alpha, alpha);
@@ -13,7 +12,12 @@ static inline void textured3_draw(float4x4 matrix, guint2 mesh, guint uvs, guint
     opengl_enable_vertex_buffer(attributes->vertex_position, mesh.y);
     opengl_enable_uv_buffer(attributes->vertex_uv, uvs);
     opengl_enable_color_buffer(attributes->vertex_color, colors);
-    zox_gpu_render3(indicies);
+    for (byte half = 0; half < mesh_split_count(split); half++) {
+        const float4x4 model = mesh_split_begin(split, half, matrix, attributes->split_plane);
+        zox_gpu_float4x4(attributes->mvp_matrix, float4x4_multiply(model, render_camera_matrix));
+        zox_gpu_render3(indicies);
+    }
+    mesh_split_end(split, attributes->split_plane);
     zox_gpu_disable_attribute(attributes->vertex_color);
     zox_gpu_disable_attribute(attributes->vertex_uv);
     zox_gpu_disable_attribute(attributes->vertex_position);
@@ -67,7 +71,7 @@ void textured_render_system(iter* it) {
         }
         camera_filtering_check();
         textured3_draw(matrix->value, mesh->value, uvs->value, colors->value, indicies->length, material->value,
-            texture->value, attributes, 1);
+            texture->value, attributes, 1, zox_has(e, MeshSplit) ? zox_get(e, MeshSplit) : NULL);
         if (dbg_gl) {
             if (check_opengl_error_unlogged()) {
                 zox_loge("textured_render_system");
@@ -135,7 +139,7 @@ void textured_transparent_render_system(iter* it) {
             blending = 1;
         }
         textured3_draw(matrix->value, mesh->value, uvs->value, colors->value, indicies->length, material->value,
-            texture->value, attributes, alpha->value);
+            texture->value, attributes, alpha->value, zox_has(e, MeshSplit) ? zox_get(e, MeshSplit) : NULL);
     }
     if (blending) {
         zox_gpu_disable_blend();

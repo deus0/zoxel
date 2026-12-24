@@ -15,7 +15,12 @@ uniform float outline;
 out vec4 frag_color;
 #endif
 
+in float split_side;     // behind the plane it's cut at (MeshSplit): under 0
+
 void main() {
+    if (split_side < 0.0) {
+        discard;
+    }
     // one face a triangle: the normal is the same across it. Turned to the camera, so a flipped y (vulkan) can't flip it
     vec3 normal = normalize(cross(dFdx(world_position), dFdy(world_position)));
     if (dot(normal, camera_position.xyz - world_position) < 0.0) {

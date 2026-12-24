@@ -56,6 +56,14 @@ from anywhere.
   a picture keeps the matrix it was drawn with). All four are launch arguments ([commands](../engine/commands.md))
 - A view not wanted stops drawing at once, and goes with its texture after 5 seconds, or with its portal or its camera
 
+## Bodies half through
+
+A body in a portal shows on both sides. While it has a way in (its `ColliderHole`), it and each mesh under it, what it
+holds too, have a `MeshSplit` (rendering3, `mesh_split_set`): the matrix that carries it to the other side, and a plane on
+each. Its meshes draw twice, where they are and carried, each cut at its own portal's plane in the shader (`split_plane`),
+so the two halves make one body. Whole meshes draw as before, their plane zero. Chunk culling doesn't hide a split mesh:
+its other half may be in view.
+
 ## Tests
 
 - `maths_quad3`: facing on any surface, through a pair and back, what counts as a crossing
@@ -66,3 +74,4 @@ from anywhere.
 - `portal_views`: a portal's picture is pixel for pixel what a camera carried through by hand sees, on walls, floors,
   ceilings and slopes, and nothing behind the way out shows
 - `maths_clip`: planes through matrices, a near plane laid on any plane
+- `portal_split`: a mesh half through shows both halves, they add up to the whole and neither shows behind its portal

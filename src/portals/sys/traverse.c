@@ -96,6 +96,7 @@ void portal_traverse_system(iter* it) {
                 zox_remove(e, PortalPoint);
                 zox_remove(e, ColliderHole);
                 zox_set_link(world, e, PortalExit, 0);
+                mesh_split_set(world, e, NULL);
             }
             continue;
         }
@@ -174,8 +175,11 @@ void portal_traverse_system(iter* it) {
             quaternion_rotate(quad3_turn(&hole->in, &hole->out), rotation->value), bounds->value) : box;
         if (hole && (hole->e == exit || portal_exit_clear(world, terrain, &hole->out, there))) {
             zox_setv(e, ColliderHole, portal_hole(&hole->in, size * 2 + ahead + 0.5f));
+            const MeshSplit split = portal_body_split(&hole->in, &hole->out);
+            mesh_split_set(world, e, &split);
         } else if (zox_has(e, ColliderHole)) {
             zox_remove(e, ColliderHole);
+            mesh_split_set(world, e, NULL);
         }
     }
     zox_sys_on_end();

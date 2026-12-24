@@ -50,3 +50,8 @@ static inline float4 quad3_turn(const quad3* in, const quad3* out) {
 static inline float3 quad3_carry(const quad3* in, const quad3* out, float3 point) {
     return float3_add(out->position, float4_rotate_float3(quad3_turn(in, out), float3_sub(point, in->position)));
 }
+
+// the same as a matrix, after a thing's own: it as it is on the other side
+static inline float4x4 quad3_carry_matrix(const quad3* in, const quad3* out) {
+    return float4x4_transform(quad3_carry(in, out, float3_zero), quad3_turn(in, out));
+}
