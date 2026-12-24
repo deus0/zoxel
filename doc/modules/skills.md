@@ -10,6 +10,22 @@ starts its warmup, its end activates it and starts its cooldown). The game's ski
 pipe: the realm's skill or item by name (any case, `_` for a space), into the actionbar's first empty slot, else the
 skillbook (skills) or the inventory (items, stacked as a pickup's). `tst give_command`.
 
+## Portals
+
+`PortalCast` (a skill, src/skills/portals), `/give skill me portal`. What a portal is and does: [portals.md](portals.md).
+
+- used, its user shoots a ball the way it looks (`portal_cast_system`): the first blue, the second red, in turn
+  (`PortalSlot`, on the skill the next one's)
+- where the ball lands on the terrain a portal opens, 1 by 2 metres (`portal_ball_system`, `portal_cast_open`). It's
+  moved along the surface if it has to be, up to half its size
+- a caster has two (`PortalCaster`, a link that takes the portal with its caster), linked while both are open in one
+  world. Another cast moves the one of its colour
+- no room: the ball fizzles, both portals stay as they were, and that colour is the next again
+- the ball flies past people and grass, and through open portals. So do the other projectiles go through those
+  (`projectile_portal`); the ball isn't theirs to hit with (`ProjectileOwnHit`)
+- its sizes, speed and colours: src/skills/portals/set
+- tests: `portal_skill` (skills)
+
 ## Play dead
 
 `PlayDead` (a skill, src/skills/pre/play_dead.c), design in [skills.md](../design/skills.md):

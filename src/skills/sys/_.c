@@ -76,7 +76,8 @@ void zox_systems_skills(ecs *world) {
         [in] transforms3.Position3D,
         [in] physics3.Velocity3D,
         [in] combat.Damage,
-        [none] projectiles.Projectile
+        [none] projectiles.Projectile,
+        [none] !projectiles.ProjectileOwnHit
     );
     zox_system(
         play_dead_system,

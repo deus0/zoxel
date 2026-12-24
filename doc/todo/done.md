@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-24
 - 2026-12-24 [sky] a game starts in its biome's sky colour, the game's own replaced it as play began, till the next chunk (tst sky_game_palette)
+- 2026-12-24 [portals] linked portals on any surface: seen through, walked, fallen and shot through, a body half in one shows on both sides ([portals.md](../modules/portals.md); tst portal_link portal_traverse portal_views portal_split portal_stream portal_walk)
+- 2026-12-24 [skills] a portal skill: a ball opens a portal where it lands, the first blue, the second red (tst portal_skill, `/give skill me portal`)
 - 2026-12-24 [sky] a game begun while the sky still blended kept that blend's colour, pink over blue fog: the new palette came in the merge that dropped the upload's tag (tst sky_colors_lost gpu_restore_game)
 - 2026-12-24 [chunks] readers share the octree lock, terrain collisions take it too ([thread_safety.md](../engine/thread_safety.md)); no speed change measured, tst spinlock_threads
 - 2026-12-24 [colliders] a box's axes against the cells worked out once a query: voxel bodies 19 to 44% quicker, the same results bit for bit (tst maths_bounds terrain_recording)

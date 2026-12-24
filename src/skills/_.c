@@ -16,6 +16,7 @@
 #include "ui/_.c"
 #include "auras/_.c"
 #include "tst/_.c"
+#include "portals/_.c"      // its tests use the fixtures above
 
 static void process_launch_skills(iter* it) {
     zox_sys_world();
@@ -40,6 +41,7 @@ void import_skills(ecs* world) {
     zox_events_skills(world);
     zox_add_module(skills_ui);
     zox_add_module(auras);
+    zox_add_module(portal_skills);
 #ifdef zox_tests
     zox_tsts_aura_particles(world);
     zox_tsts_punch_wind_up(world);

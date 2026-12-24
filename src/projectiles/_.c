@@ -16,6 +16,7 @@
  *
  */
 zox_tag(Projectile);
+zox_tag(ProjectileOwnHit);  // what it meets is another system's, not a hit's damage (skills' projectile_hit_system)
 zox_tag(ProjectileUser);    // projectile -> who fired it, never hit by it
 zox_tag(ProjectileSkill);   // projectile -> the skill that fired it
 #include "pre/_.c"
@@ -25,6 +26,7 @@ zox_tag(ProjectileSkill);   // projectile -> the skill that fired it
 void import_projectiles(ecs* world) {
     zox_module(projectiles);
     zoxd_tag(Projectile);
+    zoxd_tag(ProjectileOwnHit);
     zoxd_nf_link(ProjectileUser);
     zoxd_nf_link(ProjectileSkill);
     // zox_systems_projectiles(world);

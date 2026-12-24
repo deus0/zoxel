@@ -91,6 +91,12 @@ void projectile_hit_system(iter* it) {
             ray_length,
             &data,
             &character_raycast);
+        // a portal before what it hits: through it
+        if (projectile_portal(world, e, terrain, position->value, ray_normal,
+            result == rayhit_none ? ray_length : float_min(ray_length, float3_distance(position->value, data.hit))))
+        {
+            continue;
+        }
         if (result == rayhit_none) {
             continue;
         }

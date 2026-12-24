@@ -22,15 +22,12 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
 	  from its first person camera but seen in mirrors)
 	- only render mirrors in view and near, at a lower resolution, skip them when off screen (Disabled)
 	- tst: a mirror in front of a coloured cube, the screenshot shows the cube flipped
-- Portals: two linked surfaces, each shows the world from the other, walking through one moves you to the other
-	- like a mirror: a render camera per portal, the player's camera moved by the portal pair's transform (in one,
-	  out the other), clipped at the exit portal's plane
-	- crossing: physics moves the character and its velocity through the pair's transform, the camera with it
-	  (no frame showing the wrong side)
-	- recursion (a portal seen through a portal) limited to a depth or a flat colour past it
-	- portals between realms or dungeons later: the other side's chunks streamed around the exit
-	- tst: a portal pair, the view through the entry matches a camera at the exit; a character walked through comes
-	  out the exit facing the same way relative to it
+- Portals ([portals.md](../modules/portals.md)), what's left:
+	- recursion (a portal seen through a portal) to a depth, now it's flat colour
+	- between realms or dungeons: the other side's chunks streamed around the exit
+	- in XR: a view an eye, and a hand's ray through one
+	- sliders in Options for a view's resolution, distance and rate (launch arguments now)
+	- a mirror from the same view cameras, above
 - A slight directional light over the AO on coloured voxes
 - Texture outlines as a separate mask texture (0 or 1), so outlines are easier to change; a mask in the generation
   data to put different materials on frames
