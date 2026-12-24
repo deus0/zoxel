@@ -59,6 +59,20 @@ char* generate_name_malloc(uint seed) {
     return name;
 }
 
+// a grim name for a dungeon, two words run together, i.e. "Grimhollow"
+static const char* grim_firsts[] = { "Grim", "Black", "Dread", "Bone", "Ash", "Raven", "Blood", "Gloom", "Worm", "Night",
+    "Rot", "Iron", "Wraith", "Frost", "Skull", "Thorn" };
+static const char* grim_lasts[] = { "hollow", "deep", "crypt", "maw", "delve", "vault", "barrow", "pit", "den", "warren",
+    "grave", "keep", "fell", "reach", "tomb", "gate" };
+#define grim_firsts_count (int) (sizeof(grim_firsts) / sizeof(*grim_firsts))
+#define grim_lasts_count (int) (sizeof(grim_lasts) / sizeof(*grim_lasts))
+
+char* generate_grim_name(uint seed, char* name, int size) {
+    snprintf(name, size, "%s%s", grim_firsts[seed_range(seed, 0, grim_firsts_count)],
+        grim_lasts[seed_range(seed + 1, 0, grim_lasts_count)]);
+    return name;
+}
+
 void generate_name_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;

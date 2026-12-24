@@ -18,6 +18,9 @@ zoxc_byte(DungeonMonsters); // a room where monsters spawn: how many (npcs spawn
 zox_tag(DungeonTreasure);   // a room with a chest
 zoxc_byte(DungeonWall);     // a dungeon's walls' thickness (its layout's), its boxes' in chunks
 zoxc_byte(DungeonChest);    // a chest (a child of its dungeon, at its BlockPosition): its direction, block data's
+// a player's character inside a dungeon (in_dungeon_system), and which
+zox_tag(InDungeon);
+zox_tag(DungeonLink);
 
 void zox_components_dungeons(ecs* world) {
     zoxd_tag(Dungeon);
@@ -38,4 +41,6 @@ void zox_components_dungeons(ecs* world) {
     zoxd_tag(DungeonTreasure);
     zoxd_byte(DungeonWall);
     zoxd_byte(DungeonChest);
+    zoxd_tag(InDungeon);
+    zoxd_nf_link(DungeonLink);
 }

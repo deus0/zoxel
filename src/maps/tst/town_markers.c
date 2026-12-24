@@ -1,11 +1,13 @@
 // tst: map_town_markers, the 3 towns closest to a map's player marked on it (map_town_marker_system)
 //  - bare: a map as tst map_markers (128 pixels across, 2 pixels a block), towns 900, 500, 10 and 50 blocks east of its
 //      player: 3 markers, the furthest town without one, those off the map on its right edge, the closest one solid
+//  - a dungeon among them: its own marker, a skull, the towns' as they were
 //  - then the closest town goes: its marker is another's, the furthest shown
 #define zox_tst_tm_count 4
 static const int zox_tst_tm_blocks[zox_tst_tm_count] = { 900, 500, 10, 50 };
 static entity zox_tst_tm_towns[zox_tst_tm_count];
 static entity zox_tst_tm_body;
+static entity zox_tst_tm_dungeon;
 static int zox_tst_tm_frames = 0;
 
 static entity zox_tst_tm_marker(ecs* world, entity town) {
@@ -13,7 +15,7 @@ static entity zox_tst_tm_marker(ecs* world, entity town) {
     const int count = zox_get_children_by_id(world, zox_tst_tm_body, markers, 8, zox_id(MapTownMarker));
     zox_tst_check(count == 3, "[%i] towns are marked, not 3", count);
     for (int i = 0; i < count; i++) {
-        if (zox_get_link(world, markers[i], TownLink) == town) {
+        if (zox_get_link(world, markers[i], MapPlaceLink) == town) {
             return markers[i];
         }
     }
@@ -30,6 +32,10 @@ static byte zox_tst_map_town_markers_ready(ecs* world) {
                 (int) (zox_tst_mk_origin.x / zox_tst_mk_scale) + zox_tst_tm_blocks[i],
                 (int) (zox_tst_mk_origin.z / zox_tst_mk_scale) }));
         }
+        zox_tst_tm_dungeon = zox_new();
+        zox_add(zox_tst_tm_dungeon, Dungeon);
+        zox_setv(zox_tst_tm_dungeon, BlockPosition2, ((int2) { (int) (zox_tst_mk_origin.x / zox_tst_mk_scale) + 20,
+            (int) (zox_tst_mk_origin.z / zox_tst_mk_scale) }));
     } else if (zox_tst_tm_frames == 6) {
         const int side = zox_maps_flip_x ? -1 : 1;
         zox_tst_check(!zox_tst_tm_marker(world, zox_tst_tm_towns[0]), "the furthest town is marked");
@@ -56,6 +62,9 @@ static void zox_tst_map_town_markers_check(ecs* world) {
     zox_tst_check(zox_valid(zox_tst_tm_marker(world, zox_tst_tm_towns[0])), "the closest town gone, the furthest isn't marked");
     const entity marker = zox_tst_tm_marker(world, zox_tst_tm_towns[3]);
     zox_tst_check(zox_valid(marker) && zox_getv(marker, Alpha) == 1, "the new closest town isn't the solid one");
+    const entity skull = zox_get_child_by_id(world, zox_tst_tm_body, zox_id(MapDungeonMarker));
+    zox_tst_check(zox_valid(skull) && zox_get_link(world, skull, MapPlaceLink) == zox_tst_tm_dungeon &&
+        zox_get_link(world, skull, NodeGraphLink) == zox_get_link(world, element_style(world, zox_id(MapDungeonMarker)), NodeGraphLink), "the dungeon isn't marked with a skull");
 }
 
 void zox_tsts_map_town_markers(ecs* world) {

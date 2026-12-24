@@ -73,3 +73,16 @@ static inline int dungeon_monster_rooms_in(ecs* world, entity region, int3 low, 
     }
     return count;
 }
+
+// whether a block is open space of the dungeon: in a room, a corridor or its way out
+static inline byte dungeon_open_at(ecs* world, entity dungeon, int3 block) {
+    entity parts[zox_children_capacity];
+    const uint count = zox_get_children_by_id(world, dungeon, parts, zox_children_capacity, zox_id(BlockSize));
+    for (uint i = 0; i < count; i++) {
+        const DungeonBox box = { zox_getv(parts[i], BlockPosition), zox_getv(parts[i], BlockSize) };
+        if (dungeon_boxes_inside(&box, 1, block)) {
+            return 1;
+        }
+    }
+    return 0;
+}

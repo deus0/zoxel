@@ -5,7 +5,7 @@
 #include "move.c"
 #include "marker.c"
 #include "npc_marker.c"
-#include "town_marker.c"
+#include "place_marker.c"
 #include "tunk_texture.c"
 
 void zox_systems_maps(ecs* world) {
@@ -66,6 +66,15 @@ void zox_systems_maps(ecs* world) {
         map_town_marker_system,
         zoxp_spawn,
         towns,
+        [in] layouts.LayoutSize,
+        [in] rendering.TextureSize,
+        [none] maps.MapView
+    );
+    zox_filter(dungeons, [in] blocks.BlockPosition2, [none] dungeons.Dungeon);
+    zox_system_ctx_1(
+        map_dungeon_marker_system,
+        zoxp_spawn,
+        dungeons,
         [in] layouts.LayoutSize,
         [in] rendering.TextureSize,
         [none] maps.MapView

@@ -58,6 +58,11 @@ static void zox_tst_names_generate_check(ecs* world) {
     zox_tst_check(!bad_parts, "a name isn't made of the syllables");
     zox_tst_check(distinct > seeds / 2, "only [%i] distinct names of [%i] seeds", distinct, seeds);
     zox_tst_check(generate_name(1, NULL) == NULL, "a null buffer wasn't refused");
+    char grim[64], grim_again[64];
+    generate_grim_name(77, grim, sizeof(grim));
+    generate_grim_name(77, grim_again, sizeof(grim_again));
+    zox_log("[tst] names_generate: a dungeon [%s]", grim);
+    zox_tst_check(strlen(grim) > 5 && !strcmp(grim, grim_again), "a seed gave two grim names, [%s] and [%s]", grim, grim_again);
 }
 
 static entity zox_tst_names_named = 0;

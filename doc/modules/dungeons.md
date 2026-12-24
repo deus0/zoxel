@@ -87,12 +87,15 @@ Walls only replace solid voxels, so a shaft opens to the sky and a cave beside a
 
 | Entity | Components | Parent |
 |---|---|---|
-| dungeon | `Dungeon`, `Seed`, `BlockPosition2` (its middle), `PlacementZone`, `ZoneSize`, `DungeonWall`, `DungeonBoundsMin`, `DungeonBoundsMax` | its region |
+| dungeon | `Dungeon`, `Seed`, `ZoxName` (from its seed), `BlockPosition2` (its middle), `PlacementZone`, `ZoneSize`, `DungeonWall`, `DungeonBoundsMin`, `DungeonBoundsMax` | its region |
 | room | `DungeonRoom`, `BlockPosition`, `BlockSize`; the entrance also `DungeonEntrance` | its dungeon (non fragmenting) |
 | corridor | `DungeonCorridor`, `BlockPosition`, `BlockSize`, `RoomLinks` to the rooms it joins; exit boxes link to the entrance alone, with `DungeonStairLanding` on the first step or `DungeonShaft` on a shaft | its dungeon |
 | chest | `DungeonChest` (its direction), `BlockPosition` | its dungeon |
 
 A monster room also has `DungeonMonsters` (how many), a treasure room `DungeonTreasure`.
+
+A player's character inside one (in a room, a corridor or on its stairs) has `InDungeon` and `DungeonLink`: a toast says its
+name as it goes in, and the map marks the 3 closest dungeons with a skull.
 
 None of them has voxels. Deleting a region deletes its dungeons and their rooms; deleting a room unlinks it from its
 corridors.
@@ -108,6 +111,7 @@ corridors.
 | `sys/spawn.c` | placing dungeons in a region, their floor and exit from the terrain's heights |
 | `sys/chunks.c` | the chunk generation step |
 | `dbg/map.c` | `--dungeon-map`: layouts as an image |
+| `sys/in_dungeon.c` | which dungeon a player's character is in |
 | `sys/expand.c` | a dungeon core block's slow growth (older, separate) |
 
 ## Tests and tools
@@ -119,6 +123,7 @@ corridors.
 | `dungeons_spawn` | each dungeon's roles and chests as its layout's (a moved chest fails it); regions place dungeons apart from their zones and each other. Each dungeon's children match its layout, with one entrance, corridors linked to two rooms, every room reached over links, and no octrees. An out-of-zone stair wall is found at the top bound. A deleted region takes its dungeons and rooms with it |
 | `dungeon_chunk_states` | a chest written at full detail with its direction, none at a lod; bare chunks wait while their region generates. Once it's done, full detail and lod chunks carve as the layout says, a far chunk passes untouched, and a chunk regenerated carves the same. An edit in a carved chunk is saved by `chunk3_save_system`, and a new chunk there is loaded by `chunk3_load_system` exactly as saved, not carved again |
 | `dungeon_monsters` | a chunk over monster rooms' floors spawns their count, each a Monster on its room's floor in the chunk; none again while they live; respawned, the same spots (the antithesis: a draw skipped for a live one moved the rest); a chunk with no floor, none |
+| `in_dungeon` | a character in a dungeon's room is in it, in the rock beside the room or outside its bounds isn't |
 | `maths_seed_stream` | the seeded streams the layout draws from |
 
 `bash bsh/tools/dungeon_map.sh [--seed n]`: 16 layouts as `tst/dungeons/layouts.png`, drawn through `dungeon_voxel_at`

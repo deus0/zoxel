@@ -1,6 +1,7 @@
 #include "expand.c"
 #include "spawn.c"
 #include "chunks.c"
+#include "in_dungeon.c"
 
 void zox_systems_dungeons(ecs* world) {
     // Spawns new blocks
@@ -39,4 +40,12 @@ void zox_systems_dungeons(ecs* world) {
     );
     zox_on_add(chunk_dungeons_generate_event, [out] core.GenerateCounter, [none] voxel_terrains.TerrainChunk,
         [none] !saves.Loaded, [none] core.Generating);
+    zox_filter(dungeons, [in] dungeons.DungeonBoundsMin, [in] dungeons.DungeonBoundsMax, [none] dungeons.Dungeon);
+    zox_system_ctx_1(
+        in_dungeon_system,
+        zoxp_spawn,
+        dungeons,
+        [in] transforms3.Position3D,
+        [none] players.PlayerCharacter
+    );
 }

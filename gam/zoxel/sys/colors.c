@@ -118,6 +118,8 @@ void spawn_zoxel_style_picks(ecs* world) {
     spawn_style_pick(world, zox_id(MapMarkerVillager), outline, analogous, dark, muted, 233);
     spawn_style_pick(world, zox_id(MapTownMarker), fill, analogous, light, muted, 240);
     spawn_style_pick(world, zox_id(MapTownMarker), outline, analogous, dark, muted, 233);
+    spawn_style_pick(world, zox_id(MapDungeonMarker), fill, neutral, light, muted, 240);
+    spawn_style_pick(world, zox_id(MapDungeonMarker), outline, complement, dark, muted, 233);
     spawn_style_pick(world, zox_id(MapMarkerMonster), fill, complement, mid, vivid, 240);
     spawn_style_pick(world, zox_id(MapMarkerMonster), outline, complement, dark, muted, 233);
     spawn_style_pick(world, zox_id(MapMarkerCritter), fill, neutral, light, muted, 220);

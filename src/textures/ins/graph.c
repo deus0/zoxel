@@ -190,8 +190,8 @@ entity spawn_texture_graph_icon(ecs* world) {
     return graph;
 }
 
-// shape filled, its edge outlined
-static entity texture_graph_outlined(ecs* world, const char* name, entity shape) {
+// shape filled, its edge outlined, marks (0 none) over it in the outline's colour
+static entity texture_graph_outlined(ecs* world, const char* name, entity shape, entity marks) {
     const entity graph = texture_graph(world, name);
     texture_graph_color(world, graph, "fill", color_white);
     texture_graph_color(world, graph, "outline", color_black);
@@ -203,6 +203,9 @@ static entity texture_graph_outlined(ecs* world, const char* name, entity shape)
     texture_node_wire(world, graph, outline, zox_id(PinFill), "fill");
     texture_node_wire(world, graph, outline, zox_id(PinColor), "outline");
     texture_node_wire(world, graph, outline, zox_id(PinThickness), "thickness");
+    if (marks) {
+        texture_graph_fill_shape(world, graph, &last, marks, "outline");
+    }
     texture_graph_node(world, graph, &last, zox_id(TextureOutputNode));
     return graph;
 }
@@ -212,7 +215,7 @@ entity spawn_texture_graph_arrow(ecs* world) {
     const entity arrow = spawn_shape2_union(world);
     shape2_union_add(world, arrow, spawn_shape2_box(world, (float2) { 0.35f, 0 }, (float2) { 0.35f, 0.5f }));
     shape2_union_add(world, arrow, spawn_shape2_triangle(world, (float2) { 0, 0.5f }, (float2) { 1, 0.5f }));
-    const entity graph = texture_graph_outlined(world, "texture_arrow", arrow);
+    const entity graph = texture_graph_outlined(world, "texture_arrow", arrow, 0);
     zox_set_parent_non_fragment(world, arrow, graph);
     return graph;
 }
@@ -223,8 +226,22 @@ entity spawn_texture_graph_plus(ecs* world) {
     const entity plus = spawn_shape2_union(world);
     shape2_union_add(world, plus, spawn_shape2_box(world, (float2) { third, 0 }, (float2) { width, 1 }));
     shape2_union_add(world, plus, spawn_shape2_box(world, (float2) { 0, third }, (float2) { 1, width }));
-    const entity graph = texture_graph_outlined(world, "texture_plus", plus);
+    const entity graph = texture_graph_outlined(world, "texture_plus", plus, 0);
     zox_set_parent_non_fragment(world, plus, graph);
+    return graph;
+}
+
+// a round head over a jaw, two eyes and a nose
+entity spawn_texture_graph_skull(ecs* world) {
+    const entity skull = spawn_shape2_union(world), face = spawn_shape2_union(world);
+    shape2_union_add(world, skull, spawn_shape2_circle(world, (float2) { 0, 0.14f }, float2_one, 0.4f));
+    shape2_union_add(world, skull, spawn_shape2_box(world, (float2) { 0.28f, 0 }, (float2) { 0.44f, 0.4f }));
+    shape2_union_add(world, face, spawn_shape2_box(world, (float2) { 0.22f, 0.42f }, (float2) { 0.2f, 0.22f }));
+    shape2_union_add(world, face, spawn_shape2_box(world, (float2) { 0.58f, 0.42f }, (float2) { 0.2f, 0.22f }));
+    shape2_union_add(world, face, spawn_shape2_box(world, (float2) { 0.45f, 0.24f }, (float2) { 0.1f, 0.1f }));
+    const entity graph = texture_graph_outlined(world, "texture_skull", skull, face);
+    zox_set_parent_non_fragment(world, skull, graph);
+    zox_set_parent_non_fragment(world, face, graph);
     return graph;
 }
 

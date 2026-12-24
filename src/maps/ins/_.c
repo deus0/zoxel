@@ -2,6 +2,6 @@
 #include "minimap.c"
 #include "view.c"
 #include "npc_marker.c"
-#include "town_marker.c"
+#include "place_marker.c"
 #include "compass.c"
 #include "zoom_buttons.c"
