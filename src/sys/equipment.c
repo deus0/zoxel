@@ -76,8 +76,9 @@ static inline entity2 spawn_realm_gear(ecs* world, entity realm, lint seed, cons
     return spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, slot_type, blueprint);
 }
 
-// a realm shirt from a blueprint: margin its looseness over the chest, sleeve whether it has sleeves
-entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve, byte ripped) {
+// a realm shirt from a blueprint: margin its looseness over the chest, sleeve whether it has sleeves, marks what's
+//  drawn on it (cloth_buttons..)
+entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve, byte ripped, byte marks) {
     const byte3 chest_nsize = byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), player_chest_scale);
     // the shoulders, where they sit on it (character_body_spawn_system): centred, then up and dug in
     const byte3 shoulder_size = body_part_voxels((float3) { 0.6f, 0.4f, 0.4f }, 1);
@@ -101,7 +102,8 @@ entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint s
         const byte max_reach = (octree_size(nodegraph_max_depth) - chest_width - 2 * margin) / 2;
         const byte reach = !sleeve ? 0 : shoulder_size.x - dig < max_reach ? shoulder_size.x - dig : max_reach;
         blueprints[b] = spawn_blueprint_shirt(world, chest_nsize, shoulder_size, shoulder_y, nodegraph_max_depth,
-            cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped, &zoxel_body_builds[b], 1);
+            cloth, trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped, marks,
+            &zoxel_body_builds[b], 1);
     }
     const entity2 shirt = spawn_realm_gear(world, realm, seed, name, zox_slot_shirt, blueprints[0]);
     gear_builds_spawn(world, shirt.y, realm, blueprints, body_parts_depth(), seed, zoxel_body_builds,
@@ -113,12 +115,12 @@ entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint s
     return shirt.x;
 }
 
-entity spawn_realm_shirt(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve) {
-    return spawn_realm_shirt_rips(world, realm, name, seed_shift, margin, sleeve, 0);
+entity spawn_realm_shirt(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve, byte marks) {
+    return spawn_realm_shirt_rips(world, realm, name, seed_shift, margin, sleeve, 0, marks);
 }
 
 // realm shorts: over the hips, a leg down over each thigh (zox_shorts_leg long, the shorts slot's PartOffset)
-entity spawn_realm_shorts(ecs* world, entity realm, const char* name, lint seed_shift, byte margin) {
+entity spawn_realm_shorts(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte marks) {
     const byte3 hips_size = body_part_voxels((float3) { 0.92f, 0.4f, 0.6f }, 1);
     const byte3 thigh_size = body_part_voxels((float3) { 0.42f, 0.76f, 0.42f }, 1);
     // the thighs' corners in the hips (bottom anchor, their PartOffset), a leg's corner is its thigh's in the shorts
@@ -129,7 +131,7 @@ entity spawn_realm_shorts(ecs* world, entity realm, const char* name, lint seed_
     color cloth, trim;
     realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
     const entity blueprint = spawn_blueprint_shorts(world, hips_size, thigh_size, legs_x, nodegraph_max_depth,
-        cloth, trim, margin, zox_shorts_leg);
+        cloth, trim, margin, zox_shorts_leg, marks);
     const entity shorts = spawn_realm_gear(world, realm, seed, name, zox_slot_shorts, blueprint).x;
     zox_add(shorts, Shorts);
     return shorts;
@@ -309,14 +311,19 @@ void equips_realm_spawn_system(iter* it) {
             spawn_stat_attribute(world, tophat, child_named(world, e, zox_id(Stat), "agility"), 2);
         }
         // cubey gear, generated from blueprints like body parts (doc/features/body_equips.md): the first of each is worn by players
-        spawn_realm_shirt(world, e, "shirt", 4441, 0, 1);   // with sleeves over the shoulders
-        spawn_realm_shirt(world, e, "vest", 5557, 0, 0);    // sleeveless, the player's spare shirt
-        spawn_realm_shirt(world, e, "loose shirt", 6991, 1, 1);
-        spawn_realm_shirt(world, e, "loose vest", 7919, 1, 0);
-        spawn_realm_shirt_rips(world, e, "ripped shirt", 8501, 0, 1, 1);
-        spawn_realm_shorts(world, e, "shorts", 6673, 0);
-        spawn_realm_shorts(world, e, "loose shorts", 8887, 1);
-        spawn_realm_shorts(world, e, "town shorts", 9973, 0);
+        //  renamed ones keep the name they're saved by
+        spawn_realm_shirt(world, e, "shirt", 4441, 0, 1, cloth_buttons);    // with sleeves over the shoulders
+        zox_set_persistent_name(world, spawn_realm_shirt(world, e, "striped vest", 5557, 0, 0, cloth_stripes),
+            "vest");    // sleeveless, the player's spare shirt
+        zox_set_persistent_name(world, spawn_realm_shirt(world, e, "pocket shirt", 6991, 1, 1,
+            cloth_buttons | cloth_pocket), "loose shirt");
+        zox_set_persistent_name(world, spawn_realm_shirt(world, e, "banded vest", 7919, 1, 0,
+            cloth_stripes | cloth_pocket), "loose vest");
+        spawn_realm_shirt_rips(world, e, "ripped shirt", 8501, 0, 1, 1, cloth_buttons);
+        spawn_realm_shorts(world, e, "shorts", 6673, 0, cloth_drawstring);
+        zox_set_persistent_name(world, spawn_realm_shorts(world, e, "side stripe shorts", 8887, 1, cloth_stripes),
+            "loose shorts");
+        spawn_realm_shorts(world, e, "town shorts", 9973, 0, cloth_seam | cloth_pocket);
         spawn_realm_shoes(world, e, "shoes", 7789, 1);
         // plate armour of the realm's commonest ore (its base metal, its basest coin's), after the clothes: a realm's
         //  first of a type is what's worn
