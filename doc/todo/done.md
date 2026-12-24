@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-24
+- 2026-12-24 [tests] coin_drop tosses its coin the same way each run, a random toss left it on its edge about 1 run in 12
 - 2026-12-24 [models] a vox file over 128 voxels wide loads, its loop in bytes never ended (tst vox_wide)
 - 2026-12-24 [bones] running tipped the first person view down 14 degrees and a step snapped it: the chest leant twice, the head turned back once and a frame late (tst walk_view)
 - 2026-12-24 [bones] a punch swung the first person view 34 degrees: near bones went past their pose, now they slow in time and a first person body is joined to its pose (tst bone_pose touch_punch)

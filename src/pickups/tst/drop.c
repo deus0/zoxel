@@ -32,6 +32,9 @@ static void zox_tst_cd_spawn(ecs* world) {
     zox_setv(e, Quantity, 1);
     zox_link(world, e, ItemLink, zox_tst_cd_meta);
     drop_item_pickup(world, e, terrain, zox_tst_cd_meta, item_pickup_scale);
+    // one toss each run: its random ones (pickup_spin) land it on its edge about 1 in 12, toppling late or balanced there
+    zox_setv(e, Velocity3D, ((float3) { pickup_pop_out, pickup_pop_up, 0 }));
+    zox_setv(e, Omega3D, ((float3) { 5, 2, 4 }));
     zox_setv(e, Bounds3D, ((float3) { 0.5f * item_pickup_scale, 0.5f * item_pickup_scale, 0.1f * item_pickup_scale }));
 }
 
