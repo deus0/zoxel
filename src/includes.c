@@ -42,6 +42,17 @@
 #ifdef zox_windows
     #include <windows.h>
     #include <shellapi.h>
+    // windows' leftover 16 bit words: near and far are names here
+    #undef near
+    #undef far
+    #undef NEAR
+    #undef FAR
+    #define NEAR
+    #define FAR
+    // posix's, windows has no setenv
+    static inline int setenv(const char* name, const char* value, int overwrite) {
+        return !overwrite && getenv(name) ? 0 : _putenv_s(name, value);
+    }
 #endif
 #ifdef zox_android
     #include <android/log.h>

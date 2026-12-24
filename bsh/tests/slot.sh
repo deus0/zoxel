@@ -10,6 +10,8 @@ alone=0
 [[ ${1:-} == --alone ]] && { alone=1; shift; }
 slots="${zox_tst_slots:-3}"
 if [[ -n ${zox_tst_slot:-} || ${slots} == 0 ]] || ! command -v flock > /dev/null; then
+    # named, or bsh/tst.sh asks for one again for ever (git bash has no flock)
+    export zox_tst_slot="${zox_tst_slot:-none}"
     exec "$@"
 fi
 # the same for every run: not XDG_RUNTIME_DIR, which some shells have and others not
