@@ -6,12 +6,11 @@ void dialogue_begin_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TriggerActionB);
-    zox_sys_in(RaycastVoxelData);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TriggerActionB, state);
-        zox_sys_i(RaycastVoxelData, raycast);
-        if (state->value != zox_dirty_active) {
+        const RaycastVoxelData* raycast = state->value == zox_dirty_active ? raycast_of(world, e) : NULL;
+        if (!raycast) {
             continue;
         }
         // a leaving npc (fading out as it streams out, npc_despawn) is never talked to

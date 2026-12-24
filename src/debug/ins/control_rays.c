@@ -49,7 +49,7 @@ static byte control_name_has(const char* name, const char* word) {
 // what a ray's on: a block (its name, a sized one's base), a character (its name and kind), or nothing
 static void control_ray_reply(ecs* world, const char* by, entity caster, char* out, size_t size) {
     char text[200];
-    const RaycastVoxelData* ray = zox_valid(caster) && zox_has(caster, RaycastVoxelData) ? zox_get(caster, RaycastVoxelData) : NULL;
+    const RaycastVoxelData* ray = raycast_of(world, caster);
     if (!ray || !zox_valid(ray->chunk) || (ray->result != rayhit_terrain && ray->result != rayhit_block_vox &&
         ray->result != rayhit_character)) {
         snprintf(text, sizeof(text), "%s on nothing", by);

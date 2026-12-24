@@ -2,9 +2,10 @@
 #include "raycast_gizmo.c"
 
 void zox_systems_vrays(ecs* world) {
+    // after the hierarchy places the casters: next frame's systems read their rays through links, merges between
     zox_system(
         chunk3_raycast_system,
-        zoxp_update,
+        zoxp_billboards,
         [in] vrays.RaycastRange,
         [out] vrays.RaycastVoxelData,
         [none] !raycasts.RaycastHanded
@@ -12,8 +13,6 @@ void zox_systems_vrays(ecs* world) {
     zox_system_1(
         raycast_gizmo_system,
         zoxp_spawn,
-        [in] vrays.RaycastVoxelData,
-        [in] vrays.RaycastType,
-        [none] vrays.GizmoOwner,
+        [none] vrays.GizmoOwner
     );
 }

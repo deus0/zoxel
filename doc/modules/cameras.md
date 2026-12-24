@@ -47,6 +47,18 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
 - Unfiltered cameras draw everything not linked to another camera.
 - Used by `tst model_views` (a copy of the model per view, on gray: no sky or terrain).
 
+## Where a player aims from
+
+- A character's ray (`RaycastVoxelData`, `RaycastRange`, `RaycastType`) is on an entity of its own, its raycaster
+  (`RaycasterLink`, back by `CharacterLink`), cast from its place the way it faces
+  ([src/vrays](../../src/vrays/ins/raycaster.c)). Read it with `raycast_of(world, character)`.
+- `player3_raycaster_system` (controllers3/sys/raycaster.c) puts a player's on its head bone, at its eyes, in first and
+  third person alike, so both reach and hit the same. First person it looks as the camera does; third person ahead, up or
+  down as the camera looks. A free camera leaves it be, a headset's hands cast their own.
+- Rays are cast after the hierarchy (zoxp_billboards), read from the next frame on: their readers go through the link, on
+  other workers, so a merge has to be between (tst pipeline_syncs).
+- The crosshair is first person's only.
+
 ## Tests
 
 | Test | Checks |

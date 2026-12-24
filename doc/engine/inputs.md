@@ -30,7 +30,7 @@ match the raw zevices for it; "action" beside one that reads its action instead.
 | crouch | left control held | L3 toggles (not XR: no such zevice, the body crouches) | none | `player3d_move_system` |
 | jump, swim | space | A held | jump button | `player3d_jump_system` (action); the button sets `JumpState` itself (`button_event_jump`) |
 | fly up, down | E, Q (fly mode) | none | none | `player_fly_system` (action); Q E also move the free camera |
-| primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_trigger_system` (first person only); `button_event_attack` |
+| primary (`TriggerActionA`) | left button held | RT held, XR's right trigger | attack button | `player3d_trigger_system` (first and third person); `button_event_attack` |
 | use, talk (`TriggerActionB`) | right button pressed | LT pressed, XR's left trigger (its own ray) | speak button | `player3d_trigger_system`, `xr_hand_left_uses`; `button_event_speak` |
 | leave a dialogue (`TriggerActionE`) | none | none | none | `dialogue_exit_system` reads it, only a test sets it (`trigger.c` would, its key never read) |
 | action step | wheel (locked) | LB, RB, dpad left and right (XR: LB RB only) | tap the icon | `actions_shortcut_system` (action) |

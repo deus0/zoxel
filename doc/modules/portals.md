@@ -68,7 +68,7 @@ thrown things. Not one with `NoClip`. A portal is only for the bodies of its own
 What has no `Bounds3D` goes through on its own: `portal_crossing` is the first open portal in a move's way, a projectile
 asks it (`projectile_portal`, src/skills/fun).
 
-A player's aim (`RaycastVoxelData`) carries on out of the other side (`portal_raycast_system`): it hits, digs and places
+A player's aim (its raycaster's `RaycastVoxelData`) carries on out of the other side (`portal_raycast_system`): it hits, digs and places
 at what it sees there. Not an XR hand's yet.
 
 `PortalTraversed` is an event on the body, for whoever cares it went through.

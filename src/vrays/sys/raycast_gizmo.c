@@ -9,12 +9,14 @@ void raycast_gizmo_system(iter* it) {
     float raycaster_quad_thickness = 4;
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RaycastVoxelData);
-    zox_sys_in(RaycastType);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RaycastVoxelData, data);
-        zox_sys_i(RaycastType, rtype);
+        const entity caster = raycaster_of(world, e);
+        const RaycastVoxelData* data = raycast_of(world, e);
+        const RaycastType* rtype = zox_get(caster, RaycastType);
+        if (!data || !rtype) {
+            continue;
+        }
         byte ray_hit = data->result;
         // no gizmo for this raycast, ie consumables, hides gizmo below
         if (rtype->value == zox_raycast_type_none) {

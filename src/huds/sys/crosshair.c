@@ -31,11 +31,12 @@ void crosshair_set_type(ecs* world, entity e, byte new) {
 void raycast_crosshair_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
-    zox_sys_begin();
-    zox_sys_in(RaycastVoxelData);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RaycastVoxelData, data);
+        const RaycastVoxelData* data = raycast_of(world, e);
+        if (!data) {
+            continue;
+        }
         entity player = zox_get_link(world, e, PlayerLink);
         if (!zox_valid(player)) {
             continue;   // a player's body without its player (tests' characters: characters/tst/character.c)

@@ -28,7 +28,7 @@ entity prefab_character3_skeleton;
 
 // a voxel terrain's parts on every character prefab: game code adds them (gam/zoxel), as stats, a poly terrain's
 //  characters don't have them (gam/zeland)
-//  - in a chunk (LinkChunk, ChunkPosition, BlockPosition), the block it's in (InsideBlock..), raycasts into voxels,
+//  - in a chunk (LinkChunk, ChunkPosition, BlockPosition), the block it's in (InsideBlock..),
 //    pulled by the terrain's gravity field (src/terrains/voxel/gravity)
 void prefab_characters3_add_voxels(ecs* world) {
     zox_prefab_character_add(LinkChunk);
@@ -39,9 +39,6 @@ void prefab_characters3_add_voxels(ecs* world) {
     zox_prefab_character_set(InsideBlockTime, { 0 });
     zox_prefab_character_set(InsideBlockLast, { 0 });
     zox_prefab_character_add(TerrainGravity);
-    zox_prefab_character_set(RaycastVoxelData, { 0 });
-    zox_prefab_character_set(RaycastType, { zox_raycast_type_select });
-    zox_prefab_character_set(RaycastRange, { 1.5f });
 }
 
 void spawn_prefabs_characters3D(ecs *world) {

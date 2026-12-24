@@ -10,17 +10,19 @@ void active_action_range_system(iter* it) {
     zox_sys_begin();
     zox_sys_in(ActiveActionDirty);
     zox_sys_in(ActiveAction);
-    zox_sys_out(RaycastRange);
-    zox_sys_out(RaycastType);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(ActiveActionDirty, dirty);
         zox_sys_i(ActiveAction, aaction);
-        zox_sys_o(RaycastRange, range);
-        zox_sys_o(RaycastType, rtype);
         if (dirty->value != zox_dirty_active) {
             continue;
         }
+        const entity caster = raycaster_of(world, e);
+        if (!zox_has(caster, RaycastRange) || !zox_has(caster, RaycastType)) {
+            continue;
+        }
+        RaycastRange* range = zox_getm(caster, RaycastRange);
+        RaycastType* rtype = zox_getm(caster, RaycastType);
         float new_range;
         if (!zox_valid(aaction->value) || !zox_has(aaction->value, RaycastRange)) {
             new_range = empty_hand_range;

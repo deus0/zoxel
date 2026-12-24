@@ -4,7 +4,7 @@ uint debug_ui_raycasting(ecs *world, entity raycaster, char *buffer, uint size, 
         return index;
     }
 
-    const RaycastVoxelData* data = zox_get(raycaster, RaycastVoxelData);
+    const RaycastVoxelData* data = raycast_of(world, raycaster);
     if (!data) {
         index += snprintf(buffer + index, size - index, "[%s] has no raycast data\n", zox_get_name(raycaster));
         return index;

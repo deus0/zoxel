@@ -5,7 +5,7 @@ void select_dbg_chunk(ecs* world, entity raycaster) {
         return;
     }
 
-    const RaycastVoxelData* data = zox_get(raycaster, RaycastVoxelData);
+    const RaycastVoxelData* data = raycast_of(world, raycaster);
     if (!data) {
         return;
     }

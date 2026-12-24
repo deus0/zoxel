@@ -90,7 +90,7 @@ static byte play_break_ready(ecs* world) {
         const float3 ahead = float4_rotate_float3(rotation, (float3){0,0,-1});
         zox_setv(camera, LocalRotation3D, euler_to_quaternion((float3){ahead.y < 0 ? pitch : -pitch, yaw, 0}));
         if (++play_break_aim_frames % 6) return 0;
-        const RaycastVoxelData* ray = zox_get(player, RaycastVoxelData);
+        const RaycastVoxelData* ray = raycast_of(world, player);
         if (!ray || ray->result != rayhit_terrain || !zox_valid(ray->chunk) ||
             !zox_valid(ray->hit_block) || zox_has(ray->hit_block, BlockInvinsible) ||
             punched_faces(world, ray->chunk, ray->positionl) <= 0) return 0;

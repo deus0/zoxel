@@ -51,7 +51,7 @@ static inline byte zox_tst_xr_door_home(ecs* world, entity character) {
 
 // the caster's ray is on the door (either of its blocks)
 static inline byte zox_tst_xr_door_aimed(ecs* world, entity caster) {
-    const RaycastVoxelData* ray = zox_get(caster, RaycastVoxelData);
+    const RaycastVoxelData* ray = raycast_of(world, caster);
     if ((ray->result != rayhit_terrain && ray->result != rayhit_block_vox) || !zox_valid(ray->chunk) ||
         !zox_has(ray->chunk, ChunkPosition)) {
         return 0;

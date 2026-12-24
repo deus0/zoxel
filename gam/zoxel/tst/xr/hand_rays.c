@@ -28,10 +28,10 @@ static inline void zox_tst_xr_hr_next() {
 
 // the block a ray hit, in the terrain
 static inline byte zox_tst_xr_hr_hit(ecs* world, entity caster, int3* block) {
-    if (!zox_valid(caster) || !zox_has(caster, RaycastVoxelData)) {
+    if (!zox_valid(caster) || !raycast_of(world, caster)) {
         return 0;
     }
-    const RaycastVoxelData* ray = zox_get(caster, RaycastVoxelData);
+    const RaycastVoxelData* ray = raycast_of(world, caster);
     if (ray->result != rayhit_terrain || !zox_valid(ray->chunk)) {
         return 0;
     }
@@ -62,7 +62,7 @@ static inline byte zox_tst_xr_hr_line_matches(ecs* world) {
     const float3 start = { line.x, line.y, line.z }, end = { line.w, line.u, line.v };
     const float3 origin = zox_getv(device, Position3D);
     const float3 along = float4_rotate_float3(zox_getv(device, Rotation3D), (float3) { 0, 0, -1 });
-    const RaycastVoxelData* ray = zox_get(device, RaycastVoxelData);
+    const RaycastVoxelData* ray = raycast_of(world, device);
     const float3 drawn = float3_normalize(float3_sub(end, start));
     zox_log("[tst] xr_hand_rays: line from [%.3f] off the aim, [%.3f] off its ray, its end [%.3f] off the hit",
         float3_distance(start, origin), float3_distance(drawn, along), float3_distance(end, ray->hit));

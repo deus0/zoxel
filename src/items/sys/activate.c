@@ -1,9 +1,8 @@
 // where a user aims to place a block: the cell before the solid ground it hits; 0 if out of range or aimed at a model
 //  (a bed, grass: not solid ground, never placed on, doc/design/blocks.md; exceptions, pipes on pipes, later)
 static inline byte item_place_aim(ecs* world, entity user, entity* chunk, byte3* local) {
-    (void) world;
-    const RaycastVoxelData* ray = zox_get(user, RaycastVoxelData);
-    if (ray->distance > zox_getv(user, RaycastRange) || ray->result != rayhit_terrain) {
+    const RaycastVoxelData* ray = raycast_of(world, user);
+    if (!ray || ray->distance > raycast_range_of(world, user) || ray->result != rayhit_terrain) {
         return 0;
     }
     *chunk = ray->chunk_last;
@@ -18,7 +17,7 @@ byte item_place_plan(ecs* world, entity item, entity user, BlockPlace* place) {
     entity chunk;
     byte3 local;
     if (!zox_valid(block) || !zox_has(block, BlockIndex) || !zox_getv(item, Quantity) || !zox_valid(user) ||
-        !zox_has(user, RaycastVoxelData) || !item_place_aim(world, user, &chunk, &local) || !zox_valid(chunk) ||
+        !item_place_aim(world, user, &chunk, &local) || !zox_valid(chunk) ||
         !zox_has(chunk, VoxelNodeQueue)) {
         return 0;
     }
@@ -26,7 +25,7 @@ byte item_place_plan(ecs* world, entity item, entity user, BlockPlace* place) {
     // on a block's side: hung on it as its side block, its front out from it; it doesn't hang from a ceiling
     const entity side = zox_get_link(world, block, BlockSideLink);
     if (zox_valid(side)) {
-        const float3 face = zox_get(user, RaycastVoxelData)->normal;
+        const float3 face = raycast_of(world, user)->normal;
         if (face.y < 0) {
             return 0;
         } else if (!face.y) {
@@ -85,7 +84,7 @@ void item_activate_system(iter* it) {
         //  showed): the ray at the hit can graze something else (a bed's edge) frame to frame
         zox_set(e, ItemPlaceAim, { place });
         skeleton_swing_begin(world, user, e, zox_current_time, zox_getv(e, SwingTime), zox_swing_place,
-            zox_get(user, RaycastVoxelData)->hit);
+            raycast_of(world, user)->hit);
     }
     zox_sys_on_end();
 } zoxd_system(item_activate_system);

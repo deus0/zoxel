@@ -66,7 +66,6 @@ void zox_systems_skills(ecs *world) {
         [in] transforms3.Position3D,
         [in] transforms3.Rotation3D,
         [in] physics.Grounded,
-        [in] vrays.RaycastVoxelData,
         [out] transforms3.Scale3,
         [in] physics3.Velocity3D
     );

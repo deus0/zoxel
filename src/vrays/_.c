@@ -5,7 +5,10 @@
 #include "set/_.c"
 #include "com/_.c"
 #include "fun/_.c"
+#include "pre/_.c"
+#include "ins/_.c"
 #include "sys/_.c"
+#include "eve/_.c"
 #include "dbg/_.c"
 #ifdef zox_tests
 #include "tst/stability.c"
@@ -14,7 +17,9 @@
 void import_vrays(ecs* world) {
     zox_module(vrays);
     zox_components_vrays(world);
+    zox_prefabs_vrays(world);
     zox_systems_vrays(world);
+    zox_events_vrays(world);
 #ifdef zox_tests
     zox_tsts_vrays();
 #endif

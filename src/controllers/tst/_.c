@@ -293,6 +293,7 @@ extern char zox_screenshot_request[256];
 #include "walk_bob.c"
 #include "auto_jump.c"
 #include "walk_view.c"
+#include "view_hits.c"
 #include "physics_turn.c"
 #include "physics_turn_gravity.c"
 #include "physics_turn_steps.c"
@@ -516,6 +517,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_crouch(world);
     zox_tsts_walk_bob(world);
     zox_tsts_walk_view(world);
+    zox_tsts_view_hits(world);
     zox_tsts_auto_jump(world);
     zox_tsts_physics_turn(world);
     zox_tsts_coop_homes(world);

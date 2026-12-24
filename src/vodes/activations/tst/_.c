@@ -5,7 +5,7 @@
 //  - out of reach (its range under the distance) a click does nothing; in reach it opens the door (both parts'
 //    on in its ActiveOctree); turned away onto a bed behind it: it sleeps there (Sleeping, SleepBlock the bed's base), the
 //    door left open; woken and put back, facing the door's swung panel it closes
-//  - each turn waits for its ray along the new facing before it clicks (a click as it turned used the old ray), down
+//  - each turn and reach waits for its new ray before it clicks (a click as it turned used the old ray), down
 //    to the bed's mattress (rays hit its own voxels)
 //  - run: bash bsh/tst.sh block_activate
 byte zox_tst_bact_stage = 0;
@@ -102,6 +102,15 @@ byte zox_tst_block_activate_ready(ecs* world) {
     }
     if (zox_tst_bact_stage == 2) {
         zox_tst_check(!zox_tst_bact_open(world, terrain, 0), "a click out of reach opened the door");
+        zox_tst_bact_aim(world, 4 * block, 1);
+        zox_tst_bact_stage = 21;
+        return 0;
+    }
+    if (zox_tst_bact_stage == 21) {
+        zox_tst_waiting = "in reach, its ray on the door";
+        if (!ray->result) {
+            return zox_tst_bact_frames > 300;
+        }
         zox_tst_bact_click(world, 4 * block, 1);
         zox_tst_bact_stage = 3;
         return 0;

@@ -10,7 +10,8 @@ void portal_raycast_system(iter* it) {
         zox_sys_e();
         zox_sys_i(RaycastRange, range);
         zox_sys_o(RaycastVoxelData, data);
-        const entity terrain = zox_get_link(world, e, TerrainLink);
+        const entity owner = raycast_owner(world, e);
+        const entity terrain = zox_get_link(world, owner, TerrainLink);
         if (!zox_valid(terrain)) {
             continue;
         }
@@ -24,7 +25,7 @@ void portal_raycast_system(iter* it) {
         }
         const float gone = along * reach;
         const float3 from = quad3_carry(&in, &out, float3_add(origin, float3_scale(normal, gone)));
-        if (raycast_terrain(world, e, terrain, from, float4_rotate_float3(quad3_turn(&in, &out), normal), range->value - gone, data)) {
+        if (raycast_terrain(world, owner, terrain, from, float4_rotate_float3(quad3_turn(&in, &out), normal), range->value - gone, data)) {
             data->distance += gone;
         }
     }

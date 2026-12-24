@@ -16,7 +16,6 @@ void pounce_system(iter* it) {
     zox_sys_in(Position3D);
     zox_sys_in(Rotation3D);
     zox_sys_in(Grounded);
-    zox_sys_in(RaycastVoxelData);
     zox_sys_out(Scale3);
     zox_sys_in(Velocity3D);
     for (int i = 0; i < it->count; i++) {
@@ -26,7 +25,6 @@ void pounce_system(iter* it) {
         zox_sys_i(Position3D, position);
         zox_sys_i(Rotation3D, rotation);
         zox_sys_i(Grounded, grounded);
-        zox_sys_i(RaycastVoxelData, ray);
         zox_sys_o(Scale3, scale);
         zox_sys_i(Velocity3D, velocity);
         if (!zox_valid(skill->value) || !zox_has(skill->value, Melee)) {
@@ -56,7 +54,8 @@ void pounce_system(iter* it) {
         // in the air: stretched up, easing back round
         const float k = float_min((t - crouch) / pounce_air, 1);
         scale->value = (float3) { 1 - 0.15f * (1 - k), 1 + 0.3f * (1 - k), 1 - 0.15f * (1 - k) };
-        if (!zox_has(e, SkillHit) && ray->result == rayhit_character && ray->distance <= pounce_hit_reach) {
+        const RaycastVoxelData* ray = raycast_of(world, e);
+        if (!zox_has(e, SkillHit) && ray && ray->result == rayhit_character && ray->distance <= pounce_hit_reach) {
             melee_hit(world, skill->value, e);
             zox_add(e, SkillHit);
         }

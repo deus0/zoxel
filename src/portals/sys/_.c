@@ -23,7 +23,7 @@ void zox_systems_portals(ecs* world) {
     // after chunk3_raycast_system (vrays, imported before)
     zox_system(
         portal_raycast_system,
-        zoxp_update,
+        zoxp_billboards,
         [in] vrays.RaycastRange,
         [out] vrays.RaycastVoxelData,
         [none] !raycasts.RaycastHanded

@@ -16,6 +16,7 @@
 #include "dialogue_exit.c"
 #include "dialogue_end.c"
 #include "head_camera.c"
+#include "raycaster.c"
 #include "walk.c"
 #include "freeroam.c"
 
@@ -112,6 +113,13 @@ void zox_systems_controllers3(ecs *world) {
         [none] bones.Skeleton,
         [none] ik.LookLean
     );
+    // before the hierarchy places it with its head, for the next frame's rays (chunk3_raycast_system)
+    zox_system(
+        player3_raycaster_system,
+        zoxp_follow,
+        [in] transforms3.Rotation3D,
+        [none] players.PlayerCharacter
+    );
     // Shortcuts
     zox_system(
         qol_shortcuts_system,
@@ -123,7 +131,6 @@ void zox_systems_controllers3(ecs *world) {
         dialogue_begin_system,
         zoxp_spawn,
         [in] core.TriggerActionB,
-        [in] vrays.RaycastVoxelData,
         [none] !raycasts.RaycastHanded
     );
     // Spawns animation events

@@ -70,7 +70,7 @@ void zox_tst_poly_character_check(ecs* world) {
     const entity e = zox_tst_pc_character;
     zox_tst_check(zox_getv(e, Grounded), "the character isn't grounded");
     zox_tst_check(fabsf(zox_tst_pc_gap(world)) < 0.03f, "the character rests [%f] off the surface", zox_tst_pc_gap(world));
-    zox_tst_check(!zox_has(e, LinkChunk) && !zox_has(e, InsideBlock) && !zox_has(e, RaycastVoxelData) &&
+    zox_tst_check(!zox_has(e, LinkChunk) && !zox_has(e, InsideBlock) && !raycast_of(world, e) &&
         !zox_has(e, TerrainGravity), "the character has voxel terrain parts");
     zox_tst_check(zox_get_link(world, e, ClockLink) == zox_tst_pc_terrain &&
         zox_get_link(world, zox_tst_pc_terrain, ClockLink) == zox_tst_pc_realm, "its clock isn't the terrain's, the realm's");

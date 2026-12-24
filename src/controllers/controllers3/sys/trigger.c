@@ -31,7 +31,7 @@ void player3d_trigger_system(iter* it) {
             continue;
         }
         byte camera_state = zox_getv(camera, CameraState);
-        if (camera_state != zox_camera_state_first_person) {
+        if (camera_state != zox_camera_state_first_person && camera_state != zox_camera_state_third_person) {
             continue;
         }
         byte is_triggered_a = 0;

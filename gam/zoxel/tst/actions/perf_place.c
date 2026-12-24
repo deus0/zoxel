@@ -101,8 +101,8 @@ static inline void zox_tst_pfp_move(ecs* world, entity character, float x) {
 
 // the player's aim is on terrain in reach: the chunk it places into, 0 if not
 static inline entity zox_tst_pfp_aim(ecs* world, entity character) {
-    const RaycastVoxelData* ray = zox_get(character, RaycastVoxelData);
-    if (ray->result != rayhit_terrain || ray->distance > zox_getv(character, RaycastRange) || !zox_valid(ray->chunk_last)) {
+    const RaycastVoxelData* ray = raycast_of(world, character);
+    if (ray->result != rayhit_terrain || ray->distance > raycast_range_of(world, character) || !zox_valid(ray->chunk_last)) {
         return 0;
     }
     return ray->chunk_last;

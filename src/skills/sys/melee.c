@@ -49,7 +49,7 @@ void melee_system(iter* it) {
             continue;
         }
         // validate their components
-        if (!zox_has(user, RaycastVoxelData)) {
+        if (!raycast_of(world, user)) {
             zox_loge("User [%s]: Invalid Melee Components",
                 zox_get_name(user));
             continue;
@@ -85,10 +85,10 @@ void melee_hit(ecs* world, entity e, entity user) {
         zox_melee_player_hits++;
         zox_melee_player_hit_time = zox_current_time;
     }
-    if (!zox_valid(user) || zox_has(user, Dead) || !zox_has(user, RaycastVoxelData)) {
+    const RaycastVoxelData* raycast = raycast_of(world, user);
+    if (!raycast || zox_has(user, Dead)) {
         return;
     }
-    const RaycastVoxelData* raycast = zox_get(user, RaycastVoxelData);
     const SkillRange* range = zox_get(e, SkillRange);
     const SkillDamage* damage = zox_get(e, SkillDamage);
     const SkillDamageMax* damage_max = zox_get(e, SkillDamageMax);
@@ -100,8 +100,7 @@ void melee_hit(ecs* world, entity e, entity user) {
             zox_logw("User [%s] Has no Raycast Target with range [%f:%f]",
                 zox_get_name(user),
                 range->value,
-                zox_getv(user,
-                RaycastRange));
+                raycast_range_of(world, user));
         }
         return;
     }

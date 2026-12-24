@@ -509,19 +509,17 @@ byte raycast_terrain(ecs* world, entity caster, entity terrain, float3 ray_origi
     return data->result;
 }
 
-// where a caster's ray starts and which way: its camera's (returned), else from it, at its aim if it has one
-entity raycast_aim(ecs* world, entity e, float3* origin, float3* normal) {
-    const entity camera = zox_get_link(world, e, CameraLink);
+// where a caster's ray starts and which way: its camera's if it has one, else from it, at its owner's aim if it has one
+void raycast_aim(ecs* world, entity caster, float3* origin, float3* normal) {
+    const entity camera = zox_get_link(world, caster, CameraLink);
     if (zox_valid(camera)) {
         *origin = zox_getv(camera, RaycastOrigin);
         *normal = zox_getv(camera, RaycastNormal);
-        return camera;
+        return;
     }
-    *origin = zox_getv(e, Position3D);
-    *normal = zox_has(e, RaycastAim) ?
-        float3_normalize(float3_sub(zox_getv(e, RaycastAim), *origin)) :
-        quaternion_to_normal(zox_getv(e, Rotation3D));
-    return 0;
+    const RaycastAim* aim = zox_get(raycast_owner(world, caster), RaycastAim);
+    *origin = zox_getv(caster, Position3D);
+    *normal = aim ? float3_normalize(float3_sub(aim->value, *origin)) : quaternion_to_normal(zox_getv(caster, Rotation3D));
 }
 
 void chunk3_raycast_system(iter* it) {
@@ -535,7 +533,8 @@ void chunk3_raycast_system(iter* it) {
         zox_sys_e();
         zox_sys_i(RaycastRange, raycast_range);
         zox_sys_o(RaycastVoxelData, data);
-        entity terrain = zox_get_link(world, e, TerrainLink);
+        const entity owner = raycast_owner(world, e);
+        entity terrain = zox_get_link(world, owner, TerrainLink);
         if (!zox_valid(terrain)) {
             zox_loge("No Terrain Linked to [%s]",
                 zox_getn(e));
@@ -543,8 +542,8 @@ void chunk3_raycast_system(iter* it) {
         }
         float3 ray_origin;
         float3 ray_normal;
-        const entity camera = raycast_aim(world, e, &ray_origin, &ray_normal);
-        raycast_terrain(world, e, terrain, ray_origin, ray_normal, raycast_range->value, data);
+        raycast_aim(world, e, &ray_origin, &ray_normal);
+        raycast_terrain(world, owner, terrain, ray_origin, ray_normal, raycast_range->value, data);
         if (dbg_log == 1) {
             if (data->result) {
                 zox_log("[%s] User Raycasted, Range [%f], Result [%i]",
@@ -555,10 +554,9 @@ void chunk3_raycast_system(iter* it) {
         }
         if (dbg_log == 2) {
             if (!data->result) {
-                zox_log("[%s] User Raycast Missed, Range [%f] Camera [%s]",
+                zox_log("[%s] User Raycast Missed, Range [%f]",
                     zox_getn(e),
-                    raycast_range->value,
-                    zox_getn(camera));
+                    raycast_range->value);
                 zox_log(" at [%fx%fx%f]",
                     ray_origin.x,
                     ray_origin.y,

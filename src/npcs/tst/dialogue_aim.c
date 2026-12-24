@@ -34,8 +34,7 @@ byte zox_tst_dialogue_aim_ready(ecs* world) {
         // no terrain to fall to, be in or aim at, as the void's player (controllers/tst/void_player.c)
         zox_add(zox_tst_daim_npc, DisableGravity);
         zox_remove(zox_tst_daim_npc, InsideBlock);
-        zox_remove(zox_tst_daim_npc, RaycastRange);
-        zox_remove(zox_tst_daim_npc, RaycastVoxelData);
+        zox_delete_safe(zox_get_link(world, zox_tst_daim_npc, RaycasterLink));
         zox_tst_daim_stage = 1;
         zox_tst_daim_frames = 0;
         return 0;

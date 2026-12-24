@@ -135,11 +135,11 @@ byte zox_tst_xr_actions_ready(ecs* world) {
             {
                 const entity terrain = local_terrain;
                 // the character's aim (its RaycastVoxelData, what placing reads: items/sys/activate.c)
-                if (f == 20 && zox_has(character, RaycastVoxelData) && zox_valid(terrain)) {
-                    const RaycastVoxelData* ray = zox_get(character, RaycastVoxelData);
+                if (f == 20 && raycast_of(world, character) && zox_valid(terrain)) {
+                    const RaycastVoxelData* ray = raycast_of(world, character);
                     // where placing puts it: the last cell's chunk and place in it (items/sys/activate.c)
                     zox_tst_xr_act_cell = zox_valid(ray->chunk_last) ? chunk_block_position(world, ray->chunk_last, ray->positionl_last) : ray->positionv_last;
-                    zox_log("[tst] xr_actions: in range [%i] (distance [%.2f])", zox_has(character, RaycastRange) && ray->distance <= zox_getv(character, RaycastRange), ray->distance);
+                    zox_log("[tst] xr_actions: in range [%i] (distance [%.2f])", ray->distance <= raycast_range_of(world, character), ray->distance);
                     zox_tst_xr_act_before = ray->result ? terrain_voxel_at(world, terrain, zox_tst_xr_act_cell) : -1;
                     zox_log("[tst] xr_actions: aiming result [%i], the cell before [%i %i %i] voxel [%i]", ray->result,
                         zox_tst_xr_act_cell.x, zox_tst_xr_act_cell.y, zox_tst_xr_act_cell.z, zox_tst_xr_act_before);

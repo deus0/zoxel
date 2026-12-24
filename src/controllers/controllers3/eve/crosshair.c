@@ -26,6 +26,11 @@ void player_state_crosshair(ecs* world, entity player, byte state) {
                 size,
                 size);
             zox_set_unique_name(crosshair, "crosshair");
+            // first person's only: resumed in third person it came back
+            const entity camera = zox_get_link(world, player, CameraLink);
+            if (zox_valid(camera) && zox_getv(camera, CameraState) == zox_camera_state_third_person) {
+                zox_add(crosshair, Invisible);
+            }
         if (dbg_log) {
             zox_log("Spawned [Crosshair] for [%s]",
                 zox_getn(player));

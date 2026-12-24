@@ -124,7 +124,7 @@ static void control_xr_rays(ecs* world, entity player) {
     }
     if (zox_valid(character)) {
         snprintf(text + length, sizeof(text) - length, " character A %i B %i reach %.2f handed %i", zox_getv(character, TriggerActionA),
-            zox_getv(character, TriggerActionB), zox_getv(character, RaycastRange), zox_has(character, RaycastHanded));
+            zox_getv(character, TriggerActionB), raycast_range_of(world, character), zox_has(character, RaycastHanded));
     }
     control_reply(text);
 }

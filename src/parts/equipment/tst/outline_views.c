@@ -140,8 +140,7 @@ byte zox_tst_outline_views_ready(ecs* world) {
                 zox_tst_ov_spot, quaternion_identity, "outline_views");
             zox_add(zox_tst_ov_characters_[i], PlayerCharacter);
             zox_remove(zox_tst_ov_characters_[i], InsideBlock);
-            zox_remove(zox_tst_ov_characters_[i], RaycastRange);
-            zox_remove(zox_tst_ov_characters_[i], RaycastVoxelData);
+            zox_delete_safe(zox_get_link(world, zox_tst_ov_characters_[i], RaycasterLink));
         }
         zox_tst_ov_slime = zox_ins(world, prefab_renderer_instance);
         zox_set_link(world, zox_tst_ov_slime, InstanceLink, slime_mesh);

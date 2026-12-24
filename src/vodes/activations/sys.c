@@ -34,21 +34,20 @@ void block_activate_system(iter* it) {
     zox_sys_world();
     zox_sys_begin();
     zox_sys_in(TriggerActionB);
-    zox_sys_in(RaycastVoxelData);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(TriggerActionB, trigger);
-        zox_sys_i(RaycastVoxelData, ray);
-        if (trigger->value != zox_dirty_active) {
+        const RaycastVoxelData* ray = trigger->value == zox_dirty_active ? raycast_of(world, e) : NULL;
+        if (!ray) {
             continue;
         }
         // a caster for a character (an XR hand: CharacterLink) uses it for it, in its reach (sleeps it, opens its chests)
         const entity linked = zox_get_link(world, e, CharacterLink);
         const entity user = zox_valid(linked) ? linked : e;
-        if (!zox_has(user, RaycastRange)) {
+        if (!zox_has(raycaster_of(world, user), RaycastRange)) {
             continue;
         }
-        if ((ray->result != rayhit_terrain && ray->result != rayhit_block_vox) || ray->distance > zox_getv(user, RaycastRange) ||
+        if ((ray->result != rayhit_terrain && ray->result != rayhit_block_vox) || ray->distance > raycast_range_of(world, user) ||
             !zox_valid(ray->chunk) || !zox_has(ray->chunk, ChunkPosition)) {
             continue;
         }

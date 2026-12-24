@@ -78,8 +78,7 @@ byte zox_tst_guard_view_ready(ecs* world) {
                 // no terrain to collide with or aim at (as the void player)
                 zox_remove(zox_tst_guards_npc, InsideBlock);
                 zox_remove(zox_tst_guards_npc, TerrainLink);
-                zox_remove(zox_tst_guards_npc, RaycastRange);
-                zox_remove(zox_tst_guards_npc, RaycastVoxelData);
+                zox_delete_safe(zox_get_link(world, zox_tst_guards_npc, RaycasterLink));
             }
         }
         zox_tst_check(zox_valid(zox_tst_guards_npc), "the realm has no guard");

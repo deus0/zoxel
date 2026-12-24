@@ -62,8 +62,8 @@ What the first byte holds today (`get_block_data` / `set_block_data`):
 
 ## Using a block (activations)
 
-`block_activate_system` (src/vodes/activations, multithreaded): an entity with `TriggerActionB`, `RaycastVoxelData`
-and `RaycastRange`, the frame its right click is active, its ray on a block in reach: the block's kind picks what
+`block_activate_system` (src/vodes/activations, multithreaded): an entity with `TriggerActionB` and a ray
+(`raycast_of`), the frame its right click is active, its ray on a block in reach: the block's kind picks what
 happens (`block_use`), a door `door_toggle`, a bed `character_sleep` (vodes/beds), a sign `sign_use` (vodes/signs), a gravity cube `block_toggle`
 (its field round it again, terrain/gravity, doc/modules/physics.md). tst block_activate, gravity_cube.
 

@@ -60,8 +60,7 @@ byte zox_tst_void_player_ready(ecs* world) {
             zox_getv(realm, Seed), zox_tst_void_spot, quaternion_identity, "void_player");
         zox_add(character, DisableGravity);
         zox_remove(character, InsideBlock);
-        zox_remove(character, RaycastRange);
-        zox_remove(character, RaycastVoxelData);
+        zox_delete_safe(zox_get_link(world, character, RaycasterLink));
         const entity camera = zox_get_link(world, player, CameraLink);
         if (zox_valid(camera)) {
             zox_remove(camera, Roaming);

@@ -110,8 +110,7 @@ byte zox_tst_body_views_ready(ecs* world) {
         zox_add(zox_tst_body_views_character, PlayerCharacter);
         // on show, not playing: no terrain to be inside of, nothing to aim at, no crosshair (their systems want both)
         zox_remove(zox_tst_body_views_character, InsideBlock);
-        zox_remove(zox_tst_body_views_character, RaycastRange);
-        zox_remove(zox_tst_body_views_character, RaycastVoxelData);
+        zox_delete_safe(zox_get_link(world, zox_tst_body_views_character, RaycasterLink));
         zox_tst_body_views_stage = 2;
         zox_tst_body_views_time = zox_current_time;
         zox_tst_body_views_frames = 0;

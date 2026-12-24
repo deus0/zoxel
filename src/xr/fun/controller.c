@@ -167,7 +167,7 @@ void xr_navigator_set(ecs* world, byte on) {
 // the character the hands' rays cast for (in play, with a terrain and a ray of its own), 0 if none
 static entity xr_hand_rays_character(ecs* world) {
     const entity character = xr_body_character(world);
-    return zox_valid(character) && zox_has(character, RaycastVoxelData) && zox_valid(zox_get_link(world, character, TerrainLink)) ? character : 0;
+    return zox_valid(character) && raycast_of(world, character) && zox_valid(zox_get_link(world, character, TerrainLink)) ? character : 0;
 }
 
 // a hand's ray this frame: cast from its aim (raycast_terrain, passing through its character) into its controller's
@@ -179,7 +179,7 @@ void xr_hand_raycast(ecs* world, entity device, byte hand, byte tracked) {
     data->result = 0;
     const float3 direction = float4_rotate_float3(xr_hand_aim_rotation[hand], (float3) { 0, 0, -1 });
     if (character && tracked) {
-        raycast_terrain(world, character, zox_get_link(world, character, TerrainLink), xr_hand_aim_position[hand], direction, zox_getv(character, RaycastRange), data);
+        raycast_terrain(world, character, zox_get_link(world, character, TerrainLink), xr_hand_aim_position[hand], direction, raycast_range_of(world, character), data);
     }
     xr_hand_ray(world, device, xr_hand_aim_position[hand], direction, tracked);
 }
@@ -206,6 +206,7 @@ void xr_hand_rays_sync(ecs* world) {
     const byte handed = character && (xr_hand_tracked[0] || xr_hand_tracked[1]);
     if (zox_valid(xr_body_character(world))) {
         zox_set_tag(xr_body_character(world), RaycastHanded, handed);
+        zox_set_tag(raycaster_of(world, xr_body_character(world)), RaycastHanded, handed);
     }
     if (zox_valid(camera)) {
         zox_set_tag(camera, RaycastHanded, handed);
@@ -215,6 +216,6 @@ void xr_hand_rays_sync(ecs* world) {
     }
     if (handed) {
         const byte hand = xr_hand_tracked[1] ? xr_hand_right : xr_hand_left;
-        *zox_getm(character, RaycastVoxelData) = *zox_get(xr_controllers[hand], RaycastVoxelData);
+        *zox_getm(raycaster_of(world, character), RaycastVoxelData) = *zox_get(xr_controllers[hand], RaycastVoxelData);
     }
 }

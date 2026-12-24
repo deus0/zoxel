@@ -31,7 +31,7 @@ uint debug_ui_raycast_chunk3(ecs *world, entity raycaster, char *buffer, uint si
         index += snprintf(buffer + index, size - index, "Invalid raycaster.\n");
         return index;
     }
-    const RaycastVoxelData* data = zox_get(raycaster, RaycastVoxelData);
+    const RaycastVoxelData* data = raycast_of(world, raycaster);
     if (!data) {
         index += snprintf(buffer + index, size - index, "[%s] has no raycast data\n", zox_get_name(raycaster));
         return index;

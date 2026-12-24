@@ -26,14 +26,13 @@ void placement_gizmo_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     zox_sys_begin();
-    zox_sys_in(RaycastType);
     zox_sys_in(ActiveAction);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
-        zox_sys_i(RaycastType, rtype);
         zox_sys_i(ActiveAction, action);
         const entity gizmo = zox_get_link(world, e, Gizmo);
-        if (!zox_valid(gizmo) || !zox_has(gizmo, Bounds3D) || rtype->value != zox_raycast_type_place) {
+        const RaycastType* rtype = zox_get(raycaster_of(world, e), RaycastType);
+        if (!zox_valid(gizmo) || !zox_has(gizmo, Bounds3D) || !rtype || rtype->value != zox_raycast_type_place) {
             continue;
         }
         BlockPlace place;

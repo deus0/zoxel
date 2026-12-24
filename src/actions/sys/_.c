@@ -10,9 +10,8 @@ void zox_systems_actions(ecs* world) {
     zox_system_1(
         placement_gizmo_system,
         zoxp_spawn,
-        [in] vrays.RaycastType,
         [in] actions.ActiveAction,
-        [none] characters.Character
+        [none] vrays.GizmoOwner
     );
     zox_system(
         active_action_system,
@@ -42,8 +41,6 @@ void zox_systems_actions(ecs* world) {
         zoxp_update,
         [in] actions.ActiveActionDirty,
         [in] actions.ActiveAction,
-        [out] vrays.RaycastRange,
-        [out] vrays.RaycastType,
         [none] characters.Character
     );
     zox_system_1(
