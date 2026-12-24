@@ -6,10 +6,3 @@ entity spawn_prefab_character2_player(ecs *world, entity prefab) {
     zox_set(e, Movement2, { float2_zero });
     return e;
 }
-
-entity spawn_character2_player(ecs *world, const entity prefab) {
-    entity e = spawn_character2(world, prefab, float2_zero);
-    // zox_instance(prefab_player_character2D) // child prefabs don't seem to inherit tags ??
-    zox_name("character2_player");
-    return e;
-}

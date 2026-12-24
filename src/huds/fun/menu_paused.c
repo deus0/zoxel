@@ -1,4 +1,3 @@
-extern entity player_own_canvas(ecs*, entity);
 // the game ends once the screen has faded out (the realm vanished, then it faded)
 //  - the delay could end before the fade did (0.86 faded): waits for its fade in step to finish
 void end_game_after_fade(ecs* world, entity player) {

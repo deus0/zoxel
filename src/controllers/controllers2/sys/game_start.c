@@ -1,4 +1,9 @@
-extern entity spawn_character2_player(ecs*, entity);
+entity spawn_character2_player(ecs *world, const entity prefab) {
+    entity e = spawn_character2(world, prefab, float2_zero);
+    // zox_instance(prefab_player_character2D) // child prefabs don't seem to inherit tags ??
+    zox_name("character2_player");
+    return e;
+}
 
 void player_start_game2D_delayed(ecs *world, entity player) {
     // spawn character
