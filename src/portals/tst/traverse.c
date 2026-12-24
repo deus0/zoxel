@@ -4,6 +4,8 @@
 //  - walk: pushed into the x wall's, it comes out of the z wall's walking away from it, and never back
 //  - fall: dropped into the floor's, it comes out of the z wall's as fast as it fell in
 //  - floor: dropped into one floor's, it comes up out of the other clear of the hole, falls back in and comes up where it began
+//  - ceiling: walked in at the wall, it drops out of the ceiling; thrown up into the ceiling, out of the wall as fast
+//  - endless: the floor's leads to the ceiling's over it, it falls through again and again, faster each time
 //  - fast: 60 metres a second at the wall, four times its own size a frame, it goes through too, and back twice off the
 //    far walls
 //  - blocked: a pillar stands right in front of the way out: the wall stops it
@@ -17,24 +19,28 @@ typedef struct {
     const char* label;
     float3 position, velocity, force;
     float3 from, from_normal, to, to_normal;    // its portals' places on their surfaces, a zero `to_normal`: shut
-    byte pillar;        // in front of the way out
+    byte room;          // plain, a pillar in front of the way out, or a ceiling (its underside y 7)
     byte through;       // times it should have gone through, by the end
 } zox_tst_pt_case;
 
 #define zox_tst_pt_xwall { 6, 3, 2 }, { -1, 0, 0 }
 #define zox_tst_pt_zwall { 2, 3, 6 }, { 0, 0, -1 }
+enum { zox_tst_pt_plain, zox_tst_pt_pillar, zox_tst_pt_ceiling };
 const zox_tst_pt_case zox_tst_pt_cases[] = {
     { "walk", { 4, 2.5f, 2 }, { 0, 0, 0 }, { 12, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 0, 1 },
     { "fall", { 4, 6, 4 }, { 0, 0, 0 }, { 0, 0, 0 }, { 4, 2, 4 }, { 0, 1, 0 }, zox_tst_pt_zwall, 0, 1 },
     { "floor", { 4, 4, 4 }, { 0, 0, 0 }, { 0, 0, 0 }, { 4, 2, 4 }, { 0, 1, 0 }, { 2, 2, 2 }, { 0, 1, 0 }, 0, 2 },
     { "fast", { 1, 2.5f, 2 }, { 60, 0, 0 }, { 0, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 0, 3 },
-    { "blocked", { 4, 2.5f, 2 }, { 0, 0, 0 }, { 12, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 1, 0 },
+    { "blocked", { 4, 2.5f, 2 }, { 0, 0, 0 }, { 12, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, zox_tst_pt_pillar, 0 },
     { "shut", { 4, 2.5f, 2 }, { 0, 0, 0 }, { 12, 0, 0 }, zox_tst_pt_xwall, { 0, 0, 0 }, { 0, 0, 0 }, 0, 0 },
     { "beside", { 4, 2.5f, 3.1f }, { 0, 0, 0 }, { 12, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 0, 0 },
+    { "out of a ceiling", { 4, 2.5f, 2 }, { 0, 0, 0 }, { 12, 0, 0 }, zox_tst_pt_xwall, { 4, 7, 4 }, { 0, -1, 0 }, zox_tst_pt_ceiling, 1 },
+    { "into a ceiling", { 4, 4, 4 }, { 0, 9, 0 }, { 0, 0, 0 }, { 4, 7, 4 }, { 0, -1, 0 }, zox_tst_pt_zwall, zox_tst_pt_ceiling, 1 },
+    { "endless", { 4, 6, 4 }, { 0, 0, 0 }, { 0, 0, 0 }, { 4, 2, 4 }, { 0, 1, 0 }, { 4, 7, 4 }, { 0, -1, 0 }, zox_tst_pt_ceiling, 6 },
     { "dither", { 5.6f, 2.5f, 2 }, { 0, 0, 0 }, { 0, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 0, 1 },
 };
 #define zox_tst_pt_count (sizeof(zox_tst_pt_cases) / sizeof(zox_tst_pt_cases[0]))
-#define zox_tst_pt_dither 7
+#define zox_tst_pt_dither 10
 
 typedef struct {
     entity e;
@@ -58,6 +64,10 @@ byte zox_tst_pt_solid_pillar(const int3 b) {
     return zox_tst_pt_solid(b) || (b.x >= 3 && b.x <= 4 && b.z == 11 && b.y < 9);
 }
 
+byte zox_tst_pt_solid_ceiling(const int3 b) {
+    return zox_tst_pt_solid(b) || b.y >= 14;
+}
+
 static entity zox_tst_pt_portal(ecs* world, entity terrain, float3 at, float3 normal) {
     const byte level = fabsf(normal.y) > 0.5f;
     return spawn_portal(world, prefab_portal, terrain, at, quaternion_from_normal_up(normal, level ? (float3) { 0, 0, 1 } : (float3) { 0, 1, 0 }),
@@ -74,7 +84,8 @@ byte zox_tst_portal_traverse_ready(ecs* world) {
         for (int i = 0; i < (int) zox_tst_pt_count; i++) {
             const zox_tst_pt_case* c = &zox_tst_pt_cases[i];
             const int3 chunks[] = { { 0, 0, 0 } };
-            const entity terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, c->pillar ? zox_tst_pt_solid_pillar : zox_tst_pt_solid);
+            const entity terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, c->room == zox_tst_pt_pillar ? zox_tst_pt_solid_pillar :
+                c->room == zox_tst_pt_ceiling ? zox_tst_pt_solid_ceiling : zox_tst_pt_solid);
             const entity from = zox_tst_pt_portal(world, terrain, c->from, c->from_normal);
             if (float3_length(c->to_normal) > 0) {
                 portals_link(world, from, zox_tst_pt_portal(world, terrain, c->to, c->to_normal));
@@ -139,6 +150,9 @@ void zox_tst_portal_traverse_check(ecs* world) {
     zox_tst_check(b[1].in_speed > 7 && -b[1].out_velocity.z > b[1].in_speed - 0.5f, "fall: its fall didn't become its way out");
     zox_tst_check(b[2].out_velocity.y > b[2].in_speed - 0.5f && float3_distance(b[2].out, (float3) { 2, 2, 2 }) < 0.3f, "floor: it didn't come up out of the floor");
     zox_tst_check(b[3].out_velocity.z < -50, "fast: it lost its speed");
+    zox_tst_check(b[7].out_velocity.y < -0.5f && b[7].out.y > 6, "out of a ceiling: it didn't drop out of it");
+    zox_tst_check(b[8].in_speed > 3 && -b[8].out_velocity.z > b[8].in_speed - 0.5f, "into a ceiling: its throw didn't become its way out");
+    zox_tst_check(zox_getv(b[9].e, Velocity3D).y < -15, "endless: it isn't falling faster and faster, [%.1f]", zox_getv(b[9].e, Velocity3D).y);
 }
 
 // tst: portal_gone, the wall is wall again once its portals are destroyed, to a body already leaning into them

@@ -1,9 +1,10 @@
 // tst: portal_skill, a caster's two portals, shot onto the walls of a room (collisions/tst/frame.c's terrain, a chunk 8
-//  metres a side: a floor, its top y 2, walls all round, a thin pillar), no game or body; an app for the balls' material
+//  metres a side: a floor, its top y 2, a ceiling at 7.5, walls all round, a thin pillar), no game or body; an app for the balls' material
 //  - the first ball opens a blue portal, the second a red one, linked; the third moves the blue one
 //  - one shot low on a wall is nudged up off the floor; on the pillar there's no room: both stay, that ball is shot again
 //  - a ball shot into a portal comes out of the other and opens one where it lands from there
-//  - a block dug from behind one closes it, and its other is shut; the caster gone, so are theirs
+//  - one lands on the ceiling too; a second caster's two are its own: neither moves, takes or links to the other's
+//  - a block dug from behind one closes it, and its other is shut; a caster gone, so are theirs, the other's stay open
 //  - run: bash bsh/tst.sh portal_skill
 typedef struct {
     const char* label;
@@ -11,6 +12,7 @@ typedef struct {
     byte slot;          // whose ball it is
     float3 at;          // where that slot's portal is after, zero for as it was
     float3 normal;
+    byte caster;
 } zox_tst_psk_shot;
 const zox_tst_psk_shot zox_tst_psk_shots[] = {
     { "first", { 6, 4, 3 }, 0, { 6, 4, 3 }, { -1, 0, 0 } },
@@ -19,15 +21,18 @@ const zox_tst_psk_shot zox_tst_psk_shots[] = {
     { "nudged off the floor", { 6, 2.3f, 3 }, 1, { 6, 3, 3 }, { -1, 0, 0 } },
     { "no room", { 4.75f, 4.2f, 4.5f }, 0, { 0, 0, 0 }, { 0, 0, 0 } },
     { "through the floor's", { 2, 2, 2 }, 0, { 0.5f, 0, 0 }, { 1, 0, 0 } },
+    { "the ceiling", { 2.75f, 7.5f, 4.25f }, 1, { 2.75f, 7.5f, 4.25f }, { 0, -1, 0 } },
+    { "another caster's first", { 4, 4, 0.5f }, 0, { 4, 4, 0.5f }, { 0, 0, 1 }, 1 },
+    { "another caster's second", { 6, 4, 5 }, 1, { 6, 4, 5 }, { -1, 0, 0 }, 1 },
 };
 #define zox_tst_psk_count (int) (sizeof(zox_tst_psk_shots) / sizeof(zox_tst_psk_shots[0]))
-entity zox_tst_psk_terrain = 0, zox_tst_psk_caster = 0, zox_tst_psk_skill = 0;
+entity zox_tst_psk_terrain = 0, zox_tst_psk_casters[2], zox_tst_psk_skills[2];
 int zox_tst_psk_stage = 0, zox_tst_psk_frames = 0;
 byte zox_tst_psk_ball_seen = 0;
-float3 zox_tst_psk_before[2];
+float3 zox_tst_psk_before[2][2];   // each caster's, before the shot
 
 static byte zox_tst_psk_solid(const int3 b) {
-    return b.y < 4 || b.x >= 12 || b.z >= 12 || b.x < 1 || b.z < 1 || (b.x == 9 && b.z == 9);
+    return b.y < 4 || b.y >= 15 || b.x >= 12 || b.z >= 12 || b.x < 1 || b.z < 1 || (b.x == 9 && b.z == 9);
 }
 
 static int zox_tst_psk_portals(ecs* world) {
@@ -47,7 +52,8 @@ static entity zox_tst_psk_ball(ecs* world) {
 }
 
 static void zox_tst_psk_check_shot(ecs* world, const zox_tst_psk_shot* s) {
-    const entity portals[2] = { portal_cast_of(world, zox_tst_psk_caster, 0), portal_cast_of(world, zox_tst_psk_caster, 1) };
+    const entity caster = zox_tst_psk_casters[s->caster];
+    const entity portals[2] = { portal_cast_of(world, caster, 0), portal_cast_of(world, caster, 1) };
     const entity e = portals[s->slot];
     const byte none = float3_length(s->normal) == 0;
     zox_tst_check(zox_tst_psk_ball_seen, "[%s] no ball was shot", s->label);
@@ -55,16 +61,21 @@ static void zox_tst_psk_check_shot(ecs* world, const zox_tst_psk_shot* s) {
     if (!zox_valid(e)) {
         return;
     }
+    for (byte i = 0; i < 2; i++) {
+        const entity others = portal_cast_of(world, zox_tst_psk_casters[!s->caster], i);
+        zox_tst_check(!zox_valid(others) || float3_distance(zox_getv(others, Position3D), zox_tst_psk_before[!s->caster][i]) < 0.001f,
+            "[%s] it moved the other caster's [%i]", s->label, i);
+    }
     const quad3 q = portal_quad(world, e);
     const float3 normal = quad3_normal(&q);
     zox_log("[tst] [%s] at [%.2f %.2f %.2f] facing [%.2f %.2f %.2f]", s->label, q.position.x, q.position.y, q.position.z, normal.x, normal.y, normal.z);
-    const float3 want = none ? zox_tst_psk_before[s->slot] : s->at;
+    const float3 want = none ? zox_tst_psk_before[s->caster][s->slot] : s->at;
     // one shot through another lands where that sends it: only its wall is known
     const float off = s->at.y || none ? float3_distance(q.position, want) : fabsf(q.position.x - want.x);
     zox_tst_check(off < 0.15f, "[%s] it's [%.2f] from where it should be", s->label, off);
     zox_tst_check(none || float3_dot(normal, s->normal) > 0.99f, "[%s] it doesn't face out of its surface", s->label);
     zox_tst_check(color_equals(zox_getv(e, Color), portal_cast_colors[s->slot]), "[%s] it isn't its colour", s->label);
-    zox_tst_check(zox_getv(zox_tst_psk_skill, PortalSlot) == (none ? s->slot : !s->slot), "[%s] the next ball isn't the right one", s->label);
+    zox_tst_check(zox_getv(zox_tst_psk_skills[s->caster], PortalSlot) == (none ? s->slot : !s->slot), "[%s] the next ball isn't the right one", s->label);
     if (zox_valid(portals[!s->slot])) {
         zox_tst_check(zox_get_link(world, e, PortalLink) == portals[!s->slot], "[%s] the two aren't linked", s->label);
     }
@@ -73,7 +84,7 @@ static void zox_tst_psk_check_shot(ecs* world, const zox_tst_psk_shot* s) {
 byte zox_tst_portal_skill_ready(ecs* world) {
     zox_tst_progress(++zox_tst_psk_frames);
     const int shot = zox_tst_psk_stage / 3;
-    if (!zox_tst_psk_caster) {
+    if (!zox_tst_psk_terrain) {
         zox_tst_waiting = "the balls' shader";
         if (!zox_valid(shader_basic3) || !zox_getv(shader_basic3, ShaderGPULink).x) {
             return 0;
@@ -81,11 +92,14 @@ byte zox_tst_portal_skill_ready(ecs* world) {
         const int3 chunks[] = { { 0, 0, 0 } };
         disable_skill_costs = 1;
         zox_tst_psk_terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, zox_tst_psk_solid);
-        zox_tst_psk_caster = zox_tst_combat_character(world, (float3) { 2.5f, 4, 2.5f }, 10);
-        zox_link(world, zox_tst_psk_caster, TerrainLink, zox_tst_psk_terrain);
-        zox_setv(zox_tst_psk_caster, RaycastAim, float3_zero);
-        zox_tst_psk_skill = spawn_user_skill(world, zox_tst_psk_caster, prefab_skill_portal);
-        skill_set_cast(world, zox_tst_psk_skill, 0, 0.05f);
+        for (int i = 0; i < 2; i++) {
+            const entity caster = zox_tst_combat_character(world, (float3) { 2.5f, 4, 2.5f }, 10);
+            zox_link(world, caster, TerrainLink, zox_tst_psk_terrain);
+            zox_setv(caster, RaycastAim, float3_zero);
+            zox_tst_psk_skills[i] = spawn_user_skill(world, caster, prefab_skill_portal);
+            skill_set_cast(world, zox_tst_psk_skills[i], 0, 0.05f);
+            zox_tst_psk_casters[i] = caster;
+        }
         return 0;
     }
     if (shot < zox_tst_psk_count) {
@@ -94,15 +108,15 @@ byte zox_tst_portal_skill_ready(ecs* world) {
         const byte ball = zox_tst_psk_ball(world) != 0;
         switch (zox_tst_psk_stage % 3) {
             case 0:
-                for (byte i = 0; i < 2; i++) {
-                    const entity e = portal_cast_of(world, zox_tst_psk_caster, i);
-                    zox_tst_psk_before[i] = zox_valid(e) ? zox_getv(e, Position3D) : float3_zero;
+                for (byte i = 0; i < 4; i++) {
+                    const entity e = portal_cast_of(world, zox_tst_psk_casters[i / 2], i % 2);
+                    zox_tst_psk_before[i / 2][i % 2] = zox_valid(e) ? zox_getv(e, Position3D) : float3_zero;
                 }
                 if (zox_tst_psk_frames < 20) {
                     return 0;   // its cooldown
                 }
-                zox_setv(zox_tst_psk_caster, RaycastAim, s->aim);
-                zox_setv(zox_tst_psk_skill, ActivateBegin, zox_dirty_trigger);
+                zox_setv(zox_tst_psk_casters[s->caster], RaycastAim, s->aim);
+                zox_setv(zox_tst_psk_skills[s->caster], ActivateBegin, zox_dirty_trigger);
                 zox_tst_psk_ball_seen = 0;
                 zox_tst_psk_stage++;
                 return 0;
@@ -120,33 +134,46 @@ byte zox_tst_portal_skill_ready(ecs* world) {
                 return 0;
         }
     }
-    const entity first = portal_cast_of(world, zox_tst_psk_caster, 0), second = portal_cast_of(world, zox_tst_psk_caster, 1);
+    const entity first = portal_cast_of(world, zox_tst_psk_casters[0], 0), second = portal_cast_of(world, zox_tst_psk_casters[0], 1);
     switch (zox_tst_psk_stage - zox_tst_psk_count * 3) {
         case 0: {
-            zox_tst_check(zox_tst_psk_portals(world) == 2, "its caster has [%i] portals, not 2", zox_tst_psk_portals(world));
+            zox_tst_check(zox_tst_psk_portals(world) == 4, "two casters have [%i] portals, not 4", zox_tst_psk_portals(world));
             zox_tst_check(zox_valid(second) && zox_has(second, PortalAttached), "a portal isn't attached to its wall");
             // the block behind its middle dug
             const entity chunk = int3_hashmap_get(zox_get(zox_tst_psk_terrain, ChunkLinks)->value, int3_zero);
-            set_VoxelNode(zox_getm(chunk, VoxelNode), zox_tst_tc_depth, (byte3) { 12, 6, 6 }, 0);
+            set_VoxelNode(zox_getm(chunk, VoxelNode), zox_tst_tc_depth, (byte3) { 5, 15, 8 }, 0);
             zox_tst_psk_frames = 0;
             zox_tst_psk_stage++;
             return 0;
         }
         case 1:
-            zox_tst_waiting = "the portal on the dug wall to close";
+            zox_tst_waiting = "the portal on the dug ceiling to close";
             if (zox_valid(second) && zox_tst_psk_frames < 600) {
                 return 0;
             }
             zox_tst_check(!zox_valid(second), "the portal outlived the block behind it");
             zox_tst_check(zox_valid(first), "its other, on its own wall, closed too");
             zox_tst_check(!zox_valid(first) || !zox_get_link(world, first, PortalLink), "its other still leads there");
-            zox_tst_check(zox_tst_psk_portals(world) == 1, "[%i] portals are left, not 1", zox_tst_psk_portals(world));
-            zox_delete(zox_tst_psk_caster);
+            zox_tst_check(zox_tst_psk_portals(world) == 3, "[%i] portals are left, not 3", zox_tst_psk_portals(world));
+            zox_delete(zox_tst_psk_casters[0]);
             zox_tst_psk_frames = 0;
             zox_tst_psk_stage++;
             return 0;
-        default:
+        case 2: {
             zox_tst_waiting = "the caster's portals to go";
+            if (zox_tst_psk_portals(world) > 2 && zox_tst_psk_frames < 60) {
+                return 0;
+            }
+            const entity a = portal_cast_of(world, zox_tst_psk_casters[1], 0), b = portal_cast_of(world, zox_tst_psk_casters[1], 1);
+            zox_tst_check(zox_tst_psk_portals(world) == 2, "a caster gone, [%i] portals are left, not the other's 2", zox_tst_psk_portals(world));
+            zox_tst_check(zox_valid(a) && zox_valid(b) && zox_get_link(world, a, PortalLink) == b, "the other caster's pair isn't open any more");
+            zox_delete(zox_tst_psk_casters[1]);
+            zox_tst_psk_frames = 0;
+            zox_tst_psk_stage++;
+            return 0;
+        }
+        default:
+            zox_tst_waiting = "the other caster's portals to go";
             return !zox_tst_psk_portals(world) || zox_tst_psk_frames > 60;
     }
 }
