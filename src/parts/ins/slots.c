@@ -21,9 +21,7 @@ entity spawn_part_slot_definition(ecs* world, entity part, entity expected, byte
     zox_setv(e, SlotType, type);
     zox_setv(e, PartOffset, offset);
     zox_setv(e, PartSide, side);
-    if (type < slot_names_length) {
-        set_TooltipText(world, e, slot_names[type]);
-    }
+    set_TooltipText(world, e, slot_type_name(type));
     if (gear) {
         zox_add(e, EquipSlot);
     } else {

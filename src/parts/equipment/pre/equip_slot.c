@@ -11,8 +11,6 @@ entity spawn_equip_slot(
     zox_set_unique_name(e, "equip_slot");
     zox_add(e, EquipSlot);
     zox_setv(e, SlotType, slot_type);
-    if (slot_type < slot_names_length) {
-        set_TooltipText(world, e, slot_names[slot_type]);
-    }
+    set_TooltipText(world, e, slot_type_name(slot_type));
     return e;
 }

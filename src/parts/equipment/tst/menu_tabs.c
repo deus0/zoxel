@@ -122,7 +122,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             zox_add(gear, Slot);
             zox_add(gear, EquipSlot);
             zox_setv(gear, SlotType, i ? zox_slot_shirt : zox_slot_hat);
-            set_TooltipText(world, gear, slot_names[i ? zox_slot_shirt : zox_slot_hat]);
+            set_TooltipText(world, gear, slot_type_name(i ? zox_slot_shirt : zox_slot_hat));
             zox_set_parent_non_fragment(world, gear, root);
         }
         const byte3 body_points[] = {
@@ -141,7 +141,7 @@ static byte zox_tst_parts_tabs_ready(ecs* world) {
             zox_add(body, BodySlot);
             zox_setv(body, SlotType, i);
             zox_setv(body, PartPosition, body_points[i]);
-            set_TooltipText(world, body, slot_names[i]);
+            set_TooltipText(world, body, slot_type_name(i));
             zox_set_parent_non_fragment(world, body, body_parents[i] == i ? root : body_slots[body_parents[i]]);
             const entity part = zox_new();
             zox_add(part, BodyPart);

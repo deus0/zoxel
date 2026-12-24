@@ -43,18 +43,26 @@ void item_icon_label_event(iter* it) {
     }
 }
 
-// an item icon's tooltip text: its item's name and quantity, "" without one
+// an item icon's tooltip text: its item's name, then the slot it goes in (gear, body parts; a + worn in one) or how many;
+//  "" without an item
 static inline byte item_icon_tooltip_text(ecs* world, entity icon, char* text, uint size) {
     const entity slot = zox_get_link(world, icon, SlotLink);
     const entity item = zox_valid(slot) ? zox_get_link(world, slot, DataLink) : 0;
-    // TODO: We should do this for only X types of items (BlockItem, ConsumeableItem, etc)
-    if (!zox_valid(item) || !zox_has(item, Item) || !zox_has(item, Quantity)) {
+    if (!zox_valid(item) || !zox_has(item, Item)) {
         text[0] = '\0';
         return 0;
     }
     char name[64];
     name_text(zox_has(item, ZoxName) ? zox_getv(item, ZoxName) : zox_getn(item), name, sizeof(name));
-    snprintf(text, size, "[%s] x%i\n", name, zox_getv(item, Quantity));
+    const SlotType* type = zox_get(item, SlotType);
+    const Quantity* quantity = zox_get(item, Quantity);
+    if (type) {
+        snprintf(text, size, "[%s]\n- Slot [%s]%s\n", name, slot_type_name(type->value), zox_has(slot, SlotType) ? "+" : "");
+    } else if (quantity) {
+        snprintf(text, size, "[%s] x%i\n", name, quantity->value);
+    } else {
+        snprintf(text, size, "[%s]\n", name);
+    }
     return 1;
 }
 

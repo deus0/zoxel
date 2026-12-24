@@ -18,8 +18,8 @@ static byte zox_tst_slot_tooltip_ready(ecs* world) {
         const entity slot = slots[i];
         zox_tst_check(!zox_get_link(world, slot, DataLink), "the fixture's slot is not empty");
         zox_tst_check(zox_has(slot, TooltipText) && zox_getv(slot, TooltipText) &&
-            !strcmp(zox_getv(slot, TooltipText), slot_names[zox_getv(slot, SlotType)]),
-            "an empty %s slot's tooltip does not name its part", slot_names[zox_getv(slot, SlotType)]);
+            !strcmp(zox_getv(slot, TooltipText), slot_type_name(zox_getv(slot, SlotType))),
+            "an empty %s slot's tooltip does not name its part", slot_type_name(zox_getv(slot, SlotType)));
     }
     return 1;
 }

@@ -1,7 +1,6 @@
 #include "character.c"
 #include "combine.c"
 #include "bones.c"
-#include "tooltip.c"
 
 void zox_systems_bodys(ecs* world) {
     zox_observer(part_slot_data_changed, EcsOnAdd, [none] (slots.DataLink, *), [none] parts.BodySlot);
@@ -31,12 +30,5 @@ void zox_systems_bodys(ecs* world) {
         [in] blocks.BlockScale,
         [out] parts.BodyDirty,
         [none] bones.SkeletonOwner,
-    );
-    zox_system(
-        slot_item_tooltip_system,
-        zoxp_update,
-        [in] interactions.SelectState,
-        [none] slots.SlotUser,
-        [none] widgets.Icon,
     );
 }
