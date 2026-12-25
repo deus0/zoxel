@@ -67,13 +67,15 @@ byte zox_tst_portal_dispose_ready(ecs* world) {
         }
         case 2:
             zox_tst_waiting = "their views to go";
-            if (zox_tst_pv_views(world) && zox_tst_pds_frames < 9000) {
+            if (zox_tst_pv_views(world)) {
+                for (int i = 0; i < 2 && way == zox_tst_pds_shut; i++) {
+                    const entity view = portal_view_of(world, p[i], zox_tst_pds_camera_e);
+                    if (view) {
+                        zox_setv(view, PortalSeen, zox_current_time - portal_view_keep - 1);    // unwanted long enough
+                    }
+                }
                 return 0;
             }
-            if (zox_tst_pds_frames < 10) {
-                return 0;
-            }
-            zox_tst_check(!zox_tst_pv_views(world), "[%s] [%i] views are left", zox_tst_pds_labels[way], zox_tst_pv_views(world));
             // the rest of the round
             const entity rest[] = { p[0], p[1], zox_tst_pds_terrain_e, zox_tst_pds_camera_e };
             for (int i = 0; i < 4; i++) {

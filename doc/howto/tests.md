@@ -90,8 +90,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   every menu. An XR test that reads an eye's middle takes a square one (`xr_ui_over`, 240x240).
 - **A load's dark wait is skipped**: `zox_tst_player_spawn_ready` and what waits through it end the 3 seconds a load stays
   dark (`zox_tst_skip_fade`); a test that waits on a load its own way calls it too.
-- **Wait by the clock, script by a fixed step.** A limit in frames runs out early on a fast machine and a script in frames
-  gets ahead of what moves by time: wait on `zox_current_time`, or set `zox_delta_time_override` to 1/60 each frame.
+- **Wait on the event, step by a fixed step.** Not on seconds or a count of frames: each is right on one machine only. Run the
+  system and check at once, or wait on what it changes; what moves by time goes by a fixed step (`zox_delta_time_override`
+  at 1/60 each frame) ([the order to try](../engine/tests.md#timing-sensitive-tests)).
 - **A picture waits for the view**: the screen fades in from black as the app starts, and the eyes take a second to open
   after a load (`CameraLids`), both by the clock, so a small window draws many frames before either ends. Wait for the
   state (`mesh_fade`) or for two shots that match and are lit (`gpu_restore`), never for a number of frames.
@@ -215,7 +216,8 @@ after, sharing its code: `vode_edits_stress` and `perf_vode_edits` (items/tst/vo
 
 A check too long or broad for every run (every direction by every move) is a [manual test](../engine/tests.md#manual-tests):
 run by hand while working on what it covers, in no suite. A new test is always manual first, and moves to the automatic ones
-once it's proved useful.
+once it's proved useful. One that takes 10 seconds or more stays manual: CI is to take under 10 minutes, to fit Codeberg's
+runners (2026-12-25).
 
 ## Tools, not tests
 

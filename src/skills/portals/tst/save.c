@@ -2,13 +2,12 @@
 //  - they come back its own: the same ids, slots, places, sizes, colours, each leading to the other, one of each
 //  - on no land till their caster is, then on its (portal_land_system); no view, texture or land is in the save
 //  - the skill's next ball is the one it was; a pair with one gone comes back as one, shut
+//  - all in one frame: the systems that identify them, look at their walls and find their land are run at set times
 //  - run: bash bsh/tst.sh portal_save --module skills
 const float3 zox_tst_psv_at[2] = { { 6, 4, 3 }, { 3, 4, 6 } };
 const float3 zox_tst_psv_normal[2] = { { -1, 0, 0 }, { 0, 0, -1 } };
-entity zox_tst_psv_terrain = 0, zox_tst_psv_caster = 0, zox_tst_psv_portals[2];
-ulong zox_tst_psv_ids[2], zox_tst_psv_skill = 0;
+ulong zox_tst_psv_ids[2];
 float3 zox_tst_psv_places[2];
-int zox_tst_psv_stage = 0, zox_tst_psv_frames = 0;
 
 // writes the caster, deletes it and reads it back
 static entity zox_tst_psv_reload(ecs* world, entity caster) {
@@ -49,93 +48,71 @@ static void zox_tst_psv_check_back(ecs* world, entity caster, byte slot, byte op
     zox_tst_check(!zox_get_link(world, e, TerrainLink), "portal [%i] is on land before its caster", slot);
 }
 
+// its walls looked at (portal_surface_system), the look before well over
+static void zox_tst_psv_look(ecs* world, int looks) {
+    const double time = zox_current_time;
+    zox_current_time = time + portal_surface_rate * 2 * looks;
+    zox_run(world, zox_id(portal_surface_system));
+    zox_current_time = time;
+}
+
 byte zox_tst_portal_save_ready(ecs* world) {
-    zox_tst_progress(++zox_tst_psv_frames);
-    switch (zox_tst_psv_stage) {
-        case 0: {
-            const int3 chunks[] = { { 0, 0, 0 } };
-            zox_tst_psv_terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, zox_tst_psk_solid);
-            const entity caster = zox_new();
-            zox_add(caster, Saver);
-            assign_entity_id(world, caster);
-            zox_link(world, caster, TerrainLink, zox_tst_psv_terrain);
-            const entity skill = spawn_user_skill(world, caster, prefab_skill_portal);
-            zox_setv(skill, PortalSlot, 1);
-            for (byte i = 0; i < 2; i++) {
-                zox_tst_psv_portals[i] = portal_cast_open(world, caster, i, zox_tst_psv_terrain, zox_tst_psv_at[i], zox_tst_psv_normal[i],
-                    float3_scale(zox_tst_psv_normal[i], -1));
-                zox_tst_check(zox_valid(zox_tst_psv_portals[i]), "portal [%i] had no room", i);
-            }
-            zox_tst_psv_caster = caster;
-            zox_tst_psv_stage++;
-            return 0;
-        }
-        case 1: {
-            zox_tst_waiting = "the portals' ids (save_identify_system)";
-            const entity skill = zox_get_child_by_id(world, zox_tst_psv_caster, zox_id(PortalCast));
-            for (byte i = 0; i < 2; i++) {
-                if (!zox_valid(zox_tst_psv_portals[i]) || !zox_has(zox_tst_psv_portals[i], ID) || !zox_getv(zox_tst_psv_portals[i], ID)) {
-                    return zox_tst_psv_frames > 60;
-                }
-                zox_tst_psv_ids[i] = zox_getv(zox_tst_psv_portals[i], ID);
-                zox_tst_psv_places[i] = zox_getv(zox_tst_psv_portals[i], Position3D);
-            }
-            if (!zox_has(skill, ID) || !zox_getv(skill, ID)) {
-                return zox_tst_psv_frames > 60;
-            }
-            zox_tst_psv_skill = zox_getv(skill, ID);
-            // twice: what one load adds the next would show
-            for (int i = 0; i < 2 && zox_valid(zox_tst_psv_caster); i++) {
-                zox_tst_psv_caster = zox_tst_psv_reload(world, zox_tst_psv_caster);
-                if (!zox_valid(zox_tst_psv_caster)) {
-                    return 1;
-                }
-                zox_tst_check(zox_tst_psk_portals(world) == 2, "[%i] portals came back, not 2", zox_tst_psk_portals(world));
-                zox_tst_psv_check_back(world, zox_tst_psv_caster, 0, 1);
-                zox_tst_psv_check_back(world, zox_tst_psv_caster, 1, 1);
-            }
-            const entity back = resolve_entity_id(world, zox_tst_psv_skill);
-            zox_tst_check(zox_valid(back) && zox_getv(back, PortalSlot) == 1, "the skill's next ball isn't the one it was");
-            zox_tst_psv_frames = 0;
-            zox_tst_psv_stage++;
-            return 0;
-        }
-        case 2:
-            zox_tst_waiting = "a second on no land";
-            if (zox_tst_psv_frames < 60) {
-                return 0;
-            }
-            zox_tst_check(zox_tst_psk_portals(world) == 2, "on no land, [%i] portals are left, not 2", zox_tst_psk_portals(world));
-            zox_link(world, zox_tst_psv_caster, TerrainLink, zox_tst_psv_terrain);
-            zox_tst_psv_frames = 0;
-            zox_tst_psv_stage++;
-            return 0;
-        default: {
-            zox_tst_waiting = "the portals to take their caster's land, and stay";
-            if (zox_tst_psv_frames < 60) {
-                return 0;
-            }
-            for (byte i = 0; i < 2; i++) {
-                const entity e = portal_cast_of(world, zox_tst_psv_caster, i);
-                zox_tst_check(zox_valid(e) && zox_get_link(world, e, TerrainLink) == zox_tst_psv_terrain, "portal [%i] isn't on its caster's land", i);
-            }
+    const int3 chunks[] = { { 0, 0, 0 } };
+    const entity terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, zox_tst_psk_solid);
+    entity caster = zox_new(), portals[2];
+    zox_add(caster, Saver);
+    assign_entity_id(world, caster);
+    zox_link(world, caster, TerrainLink, terrain);
+    const entity skill = spawn_user_skill(world, caster, prefab_skill_portal);
+    zox_setv(skill, PortalSlot, 1);
+    for (byte i = 0; i < 2; i++) {
+        portals[i] = portal_cast_open(world, caster, i, terrain, zox_tst_psv_at[i], zox_tst_psv_normal[i], float3_scale(zox_tst_psv_normal[i], -1));
+        zox_tst_check(zox_valid(portals[i]), "portal [%i] had no room", i);
+        if (!zox_valid(portals[i])) {
             return 1;
         }
     }
-}
-
-void zox_tst_portal_save_check(ecs* world) {
-    if (!zox_valid(zox_tst_psv_caster)) {
-        return;
+    zox_run(world, zox_id(save_identify_system));
+    for (byte i = 0; i < 2; i++) {
+        zox_tst_psv_ids[i] = zox_has(portals[i], ID) ? zox_getv(portals[i], ID) : 0;
+        zox_tst_psv_places[i] = zox_getv(portals[i], Position3D);
+        zox_tst_check(zox_tst_psv_ids[i], "portal [%i] has no id to save", i);
     }
-    const entity red = portal_cast_of(world, zox_tst_psv_caster, 1);
+    const ulong skill_id = zox_has(skill, ID) ? zox_getv(skill, ID) : 0;
+    zox_tst_check(skill_id, "the skill has no id to save");
+    // twice: what one load adds the next would show
+    for (int i = 0; i < 2; i++) {
+        caster = zox_tst_psv_reload(world, caster);
+        if (!zox_valid(caster)) {
+            return 1;
+        }
+        zox_tst_check(zox_tst_psk_portals(world) == 2, "[%i] portals came back, not 2", zox_tst_psk_portals(world));
+        zox_tst_psv_check_back(world, caster, 0, 1);
+        zox_tst_psv_check_back(world, caster, 1, 1);
+    }
+    const entity back = resolve_entity_id(world, skill_id);
+    zox_tst_check(zox_valid(back) && zox_getv(back, PortalSlot) == 1, "the skill's next ball isn't the one it was");
+    // on no land they wait, on their caster's they stay
+    zox_run(world, zox_id(portal_land_system));
+    zox_tst_psv_look(world, 1);
+    zox_tst_check(zox_tst_psk_portals(world) == 2, "on no land, [%i] portals are left, not 2", zox_tst_psk_portals(world));
+    zox_link(world, caster, TerrainLink, terrain);
+    zox_run(world, zox_id(portal_land_system));
+    zox_tst_psv_look(world, 2);
+    for (byte i = 0; i < 2; i++) {
+        const entity e = portal_cast_of(world, caster, i);
+        zox_tst_check(zox_valid(e) && zox_get_link(world, e, TerrainLink) == terrain, "portal [%i] isn't on its caster's land", i);
+    }
+    // one gone, the other comes back shut
+    const entity red = portal_cast_of(world, caster, 1);
     if (zox_valid(red)) {
         zox_delete(red);
     }
-    const entity caster = zox_tst_psv_reload(world, zox_tst_psv_caster);
+    caster = zox_tst_psv_reload(world, caster);
     if (zox_valid(caster)) {
         zox_tst_check(zox_tst_psk_portals(world) == 1, "one gone, [%i] came back", zox_tst_psk_portals(world));
         zox_tst_psv_check_back(world, caster, 0, 0);
         zox_delete(caster);
     }
+    return 1;
 }

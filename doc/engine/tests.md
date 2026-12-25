@@ -59,6 +59,15 @@ measurement. One run at a time in a worktree, its builds share a folder.
 
 ## Timing-sensitive tests
 
+**Tests are minimal and deterministic, and go by events, not time** (2026-12-25). In this order:
+
+1. Call the function, or run the system itself (`zox_run(world, zox_id(name))`), and check at once: no frame in between
+   (`tst portal_link` `portal_save` `portal_skill`, each whole in one frame).
+2. What moves by time is run at set times: `zox_tst_animation_run_at` for a tween, `zox_delta_time` set round a system's run,
+   the fixed clock for physics (`zox_tst_clock_prepare`, `tst portal_traverse`).
+3. What another thread or the gpu does is waited on by its event: the shader linked, the chunk made, the tag gone. No limit
+   of its own beside it: the test's timeout is the limit, `zox_tst_waiting` says on what.
+
 A test that passes alone and fails in a full run waits on time, not on what it needs. Reproduce it under load first:
 `for i in 1 2 3 4 5 6; do bash bsh/tst.sh <name> & done; wait` (6 copies at once). Then:
 
@@ -212,7 +221,10 @@ A manual test is run by hand while working on what it covers. It passes or fails
 broad for every run: it goes through many cases to find where something breaks. No suite or CI runs it.
 
 - Make one with `zox_tst_set_manual(name)` after `zox_tst_add`; it's listed as `[tst] manual: <name>`
-- Run it by name, `bash bsh/tst.sh <name>`; a script that runs a few and prints a table goes in `bsh/tests`
+- Run it by name, `bash bsh/tst.sh <name>` (`--module <module>` builds only its module); a script that runs a few and prints a table goes in `bsh/tests`
+- **CI is to take under 10 minutes** (2026-12-25), to fit Codeberg's runners ([devops](devops.md)): a test that takes 10 seconds or more
+  is manual, or it stalls every run. Its time is in its log, from `running [<name>]` to `PASSED`; what it covers keeps a short
+  test in the suite where one can
 - Nothing random: go through every combination in a fixed order, so a change in its numbers comes from the code
 - One test a view or mode (`camera_walk`, `camera_walk_third`, `camera_walk_hitch`), so each runs on its own or side by side
 - A new test is always manual first. Once it's proved useful it moves to the automatic ones: take its `zox_tst_set_manual`
@@ -229,6 +241,11 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `burn_death` | a character burnt to death, killed by a hit, by its first, and deleted in its fight | its health bar and other uis fade out, none come after | `bash bsh/tst.sh burn_death` |
 | `skeleton_run_stop` | a bare skeleton's run slowed to a walk, then to a stop | its head eases back from the run's lean, a first person view on it | `bash bsh/tst.sh skeleton_run_stop` |
 | `camera_walk` `camera_walk_third` `camera_walk_hitch` (a 50ms frame every 37th) | standing and 8 directions, by walking, running, jumping, crouching and punching, by looking left, ahead and right, among bumps and walls, over chunks' edges | the view never snaps, a first person one never jumps on its body | `bash bsh/tests/camera_walk.sh [60 240]` (frames a second): both, a table and every frame in a csv |
+| `portal_walk` | the skill's portals in the game: shot, seen through, walked and fallen through, by a villager too, the realm left with them open | it comes out where and as it should, only two at once, nothing left on the gpu | `bash bsh/tst.sh portal_walk --unity`, then its pictures |
+| `portal_town` | the first city's portal house, to the other town and back | the pair opens, its land's there, it stands on that floor, the scouts go | `zox_tst_seed=6 bash bsh/tst.sh portal_town --unity`, a few seeds: each world's towns differ |
+| `portal_far` | a pair twenty chunks apart | the land there comes before the player, what it left goes | `bash bsh/tst.sh portal_far --unity` |
+| `portal_saves` | two portals, the game left and continued | the same two on their walls, linked, walked through | `bash bsh/tst.sh portal_saves --unity` |
+| `portal_dispose` | portals seen, then destroyed, shut, their terrain or camera gone | textures and buffers back to what they were | `bash bsh/tst.sh portal_dispose --module portals` |
 
 ## Game tests
 

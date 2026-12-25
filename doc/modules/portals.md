@@ -188,6 +188,9 @@ A view costs what a camera does, so views are what's capped. The first lines' te
 
 ## Tests
 
+`portal_walk`, `portal_town`, `portal_far`, `portal_saves` and `portal_dispose` are [manual](../engine/tests.md#manual-tests), too long for CI: run them by name after
+a change here. The rest are in the suite.
+
 - `maths_quad3`: facing on any surface, through a pair and back, what counts as a crossing
 - `portal_link`: pairs, relinking, destroying, lifetimes, closing, opening in
 - `portal_traverse`: walking in, falling in, out of a floor, in at a ceiling and out of one, round and round between a

@@ -5,6 +5,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-25
+- 2026-12-25 [tests] the portal tests in the suite run their systems directly at set times, not waiting on seconds or frames; the rule's in the docs
+- 2026-12-25 [tests] a module's manual test runs by name with only its module built (`--module`): it was said not to be registered
+- 2026-12-25 [docs] zox goes to its git hosts independently, spelled out in devops.md
+- 2026-12-25 [tests] the five long portal tests are manual, out of CI, whose whole run is to take under 10 minutes for Codeberg's runners
 - 2026-12-25 [maps] towns' portal houses marked on the map with a doorway, while they're on it (tst map_portal_marker)
 - 2026-12-25 [saves] on Windows a grown journal is compacted: its file, still open and locked, couldn't be replaced, so it only ever grew (tst save_tree_compact)
 - 2026-12-25 [characters] some jumps went much too high: the push was worked out by one frame's length and given over the next's, so a hitch there multiplied it (tst jump_uneven)

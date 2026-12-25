@@ -88,6 +88,17 @@ place with its key's last few characters (`github: ...a1b2`, `codeberg: ...c3d4`
 page shows each key, so the one to revoke is the one ending in those characters. On your pc,
 `tail -c 6 ~/.config/butler/env` shows its key's end.
 
+## Git hosts
+**Zox goes to its git points independently** (2026-12-25): GitHub and Codeberg each get it straight from whoever pushes, neither
+from the other.
+
+- one `git push origin master` is a push to each, `origin` has both as push urls
+  ([onboarding](../howto/onboarding.md)). Neither mirrors the other, so one down or gone stops nothing on the other
+- one can take a push the other refuses: look at both hosts' lines in its output, not only the last. Drifted apart,
+  each is brought up on its own, never forced (onboarding, "When they've drifted")
+- each has its own CI, secrets and nightly release (below)
+- not independent yet: Codeberg's nightly copies the builds it can't make from GitHub's, and has no tests of its own (Todo)
+
 ## CI
 - github actions, .github/workflows/build.yml, ubuntu:24.04 containers (same as docker.sh)
 - tests first: each platform's builds wait for its own tests, and nightly releases wait for all of them
@@ -150,7 +161,8 @@ page shows each key, so the one to revoke is the one ending in those characters.
 	  builds run there
 	- ubuntu 24.04 as catthehacker/ubuntu:act-24.04 (the actions need node), forgejo's upload/download-artifact
 	  forks (github's v4 refuses to run off github)
-	- no tests there yet: they don't fit its runners until they're faster ([plans/tests.md](../plans/tests.md))
+	- no tests there yet: they don't fit its runners until they're faster ([plans/tests.md](../plans/tests.md)). The goal is a whole
+	  run under 10 minutes (2026-12-25): long tests are [manual](tests.md#manual-tests), out of CI
 	- itch: .forgejo/workflows/itch.yml, started by hand only, pushes codeberg's own nightly release to itch.io
 	  (its own BUTLER_API_KEY secret), a backup for when github's can't; not scheduled, so the two don't push over each
 	  other's builds

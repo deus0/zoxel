@@ -419,9 +419,10 @@ void zox_tst_start() {
             zox_log("[tst] sweep: %s %s %i %i", zox_tsts[i].name, zox_tsts[i].sweep, zox_tsts[i].sweep_from, zox_tsts[i].sweep_to);
         }
         zox_log("[tst] folder: %s %s", zox_tsts[i].name, zox_tst_folder(&zox_tsts[i]));
-        zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
+        // a manual test's says how it runs after that, so its module can run it by name
+        zox_log("[tst] module-test: %s %s %s%s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
             zox_tsts[i].name, zox_tsts[i].tool ? "tool" : zox_tsts[i].manual ? "manual" : zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" :
-            zox_tsts[i].app ? "app" : "headless");
+            zox_tsts[i].app ? "app" : "headless", !zox_tsts[i].manual ? "" : zox_tsts[i].app ? " app" : " headless");
     }
     fflush(stdout);
     zox_sample_write(); // ZOX_SAMPLE, _exit skips atexit

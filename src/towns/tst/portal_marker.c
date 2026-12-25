@@ -2,19 +2,17 @@
 //  town's marker is on the edge there
 //  - bare: tst map_markers' map (64 pixels each way, 2 pixels a block), portal houses 20 blocks and 500 east of its player
 static entity zox_tst_pmk_body, zox_tst_pmk_houses[2];
-static int zox_tst_pmk_frames = 0;
 
 static byte zox_tst_map_portal_marker_ready(ecs* world) {
-    if (++zox_tst_pmk_frames == 1) {
-        zox_tst_pmk_body = zox_tst_mk_map(world);
-        for (byte i = 0; i < 2; i++) {
-            zox_tst_pmk_houses[i] = zox_new();
-            zox_add(zox_tst_pmk_houses[i], PortalHouse);
-            zox_setv(zox_tst_pmk_houses[i], BlockPosition2, ((int2) { (int) (zox_tst_mk_origin.x / zox_tst_mk_scale) + (i ? 500 : 20),
-                (int) (zox_tst_mk_origin.z / zox_tst_mk_scale) }));
-        }
+    zox_tst_pmk_body = zox_tst_mk_map(world);
+    for (byte i = 0; i < 2; i++) {
+        zox_tst_pmk_houses[i] = zox_new();
+        zox_add(zox_tst_pmk_houses[i], PortalHouse);
+        zox_setv(zox_tst_pmk_houses[i], BlockPosition2, ((int2) { (int) (zox_tst_mk_origin.x / zox_tst_mk_scale) + (i ? 500 : 20),
+            (int) (zox_tst_mk_origin.z / zox_tst_mk_scale) }));
     }
-    return zox_tst_pmk_frames >= 6;
+    zox_run(world, zox_id(map_portal_marker_system));
+    return 1;
 }
 
 static void zox_tst_map_portal_marker_check(ecs* world) {

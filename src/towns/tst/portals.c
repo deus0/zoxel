@@ -104,7 +104,6 @@ void zox_tst_town_portal_house_check(ecs* world) {
 //  - run: bash bsh/tst.sh town_portal_places
 #define zox_tst_tpp_count 48
 entity zox_tst_tpp_towns[zox_tst_tpp_count + 1];
-int zox_tst_tpp_frames = 0;
 
 byte zox_tst_town_portal_places_ready(ecs* world) {
     const entity terrain = zox_tst_world_ready(world);
@@ -124,16 +123,15 @@ byte zox_tst_town_portal_places_ready(ecs* world) {
         return 0;
     }
     zox_tst_waiting = "the towns' homes and roads";
-    byte busy = 0;
+    int done = 0;
     for (int i = 0; i <= zox_tst_tpp_count; i++) {
-        busy |= zox_getv(zox_tst_tpp_towns[i], GenerateTown) != 0;
+        done += !zox_getv(zox_tst_tpp_towns[i], GenerateTown);
     }
-    zox_tst_progress(zox_tst_tpp_frames);
-    return !busy || ++zox_tst_tpp_frames > 600;
+    zox_tst_progress(done);
+    return done > zox_tst_tpp_count;
 }
 
 void zox_tst_town_portal_places_check(ecs* world) {
-    zox_tst_check(zox_tst_tpp_frames <= 600, "the towns never finished");
     int placed = 0, wrong = 0, overlaps = 0, outside = 0, off_road = 0, no_portal = 0;
     for (int i = 0; i < zox_tst_tpp_count; i++) {
         const entity town = zox_tst_tpp_towns[i], house = zox_get_child_by_id(world, town, zox_id(PortalHouse));

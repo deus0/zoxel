@@ -4,14 +4,13 @@
 //  - they stay once their walls are looked at; the player walks into the blue one and out of the red one
 //  - run: bash bsh/tst.sh portal_saves
 int zox_tst_psaves_stage = 0, zox_tst_psaves_frames = 0;
-double zox_tst_psaves_time = 0;
+double zox_tst_psaves_looked[2];      // when each one's wall was first looked at (PortalAttached)
 ulong zox_tst_psaves_ids[2];
 float3 zox_tst_psaves_places[2], zox_tst_psaves_stood;
 entity zox_tst_psaves_left = 0;
 
 static void zox_tst_psaves_next(void) {
     zox_tst_psaves_stage++;
-    zox_tst_psaves_time = zox_current_time;
 }
 
 // all but the towns', whoever's they are
@@ -27,7 +26,6 @@ static int zox_tst_psaves_count(ecs* world) {
 byte zox_tst_portal_saves_ready(ecs* world) {
     zox_tst_progress(zox_tst_psaves_stage * 100000 + zox_tst_psaves_frames++);
     const entity player = zox_players[0], character = zox_get_link(world, player, CharacterLink);
-    const double t = zox_current_time - zox_tst_psaves_time;
     switch (zox_tst_psaves_stage) {
         case 0: {
             if (!zox_tst_continue_game_ready(world)) {
@@ -49,7 +47,7 @@ byte zox_tst_portal_saves_ready(ecs* world) {
             zox_tst_waiting = "the walls";
             zox_setv(character, Position3D, zox_tst_psaves_stood);
             zox_setv(character, Velocity3D, float3_zero);
-            if (t < 3) {
+            if (!zox_tst_pw_built(world, local_terrain)) {
                 return 0;
             }
             const float scale = zox_getv(local_terrain, BlockScale);
@@ -62,15 +60,11 @@ byte zox_tst_portal_saves_ready(ecs* world) {
             return 0;
         }
         case 2:
-            zox_tst_waiting = "the portals saved";
-            if (t < 2) {
-                return 0;
-            }
+            zox_tst_waiting = "the portals' ids";
             for (byte i = 0; i < 2; i++) {
                 const entity e = portal_cast_of(world, character, i);
-                zox_tst_check(zox_valid(e) && zox_has(e, ID) && zox_getv(e, ID), "portal [%i] has no id to save", i);
-                if (!zox_valid(e) || !zox_has(e, ID)) {
-                    return 1;
+                if (!zox_valid(e) || !zox_has(e, ID) || !zox_getv(e, ID)) {
+                    return 0;
                 }
                 zox_tst_psaves_ids[i] = zox_getv(e, ID);
                 zox_tst_psaves_places[i] = zox_getv(e, Position3D);
@@ -99,10 +93,20 @@ byte zox_tst_portal_saves_ready(ecs* world) {
             zox_tst_psaves_next();
             return 0;
         case 5:
-            // its walls looked at a few times (portal_surface_rate): they'd close if they weren't there
+            // each one's wall looked at again since it's on the land (portal_surface_system): they'd close if it weren't there
             zox_tst_waiting = "the portals back on their walls";
-            if (t < 4) {
-                return 0;
+            for (byte i = 0; i < 2; i++) {
+                const entity e = portal_cast_of(world, character, i);
+                if (!zox_valid(e) || zox_get_link(world, e, TerrainLink) != local_terrain || zox_tst_terrain_busy(world, local_terrain)) {
+                    return 0;
+                }
+                const double looked = zox_getv(e, PortalAttached);
+                if (!zox_tst_psaves_looked[i]) {
+                    zox_tst_psaves_looked[i] = looked;
+                }
+                if (looked == zox_tst_psaves_looked[i]) {
+                    return 0;
+                }
             }
             zox_tst_check(zox_tst_psaves_count(world) == 2, "[%i] portals came back, not 2", zox_tst_psaves_count(world));
             for (byte i = 0; i < 2; i++) {
@@ -130,10 +134,6 @@ byte zox_tst_portal_saves_ready(ecs* world) {
                 return 1;
             }
             zox_setv(character, Velocity3D, ((float3) { 2, zox_getv(character, Velocity3D).y, 0 }));
-            if (t > 10) {
-                zox_tst_check(0, "it didn't go through, it's at [%.2f %.2f %.2f]", at.x, at.y, at.z);
-                return 1;
-            }
             return 0;
         }
     }
