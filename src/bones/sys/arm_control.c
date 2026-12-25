@@ -116,6 +116,13 @@ static inline void motion_lean_step(MotionVelocity* trail, MotionLean* lean, flo
     }
 }
 
+// the part of it its hands ask for: against what they pull at, bent down to what they reach (handling/sys/handling.c)
+static float4 skeleton_handling_lean(ecs* world, entity skeleton) {
+    const body_handling* handling = &zox_get(skeleton, Handling)->value;
+    const float3 local = float4_rotate_float3(quaternion_inverse(zox_getv(skeleton, Rotation3D)), handling->lean);
+    return quaternion_from_euler((float3) { handling->bend * handling_bend_lean + atanf(local.z), 0, -atanf(local.x) });
+}
+
 // a skeleton's upper body leaned by how it moves now: ahead running (RunBlend); the chest turns about the hips
 //  (arm_control_system, ik/sys/spine.c), a first person head turns back by it (look_lean_now); and the way it speeds
 //  up, slows or turns (MotionLean), or tips off balance (Balance)
@@ -125,11 +132,18 @@ static inline float4 skeleton_motion_lean(ecs* world, entity skeleton) {
     if (zox_has(skeleton, Balance)) {
         motion = float3_add(motion, zox_get(skeleton, Balance)->value.lean);
     }
-    if (run <= 0 && float3_equals(motion, float3_zero)) {
+    float bend = 0;
+    if (zox_has(skeleton, Handling)) {
+        // against what its hands pull at, and bent down to what they reach (handling/sys/handling.c)
+        const body_handling* handling = &zox_get(skeleton, Handling)->value;
+        motion = float3_add(motion, handling->lean);
+        bend = handling->bend * handling_bend_lean;
+    }
+    if (run <= 0 && bend <= 0 && float3_equals(motion, float3_zero)) {
         return quaternion_identity;
     }
     const float3 local = float4_rotate_float3(quaternion_inverse(zox_getv(skeleton, Rotation3D)), motion);
-    return quaternion_from_euler((float3) { run * walk_run_lean + atanf(local.z), 0, -atanf(local.x) });
+    return quaternion_from_euler((float3) { run * walk_run_lean + bend + atanf(local.z), 0, -atanf(local.x) });
 }
 
 // a leg's thigh and shin heights at rest (the hip to the knee, the knee to the ankle: their pivots), 0 without both
@@ -296,9 +310,11 @@ void arm_control_system(iter* it) {
         const byte leaning = zox_valid(root) && zox_has(root, RestPosition3D);
         const byte shifts = leaning && zox_has(e, LookLean) && zox_has(e, HipsShift);
         bob->value = 0;
-        if (leg > 0 && zox_valid(root) && (!leaning || shifts)) {
+        // one without legs has only what its hands do to lean it
+        const byte handles = leg <= 0 && zox_has(e, Handling) && (zox_get(e, Handling)->value.bend > 0 || zox_get(e, Handling)->value.leans);
+        if ((leg > 0 || handles) && zox_valid(root) && (!leaning || shifts)) {
             //  written in place, not deferred (zox_setv): a frame behind the legs it was most of a step at 10 fps
-            const float drop = walk_legs_drop(world, bones, signs, length, leg, &motion);
+            const float drop = leg > 0 ? walk_legs_drop(world, bones, signs, length, leg, &motion) : 0;
             if (shifts) {
                 // the walk's part of it: a crouch's and a landing's, standing in them, stay the view's
                 walk_motion still = motion;
@@ -308,7 +324,7 @@ void arm_control_system(iter* it) {
                 continue;
             }
             // leaned (running) about the hips' pivot, the hips turned back upright
-            const float4 lean = skeleton_motion_lean(world, e);
+            const float4 lean = leg > 0 ? skeleton_motion_lean(world, e) : skeleton_handling_lean(world, e);
             const entity hips = zox_get_child_by_id(world, root, zox_id(HipsBone));
             float3 local = zox_getv(root, BonePosition);
             if (zox_valid(hips)) {

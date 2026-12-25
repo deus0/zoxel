@@ -47,6 +47,7 @@ typedef struct {
     float4 rotation;
     byte known;             // these are last frame's, not from before it was near or let go
     float3 meant;           // metres a second its own move adds this frame (balance_meant)
+    float3 pushed;          // metres a second squared its middle's pushed over, not its feet: what its hands do (balance_push)
     float3 shove;           // metres a second it's pushed that it didn't mean, across the ground
     float3 tip;             // metres its centre of mass is off its place, across the ground
     float3 tipping;         // metres a second it tips

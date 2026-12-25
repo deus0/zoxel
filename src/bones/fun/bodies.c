@@ -7,6 +7,14 @@ void bone_bodies_add(ecs* world, entity skeleton) {
     zox_add(skeleton, SimulationNear);
     zox_add(skeleton, PlantFeet);
     zox_setv(skeleton, Mass, 0);
+    if (!zox_has(skeleton, Handling)) {
+        zox_set(skeleton, Handling, { { 0 } });
+    }
+    limbs_add(world, skeleton);
+    const entity owner = zox_get_parent(world, skeleton);
+    if (zox_valid(owner) && !zox_has(owner, Grips3D)) {
+        zox_add(owner, Grips3D);
+    }
     const BoneLinks* bones = zox_get(skeleton, BoneLinks);
     for (int i = 0; i < bones->length; i++) {
         const entity bone = bones->value[i];
@@ -25,6 +33,12 @@ void bone_bodies_remove(ecs* world, entity skeleton) {
         return;
     }
     balance_release(world, skeleton);
+    zox_remove(skeleton, Handling);
+    limbs_remove(world, skeleton);
+    const entity owner = zox_get_parent(world, skeleton);
+    if (zox_valid(owner) && zox_has(owner, Grips3D)) {
+        zox_remove(owner, Grips3D);
+    }
     zox_remove(skeleton, SimulationNear);
     zox_remove(skeleton, PlantFeet);
     zox_setv(skeleton, FeetDrop, 0);

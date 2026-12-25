@@ -3,7 +3,8 @@
  * | Zox Module: Bones                                    |
  * |                                                      |
  * |  Skeletons - Joints - Poses - Animation - Hierarchy  |
- |  ik: arms reaching for a point (ik/_.c)              |
+ * |  ik: arms reaching for a point (ik/_.c)              |
+ * |  handling: holding, dragging, pushing (handling/)    |
  * |                                                      |
  * +------------------------------------------------------+
  */
@@ -11,6 +12,7 @@
 #include "dat/_.c"
 #include "com/_.c"
 #include "ik/com/_.c"
+#include "handling/com/_.c"
 #include "set/_.c"
 #include "pre/_.c"
 #include "ins/_.c"
@@ -18,6 +20,7 @@
 #include "fun/_.c"
 #include "eve/_.c"
 #include "ik/_.c"
+#include "handling/_.c"
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
@@ -37,6 +40,7 @@ void import_bones(ecs* world) {
     zox_components_bones(world);
     zox_systems_bones(world);
     zox_add_module(ik);
+    zox_add_module(handling);
     spawn_prefabs_bones(world);
     zox_events_bones(world);
     spawn_launch_arg(world, zox_lookup(world, "bones"), "--bones");

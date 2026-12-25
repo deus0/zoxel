@@ -1,6 +1,7 @@
 #include "unstuck.c"
 #include "inside.c"
 #include "intersect2.c"
+#include "probe.c"
 #include "debug.c"
 
 void zox_systems_terrain_collisions(ecs* world) {
@@ -24,6 +25,12 @@ void zox_systems_terrain_collisions(ecs* world) {
         [out] ?physics.GroundFriction,
         [in] ?colliders.ColliderHole,
         [none] !colliders.NoClip
+    );
+    // where a body's arms would meet a wall, for its next frame
+    zox_system(
+        surface_probe_system,
+        zoxp_follow,
+        [out] handling.SurfaceProbe
     );
     /*zox_system(
         unstuck_system,

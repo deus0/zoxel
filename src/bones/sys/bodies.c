@@ -73,6 +73,7 @@ static void body_weigh(ecs* world, entity skeleton, const BoneLinks* bones, Mass
             total->value += counts[i] * voxel;
         }
     }
+    zox_setv(owner, Mass, total->value);    // what loose bodies feel of it (physics3/loose3)
 }
 
 // the ground under a limp body: its box's lowest along up

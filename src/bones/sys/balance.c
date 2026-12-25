@@ -62,6 +62,7 @@ typedef struct {
     byte stepping;      // one's on its way
     float2 feet[balance_points_max];    // those it stands on, from under its centre of mass at rest
     float foot;         // their size
+    float3 pushed;      // its middle's push over them this frame (balance_push)
 } balance_support;
 
 static inline float2 balance_flat(const balance_support* s, float3 v) {
@@ -216,6 +217,7 @@ static byte balance_tip(ecs* world, entity owner, body_balance* b, balance_suppo
     const float2 shove = balance_flat(s, b->shove);
     const float gone = 1 - expf(-balance_shove_drag * dt);
     tipping = float2_add(tipping, float2_multiply_float(shove, gone * balance_tip_share));
+    tipping = float2_add(tipping, float2_multiply_float(balance_flat(s, s->pushed), dt));
     b->shove = float3_scale(b->shove, 1 - gone);
     // walking as it means to, its next step is always on its way: it's as good as standing under itself
     byte points = s->legs;
@@ -311,6 +313,15 @@ void balance_meant(ecs* world, entity character, float3 dv) {
     if (zox_valid(skeleton) && zox_has(skeleton, Balance)) {
         body_balance* b = &zox_getm(skeleton, Balance)->value;
         b->meant = b->known ? float3_add(b->meant, dv) : float3_zero;
+    }
+}
+
+// its middle pushed this hard this frame, its feet not: what its hands hold pulling it over, a wall they're against holding
+//  it up (handling). Its next frame's balance has it
+void balance_push(ecs* world, entity skeleton, float3 push) {
+    if (zox_has(skeleton, Balance)) {
+        body_balance* b = &zox_getm(skeleton, Balance)->value;
+        b->pushed = float3_add(b->pushed, push);
     }
 }
 
@@ -422,6 +433,8 @@ void balance_system(iter* it) {
         b->rotation = rotation;
         b->known = 1;
         b->meant = float3_zero;
+        s.pushed = held || airborne ? float3_zero : b->pushed;
+        b->pushed = float3_zero;
         if (held) {
             if (b->state) {
                 balance_release(world, e);
@@ -431,7 +444,7 @@ void balance_system(iter* it) {
         if (!b->state) {
             b->brace *= expf(-balance_calm_rate * dt);
             b->brace = b->brace < 0.005f ? 0 : b->brace;
-            if (float3_equals(shoved, float3_zero)) {
+            if (float3_equals(shoved, float3_zero) && float3_equals(s.pushed, float3_zero)) {
                 continue;
             }
             balance_state_set(b, balance_unsteady);

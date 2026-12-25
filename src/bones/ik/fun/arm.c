@@ -82,6 +82,16 @@ static inline float4 skeleton_now_bone_rotation(ecs* world, const skeleton_now* 
     return skeleton_now_rotation(s, zox_getv(bone, Rotation3D));
 }
 
+// and its place now: one on the skeleton itself from its local place this frame, a body bending down fast left its hands
+//  4cm behind what they held (tst handling_hold)
+static inline float3 skeleton_now_bone_point(ecs* world, const skeleton_now* s, entity skeleton, entity bone) {
+    if (zox_get_parent(world, bone) == skeleton && zox_has(bone, LocalPosition3D)) {
+        const float scale = zox_has(skeleton, Scale1) ? zox_getv(skeleton, Scale1) : 1;
+        return float3_add(s->now_position, float4_rotate_float3(s->now_rotation, float3_scale(zox_getv(bone, LocalPosition3D), scale)));
+    }
+    return skeleton_now_point(s, zox_getv(bone, Position3D));
+}
+
 // a shoulder's place now at rest (RestPosition3D), before a shrug moves it (arm_ik.c): a pose from where it shrugged
 //  to chased it on, reaching further each frame (tst held_view)
 static inline float3 ik_shoulder_rest_point(ecs* world, const skeleton_now* s, entity skeleton, entity shoulder) {
@@ -91,7 +101,7 @@ static inline float3 ik_shoulder_rest_point(ecs* world, const skeleton_now* s, e
     }
     const float4 parent_rotation = zox_has(parent, Rotation3D) ?
         skeleton_now_bone_rotation(world, s, skeleton, parent) : skeleton_now_rotation(s, quaternion_identity);
-    return float3_add(skeleton_now_point(s, zox_getv(parent, Position3D)),
+    return float3_add(skeleton_now_bone_point(world, s, skeleton, parent),
         float4_rotate_float3(parent_rotation, zox_getv(shoulder, RestPosition3D)));
 }
 

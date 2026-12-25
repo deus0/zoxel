@@ -83,11 +83,16 @@ static obb collision_part_box(ecs* world, entity bone, float3 skeleton_at, float
     return obb_new(float3_add(centre, float3_sub(at, skeleton_at)), rotation, float3_scale(zox_getv(bone, BoneSize), scale));
 }
 
-// a limb a driver holds (IKHeld on its shoulder: XR hands on their controllers) goes where it's held, its own way
+// a limb a driver holds (IKHeld on its shoulder: XR hands on their controllers) goes where it's held, its own way; one on
+//  what it holds or braces against touches it (LimbHold, bones/handling)
 static byte collision_part_held(ecs* world, entity bone, entity skeleton) {
     for (int i = 0; i < 8 && zox_valid(bone) && bone != skeleton; i++, bone = zox_get_parent(world, bone)) {
         if (zox_has(bone, IKHeld)) {
             return 1;
+        }
+        if (zox_has(bone, LimbHold)) {
+            const byte state = zox_get(bone, LimbHold)->value.state;
+            return state == limb_on || state == limb_bracing;
         }
     }
     return 0;
