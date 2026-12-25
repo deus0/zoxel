@@ -21,8 +21,6 @@ Characters, bodies, physics, combat: features to do, by module. The near queue i
 - Adding or removing a body part: its item slots go with it, the body ui refreshes, the pose stays (the camera and
   head where they were)
 - Detachable body parts: a "detachable" line in the tooltip, a slightly different frame colour
-- Npc drops: one item picked at random by rarity, from its body parts and inventory, not everything; player
-  characters still drop everything, for a chance to pick it back up
 - Monster spawn zones per kind, none round towns; npcs spawned from spawn maps in tunks
 - Npc labels spawned and removed as npcs come near the player
 - Npcs being baited by the player keep running round them, or run away

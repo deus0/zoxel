@@ -1,5 +1,5 @@
 // a dying character's body parts, rarely one dropped, more rarely two (it dropped its whole body, 2026-11-23)
-//  - roll is 0 to 99; its other items (gear, its inventory) all drop
+//  - roll is 0 to 99; a player drops all its other items (gear, its inventory) too, an npc one of the lot (drop_pick)
 #define drop_body_part_chance 8         // in a hundred, one part
 #define drop_body_parts_two_chance 2    // in a hundred, two
 static inline byte body_parts_dropped(int roll) {
@@ -35,6 +35,21 @@ static void drop_entries(ecs* world, entity meta, entity realm, entity terrain, 
             }
         }
     }
+}
+
+// one of a character's items, picked by its rarity: each weight is 8 - its rarity level, at least 1, the roll
+//  from the character's seed (never zox_rand), so the same character always drops the same kind of thing
+static inline uint drop_pick(const byte* rarities, uint count, uint seed) {
+    uint total = 0;
+    for (uint i = 0; i < count; i++) {
+        total += int_max(1, 8 - rarities[i]);
+    }
+    uint roll = seed_next(&seed) % total, pick = 0;
+    while (roll >= (uint) int_max(1, 8 - rarities[pick])) {
+        roll -= int_max(1, 8 - rarities[pick]);
+        pick++;
+    }
+    return pick;
 }
 
 // NOTE: For now we just drop BlockItems!
@@ -83,6 +98,16 @@ void character_item_drop_system(iter* it) {
             parts[pick] = parts[--parts_length];
         }
         items_length = kept;
+        // an npc drops one item, picked by its rarity (drop_pick), by its seed; a player character drops everything
+        if (!zox_has(e, PlayerCharacter) && items_length > 1) {
+            byte rarities[items_length];
+            for (uint j = 0; j < items_length; j++) {
+                rarities[j] = rarity_level(world, items[j]);
+            }
+            const uint pick = drop_pick(rarities, items_length, zox_has(e, Seed) ? (uint) zox_getv(e, Seed) : 0);
+            items[0] = items[pick];
+            items_length = 1;
+        }
         for (int j = 0; j < items_length; j++) {
             entity item = items[j];
             if (!zox_valid(item)) {
