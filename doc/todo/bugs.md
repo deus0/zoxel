@@ -55,8 +55,8 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
   faces [0] with its terrain settled": the lethal hit's voxel stayed with its block health there. Its steps wait on
   state now (no 0.25s, 1.5s, 5s), the failure logs the chunk's depth, edits and damages queued. A block hit to
   breaking in an air chunk (its health, the chunk's edit and its gpu mesh), no player or game
-- feet_planted (ci, now and then): "walking, the feet stayed planted [0.171469]". A body walked at a set speed in the
-  void by the test clock, its feet's steps checked
+- camera_walk (now and then, the same seed passes and fails): "it never did: punch", its held punch never swung. Its hand
+  and what it aims at set by the test, not left to the world
 - third_person_inputs (ci, two runs): "touch dragged right turned the view [-0.22] radians right". The orbit
   camera's turn from a drag set by hand, its sign and size, no level or player spawn
 

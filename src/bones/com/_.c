@@ -34,6 +34,9 @@ zoxc_float(RunBlend);       // 0 walking -> 1 running, by its speed over its leg
 zoxc_float(AirBlend);       // 0 on the ground -> 1 in the air (a jump, a fall), smoothed
 zoxc_float(LandDip);        // its landing's crouch: set in the air by how fast it falls, eased off once landed
 zoxc_float(WalkBob);        // metres its walk lowers a first person body now: its camera takes a part of it (sys/arm_control.c)
+zoxc_float3(MotionVelocity); // on a skeleton: its body's velocity across the ground, trailing it: how far it trails is how it speeds up, slows and turns (sys/arm_control.c)
+zoxc_float3(MotionLean);     // its upper body's lean by that, along the ground in the world (1 is 45 degrees)
+zoxc_float(FeetDrop);       // metres its planted feet hold its hips down past its walk's bob, too far apart to stand up over (ik/sys/feet.c)
 zoxc_float(JumpCrouch);     // seconds till it leaves the ground, crouching for it (set by its jump: characters/jump)
 zoxc_byte(WalkSpeed);
 zoxc_double(SwingStart);
@@ -120,6 +123,9 @@ void zox_components_bones(ecs* world) {
     zoxd_float(AirBlend);
     zoxd_float(LandDip);
     zoxd_float(WalkBob);
+    zoxd_float3(MotionVelocity);
+    zoxd_float3(MotionLean);
+    zoxd_float(FeetDrop);
     zoxd_float(JumpCrouch);
     zoxd_byte(WalkSpeed);
     zoxd_dirty(Skeleton);

@@ -242,6 +242,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `chest_taken` | a chest's item taken into a saved slot, then one without an ID | the character saves and comes back with it; one it can't name is left out, the rest saved | `bash bsh/tst.sh chest_taken` |
 | `burn_death` | a character burnt to death, killed by a hit, by its first, and deleted in its fight | its health bar and other uis fade out, none come after | `bash bsh/tst.sh burn_death` |
 | `skeleton_run_stop` | a bare skeleton's run slowed to a walk, then to a stop | its head eases back from the run's lean, a first person view on it | `bash bsh/tst.sh skeleton_run_stop` |
+| `locomotion` | five bare skeletons (a person, short, long, crouched, four legs) walked, run, stopped and turned through a course, at 60, 30, 15 and 12 frames a second | the foot stood on does not slide, planted ones stay on the ground, steps take turns, it leans with its speed and stands upright | `bash bsh/tst.sh locomotion` |
+| `locomotion_shoved` | the same shoved, thrown up, limp, near to far and back, a foot on a step, one with no legs | the feet let go and held as they should, back on the ground under it after | `bash bsh/tst.sh locomotion_shoved` |
 | `zoxball_throw` | a zoxball thrown at a creature, each stage's picture | it's held, flies, shakes and catches | `bash bsh/tst.sh zoxball_throw` |
 | `pals_journey` | pals caught, summoned, followed by, fought with, stored, their game left and continued twice | they're the same after, in their slots | `bash bsh/tst.sh pals_journey` |
 | `pals_window` | the pals window and viewer, clicked through | a pal's in one slot, stays where it's put, the viewer's button lit while it's open | `bash bsh/tst.sh pals_window` |

@@ -33,12 +33,12 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 |---|---|---|
 | zoxp_update | `walk_state_system` (controllers3) | `WalkState` from the character's speed |
 | zoxp_update | `player3d_move_system` (controllers3) | the player's `CrouchState` (left control held, L3 toggles) |
-| zoxp_update | `arm_control_system` | `SwingPhase`, `SwingBlend`, `CrouchBlend`; poses every swinging limb (`walk_limb`); the body's bob (the root's `LocalPosition3D`) |
+| zoxp_update | `arm_control_system` | `SwingPhase`, `SwingBlend`, `CrouchBlend`; poses every swinging limb (`walk_limb`); the body's bob (the root's `LocalPosition3D`); its lean as its velocity changes (`MotionLean`) |
 | zoxp_update | `action_guard_system` (actions) | `RaiseShoulder`: the right arm at its guard, or the walk's |
 | zoxp_update | `shoulder_raise_system` | a raised arm (`RaiseShoulder`), its `SwingState` 0 so the walk leaves it |
 | zoxp_update | `head_look_system` | the head to its `LookTarget` |
 | zoxp_follow | `swing_ik_system` | the arms' ik targets: a guard while raised, a swing's motion, the off hand in a punch; `SpineTwist` |
-| zoxp_follow | `spine_lean_system`, `spine_twist_system`, `feet_plant_system` | XR's lean and crouch, a punch's twist, planted feet |
+| zoxp_follow | `spine_lean_system`, `spine_twist_system`, `feet_plant_system` | XR's lean and crouch, a punch's twist, planted feet (`FootPlant`, `FootStep`; the hips lowered to reach them, `FeetDrop`) |
 | zoxp_locals | `arm_ik_system`, `leg_ik_system` | two bone ik by `IKWeight` (0: the walk's) |
 | zoxp_locals | `xr_head_bone_system` | a headset's head turn, the head on the view's neck |
 | zoxp_bodies | `bone_bodies_system` | a near body's bones as bodies on their joints (`Jointed`), the pose their target |
@@ -54,7 +54,14 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 `bones/sys/arm_control.c` (timing, the bob), `arm_swing.c` (`walk_limb`, `walk_leg_angles`).
 
 - A step a half cycle: steps a second = the body's ground speed over the stride (`2 L sin A`, L hip to ankle, A the
-  thigh's `SwingAngle`), clamped 1.2 to 4. A fixed pace made the feet skate.
+  thigh's `SwingAngle`), clamped 1.2 to 4, a leg under 0.55m quicker (`walk_steps`). A fixed pace made the feet skate.
+  Setting off it steps up to twice as quick: its feet begin under it, half a stride from where they'd be left behind.
+- A walk begins with a step (`walk_start_phase`), by the leg already stepping, else the one furthest behind.
+- Any number of legs to 8 (`walk_leg_sign`): one side against the other, each row front to back against the row before,
+  so two legs walk, four trot.
+- Speeding up, slowing and turning, the upper body leans against the change (`MotionLean`, from how far the trailing
+  `MotionVelocity` is behind the body's), 9 degrees at most, and eases upright, never faster than
+  `motion_lean_fastest`: a first person view is on the head.
 - Legs ±25 degrees (`SwingAngle` on the thigh), the one swinging ahead lifts its knee (`walk_knee_lift`, by the cosine
   of the phase), straight as it lands. Arms ±28 against them, elbows soft, more as the arm comes ahead. Standing, the
   legs are still and the arms sway 5 degrees.
@@ -68,6 +75,30 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
   the walk's part of the drop, a crouch and a landing stay whole. The body keeps its bob, or its feet leave the ground.
 - Written in place (`zox_getm`), not `zox_setv`: deferred, the root moved a frame after the legs.
 - Not a body with `RestPosition3D` on its root: XR's, the spine places it.
+
+## Planted feet
+
+`bones/ik/sys/feet.c` (where each foot goes), `leg_ik.c` (the leg to it). A near body's (`PlantFeet`, added with its
+bone bodies) and XR's; one further off has the walk's swing alone.
+
+- A foot down stays where it is in the world (`FootPlant`), facing the way it was put down (`FootFacing`), as the body
+  goes over it. Swung by the walk alone the foot on the ground slid as far as the body went.
+- Walking, a leg steps by the walk's phase: it lifts, swings and lands half a stride ahead of its hip by the body's
+  velocity. Standing or slow, it steps when it's too far from under its hip, or turned from it; one side at a time.
+- Feet too far apart to stand up over lower the hips by what the legs lack (`FeetDrop`), in the same frame, so a planted
+  foot isn't pulled off the ground; the more it's lowered the quicker the next step.
+- In the air, limp, or past its speed in XR the feet are let go to the swing, blended with its whole pose. Back, they're
+  held at once where they are, one still over the ground coming down as the end of a step.
+- Tst `locomotion` (manual): five skeletons of plain bones (a person, short, long, crouched, four legs) through one
+  course (walk, slow, run, stop, turns, sideways, back, turns on the spot) at 60, 30, 15 and 12 frames a second.
+  `locomotion_shoved` (manual): shoved, thrown up, limp and up again, near to far and back, a foot on a step.
+  `perf_locomotion`: what each system of it costs a body.
+- A walking person of bare bones costs about 1.1 microseconds a frame for its timing and swing, 1.0 for its planted feet and
+  1.2 for its legs (release, 2026-12-25; before it 1.1, nothing and 0.1). Not in it: the ground looked up under each
+  planted foot (`collision_feet`), done for every near body now, not XR's alone.
+- Known: a body going from near to further off while it walks has its legs swapped to the swing in a frame (a foot moves
+  a quarter of its leg); a planted foot whose ground is taken or raised under it goes there in a frame; under
+  20 frames a second, setting off or turned back, a foot left behind is pulled up to 2.5cm off the ground for a frame.
 
 ## Crouching
 

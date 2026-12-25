@@ -1,10 +1,11 @@
 // a body's bones made bodies on their joints (Jointed, sys/bodies.c), its skeleton weighed again (Mass 0: by the
-//  bodies system, once its voxels are combined)
+//  bodies system, once its voxels are combined), its feet planted (ik/sys/feet.c)
 void bone_bodies_add(ecs* world, entity skeleton) {
     if (!zox_valid(skeleton) || !zox_has(skeleton, BoneLinks)) {
         return;
     }
     zox_add(skeleton, SimulationNear);
+    zox_add(skeleton, PlantFeet);
     zox_setv(skeleton, Mass, 0);
     const BoneLinks* bones = zox_get(skeleton, BoneLinks);
     for (int i = 0; i < bones->length; i++) {
@@ -24,11 +25,17 @@ void bone_bodies_remove(ecs* world, entity skeleton) {
         return;
     }
     zox_remove(skeleton, SimulationNear);
+    zox_remove(skeleton, PlantFeet);
+    zox_setv(skeleton, FeetDrop, 0);
     zox_remove(skeleton, Mass);
     const BoneLinks* bones = zox_get(skeleton, BoneLinks);
     for (int i = 0; i < bones->length; i++) {
         const entity bone = bones->value[i];
         if (zox_valid(bone)) {
+            if (zox_has(bone, FootPlant)) {
+                zox_setv(bone, IKWeight, 0);    // the walk's swing has its legs again
+                zox_setv(bone, FootStep, 0);
+            }
             zox_remove(bone, Jointed);
             zox_remove(bone, Mass);
             zox_remove(bone, Omega3D);

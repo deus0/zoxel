@@ -13,7 +13,7 @@
 static void zox_tst_walk_motion_leg(const walk_motion* m, float phase, float* thigh, float* knee, float* spread) {
     walk_motion at = *m;
     at.phase = phase;
-    walk_leg_angles(zox_tst_walk_motion_swing, -0.1f, &at, 1, thigh, knee, spread);
+    walk_leg_angles(zox_tst_walk_motion_swing, 1, &at, 1, thigh, knee, spread);
 }
 
 byte zox_tst_walk_motion_ready(ecs* world) {

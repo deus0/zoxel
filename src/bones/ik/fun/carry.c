@@ -21,5 +21,6 @@ static inline void ik_carry(ecs* world, entity from, entity to) {
         zox_setv(to, FootPlant, zox_getv(from, FootPlant));
         zox_setv(to, FootStepFrom, zox_getv(from, FootStepFrom));
         zox_setv(to, FootStep, zox_getv(from, FootStep));
+        zox_setv(to, FootFacing, zox_getv(from, FootFacing));
     }
 }

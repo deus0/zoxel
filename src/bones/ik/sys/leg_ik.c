@@ -1,11 +1,13 @@
 // Legs reach their feet to IKTarget by IKWeight (two bone ik: the thigh, the calf the knee, the foot the end)
 //  - lengths from the bones' world positions (one frame's), directions at rest from their local positions
-//  - the knee bends ahead (the body's +z), the foot kept level with the body's facing (flat on the ground)
-//  - the weight blends over the walk's swing (the thigh's); at 0 the calf and foot ease back straight, the calf left
-//    and foot left to the walk while it swings the leg (it bends the knee, levels the foot crouching)
+//  - the knee bends ahead, half way round to the way its foot points; the foot flat on the ground that way (FootFacing,
+//    held while it's planted), its toes down as a step lifts and up as it lands
+//  - the weight blends over the walk's swing, all the leg's (its knee and foot too: blended with a straight one the shin
+//    flew ahead as a falling body's legs were let go); at 0 the calf and foot ease back straight, unless it swings them
 //  - zoxp_locals as arm_ik: after the drivers (sys/feet.c, zoxp_follow), before the hierarchy, from the bones
 //    carried to where the body is now (skeleton_now)
 #define ik_knee_return_rate 18.0f
+#define ik_foot_roll 0.45f     // radians a stepping foot's toes tip
 
 void leg_ik_system(iter* it) {
     zox_sys_on_begin();
@@ -29,13 +31,14 @@ void leg_ik_system(iter* it) {
         }
         LocalRotation3D* calf_rotation = zox_getm(leg.calf, LocalRotation3D);
         LocalRotation3D* foot_rotation = zox_getm(leg.foot, LocalRotation3D);
+        const byte swung = zox_has(e, SwingState) && zox_getv(e, SwingState);
         const float w = weight->value < 0 ? 0 : (weight->value > 1 ? 1 : weight->value);
         if (w <= 0.001f) {
             // straight again, unless the walk swings this leg (it bends the knee, sys/arm_swing.c)
-            if (!(zox_has(e, SwingState) && zox_getv(e, SwingState)) && !float4_equals(calf_rotation->value, quaternion_identity)) {
+            if (!swung && !float4_equals(calf_rotation->value, quaternion_identity)) {
                 calf_rotation->value = quaternion_normalize2(quaternion_slerp(calf_rotation->value, quaternion_identity, return_t));
             }
-            if (!(zox_has(e, SwingState) && zox_getv(e, SwingState)) && !float4_equals(foot_rotation->value, quaternion_identity)) {
+            if (!swung && !float4_equals(foot_rotation->value, quaternion_identity)) {
                 foot_rotation->value = quaternion_normalize2(quaternion_slerp(foot_rotation->value, quaternion_identity, return_t));
             }
             continue;
@@ -43,9 +46,11 @@ void leg_ik_system(iter* it) {
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
         const skeleton_now now = skeleton_now_get(world, skeleton);
         const entity hips = zox_get_parent(world, e);
-        const float4 hips_rotation = skeleton_now_rotation(&now, zox_valid(hips) && zox_has(hips, Rotation3D) ?
-            zox_getv(hips, Rotation3D) : quaternion_identity);
-        const float3 thigh_point = skeleton_now_point(&now, position->value);
+        float3 thigh_point;
+        float4 hips_rotation;
+        skeleton_now_bone(world, &now, skeleton, hips, &thigh_point, &hips_rotation);
+        thigh_point = float3_add(thigh_point, float4_rotate_float3(hips_rotation,
+            float3_scale(zox_getv(e, LocalPosition3D), zox_has(skeleton, Scale1) ? zox_getv(skeleton, Scale1) : 1)));
         const float a = float3_distance(position->value, zox_getv(leg.calf, Position3D));
         const float b = float3_distance(zox_getv(leg.calf, Position3D), zox_getv(leg.foot, Position3D));
         const float3 upper_rest = zox_getv(leg.calf, LocalPosition3D);
@@ -53,7 +58,11 @@ void leg_ik_system(iter* it) {
         if (a < 0.0001f || b < 0.0001f || float3_length(upper_rest) < 0.0001f || float3_length(lower_rest) < 0.0001f) {
             continue;
         }
-        const float3 pole = float4_rotate_float3(now.now_rotation, (float3) { 0, 0, 1 });    // the knee ahead
+        const float3 ahead = float4_rotate_float3(now.now_rotation, (float3) { 0, 0, 1 });
+        const float3 up = float4_rotate_float3(now.now_rotation, float3_up);
+        const float3 facing = zox_has(e, FootFacing) ? zox_getv(e, FootFacing) : ahead;
+        const float turned = float3_length(facing) > 0.01f ? feet_angle(ahead, facing, up) : 0;
+        const float3 pole = feet_turn(ahead, up, turned * 0.5f);    // the knee ahead
         float3 knee_point, foot_point;
         ik_two_bone(thigh_point, a, b, target->value, pole, &knee_point, &foot_point);
         const float4 thigh_ik = quaternion_from_to(upper_rest,
@@ -62,10 +71,13 @@ void leg_ik_system(iter* it) {
         const float4 calf_ik = quaternion_from_to(lower_rest,
             float4_rotate_float3(quaternion_inverse(calf_parent), float3_sub(foot_point, knee_point)));
         rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, thigh_ik, w));
-        calf_rotation->value = quaternion_normalize2(quaternion_slerp(quaternion_identity, calf_ik, w));
-        // the foot level: its world turn the body's
-        const float4 foot_ik = quaternion_rotate(quaternion_inverse(quaternion_rotate(calf_parent, calf_ik)), now.now_rotation);
-        foot_rotation->value = quaternion_normalize2(quaternion_slerp(quaternion_identity, foot_ik, w));
+        calf_rotation->value = quaternion_normalize2(quaternion_slerp(swung ? calf_rotation->value : quaternion_identity, calf_ik, w));
+        // the foot level: its world turn the body's, turned the way it points
+        const float step = zox_has(e, FootStep) ? fmaxf(0, zox_getv(e, FootStep)) : 0;
+        const float4 foot_world = quaternion_rotate(quaternion_rotate(quaternion_from_axis_angle(up, turned), now.now_rotation),
+            quaternion_from_euler((float3) { ik_foot_roll * sinf(step * 2 * (float) M_PI), 0, 0 }));
+        const float4 foot_ik = quaternion_rotate(quaternion_inverse(quaternion_rotate(calf_parent, calf_ik)), foot_world);
+        foot_rotation->value = quaternion_normalize2(quaternion_slerp(swung ? foot_rotation->value : quaternion_identity, foot_ik, w));
     }
     zox_sys_on_end();
 } zoxd_system(leg_ik_system);

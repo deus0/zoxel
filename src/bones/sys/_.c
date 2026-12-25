@@ -129,6 +129,9 @@ void zox_systems_bones(ecs *world) {
         [out] bones.LandDip,
         [out] bones.JumpCrouch,
         [out] bones.WalkBob,
+        [out] bones.MotionVelocity,
+        [out] bones.MotionLean,
+        [in] bones.FeetDrop,
         [none] bones.Skeleton
     );
     // after the run it takes off the head (RunBlend): before it, a frame behind the chest

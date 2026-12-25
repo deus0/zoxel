@@ -246,6 +246,7 @@ static void spawn_part_bones(ecs* world, part_bones* b, const part_bone* parent,
         zox_setv(e, IKTarget, float3_zero);  // its foot plants with ik (bones/ik), off until a skeleton plants its feet
         zox_setv(e, IKWeight, 0);
         zox_setv(e, FootPlant, float3_zero);
+        zox_setv(e, FootFacing, float3_zero);
         zox_setv(e, FootStepFrom, float3_zero);
         zox_setv(e, FootLift, 0);
         zox_setv(e, FootStep, 0);

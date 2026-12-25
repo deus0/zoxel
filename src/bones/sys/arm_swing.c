@@ -81,13 +81,24 @@ static inline void walk_bend(ecs* world, entity bone, float degrees, float t) {
 }
 
 // a leg's walk this frame, degrees (x: less ahead, more back): its thigh's turn, its knee's bend, its spread out
-//  - its side (x of its place: the right's -x) swings it against the other
+//  - its sign (walk_leg_sign: a right leg's 1, a left's -1) swings it against the others
 // lifted: the knee's lift as it swings ahead (posing the leg); without it, the leg as it carries the body (its bob:
 //  the lifted swinging leg counted as the longer one for a moment each step, two bumps a step, shaky walking)
-static inline void walk_leg_angles(float swing_angle, float side_x, const walk_motion* m, byte lifted, float* thigh,
+// which of its body's legs swing together, 1 or -1: a right against a left, and against the one ahead or behind it on
+//  its own side (four legs trot, six step three and three); places the legs' at rest, the body's space
+#define walk_legs_max 8
+static inline float walk_leg_sign(const float3* places, byte count, byte leg) {
+    const byte right = places[leg].x < 0;
+    byte ahead = 0;     // legs ahead of it on its side
+    for (byte i = 0; i < count; i++) {
+        ahead += i != leg && (places[i].x < 0) == right && places[i].z > places[leg].z + 0.001f;
+    }
+    return (right ? 1 : -1) * (ahead & 1 ? -1 : 1);
+}
+
+static inline void walk_leg_angles(float swing_angle, float sign, const walk_motion* m, byte lifted, float* thigh,
     float* knee, float* spread)
 {
-    const float sign = side_x < 0 ? 1 : -1;
     const float ahead = -cosf(m->phase) * sign;     // > 0 swinging ahead (x falling)
     const float behind = sinf(m->phase) * sign;     // > 0 the thigh back
     const float crouched = m->crouch * crouch_angle;
@@ -111,17 +122,17 @@ static inline void walk_leg_angles(float swing_angle, float side_x, const walk_m
     *spread = walk_fall_spread * m->fall * m->air;
 }
 
-// a limb's walk pose this frame: phase and blend its skeleton's (arm_control.c), limb 1 a leg
+// a limb's walk pose this frame: phase and blend its skeleton's (arm_control.c), limb 1 a leg (its sign)
 //  - posed by arm_control_system with its skeleton, on its thread: as systems of their own the limbs were split
 //    across workers and some read the skeleton's phase before it moved (one leg a frame behind the other)
-static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte limb, float follow_t) {
+static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte limb, float sign, float follow_t) {
     const entity child = bone_child_bone(world, e);
     const float out = zox_getv(e, LocalPosition3D).x < 0 ? -1 : 1;     // its side's z turn out
     if (limb) {
         // legs on their swing, not eased: the body bobs from it this frame (arm_control.c), eased they lagged it (at
         //  10 frames a second a whole step) and the stance foot rose and sank 8cm
         float thigh, knee, spread;
-        walk_leg_angles(zox_getv(e, SwingAngle), zox_getv(e, LocalPosition3D).x, m, 1, &thigh, &knee, &spread);
+        walk_leg_angles(zox_getv(e, SwingAngle), sign, m, 1, &thigh, &knee, &spread);
         zox_getm(e, LocalRotation3D)->value = euler_to_quaternion((float3) { thigh * degrees_to_radians, 0,
             spread * out * degrees_to_radians });
         // the knee: its shin, and its foot level again from the crouch

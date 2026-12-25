@@ -8,12 +8,18 @@
 //      ground as the body bobs over it), the knees' most bend (the swinging leg lifts its foot), the head's bob, the
 //      steps a second
 //  - then crouched (CrouchState), walking slower: walk_views/crouch.gif; the feet on the same ground, the head lower
+//  - a near body (bone_bodies_add), as one in play: its bones bodies, its feet planted
+//  - last a course, to look at: it walks, stops, turns as it walks, runs, stops and turns on the spot: walk_views/course.gif
 #define zox_tst_walk_views_settle 0.6       // seconds walking before the gif
 #define zox_tst_walk_views_seconds 2.5      // the gif
 #define zox_tst_walk_views_speed 1.4f       // metres a second, the player's walk (controllers3 max_velocity3D, a module above)
 int zox_tst_walk_views_stage = 0;
 double zox_tst_walk_views_time = 0;
 #define zox_tst_walk_views_crouch_speed 0.6f    // crouched (controllers3 crouch_speed of the walk)
+// the course: seconds of each, its speed ahead, degrees a second round
+static const float3 zox_tst_walk_views_course[] = { { 0.8f, 0, 0 }, { 1.2f, 1.4f, 0 }, { 1.0f, 0, 0 }, { 1.2f, 1.4f, 90 }, { 1.0f, 2.8f, 0 }, { 1.0f, 0, 0 }, { 0.6f, 0, 150 }, { 0.8f, 0, 0 } };
+float zox_tst_walk_views_yaw = 0, zox_tst_walk_views_pace = 0;
+
 typedef struct {
     int frames;
     float foot_low, foot_high;      // the lower foot's height
@@ -87,13 +93,35 @@ byte zox_tst_walk_views_ready(ecs* world) {
     const entity skeleton = get_skeleton(world, character);
     // walking ahead at its height, the cameras with it
     float3 position = zox_getv(character, Position3D);
-    position.x = zox_tst_body_views_spot.x;
+    if (zox_tst_walk_views_stage < 5) {
+        position.x = zox_tst_body_views_spot.x;
+    }
     position.y = zox_tst_body_views_spot.y;
     zox_setv(character, Position3D, position);
-    zox_setv(character, Rotation3D, quaternion_identity);
+    const byte coursing = zox_tst_walk_views_stage == 5;
+    if (coursing) {
+        float gone = zox_current_time - zox_tst_walk_views_time;
+        float3 part = float3_zero;
+        for (uint j = 0; j < sizeof(zox_tst_walk_views_course) / sizeof(float3); j++) {
+            if (gone < zox_tst_walk_views_course[j].x) {
+                part = zox_tst_walk_views_course[j];
+                break;
+            }
+            gone -= zox_tst_walk_views_course[j].x;
+        }
+        const float dt = fminf(zox_delta_time, 0.1f);
+        zox_tst_walk_views_yaw += part.z * degreesToRadians * dt;
+        zox_tst_walk_views_pace += (part.y - zox_tst_walk_views_pace) * (1 - expf(-8 * dt));
+        if (part.x && zox_tst_walk_views_pace < 0.01f) {
+            zox_tst_walk_views_pace = 0;
+        }
+    }
+    const float4 heading = quaternion_from_axis_angle(float3_up, zox_tst_walk_views_yaw);
+    zox_setv(character, Rotation3D, heading);
     const float speed = zox_tst_walk_views_stage >= 3 ? zox_tst_walk_views_crouch_speed : zox_tst_walk_views_speed;
-    zox_setv(character, Velocity3D, ((float3) { 0, 0, zox_tst_walk_views_stage ? speed : 0 }));
-    zox_setv(skeleton, CrouchState, zox_tst_walk_views_stage >= 3);
+    zox_setv(character, Velocity3D, coursing ? float4_rotate_float3(heading, (float3) { 0, 0, zox_tst_walk_views_pace }) :
+        ((float3) { 0, 0, zox_tst_walk_views_stage ? speed : 0 }));
+    zox_setv(skeleton, CrouchState, zox_tst_walk_views_stage == 3 || zox_tst_walk_views_stage == 4);
     zox_tst_walk_views_cameras(world, character);
     zox_tst_progress(zox_tst_walk_views_stage * 1000 + (zox_current_time - zox_tst_walk_views_time) * 10);
     if (zox_tst_walk_views_stage == 0) {
@@ -105,6 +133,7 @@ byte zox_tst_walk_views_ready(ecs* world) {
             zox_tst_waiting = "the body to settle";
             return 0;
         }
+        bone_bodies_add(world, skeleton);
         zox_tst_walk_views_stage = 1;
         zox_tst_walk_views_time = zox_current_time;
         return 0;
@@ -140,11 +169,27 @@ byte zox_tst_walk_views_ready(ecs* world) {
         zox_tst_walk_views_stage = 4;
         return 0;
     }
+    if (coursing) {
+        zox_tst_waiting = "the course's gif";
+        float whole = 0;
+        for (uint j = 0; j < sizeof(zox_tst_walk_views_course) / sizeof(float3); j++) {
+            whole += zox_tst_walk_views_course[j].x;
+        }
+        if (t < whole) {
+            return 0;
+        }
+        zox_gif_stop();
+        return 1;
+    }
     zox_tst_waiting = "the crouched walk's gif";
     zox_tst_walk_views_measure(world, skeleton, &zox_tst_walk_views_crouch);
     if (t > zox_tst_walk_views_settle + zox_tst_walk_views_seconds) {
         zox_tst_walk_views_crouch.frames = zox_gif_stop();
-        return 1;
+        const char* env = getenv("zox_tst_gif_fps");
+        zox_gif_record(zox_tst_path("walk_views/course.gif"), env && env[0] ? atof(env) : 20);
+        zox_tst_walk_views_stage = 5;
+        zox_tst_walk_views_time = zox_current_time;
+        return 0;
     }
     return 0;
 }
@@ -163,7 +208,8 @@ void zox_tst_walk_views_check(ecs* world) {
     // the old gait: 58 degree strides on straight legs, the feet 0.16 up and down through the ground, a head bob of its own
     zox_tst_check(foot < 0.03f, "the stance foot didn't stay on the ground, it moved [%f]", foot);
     zox_tst_check(w->knee > 25, "the knees didn't bend to lift the feet [%f]", w->knee);
-    zox_tst_check(w->thigh > 10 && w->thigh < 40, "the stride is [%f] degrees", w->thigh);
+    // (a planted foot's leg reaches for its place: its thigh goes further ahead than the swing's 25, its knee bent)
+    zox_tst_check(w->thigh > 10 && w->thigh < 50, "the stride is [%f] degrees", w->thigh);
     zox_tst_check(head > 0.005f && head < 0.06f, "the head bobbed [%f]", head);
     // crouched: the feet on the same ground (the lower one at the walk's lowest), the head well down
     const float ground = fmaxf(fabsf(c->foot_low - w->foot_low), fabsf(c->foot_high - w->foot_low));

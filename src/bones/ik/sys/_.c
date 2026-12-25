@@ -1,8 +1,8 @@
 #include "arm_ik.c"
 #include "spine.c"
 #include "swing.c"
-#include "leg_ik.c"
 #include "feet.c"
+#include "leg_ik.c"
 
 void zox_systems_ik(ecs* world) {
     // the right arm's guard while raised, a swing (dat/swings.c) as a motion
@@ -38,11 +38,19 @@ void zox_systems_ik(ecs* world) {
         [out] bones.SpineTwistHead,
         [none] bones.Skeleton
     );
-    // feet planted as the body shifts (PlantFeet: XR's body), stepping when far
+    // feet planted as the body moves (PlantFeet: a near body's, XR's), stepping after it
     zox_system(
         feet_plant_system,
         zoxp_follow,
         [in] rendering3.BoneLinks,
+        [in] bones.WalkState,
+        [in] bones.SwingPhase,
+        [in] bones.SwingBlend,
+        [in] bones.CrouchBlend,
+        [in] bones.RunBlend,
+        [in] bones.AirBlend,
+        [out] bones.FeetDrop,
+        [out] bones.WalkBob,
         [none] bones.Skeleton,
         [none] PlantFeet
     );

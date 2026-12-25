@@ -19,11 +19,21 @@ static inline float ik_leg_length(ecs* world, const ik_leg* leg) {
     return float3_distance(zox_getv(leg->thigh, Position3D), calf) + float3_distance(calf, zox_getv(leg->foot, Position3D));
 }
 
-// where its foot stands with the leg straight, now (the body moved since the hierarchy: skeleton_now)
-static inline float3 ik_leg_rest(ecs* world, const ik_leg* leg, const skeleton_now* now) {
-    const entity hips = zox_get_parent(world, leg->thigh);
-    const float4 hips_rotation = skeleton_now_rotation(now, zox_valid(hips) && zox_has(hips, Rotation3D) ?
-        zox_getv(hips, Rotation3D) : quaternion_identity);
-    const float3 down = float3_add(zox_getv(leg->calf, LocalPosition3D), zox_getv(leg->foot, LocalPosition3D));
-    return float3_add(skeleton_now_point(now, zox_getv(leg->thigh, Position3D)), float4_rotate_float3(hips_rotation, down));
+
+// where a bone's put this frame, from its and its parents' local turns and places as they are now (the hierarchy hasn't
+//  placed them yet): its body's bob and lean this frame are in it, last frame's left a foot off by what the body bobbed
+static inline void skeleton_now_bone(ecs* world, const skeleton_now* now, entity skeleton, entity bone, float3* point, float4* rotation) {
+    entity chain[10];
+    byte length = 0;
+    for (entity e = bone; zox_valid(e) && e != skeleton && length < 10; e = zox_get_parent(world, e)) {
+        chain[length++] = e;
+    }
+    const float scale = zox_has(skeleton, Scale1) ? zox_getv(skeleton, Scale1) : 1;
+    *point = now->now_position;
+    *rotation = now->now_rotation;
+    while (length) {
+        const entity e = chain[--length];
+        *point = float3_add(*point, float4_rotate_float3(*rotation, float3_scale(zox_getv(e, LocalPosition3D), scale)));
+        *rotation = quaternion_rotate(*rotation, zox_getv(e, LocalRotation3D));
+    }
 }
