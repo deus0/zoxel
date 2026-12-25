@@ -95,8 +95,8 @@ as it changes, and is put back there.
 One that's out, its icon taken off the bar and put down anywhere else, is called back in (`pals_slots_return`); moved to
 another slot, or on the mouse still, it stays out.
 
-Its icon, in the bar or a window, is overlaid as a skill's (ui/overlay.c): whole while it's out, as a skill that's on;
-resting, shrinking as it's nearly ready; stored, not.
+Its icon, in the bar or a window, is as a skill's (ui/overlay.c): out, little blocks march round its slot (`IconOn`,
+widgets/sys/shine.c); resting, it's overlaid, shrinking as it's nearly ready; stored, neither.
 
 Its icon (fun/icon.c) is a [model icon](nodes.md#model-icons), its ball's colour glowing behind it: a slime whole, a
 villager waving, a hand on its hip, all of it in the middle (parts/fun/pose.c turns its limbs' voxels

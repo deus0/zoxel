@@ -15,7 +15,7 @@ void import_items_ui(ecs* world) {
     zox_module(items_ui);
     zox_components_items_ui(world);
     zox_systems_items_ui(world);
-    spawn_data_frame_style(world, zox_id(ItemFrame), zox_id(Item), (color) { 170, 140, 80, 110 }, (color) { 220, 200, 150, 200 });
+    spawn_data_frame_style(world, zox_id(ItemFrame), zox_id(Item), (color) { 200, 150, 60, 255 });
     zox_events_items_ui(world);
     add_taskbar_button(world, (TaskbarData) {
         .index = 3,

@@ -17,7 +17,7 @@ entity spawn_player_menu_pal_viewer(ecs* world, entity player);
 void import_pals_ui(ecs* world) {
     zox_module(pals_ui);
     zox_components_pals_ui(world);
-    spawn_data_frame_style(world, zox_id(PalFrame), zox_id(PalOrder), (color) { 150, 80, 170, 110 }, (color) { 210, 150, 230, 200 });
+    spawn_data_frame_style(world, zox_id(PalFrame), zox_id(PalOrder), (color) { 180, 80, 200, 255 });
     spawn_element_style(world, zox_id(MenuPals), (color) { 40, 28, 46, 210 }, (color) { 90, 60, 100, 177 });
     zox_system(pal_icon_tooltip_system, zoxp_update, [in] interactions.SelectState, [none] widgets.Icon, [none] ui_containers.DataUI);
     zox_system_1(pals_window_system, zoxp_spawn, [none] pals_ui.PalsWindow);

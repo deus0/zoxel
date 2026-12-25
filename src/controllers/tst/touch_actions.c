@@ -255,7 +255,7 @@ byte zox_tst_touch_actions_ready(ecs* world) {
             }
         }
         zox_tst_ta_highlighted = zox_getv(zox_tst_ta_frame, ActiveState) &&
-            color_equals(zox_getv(zox_tst_ta_frame, OutlineColor), zox_getv(zox_tst_ta_frame, ActiveColor));
+            !color_equals(zox_getv(zox_tst_ta_frame, OutlineColor), zox_getv(zox_tst_ta_frame, ElementOutlineColor));
         zox_tst_ta_index = zox_getv(character, ActionIndex);
         zox_tst_ta_quick_held = zox_tst_split_mouse_data(world, canvas);
         zox_tst_progress(3000 + (zox_tst_ta_index == zox_tst_ta_target) + zox_tst_ta_tooltip + zox_tst_ta_tooltip_positioned +

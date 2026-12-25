@@ -149,21 +149,14 @@ void quest_icon_click_event(iter* it) {
         if (!is_reset) {
             zox_link(world, quest, QuestIconLink, e);
         }
-        // overlay shows we are tracking it
-        entity overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
-        if (overlay) {
-            set_icon_overlay_visible(world, overlay, !is_reset);
-        } else {
-            zox_loge("No IconOverlay on QuestIcon [%s]",
-                zox_getn(e));
-        }
+        zox_set_tag(e, IconOn, !is_reset);     // blocks march round the tracked one's (widgets/sys/shine.c)
         if (dbg_log) {
             zox_log("Quest [%s] %s", zox_getn(quest), is_reset ? "untracked" : "tracked");
         }
     }
 }
 
-// A quest log icon filled with its quest (DataUpdate): the tracked quest's icon shows it's tracked, its overlay on
+// A quest log icon filled with its quest (DataUpdate): the tracked quest's icon shows it's tracked (IconOn)
 //  (opening the log showed none tracked, only clicking set it)
 void quest_icon_tracked_event(iter* it) {
     zox_sys_world();
@@ -176,9 +169,8 @@ void quest_icon_tracked_event(iter* it) {
         if (tracked) {
             zox_link(world, quest, QuestIconLink, e);
         }
-        const entity overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
-        if (overlay) {
-            set_icon_overlay_visible(world, overlay, tracked);
+        if (tracked != zox_has(e, IconOn)) {
+            zox_set_tag(e, IconOn, tracked);
         }
     }
 }

@@ -1,7 +1,12 @@
 // a slot's frame is coloured by what's in it, so an item, a skill and a pal are told apart: each kind of data's module gives
 //  it an element style (spawn_data_frame_style); empty, or data with none, it's the plain Frame's
-entity spawn_data_frame_style(ecs* world, entity kind, entity data_kind, color fill, color outline) {
-    const entity e = spawn_element_style(world, kind, fill, outline);
+//  - hue: the kind's strong colour. Idle it's a dark well with a quiet edge of it; a picked slot takes it whole, its edge
+//    lighter (SelectedFillColor, ActiveColor: actions/ui/sys/lit.c)
+entity spawn_data_frame_style(ecs* world, entity kind, entity data_kind, color hue) {
+    const color dark = { hue.r / 5, hue.g / 5, hue.b / 5, 150 }, edge = { hue.r, hue.g, hue.b, 110 };
+    const color light = color_mix(hue, color_white, 0.5f);
+    const entity e = spawn_element_style(world, kind, dark, edge);
+    set_style_selected(world, e, hue, light, light);
     zox_setv(e, FrameDataKind, data_kind);
     return e;
 }
@@ -30,9 +35,12 @@ void data_frame_event(iter* it) {
             continue;
         }
         const entity old = zox_get_link(world, frame, ElementStyleLink), own = zox_valid(data) ? data_frame_style(world, data) : 0;
-        const entity style = own ? own : old ? element_style(world, zox_id(Frame)) : 0;
+        const entity style = own ? own : element_style(world, zox_id(Frame));
         if (!style || style == old) {
             continue;
+        }
+        if (zox_has(e, IconOn)) {
+            zox_remove(e, IconOn);      // another kind of data in it: its module says if it's on
         }
         zox_set_link(world, frame, ElementStyleLink, style);
         restyle_element(world, frame, style);

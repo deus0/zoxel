@@ -15,7 +15,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [dialogues] a gamepad was stuck at a line with choices: it stayed on Next, hidden then; it's put on the first choice, as in a window just opened (tst dialogue_choices)
 - 2026-12-25 [saves] on Windows a grown journal is compacted: its file, still open and locked, couldn't be replaced, so it only ever grew (tst save_tree_compact)
 - 2026-12-25 [uis] something held on the mouse as the game menus closed stayed held: it goes back to where it was picked up (tst data_held_return)
-- 2026-12-25 [uis] a slot's frame is coloured by what's in it, an item, a skill or a pal ([uis.md](../modules/uis.md#styles))
+- 2026-12-25 [uis] what's on (a skill, a pal out, the tracked quest) has little blocks marching round its slot, not an overlay over its icon; the picked action's slot grows and takes its colour whole (tst pals_window, quest_log_tracked)
+- 2026-12-25 [uis] a slot's frame is coloured by what's in it, an item, a skill, a pal, a stat or a quest, in the realm's theme ([uis.md](../modules/uis.md#styles))
 - 2026-12-25 [pals] a panel for each pal that's out, under the player's stats; the pals' windows have a colour of their own and a footer, the viewer's arrows are gone (tst pals_window)
 - 2026-12-25 [pals] a pal out, taken off the action bar, is called back in; one left behind with no room by its owner goes in its ball (tst pals_window)
 - 2026-12-25 [pals] a pal's icon was missing at times, its body still being made as it was asked for: asked again till it has one; a villager's is its whole body; the taskbar's pals icon and the portal's are see through behind

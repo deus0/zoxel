@@ -23,6 +23,8 @@ zox_tag(ToggleGroupLinks);
 zox_tag(Frame);
 zox_tag(Icon);
 zox_tag(IconOverlay);
+zox_tag(IconOn);            // an icon whose data's on (a skill, a pal out): blocks march round its slot (sys/shine.c)
+zox_tag(IconShine);         // one of those
 zoxc_byte(IconType);
 zoxc_byte(IconIndex);
 zox_tag(LabelPrefabLink);
@@ -97,6 +99,8 @@ void zox_components_widgets(ecs *world) {
     zoxd_tag(Icon);
     zoxd_tag(Frame);
     zoxd_tag(IconOverlay);
+    zoxd_nf_tag(IconOn);
+    zoxd_tag(IconShine);
     zoxd_tag(Elementbar);
     zoxd_tag(BarFront);
     zoxd_tag(DragResizes);

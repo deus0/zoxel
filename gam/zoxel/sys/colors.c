@@ -105,17 +105,21 @@ void spawn_zoxel_style_picks(ecs* world) {
     spawn_style_pick(world, zox_id(CloseButton), outline, base, mid, muted, 200);
     spawn_style_pick(world, zox_id(CloseButton), font, neutral, light, muted, 172);
     spawn_style_pick(world, zox_id(CloseButton), font_outline, neutral, mid, muted, 222);
-    spawn_style_pick(world, zox_id(Frame), fill, neutral, light, muted, 66);
-    spawn_style_pick(world, zox_id(Frame), outline, neutral, dark, muted, 66);
-    // a slot's frame by what's in it, and the pals' windows
+    spawn_style_pick(world, zox_id(Frame), fill, neutral, dark, muted, 110);
+    spawn_style_pick(world, zox_id(Frame), outline, neutral, mid, muted, 80);
+    spawn_style_pick(world, zox_id(Frame), selected_fill, neutral, mid, vivid, 255);
+    spawn_style_pick(world, zox_id(Frame), active, neutral, light, vivid, 255);
+    // a slot's frame by what's in it: a dark well, its edge quiet, the picked action's the colour whole; and the pals' windows
     const struct { entity kind, harmony; } frames[] = { { zox_id(ItemFrame), analogous }, { zox_id(SkillFrame), complement },
-        { zox_id(PalFrame), triadic } };
-    for (byte i = 0; i < 3; i++) {
-        spawn_style_pick(world, frames[i].kind, fill, frames[i].harmony, mid, vivid, 120);
-        spawn_style_pick(world, frames[i].kind, outline, frames[i].harmony, light, vivid, 200);
+        { zox_id(PalFrame), triadic }, { zox_id(StatFrame), split }, { zox_id(QuestFrame), base } };
+    for (byte i = 0; i < 5; i++) {
+        spawn_style_pick(world, frames[i].kind, fill, frames[i].harmony, dark, vivid, 130);
+        spawn_style_pick(world, frames[i].kind, outline, frames[i].harmony, mid, vivid, 120);
+        spawn_style_pick(world, frames[i].kind, selected_fill, frames[i].harmony, mid, vivid, 255);
+        spawn_style_pick(world, frames[i].kind, active, frames[i].harmony, light, vivid, 255);
     }
-    spawn_style_pick(world, zox_id(MenuPals), fill, triadic, dark, muted, 191);
-    spawn_style_pick(world, zox_id(MenuPals), outline, triadic, light, muted, 230);
+    spawn_style_pick(world, zox_id(MenuPals), fill, neutral, dark, muted, 215);
+    spawn_style_pick(world, zox_id(MenuPals), outline, triadic, mid, vivid, 255);
     spawn_style_pick(world, zox_id(ElementHandle), fill, neutral, mid, vivid, 66);
     spawn_style_pick(world, zox_id(ElementHandle), outline, neutral, mid, muted, 200);
     spawn_style_pick(world, zox_id(Tooltip), fill, neutral, dark, muted, 222);

@@ -60,14 +60,13 @@ static inline entity zox_tst_ql_icon(ecs* world, entity e, entity quest) {
 }
 
 static inline byte zox_tst_ql_overlay_shown(ecs* world, entity icon) {
-    const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
-    return zox_valid(overlay) && !zox_has(overlay, Invisible) && zox_getv(overlay, Alpha) > 0;
+    return zox_valid(icon) && zox_has(icon, IconOn);
 }
 
-// tst: quest_log_tracked, opening the quest log, the tracked quest's icon shows it's tracked (its overlay on)
+// tst: quest_log_tracked, opening the quest log, the tracked quest's icon shows it's tracked (IconOn)
 //  - the fixture's character given a quest and tracking it, as a quest giver does, then the quest log opened
-//  - its icon (DataLink the quest) has its overlay showing (it showed none tracked, only clicking set it)
-//  - handed in, it's done: untracked (the tracker empty), its icon in Done shows no overlay, clicking it doesn't track it
+//  - its icon (DataLink the quest) is marked (it showed none tracked, only clicking set it)
+//  - handed in, it's done: untracked (the tracker empty), its icon in Done isn't, clicking it doesn't track it
 //  - run: bash bsh/tst.sh quest_log_tracked
 static byte zox_tst_qlt_stage;
 static entity zox_tst_qlt_quest, zox_tst_qlt_done_icon;
@@ -159,11 +158,10 @@ static void zox_tst_quest_log_tracked_check(ecs* world) {
         "Done did not show the handed-in quest untracked, with ToDo empty and hidden");
     zox_tst_check(!zox_tst_qlt_done_tracked, "the handed-in quest is still tracked (or its tracker kept its text)");
     zox_tst_check(!zox_tst_qlt_click_tracked, "clicking the handed-in quest's icon tracked it");
-    const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
     track_quest(world, zox_tst_ql_character, 0);
     set_children_render_disabled(world, log, 0);
-    zox_tst_check(zox_valid(overlay) && zox_getv(overlay, Alpha) == 0,
-        "revealing the quest log showed the untracked quest overlay");
+    zox_tst_check(zox_valid(icon) && !zox_has(icon, IconOn),
+        "revealing the quest log showed the untracked quest marked");
     zox_tst_ui_fixture_check(world);
 }
 

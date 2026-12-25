@@ -1,6 +1,6 @@
 // Tracks a quest on its character's player's quest tracker (0 tracks none)
 //  - untracks the old quest: unlinks it from the tracker (so its updates stop changing the text)
-//      and hides its quest icon's overlay
+//      and its quest icon isn't marked (IconOn)
 //  - used when clicking a quest icon, and when a quest is given (the newest quest is tracked)
 //  - a handed in quest isn't tracked: it's done, the tracker clears (quest_tracker_handedin_event)
 void track_quest(
@@ -31,9 +31,8 @@ void track_quest(
         const entity old_icon = zox_get_link(world, old_quest, QuestIconLink);
         if (old_icon) {
             zox_unlink(world, old_quest, QuestIconLink, old_icon);
-            const entity old_overlay = zox_get_child_by_id(world, old_icon, zox_id(IconOverlay));
-            if (old_overlay) {
-                set_icon_overlay_visible(world, old_overlay, 0);
+            if (zox_has(old_icon, IconOn)) {
+                zox_remove(old_icon, IconOn);
             }
         }
     }

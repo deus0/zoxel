@@ -1,4 +1,4 @@
-// Called from the skill icons
+// a skill's icon: overlaid as it warms up or cools down; on, blocks march round it (IconOn)
 // TODO: Make generic for any entity ui with cooldown of data (items with cooldowns)
 void skill_overlay_system(iter* it) {
     zox_sys_on_begin();
@@ -21,6 +21,11 @@ void skill_overlay_system(iter* it) {
             continue;
         }
         entity data = link;
+        const byte skill = zox_valid(data) && zox_has(data, Skill);
+        const byte on = skill && zox_has(data, SkillActive) && zox_getv(data, SkillActive);
+        if ((skill || !zox_valid(data)) && on != zox_has(e, IconOn)) {     // others' data (a quest) marks its own
+            zox_set_tag(e, IconOn, on);
+        }
         if (!zox_valid(data)) {
             set_icon_overlay_visible(world, overlay, 0);
             if (!has_scale2) {
@@ -42,8 +47,6 @@ void skill_overlay_system(iter* it) {
             }
             continue;
         }
-        byte active = zox_has(data, SkillActive) ?
-            zox_getv(data, SkillActive) : 0;
         byte old_render_disabled = zox_has(overlay, Invisible);
         byte warmup_state = zox_has(data, WarmupState) ? zox_getv(data, WarmupState) : 0;
         double warmup_at = zox_has(data, WarmupAt) ? zox_getv(data, WarmupAt) : 0;
@@ -53,7 +56,7 @@ void skill_overlay_system(iter* it) {
         double cooldown_at = zox_has(data, CooldownAt) ? zox_getv(data, CooldownAt) : 0;
         double cooldown_time = zox_has(data, CooldownTime) ? zox_getv(data, CooldownTime) : 0;
         byte is_cooldown = cooldown_state || cooldown_at;
-        byte new_render_disabled = !active && !is_warmup && !is_cooldown;
+        byte new_render_disabled = !is_warmup && !is_cooldown;
         if (old_render_disabled != new_render_disabled ||
             zox_getv(overlay, Alpha) != !new_render_disabled) {
             set_icon_overlay_visible(world, overlay, !new_render_disabled);
@@ -61,7 +64,7 @@ void skill_overlay_system(iter* it) {
         // calculate scale
         float warmup_scale = warmup_at ? (zox_current_time - warmup_at) / warmup_time : (warmup_state ? 1 : 0);
         float cooldown_scale = cooldown_at ? (zox_current_time - cooldown_at) / cooldown_time : 0;
-        float scale = active ? 1 : warmup_scale ? warmup_scale : (cooldown_scale ? 1 - cooldown_scale : 0);
+        float scale = warmup_scale ? warmup_scale : (cooldown_scale ? 1 - cooldown_scale : 0);
         if (!has_scale2) {
             zox_setm(overlay, LocalScale1, scale * 1.2f);
         } else {
