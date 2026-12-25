@@ -6,6 +6,7 @@
 #include "block_data.c"
 #include "debug_octree.c"
 #include "combine_colors.c"
+#include "combine_locks.c"
 #include "chunk_places.c"
 #include "chunk_distances.c"
 #include "active_octree_file.c"

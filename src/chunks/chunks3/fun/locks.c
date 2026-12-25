@@ -43,6 +43,20 @@ static inline void zox_octree_neighbor_locks(ecs* world, const ChunkNeighbors* n
     }
 }
 
+// a lock added to a list, once (none is ever taken twice): how many it holds then
+static inline int zox_octree_locks_add(spinlock** locks, int count, spinlock* lock) {
+    if (!lock) {
+        return count;
+    }
+    for (int i = 0; i < count; i++) {
+        if (locks[i] == lock) {
+            return count;
+        }
+    }
+    locks[count] = lock;
+    return count + 1;
+}
+
 // several locks in address order: threads that take more than one never wait for each other
 //  - each once in the list
 static inline void zox_octree_locks_sort(spinlock** locks, int count) {
@@ -78,27 +92,11 @@ static inline byte zox_voxel_trees_locks(
     spinlock** neighbor_locks,
     spinlock** locked_locks)
 {
-    byte count = 0;
-    if (root_lock) {
-        locked_locks[count++] = root_lock;
-    }
+    int count = zox_octree_locks_add(locked_locks, 0, root_lock);
     for (byte i = 0; i < 6; i++) {
-        spinlock* lock = neighbor_locks[i];
-        if (!lock) {
-            continue;
-        }
-        byte duplicate = 0;
-        for (byte j = 0; j < count; j++) {
-            if (locked_locks[j] == lock) {
-                duplicate = 1;
-                break;
-            }
-        }
-        if (!duplicate) {
-            locked_locks[count++] = lock;
-        }
+        count = zox_octree_locks_add(locked_locks, count, neighbor_locks[i]);
     }
-    return count;
+    return (byte) count;
 }
 
 static inline byte zox_lock_voxel_trees(

@@ -98,7 +98,8 @@ at the same time can follow a freed pointer, a segfault.
   frustum and vodes lod walks, vox textures, smooth and dark
   lights, dungeon expansion's checks.
 - **Writers lock:** around their writes, the `write_lock_VoxelNode` markers they had: model generation, model
-  nodes (fill, paint), landfill, caves, vegetation, town walls, combine, clone (and its source, address order), vodes
+  nodes (fill, paint), landfill, caves, vegetation, town walls, combine (its parts read locked first, let go before its own),
+  clone (and its source, address order), vodes
   remove and despawn, chunk load, the voxel update queue, the optimizer, light flood and beam.
 - A new octree system locks too, or the octrees race again: a crash, not a stale read.
 - **Main thread systems** (`zox_system_1`) run alone in their op, any octree access there is safe.

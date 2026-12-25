@@ -554,14 +554,16 @@ void combine_vox_system(iter* it) {
         int3 new_csize = int3_zero;
         // set voctree here
         // TODO: set voctree depth and set to air
-        // its octree and palette locked while written, mesh readers take the same lock (thread_safety.md)
-        spinlock* write_lock = zox_octree_lock(world, e);
-        zox_octree_lock_begin(write_lock);
-        resize_ColorRGBs(colors, 0);
-        byte* remaps = combine_remaps(world, voxes, colors);
-        // Clear octree
-        voctree->value = 0;
-        collapse_VoxelNode(voctree);
+        // its parts' octrees and palettes read locked while they're copied: one still made or optimized would free the
+        //  nodes walked (body_death crashed on 4 cores, 2026-12-25); then its own to write, never both (thread_safety.md)
+        spinlock* locks[int_max(voxes->length, 1)];
+        int locks_count = 0;
+        for (int j = 0; j < voxes->length; j++) {
+            locks_count = zox_octree_locks_add(locks, locks_count, zox_octree_lock(world, voxes->value[j]));
+        }
+        zox_octree_locks_read_begin(locks, locks_count);
+        ColorRGBs palette = { 0 };
+        byte* remaps = combine_remaps(world, voxes, &palette);
         // the body's voxels placed in a grid, built into its octree once at the end (octree_from_grid): a walk a
         //  voxel each way was half its combine
         const int body_length = octree_size(ndepth->value);
@@ -581,8 +583,6 @@ void combine_vox_system(iter* it) {
         combine_parts parts_grid = { .parents = parents };
         combine_parts* parts = NULL;
         if (bone_nodes) {
-            bone_nodes->value = 0;
-            collapse_BoneNode(bone_nodes);
             // the body's size from its entries (each placed at its position, its model's size)
             for (byte j = 0; j < voxes->length; j++) {
                 const entity vox = voxes->value[j];
@@ -700,9 +700,19 @@ void combine_vox_system(iter* it) {
         if (parts) {
             combine_parts_resolve(parts, body, body_length);
         }
+        zox_octree_locks_read_end(locks, locks_count);
+        // mesh readers take the same lock
+        spinlock* write_lock = zox_octree_lock(world, e);
+        zox_octree_lock_begin(write_lock);
+        dispose_ColorRGBs(colors);
+        *colors = palette;
+        voctree->value = 0;
+        collapse_VoxelNode(voctree);
         octree_from_grid(voctree, sizeof(VoxelNode), octree_type_offset_VoxelNode, 0, ndepth->value, int3_zero, body,
             body_length, int3_add(new_csize, int3_one));
         if (parts) {
+            bone_nodes->value = 0;
+            collapse_BoneNode(bone_nodes);
             combine_parts_write(parts, body, body_length, bone_nodes, ndepth->value);
             free(parts->cells);
             free(parts->entries);

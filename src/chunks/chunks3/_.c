@@ -39,6 +39,7 @@ void import_chunks3(ecs* world) {
     zox_tsts_block_shifts();
     zox_tsts_chunks3_debug_octree();
     zox_tsts_combine_colors();
+    zox_tsts_combine_locks(world);
 #endif
 #ifndef zox_disable_net
     zox_add_module(chunks3net);
