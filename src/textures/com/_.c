@@ -27,8 +27,10 @@ zox_tag(FillNode);           // its "color" over the whole texture, made its siz
 zox_tag(FillShape2Node);     // its "color" over its region: its "shape" (shapes2), "inset", "width", "corner"; "gradient"
 zox_tag(BevelNode);          // its region's first ring raised: "light", "dark"
 zox_tag(NoiseNode);          // its region brightened by up to its "amount", by its "seed"
-zox_tag(OutlineNode);        // its "fill" coloured shape's edge, "thickness" wide, its "color"
+zox_tag(OutlineNode);        // its "fill" coloured shape's edge, "thickness" wide, its "color"; no "fill": round a model's picture
 zox_tag(VaryNode);           // each pixel's channels varied up to its "amount" either side, by its "seed"
+zox_tag(GlowNode);           // its "color" soft round the middle, its "radius" of the texture, its alpha its strength
+zox_tag(ShadeNode);          // a model's picture lit by its depth (TextureDepth): "light", "dark", "rim" (gen/shade.c)
 zox_tag(BorderNode);         // its region's border, "width" wide, its "color" over it by its alpha
 zox_tag(WaterNode);          // ripple frames over its "color", by its "seed", animated (gen/water.c)
 zox_tag(TextureOutputNode);  // a texture graph's last node: its "texture" input drawn, uploaded
@@ -43,9 +45,16 @@ zox_tag(PinDark);
 zox_tag(PinAmount);
 zox_tag(PinFill);
 zox_tag(PinThickness);
+zox_tag(PinRim);
+zox_tag(PinRadius);
 zox_tag(TilemapTextureLinks); // links a tilemap to all its block textures, in order
 zoxc_arrayd(TextureData, color)
 zoxc_arrayd(TilemapUVs, float2)
+// a model's picture's depths, its pixels in order: 0 none of it there, 1 its side's first voxels, one more each voxel in
+//  (meshing3's model bake node writes them, the shade and outline nodes read them)
+zoxc_arrayd(TextureDepth, byte)
+zoxc_byte(VoxBakeSide);         // the side of its model (ModelLink) a texture is of
+zoxc_color(GlowColor);          // behind a model's icon, its alpha its strength (0 none)
 // animated textures: every frame's pixels back to back, TextureData the one shown (texture_animate_system)
 zoxc_arrayd(TextureFrames, color)
 zoxc_float(TextureFrameRate);   // frames a second
@@ -95,6 +104,8 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(OutlineNode);
     zoxd_tag(VaryNode);
     zoxd_tag(BorderNode);
+    zoxd_tag(GlowNode);
+    zoxd_tag(ShadeNode);
     zoxd_tag(WaterNode);
     zoxd_tag(TextureOutputNode);
     zoxd_tag(PinTexture);
@@ -107,9 +118,14 @@ void zox_components_textures(ecs* world) {
     zoxd_tag(PinAmount);
     zoxd_tag(PinFill);
     zoxd_tag(PinThickness);
+    zoxd_tag(PinRim);
+    zoxd_tag(PinRadius);
     zoxd_nf_links(TilemapTextureLinks);
     zoxd_arrayd(TextureData);
     zoxd_arrayd(TilemapUVs);
+    zoxd_arrayd(TextureDepth);
+    zoxd_byte(VoxBakeSide);
+    zoxd_color(GlowColor);
     zoxd_arrayd(TextureFrames);
     zoxd_float(TextureFrameRate);
     zoxd_byte(TextureFrame);

@@ -101,8 +101,10 @@ void jump_system(iter* it) {
             jump_state->value = jump_state_none;
         }
         // Can jump whenever grounded and not currently jumping, swim whenever in water
+        //  - nor crouching for one (Jump): its landing's counted in frames, past 120 a second that ended before the crouch
+        //    did, and the button, still down, began the crouch again and again (tst jump_tap)
         can_jump->value = jump_state->value == jump_state_none &&
-            ((grounded->value && landed->value == land_state_none) || swimming);
+            ((grounded->value && landed->value == land_state_none && !jump->value) || swimming);
         // ### LANDINGS ###
         // Landed End
         if (landed->value == land_state_end) {

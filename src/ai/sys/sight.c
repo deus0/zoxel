@@ -60,7 +60,7 @@ static inline entity sight_in_chunk(ecs* world, entity e, entity terrain, entity
         if (e2 == e || !zox_valid(e2) || zox_has(e2, Dead)) {
             continue;
         }
-        const byte is_prey = hunts && zox_has(e2, Monster);
+        const byte is_prey = hunts && zox_has(e2, Monster) && !zox_is_linked_any(world, e2, AllyLink);     // not a pal
         if (!is_prey && !zox_valid(zox_get_link(world, e2, PlayerLink))) {
             continue;
         }
@@ -132,7 +132,7 @@ void monster_aggro_system(iter* it) {
         zox_sys_i(Target, sight);
         zox_sys_i(CombatState, combat);
         if (!zox_valid(sight->value) || !(zox_has(e, Monster) || zox_has(sight->value, Monster)) ||
-            zox_has(sight->value, PlayingDead)) {
+            zox_has(sight->value, PlayingDead) || zox_is_linked_any(world, e, AllyLink)) {      // a pal picks its own (pals)
             continue;
         }
         if (combat->value == zox_combat_peace) {

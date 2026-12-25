@@ -15,7 +15,7 @@ Voxel chunks and models as triangles, on the cpu or the gpu, a mesh a lod and a 
 | A chunk's lod request (`ChunkLodDirty`, `fun/lods.c`) | The meshes a lod needs (`sys/mesh_spawn.c`), the depth shown (`ActiveDepth`), the swap's components |
 | Block data, what's switched on, a model's `MaterialIDs` | A chunk's materials and their meshes (`fun/materials.c`), voxels drawn by an entity of their own (`fun/drawn.c`) |
 | The chunk prefabs and spawning | What the prefabs need to be drawn (`pre/chunk_mesh.c`), mesh prefabs and spawning, the meshing settings |
-| | A model's picture (`sys/vox_texture.c`): its voxels drawn, on pixels |
+| | A model's picture (`fun/model_bake.c`): its voxels drawn, on pixels, for icons (`pre/model_icon.c`, [nodes.md](nodes.md#model-icons)) and block faces (`sys/vox_texture.c`) |
 
 Meshing3 reacts to what chunks3 already says:
 

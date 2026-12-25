@@ -11,6 +11,7 @@
 //    pulled back to the chin as it lands (the recoil, swing_off), held up a moment after (swing_off_linger) so it
 //    doesn't drop between punches
 //  - a held shoulder (IKHeld, XR hands) is left be: the real hand moves it
+//  - its palm held out at a point (PalmTarget, fun/palm.c): that over the guard, the upper body turned to it
 //  - written in place, not deferred, so the solve (arm_ik.c) reads it this frame; after physics (zoxp_follow), from
 //    where the body is now
 #define ik_swing_raise_rate 6.0f    // how fast the weight eases on: 0.2 seconds, before a punch's hit
@@ -35,7 +36,7 @@ static inline IKWeight* swing_weight_of(ecs* world, entity shoulder) {
 //    behind the head, out of view, the arm locked straight (tst guard_pitch)
 //  - its elbow's way (IKPole) written to pole too, if given
 static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity shoulder, float4 head_rotation,
-    float3 look, float flip, swing_pose pose, float3 eye, float3* pole)
+    float3 look, float flip, swing_pose pose, const palm_out* palm, float3 eye, float3* pole)
 {
     ik_arm arm;
     if (!ik_arm_find(world, shoulder, &arm)) {
@@ -73,6 +74,11 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
             target = float3_add(from, float3_scale(d, most / length));
         }
     }
+    // its palm out at a point instead, by how far it's blended to that (fun/palm.c)
+    const float3 out = palm ? palm_way(now, from, palm) : float3_zero;
+    if (palm) {
+        target = float3_lerp(target, float3_add(from, float3_scale(out, palm_reach * reach)), palm->blend);
+    }
     zox_getm(shoulder, IKTarget)->value = target;
     // a fist's hand, a punch's or a place's: its fingers along the arm, its thumb up the view, the palm in (the right
     //  hand's left, ik_hand_rest_to_target), rolled by the pose: the thumb toward the body, the palm down (a punch's
@@ -85,7 +91,8 @@ static inline byte swing_arm_target(ecs* world, const skeleton_now* now, entity 
         const float4 roll = quaternion_from_axis_angle((float3) { 0, 0, 1 }, pose.roll * side_sign);
         // then tipped about its knuckles' line (a stab's point ahead)
         const float4 pitch = quaternion_from_axis_angle((float3) { 1, 0, 0 }, pose.pitch);
-        zox_set(shoulder, IKTargetRotation, { quaternion_rotate(quaternion_rotate(fist, roll), pitch) });
+        const float4 turned = quaternion_rotate(quaternion_rotate(fist, roll), pitch);
+        zox_set(shoulder, IKTargetRotation, { palm ? quaternion_normalize2(quaternion_slerp(turned, palm_rotation(out), palm->blend)) : turned });
     }
     // its elbow under the arm (down the view), a little out: it bent out to the side reaching up
     const float3 under = float3_add(float3_scale(view_up, -1), float3_scale(side, -0.3f));
@@ -157,7 +164,19 @@ void swing_ik_system(iter* it) {
         const byte swinging = known && passed < speed->value;
         const byte off_active = off_weight && known && swings[kind->value].has_off && passed < speed->value + swing_off_linger;
         // the right arm holds its guard with the left's linger: both fists up after a punch
-        const byte active = swinging || raise->value || off_active;
+        const byte palm_held = zox_has(e, PalmBlend) && zox_getv(e, PalmHold) > 0;
+        const byte active = swinging || raise->value || off_active || palm_held;
+        palm_out palm = { float3_zero, 0, 0 };
+        if (zox_has(e, PalmBlend)) {
+            PalmBlend* blend = zox_getm(e, PalmBlend);
+            if (palm_held) {
+                zox_getm(e, PalmHold)->value -= (float) zox_delta_time;
+            }
+            // from its side straight out, not by the guard; let go it sinks from there as the arm lowers
+            blend->value = palm_held && !weight->value ? 1 : clampf(blend->value + (palm_held ? lift_by : -lower_by), 0, 1);
+            palm.blend = float_smoothstep(blend->value);
+            palm.point = zox_getv(e, PalmTarget);
+        }
         if (off_weight && !off_active) {
             swing_weight_ease(off_weight, -lower_by);
         }
@@ -208,13 +227,16 @@ void swing_ik_system(iter* it) {
         //  (a walk's lean reset the chest, arm_control.c), the twist after moved them on, a punch's hit fell
         //  short (0.6 of its reach, tst punch_views)
         const float side_sign = zox_getv(shoulder, LocalPosition3D).x < 0 ? 1 : -1;
-        twist->value = pose.twist * side_sign * weight->value;
+        if (palm.blend) {
+            palm.twist = palm_twist(&now, palm.point);
+        }
+        twist->value = float_lerp(pose.twist * side_sign, palm.twist, palm.blend) * weight->value;
         spine_bones spine;
         if (twist->value && spine_bones_find(world, e, &spine)) {
             zox_getm(spine.chest, LocalRotation3D)->value = spine_twist_turn(world, e, twist->value);
         }
         float3 pole;
-        if (!swing_arm_target(world, &now, shoulder, head_rotation, look, flip, pose, eye, &pole)) {
+        if (!swing_arm_target(world, &now, shoulder, head_rotation, look, flip, pose, palm.blend ? &palm : NULL, eye, &pole)) {
             continue;
         }
         if (reach) {
@@ -225,11 +247,11 @@ void swing_ik_system(iter* it) {
         }
         if (off_active) {
             const swing_data off = swing_off(&swings[kind->value]);
-            if (swing_arm_target(world, &now, off_shoulder, head_rotation, look, flip, swing_pose_at(&off, p > 1 ? 1 : p, swing_guard), eye, &pole)) {
+            if (swing_arm_target(world, &now, off_shoulder, head_rotation, look, flip, swing_pose_at(&off, p > 1 ? 1 : p, swing_guard), NULL, eye, &pole)) {
                 swing_weight_ease(off_weight, lift_by);
             }
         } else if (off_weight && off_weight->value) {
-            swing_arm_target(world, &now, off_shoulder, head_rotation, look, flip, swing_guard, eye, &pole);
+            swing_arm_target(world, &now, off_shoulder, head_rotation, look, flip, swing_guard, NULL, eye, &pole);
         }
     }
     zox_sys_on_end();

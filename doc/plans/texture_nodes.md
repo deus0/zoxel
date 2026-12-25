@@ -27,6 +27,7 @@ process of its own. Done for every kind below; tests `texture_graph_fill`, `text
 | bevel | shape, inset, corner, light, dark | its region's first ring: lighter where outside is above or left, else darker |
 | noise | shape, inset, width, amount, seed | its region brightened by up to amount a channel, a hash of seed and pixel (no shared random state) |
 | outline | fill, color, thickness | its fill coloured pixels within thickness of another (or the side) |
+| glow, shade, model bake | [modules/nodes.md](../modules/nodes.md#model-icons) | a model's icon |
 | water | color, seed | ripple frames (`TextureFrames`), the first shown; `texture_animate_system` plays them |
 | output | | `TextureDirty` |
 

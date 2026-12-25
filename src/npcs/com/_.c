@@ -6,6 +6,8 @@ zox_tag(ChunkCharacters);  // links a terrain chunk to the npcs it spawned, thei
 zoxc_arrayd(PopulationMap, byte);  // a region's npc density a chunk column, 0 to 255 (sys/population.c)
 zox_tag(GeneratePopulation);    // a region's PopulationMap to make (sys/population.c), its work as it starts generating
 zoxc_byte(NpcHome);         // an npc's index in its home chunk's spawns, it comes back as itself
+zox_tag(NpcKept);           // streaming leaves it be, its home doesn't spawn it again (fun/kept.c): a pal
+zoxc_int3(HomeChunk);       // a kept one's home chunk's place
 
 // streamed out: faded out, deleted once hidden (DestroyInTime), not popped out (rendering/sys/mesh_fade.c)
 static inline void npc_despawn(ecs* world, entity e) {
@@ -18,7 +20,7 @@ static inline void npc_despawn(ecs* world, entity e) {
 
 // Npcs are deleted with the chunk that spawned them (their home), when it unloads
 void on_unlink_ChunkCharacters(ecs* world, entity chunk, entity npc) {
-    if (!zox_valid(chunk) && zox_valid(npc)) {
+    if (!zox_valid(chunk) && zox_valid(npc) && !zox_has(npc, NpcKept)) {
         npc_despawn(world, npc);
     }
 }
@@ -41,5 +43,9 @@ void zox_components_characters3_terrain(ecs* world) {
     zoxd_arrayd(PopulationMap);
     zoxd_tag_event(GeneratePopulation);
     zoxd_byte(NpcHome);
+    zoxd_tag(NpcKept);
+    zoxd_int3(HomeChunk);
+    zox_add(zox_id(NpcHome), Saved);
+    zox_add(zox_id(HomeChunk), Saved);
     zox_on_unlink(on_unlink_ChunkCharacters, ChunkCharacters);
 }

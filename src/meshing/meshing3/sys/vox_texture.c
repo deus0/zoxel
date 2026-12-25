@@ -1,4 +1,4 @@
-// using an axis and VoxLink, generates a texture by grabbing the first voxel on a given side
+// a block's faces (and its item's picture), plain: a side of its model each (fun/model_bake.c; icons: pre/model_icon.c)
 byte is_debug_sides = direction_none; // direction_none | direction_front
 const color air_vox_color = { 15, 15, 25, 88 };
 
@@ -28,27 +28,8 @@ void generate_vox_debug_texture(
     }
 }
 
-// the first solid voxel behind a see through one at k along z, a step at a time (a potion's liquid behind its glass)
-static inline byte vox_texture_behind(const VoxelNode* chunk, byte depth, const byte* materials, int i, int j, int k,
-    int step, int length)
-{
-    for (k += step; k >= 0 && k < length; k += step) {
-        const byte voxel = getv_VoxelNode(chunk, depth, (byte3) { i, j, k });
-        if (voxel && materials[voxel] == zox_block_material_solid) {
-            return voxel;
-        }
-    }
-    return 0;
-}
-
-// a model's see through alpha (its see through mesh's material's: set_vox_lods_materials)
-static inline float vox_texture_see_through_alpha(ecs* world, entity vox) {
-    const entity mesh = zox_get_child_by_id(world, vox, zox_id(TransparentMesh));
-    return zox_valid(mesh) ? instance_see_through_alpha(world, mesh) : zox_see_through_alpha;
-}
-
-// TODO: Take in vox_size and texture_size
-//  - materials (NULL: all solid): a see through voxel's colour over the solid one behind it at alpha, front and back
+// a side of a model drawn plain: a voxel not on the side's own layer darker, as where there's none (air)
+//  - materials (NULL: all solid): a see through voxel's colour over the solid one behind it at alpha
 void generate_vox_texture(
     color* data,
     int2 size,
@@ -65,139 +46,31 @@ void generate_vox_texture(
     if (!chunk) {
         return;
     }
-    byte length = octree_size(depth);
-    int2 tedge = vox_texture_size; // size;
-    if (tedge.x > length || tedge.y > length) {
-        zox_loge("[generate_vox_texture]: Edge OOB size: [%ix%i] depth: [%i] length: [%i]", tedge.x, tedge.y, depth, length);
+    const int length = octree_size(depth);
+    if (vox_texture_size.x > length || vox_texture_size.y > length) {
+        zox_loge("[generate_vox_texture]: Edge OOB size: [%ix%i] depth: [%i] length: [%i]", vox_texture_size.x,
+            vox_texture_size.y, depth, length);
         return;
     }
-    int d = 0;
-    if (side == direction_left || side == direction_right) {
-        if (side == direction_right) {
-            d = size.y - 1;
+    const VoxSide v = { chunk, colors, materials, alpha, depth, side, vox_texture_size };
+    byte* depths = calloc(size.x * size.y, 1);
+    for (int y = 0; y < vox_texture_size.y; y++) {
+        for (int x = 0; x < vox_texture_size.x; x++) {
+            data[int2_array_index(int2_add((int2) { x, y }, toffset), size)] = air;
         }
-        for (int i = 0; i < tedge.x; i++) {
-            for (int j = 0; j < tedge.y; j++) {
-                byte voxel = getv_VoxelNode(chunk, depth, (byte3) { d, j, i });
-                byte is_darken = 0;
-                if (!voxel) {
-                    is_darken = 1;
-                    if (side == direction_left) {
-                        for (int x = 0; x < size.y; x++) {
-                            voxel = getv_VoxelNode(chunk, depth, (byte3) { x, j, i });
-                            if (voxel) {
-                                break;
-                            }
-                        }
-                    } else {
-                        for (int x = size.y - 1; x >= 0; x--) {
-                            voxel = getv_VoxelNode(chunk, depth, (byte3) { x, j, i });
-                            if (voxel) {
-                                break;
-                            }
-                        }
-                    }
-                }
-                int2 pixel_position = int2_add((int2) { i, j }, toffset);
-                int index = int2_array_index(pixel_position, size);
-                if (voxel == 0) {
-                    data[index] = air;
-                } else {
-                    data[index] = color_rgb_to_color(colors[voxel - 1]);
-                }
-                if (is_darken) {
-                    data[index] = color_multiply_float(data[index], 0.8f);
-                }
-            }
-        }
-    } else if (side == direction_down || side == direction_up) {
-        if (side == direction_up) {
-            d = size.y - 1;
-        }
-        for (int i = 0; i < tedge.x; i++) {
-            for (int j = 0; j < tedge.y; j++) {
-                byte voxel = getv_VoxelNode(chunk, depth, (byte3) { i, d, j });
-                byte is_darken = 0;
-                if (!voxel) {
-                    is_darken = 1;
-                    if (side == direction_down) {
-                        for (int k = 0; k < size.y; k++) {
-                            voxel = getv_VoxelNode(chunk, depth, (byte3) { i, k, j });
-                            if (voxel) {
-                                break;
-                            }
-                        }
-                    } else {
-                        for (int k = size.y - 1; k >= 0; k--) {
-                            voxel = getv_VoxelNode(chunk, depth, (byte3) { i, k, j });
-                            if (voxel) {
-                                break;
-                            }
-                        }
-                    }
-                }
-                int2 pixel_position = int2_add((int2) { i, j }, toffset);
-                int index = int2_array_index(pixel_position, size);
-                if (voxel == 0) {
-                    data[index] = air;
-                } else {
-                    data[index] = color_rgb_to_color(colors[voxel - 1]);
-                }
-                if (is_darken) {
-                    data[index] = color_multiply_float(data[index], 0.8f);
-                }
-            }
-        }
-    } else if (side == direction_back || side == direction_front) {
-        if (side == direction_front) {
-            d = size.x - 1;
-        }
-        for (int i = 0; i < tedge.x; i++) {
-            for (int j = 0; j < tedge.y; j++) {
-                byte voxel = getv_VoxelNode(chunk, depth, (byte3) { i, j, d });
-                byte is_darken = 0;
-                int at = d;
-                if (!voxel) {
-                    is_darken = 1;
-                    if (side == direction_back) {
-                        for (int k = 0; k < size.x; k++) {
-                            voxel = getv_VoxelNode(chunk, depth, (byte3) { i, j, k });
-                            if (voxel) {
-                                at = k;
-                                break;
-                            }
-                        }
-                    } else {
-                        for (int k = size.x - 1; k >= 0; k--) {
-                            voxel = getv_VoxelNode(chunk, depth, (byte3) { i, j, k });
-                            if (voxel) {
-                                at = k;
-                                break;
-                            }
-                        }
-                    }
-                }
-                int2 pixel_position = int2_add((int2) { i, j }, toffset);
-                int index = int2_array_index(pixel_position, size);
-                if (voxel == 0) {
-                    data[index] = air;
-                } else {
-                    data[index] = color_rgb_to_color(colors[voxel - 1]);
-                }
-                if (voxel && materials && materials[voxel] != zox_block_material_solid) {
-                    const byte behind = vox_texture_behind(chunk, depth, materials, i, j, at,
-                        side == direction_back ? 1 : -1, size.x);
-                    if (behind) {
-                        data[index] = color_mix(data[index], color_rgb_to_color(colors[behind - 1]), alpha);
-                    }
-                }
-                if (is_darken) {
-                    data[index] = color_multiply_float(data[index], 0.8f);
-                }
-            }
-        }
-
     }
+    draw_vox_side(data, depths, size, toffset, &v);
+    // a texture bigger than its model has its last layer (its front, right and top) past the model's
+    const byte past = size.x > length && (side == direction_front || side == direction_right || side == direction_up);
+    for (int y = 0; y < vox_texture_size.y; y++) {
+        for (int x = 0; x < vox_texture_size.x; x++) {
+            const int index = int2_array_index(int2_add((int2) { x, y }, toffset), size);
+            if (past || depths[index] != 1) {
+                data[index] = color_multiply_float(data[index], 0.8f);
+            }
+        }
+    }
+    free(depths);
 }
 
 // TODO: Offset by chunk size difference to node size
@@ -337,7 +210,7 @@ void vox_texture_system(iter* it) {
             vox_texture_size,
             air_color,
             see_through ? materials : NULL,
-            see_through ? vox_texture_see_through_alpha(world, vox) : 0);
+            see_through ? vox_see_through_alpha(world, vox) : 0);
         zox_octree_read_end(vlock);
         if (is_debug_sides != direction_none) {
             generate_vox_debug_texture(
@@ -351,7 +224,7 @@ void vox_texture_system(iter* it) {
         if (texture_mode == zox_texture_mode_flat) {
             texture_flatten(data->value, data->length);
         }
-generate_end(world, e, zox_id(GenerateVoxTexture));
+        generate_end(world, e, zox_id(GenerateVoxTexture));
         zox_add(e, TextureDirty);
         if (dbg_log) {
             zox_log("Generated Vox Texture [%s]: Model [%s] Offset [%ix%i] vox_texture_size [%ix%i] texture_size [%ix%i] vox_size [%ix%ix%i] pixels length [%i]",

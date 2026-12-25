@@ -50,6 +50,9 @@ static void zox_tst_give_check(ecs* world) {
     const entity item = zox_get_link(world, slot1, DataLink);
     zox_tst_check(!strcmp(reply, "Given 5 Stone") && zox_valid(item) && zox_get_prefab(world, item) == ritem && zox_getv(item, Quantity) == 5,
         "/give item me Stone 5 gave [%s], [%i]", reply, zox_valid(item) ? zox_getv(item, Quantity) : -1);
+    zox_set_persistent_name(world, ritem, "stone_key");
+    reply = zox_tst_give(world, arg, panel, "item me stone_key");
+    zox_tst_check(!strcmp(reply, "Given 1 Stone"), "/give item me stone_key, what it's saved by, gave [%s]", reply);
     reply = zox_tst_give(world, arg, panel, "skill me fly");
     zox_tst_check(!strcmp(reply, "No such skill"), "an unknown skill gave [%s]", reply);
     reply = zox_tst_give(world, arg, panel, "skill you play_dead");

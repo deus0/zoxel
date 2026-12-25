@@ -247,7 +247,7 @@ static byte save_journal_append_batch(
             base = save_tree_defaults(world, member);
             ok = ok && save_tree_put_id(buffer, zox_getv(member, ID));
         }
-        ok = ok && save_tree_write_definition(world, buffer, member, field->definition, base, 1);
+        ok = ok && save_tree_write_definition(world, buffer, member, field->definition, base, 1, closing);
     }
     return ok && (!buffer->length || save_tree_put_byte(buffer, save_tree_end));
 }
@@ -301,6 +301,9 @@ static byte save_journal_flush_detail(
 #endif
     }
     if (end < state->committed || !synced) {
+        if (!state->failed) {
+            zox_logw("[saves] a journal of [%s] couldn't be written, it's tried again", zox_getn(root));
+        }
         state->failed = 1;
         return 0;
     }
@@ -323,6 +326,15 @@ static byte save_journal_flush_detail(
 
 static byte save_journal_flush(ecs* world, entity root, FILE* file, save_journal_state* state) {
     return save_journal_flush_detail(world, root, file, state, 0);
+}
+
+// writes a root's pending changes now: a disabled one's journal, that save_journal_system passes by
+byte save_journal_flush_now(ecs* world, entity root) {
+    const SaveJournal* journal = zox_get(root, SaveJournal);
+    const FileLink* file = zox_get(root, FileLink);
+    if (!journal || !file || !save_journal_flush(world, root, file->value, journal->value)) return 0;
+    zox_remove(root, SaveDirty);
+    return 1;
 }
 
 static byte save_journal_finish(ecs* world, entity root) {

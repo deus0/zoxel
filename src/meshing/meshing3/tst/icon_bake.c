@@ -1,7 +1,8 @@
-// tst: icon_bake, vox textures (item icons) bake from their model once it is generated (vox_texture_system), not before, not long after
+// tst: icon_bake, vox textures (item icons, block faces) bake from their model once it is
+//  generated (their graph's run, texture_stack_system, or vox_texture_system), not before, not long after
 //  - bash bsh/tst.sh icon_bake
 //  - tracks every vox texture whose model was seen Generating (a blueprint running, model_graph_run)
-//  - baked: it has pixels (TextureData) and isn't waiting to run (vox_texture_system resizes it as it bakes)
+//  - baked: it has pixels (TextureData) and isn't waiting to run (both resize it as they bake)
 //  - catches the old 1s delay_event in spawn_texture_from_vox: a model done sooner was baked late,
 //      one done later was baked from unfinished voxels (blank or partial icons)
 #define zox_tst_icons_max 256
@@ -90,7 +91,7 @@ void tst_icon_bake_probe_system(iter* it) {
         if (!generating && icon->done_frame < 0) {
             icon->done_frame = (int) ecs_run_count;
         }
-        if (data->length && !zox_has(e, GenerateVoxTexture)) {
+        if (data->length && !texture_generating(world, e)) {
             icon->baked = 1;
             icon->baked_frame = (int) ecs_run_count;
             icon->baked_early = generating;

@@ -41,10 +41,10 @@
 
 #ifdef zox_debug
     #define zox_get_name(e)\
-        (zox_valid(e) && zox_alive(e)) ? ecs_get_name(world, e) : (zox_valid(e) ? "Dead" : "Invalid")
+        ((zox_valid(e) && zox_alive(e)) ? ecs_get_name(world, e) : (zox_valid(e) ? "Dead" : "Invalid"))
     #define zox_sys_get_name(e) \
-        (ecs_is_valid(it->world, e) && ecs_is_alive(it->world, e)) ?\
-            ecs_get_name(it->world, e) : "Invalid"
+        ((ecs_is_valid(it->world, e) && ecs_is_alive(it->world, e)) ?\
+            ecs_get_name(it->world, e) : "Invalid")
 
 #else
     #define zox_get_name(e) \

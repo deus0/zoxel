@@ -17,6 +17,7 @@ zoxc_byte(CanJump);
 zoxc_byte(JumpState);
 zoxc_byte(LandState);
 zoxc_double(Jump);
+zoxc_double(JumpPressed);    // when a player last pressed jump, 0 once it's jumped (kept a moment: controllers3/sys/jump.c)
 zoxc_byte(FlyMode);
 
 #include "sys/_.c"
@@ -36,6 +37,7 @@ void import_jumps(ecs* world) {
     zoxd_byte(JumpState);
     zoxd_byte(LandState);
     zoxd_double(Jump);
+    zoxd_double(JumpPressed);
     zoxd_byte(FlyMode);
     zox_systems_jump(world);
 }

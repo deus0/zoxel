@@ -11,6 +11,8 @@
 //    wedged, or got through by luck)
 //  - doorway_wedged: turned 45 degrees, its corner between the doorway's edges, its front faces on them at right angles
 //    (a slow approach turns it there: short frames, one edge met first and its contact's spin), turned to fit the same
+//  - tight_gap: turned 35 degrees, it stands in the doorway: on its floor every frame (the two sides took all its contacts,
+//    it sank and couldn't jump), turned to fit a little a frame, not all at once
 //  - the 5 second timeout counts only while stuck: the farthest x so far (zox_tst_doorway_best) resets it, time by distance
 //  - run: bash bsh/tst.sh doorway (and with your settings, Block Res 5: zox_tst_settings=~/.config/zoxel/settings.cfg)
 byte zox_tst_doorway_stage = 0;
@@ -127,7 +129,57 @@ byte zox_tst_doorway_wedged_ready(ecs* world) {
     return zox_tst_doorway_ready(world);
 }
 
+#define zox_tst_gap_seconds 2.0
+#define zox_tst_gap_turn 4.0f       // degrees, the most in a frame
+static int zox_tst_gap_frames = 0, zox_tst_gap_air = 0;
+static float zox_tst_gap_turned = 0, zox_tst_gap_low = 0, zox_tst_gap_y = 0;
+static float4 zox_tst_gap_was;
+static double zox_tst_gap_time = 0;
+
+byte zox_tst_tight_gap_ready(ecs* world) {
+    zox_delta_time_override = 1.0 / 60.0;
+    zox_delta_time_override_count = 2;
+    if (zox_tst_doorway_stage < 3) {
+        zox_tst_doorway_yaw = 35;
+        zox_tst_doorway_ready(world);
+        if (zox_tst_doorway_stage == 3) {
+            float3 position = zox_getv(zox_tst_body, Position3D);
+            position.x = zox_tst_air_position(world, zox_tst_air_chunk(world), (float3) { 8, 0, 7 }).x;
+            zox_setv(zox_tst_body, Position3D, position);
+            zox_tst_gap_y = position.y;
+            zox_tst_gap_time = zox_current_time;
+        }
+        return 0;
+    }
+    zox_tst_waiting = "the character standing in the doorway";
+    const entity e = zox_tst_body;
+    const float4 now = zox_getv(e, Rotation3D);
+    // it's asked to face 35 degrees off the doorway all along
+    zox_setv(e, FaceDirection, float4_rotate_float3(quaternion_from_euler((float3) { 0, (zox_tst_doorway_yaw - 90) * degreesToRadians, 0 }),
+        (float3) { 0, 0, is_camera_positive_z ? 1 : -1 }));
+    if (zox_tst_gap_frames++ > 1) {     // set there a frame ago
+        zox_tst_gap_air += zox_getv(e, Grounded) != ground_state_grounded;
+        zox_tst_gap_low = fmaxf(zox_tst_gap_low, zox_tst_gap_y - zox_getv(e, Position3D).y);
+        zox_tst_gap_turned = fmaxf(zox_tst_gap_turned, 2 * acosf(fminf(1, fabsf(float4_dot(zox_tst_gap_was, now)))) / degreesToRadians);
+    }
+    zox_tst_gap_was = now;
+    zox_tst_progress(zox_tst_gap_frames);
+    return zox_current_time - zox_tst_gap_time > zox_tst_gap_seconds;
+}
+
+void zox_tst_tight_gap_check(ecs* world) {
+    (void) world;
+    zox_log("[tst] [metric] tight_gap: [%i] frames, off its floor [%i], sank [%.4f], turned [%.2f] degrees in a frame", zox_tst_gap_frames,
+        zox_tst_gap_air, zox_tst_gap_low, zox_tst_gap_turned);
+    zox_tst_check(zox_tst_gap_frames > 60, "only [%i] frames", zox_tst_gap_frames);
+    zox_tst_check(!zox_tst_gap_air, "off its floor [%i] frames of [%i]", zox_tst_gap_air, zox_tst_gap_frames);
+    zox_tst_check(zox_tst_gap_low < 0.005f, "it sank [%.4f] into its floor", zox_tst_gap_low);
+    zox_tst_check(zox_tst_gap_turned < zox_tst_gap_turn, "it turned [%.2f] degrees in a frame", zox_tst_gap_turned);
+}
+
 void zox_tsts_doorway(ecs* world) {
+    zox_tst_add("tight_gap", zox_tst_tight_gap_ready, zox_tst_tight_gap_check, 120);
+    zox_tst_set_setup("tight_gap", NULL, 1);
     zox_tst_add("doorway", zox_tst_doorway_ready, zox_tst_doorway_check, 120);
     zox_tst_set_setup("doorway", NULL, 1);
     zox_tst_add("doorway_turned", zox_tst_doorway_turned_ready, zox_tst_doorway_check, 120);

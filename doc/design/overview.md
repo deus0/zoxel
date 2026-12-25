@@ -39,8 +39,8 @@ Hyperlight Drifter.
 | Items, inventory, crafting | in progress | [gameplay.md](../todo/gameplay.md#items-and-placing) |
 | Towns and villager jobs | towns playable, jobs planned | [world.md](../todo/world.md#towns) |
 | Genetics, breeding, affection | planned | [ideas.md](../todo/ideas.md#new) |
-| Pets and raising creatures | planned | [ideas.md](../todo/ideas.md#new) |
-| Catching and summoning | planned | [Goals](#goals) |
+| Raising pals | planned | [ideas.md](../todo/ideas.md#new) |
+| Catching pals with Zoxballs | playable | [pals.md](../modules/pals.md) |
 | Alien languages | future | [ideas.md](../todo/ideas.md#future) |
 | Multiplayer | in progress: lan rooms, shared edits | [engine/networking.md](../modules/networking.md), [plans/networking.md](../plans/networking.md) |
 

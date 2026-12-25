@@ -254,6 +254,7 @@ void terrain_collision_system(iter* it) {
             move_scale = dragged ? (body_step.keep > 0 ? body_step.g / body_step.keep : body_dt) : body_dt;
         }
         body.move = float3_scale(velocity->value, move_scale);
+        body.dt = sweep_dt > 0 && zox_has(e, ClockDelta) ? zox_getv(e, ClockDelta) : sweep_dt;
 
         // the chunks round it; asked for a block past those (pushed far, a long limb, walked back out of a block) it starts
         //  over with more, up to 25 blocks each way, past that is air

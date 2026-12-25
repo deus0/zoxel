@@ -15,7 +15,8 @@
 #define zox_swing_cut 4
 #define zox_swing_stab 5
 #define zox_swing_draw 6     // over the shoulder to the back: a worn weapon taken or put back at its mark (actions)
-#define zox_swing_kinds 7
+#define zox_swing_throw 7    // overarm: what's in the hand leaves it at its mark (a zoxball: pals)
+#define zox_swing_kinds 8
 #define zox_swing_marks_max 4
 
 // the hand's place, of the arm's reach: out along the look, in to the body's middle, up; the body's turn (radians,
@@ -104,6 +105,17 @@ const swing_data swings[zox_swing_kinds] = {
         .out = { -0.15f, 0.15f, 0.85f, -0.2f, 0.0f, 0.6f },
         .back_end = 0.4f, .held_end = 0.55f, .strike_ease = zox_ease_in_out,
         .marks_count = 1, .marks = { 0.45f } },     // its hand at the hilt
+    [zox_swing_throw] = {
+        // an overarm throw: the hand up by the head, still in the first person view (what it throws is seen), the body
+        //  turned away, then over and out past the look, the body thrown into it; the off hand points at what it's
+        //  thrown at, then pulls in
+        .back = { 0.6f, -0.2f, 0.62f, -0.45f, 0.1f, 0.5f },
+        .out = { 1.0f, 0.1f, 0.3f, 0.5f, 1.3f },
+        .back_end = 0.45f, .held_end = 0.72f, .strike_ease = zox_ease_out,
+        .marks_count = 1, .marks = { 0.58f },       // it leaves the hand
+        .has_off = 1,
+        .off_back = { 0.95f, -0.02f, 0.3f, 0, 1.2f },
+        .off_out = { 0.45f, -0.05f, 0.1f, 0, 0.35f } },
 };
 
 static inline swing_pose swing_pose_lerp(swing_pose a, swing_pose b, float t) {

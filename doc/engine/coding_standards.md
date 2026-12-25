@@ -82,7 +82,7 @@ Put a test in the module whose code it checks, not the module whose data happens
 
 Use the lowest module that owns the behavior and can see everything the test uses. Higher modules may still produce the data: a test can watch whatever the game spawns.
 
-For example, `icon_bake` checks that `vox_texture_system` waits for its model. Body part items give it the most icons to watch, but it lives in `meshing/meshing3/tst/`, beside the system, not in `parts/tst/`.
+For example, `icon_bake` checks that a model's picture waits for its model. Body part items give it the most icons to watch, but it lives in `meshing/meshing3/tst/`, beside the system, not in `parts/tst/`.
 
 [Tests and fixtures](../patterns/tests.md) covers setup and failure controls. Use fixture content for
 engine checks. Only tests of generated content should rely on a game's particular blocks, items or quests.

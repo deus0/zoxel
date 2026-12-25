@@ -88,6 +88,7 @@ void zox_systems_stats(ecs *world) {
         name_label_players,
         [in] core.ZoxName,
         [in] transforms3.Position3D,
-        [none] SpawnNameLabel
+        [none] SpawnNameLabel,
+        [none] !core.Dead
     );
 }

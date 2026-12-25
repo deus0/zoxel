@@ -5,6 +5,7 @@
 #include "gpu_mesh.c"
 #include "materials.c"
 #include "faces.c"
+#include "model_bake.c"
 #include "greedy.c"
 #include "drawn.c"
 #include "state.c"

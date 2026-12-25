@@ -3,7 +3,6 @@
 void on_removed_dialogue_ui(iter* it) {
     ecs* world = it->world;
     for (int i = 0; i < it->count; i++) {
-        dialogue3_removed(world, it->entities[i]);
         const entity canvas = zox_get_parent(world, it->entities[i]);
         const entity player = zox_valid(canvas) ? zox_get_link(world, canvas, PlayerLink) : 0;
         if (!zox_valid(player) || zox_getv(player, PlayerState) != zox_player_state_dialogue_active) {

@@ -225,6 +225,11 @@ Post Processing and its effects):
   hierarchy: any child with `Position3D` is placed at its parent plus its local position, so the camera moved onto the
   window (every 3D ui vanished from the eyes) and the filmed mesh away from its camera (blank). They get
   `DisableParentTransform`: kept in the tree (deleted with it) but placed by themselves.
+- A ui over a character (its health bar, name label, marker: `canvas3_follow`) is its child, so it's deleted and hidden with
+  it, with `DisableParentTransform`: it trails it, not turned or scaled with it. It gives its place
+  in the pile over the head (`TrailStack`, `overhead_*`: a dialogue in 3D, the name, the health bar, a marker), not a height:
+  `trail_system` puts each on those under it by their heights, easing as one comes, goes or resizes. It fades out as its owner dies
+  (`on_ui_owner_died`), its body lies there after.
 - Camera filtering (`CameraFilter`, `CameraRenderer`) wasn't the problem: 3D uis don't filter.
 
 # Pixel edges and resizing

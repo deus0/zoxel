@@ -100,8 +100,8 @@ have (`get_realm_base_stats` lists them: the soul, the states, regens, bases, an
 | System | Does |
 |---|---|
 | `stat_regen_system` | a regen adds its value times `regen_rate` a second to its state, a quarter (`combat_regen_mul`) in combat; dirties it when its whole number changes |
-| `pre_death_system`, `death_system` | health at 0: `PreDeath`, its regens off, then `Dead`, `DeathDirty`, `DisableMovement` |
-| `experience_system` | a killer gains experience from its victim's soul |
+| `pre_death_system`, `death_system` | health at 0: `PreDeath`, its regens off, then `Dead`, `DeathDirty`, `DisableMovement`; one that `Faints` (a pal) is `Fainted` instead |
+| `experience_system` | a killer gains experience from its victim's soul, and who it's an ally of (`AllyLink`) as much |
 | `level_up_system` | experience past its max: a level, the max times `experience_max_multiplier`, currencies rewarded |
 
 ## Blocks' health

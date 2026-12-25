@@ -39,7 +39,7 @@ byte data_ui_can_transfer(ecs* world, entity from, entity to) {
     return !zox_valid(source_slot) || can_place_in_slot(world, source_slot, target_data);
 }
 
-static void data_ui_set(ecs* world, entity e, entity data) {
+void data_ui_set(ecs* world, entity e, entity data) {
     zox_set_link(world, e, DataLink, data);
     clear_hold_effect(world, e);
     if (zox_has(e, DataMouse)) {

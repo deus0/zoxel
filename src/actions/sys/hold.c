@@ -36,7 +36,8 @@ void active_action_hold_system(iter* it) {
         const entity weapon = wield_weapon(world, e, &back);
         byte drawn = zox_valid(weapon) && zox_has(back, SlotDrawn);
         const byte picked = wield_picked(world, weapon, aaction->value);
-        const byte item_picked = zox_valid(aaction->value) && zox_has(aaction->value, Item);
+        const entity stand_in = zox_valid(aaction->value) ? zox_get_link(world, aaction->value, ActionHeld) : 0;
+        const byte item_picked = zox_valid(stand_in) || (zox_valid(aaction->value) && zox_has(aaction->value, Item));
         if (zox_valid(weapon) && picked && !drawn && !wield_drawing(world, e)) {
             wield_reach(world, e, weapon, aaction->value);
         } else if (zox_valid(weapon) && !picked && drawn && item_picked) {
@@ -91,7 +92,7 @@ void active_action_hold_system(iter* it) {
         float3 position = zox_valid(hand) ?
             hand_position :
             body_position;
-        entity meta = zox_getp(world, held);
+        entity meta = item_picked && zox_valid(stand_in) ? stand_in : zox_getp(world, held);
         // its model still meshing: held once it is (active_action_restore_system asks again), not a cube for now
         if (!item_mesh_ready(world, meta)) {
             continue;
@@ -165,7 +166,8 @@ void active_action_restore_system(iter* it) {
         entity back = 0;
         const entity weapon = wield_weapon(world, e, &back);
         const byte drawn = zox_valid(weapon) && zox_has(back, SlotDrawn);
-        if (dirty->value || ((!zox_valid(aaction->value) || !zox_has(aaction->value, Item)) && !drawn)) {
+        if (dirty->value || ((!zox_valid(aaction->value) ||
+            (!zox_has(aaction->value, Item) && !zox_is_linked_any(world, aaction->value, ActionHeld))) && !drawn)) {
             continue;
         }
         entity skeleton = zox_get_link(world, e, SkeletonLink);

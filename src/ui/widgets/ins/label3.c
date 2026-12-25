@@ -8,7 +8,7 @@ entity2 spawn_label3(
     color font_outline,
     float scale,
     entity owner,
-    float trail_offset,
+    byte place,
     entity text_prefab)     // prefab_text3, or prefab_text3_mapped: one mesh from a glyph map
 {
     entity2 output = { };
@@ -56,6 +56,6 @@ entity2 spawn_label3(
             output.y = e2;
         }
     }
-    canvas3_follow(world, e, owner, trail_offset);
+    canvas3_follow(world, e, owner, place);
     return output;
 }

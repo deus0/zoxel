@@ -3,6 +3,14 @@ void pickup_ending(
     entity user,
     entity pickup)
 {
+    // it or who picked it up gone while it flew to them (its delayed event: a game ended)
+    if (!zox_valid(pickup)) {
+        return;
+    }
+    if (!zox_valid(user)) {
+        zox_delete(pickup);
+        return;
+    }
     // If bugged
     entity base_item = zox_get_link(world, pickup, ItemLink);
     if (!zox_valid(base_item)) {

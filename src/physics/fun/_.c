@@ -6,6 +6,7 @@ enum {
     movement_lock_dead = 16,
     movement_lock_chest = 32,
     movement_lock_play_dead = 64,
+    movement_lock_held = 128,       // a ball has it (pals)
 };
 
 // Independent owners hold movement without releasing one another (terrain linking versus sleep, dialogue or death).

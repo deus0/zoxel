@@ -1,5 +1,31 @@
 # Mistakes to avoid
 
+## An icon given its own pixel size to solve a problem, 2026-12-25
+
+A villager's whole body came out small in its 32 pixel icon, so its texture was made bigger, as large as the body needed.
+It fitted, but its pixels were then finer than every other icon's beside it: the art no longer matches.
+- Game icons share one size (32), so one pixel is as big on all of them. What's drawn fits the icon, not the other way
+- Too small or too much in it: reframe the shot. Crop to what matters (its head and arms, not its feet), pose it, turn it
+- The same goes for any one of a set: a different density, scale or outline width for one is a sign to look at its framing
+
+## A test that checks the owner, not what's drawn, 2026-12-25
+
+A pal was made `Invisible` for a few frames while its body was built. The body's mesh takes that tag as it spawns and
+nothing takes it off, so the villager came out with no model. Its test passed: it checked the tag on the pal, not its mesh.
+- Check what the player sees: the mesh that's drawn, or the picture's pixels
+- A tag copied as something spawns has to be cleared on the copy too, or not be used for a moment's hiding
+
+## Rules of play nobody asked for, 2026-12-25
+A fix brought a rule of play with it that nobody asked for, and later work read it as the design. An arm that stayed out
+when idle was to hang; it was also decided when it's raised, in first person only holding an item, so punch had no fists up
+till it swung. It was in the code, a test and the docs as if it was the design, and came as a surprise in play. Asked about
+after, it was liked and stays (up on a punch, down a while after). It has happened more than once.
+- A fix changes what was asked, what's seen elsewhere stays as it was: look at each skill and view before and after
+- How the game plays and looks is its designer's to decide. A choice that had to be made (when, how long, which view) is
+  said in plain words with the change, and isn't written in the docs as the design till it's agreed
+- Found one in the code or the docs: ask about it, don't build on it
+- A test of a made up rule proves nothing, it only guards the mistake
+
 ## A byte counting a list that can pass 255, 2026-12-24
 `for (byte i = 0; i < length; i++)` never ends once the length is an int over 255: the byte goes from 255 back to 0. A realm's
 map colours and the closest point both hung this way.

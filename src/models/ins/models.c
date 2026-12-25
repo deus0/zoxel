@@ -17,7 +17,8 @@ entity2 spawn_blueprint_models_materials(
     const char *name,
     byte depth,
     byte variants_count,
-    const model_materials* materials)
+    const model_materials* materials,
+    float block_scale)
 {
     lint variant_seed_step = 1209;
     entity first_model = 0;
@@ -33,6 +34,7 @@ entity2 spawn_blueprint_models_materials(
             depth,
             NULL);
         zox_setv(model, Seed, variant_seed);
+        zox_setv(model, BlockScale, block_scale);
         if (materials) {
             set_new_vox_lods_materials(world, model, depth, materials->ids, materials->count, materials->see_through, NULL);
         }
@@ -54,7 +56,7 @@ entity2 spawn_blueprint_models_materials(
 entity2 spawn_blueprint_models(ecs *world, entity parent, entity nodegraph, lint seed, const char *name, byte depth,
     byte variants_count)
 {
-    return spawn_blueprint_models_materials(world, parent, nodegraph, seed, name, depth, variants_count, NULL);
+    return spawn_blueprint_models_materials(world, parent, nodegraph, seed, name, depth, variants_count, NULL, vox_model_scale);
 }
 
 // Spawns an animation: a VoxAnimation (a model group) of frames, each the nodegraph run on one, all from one seed

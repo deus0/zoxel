@@ -44,6 +44,10 @@ void zox_system_on_new(ecs* world, entity system);
 #define zox_sys_budget_end(name) \
     name##_budget_spent += get_time_ms() - name##_budget_start
 
+// An entity's turn, one frame in so many: slow work spread over the frames, each entity on its own
+#define zox_sys_turn(e, frames) \
+    (!((ecs_run_count + (uint) (e)) % (frames)))
+
 static inline entity zox_system_entity(ecs* world, entity id, const char* name, entity phase) {
     ecs_entity_desc_t edesc = {0};
     edesc.id = id;

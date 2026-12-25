@@ -13,11 +13,17 @@ typedef struct {
 
 // Pushes a body's box out of the solid blocks it overlaps, the deepest contact first, along each contact's way out
 //  (a turned body by its own sides, not the axis aligned box round it). Returns the push, it moves nothing itself.
+//  - the last contact is kept for its floor: two walls facing each other push it to and fro till there are none left, it
+//    sank into the floor between them, not Grounded, and couldn't jump (tst tight_gap)
 physics3_push physics3_push_out(collider_grid3* grid, obb body, float3 up) {
     physics3_push result = { 0 };
     float3 normal;
     float depth;
-    while (result.count < physics3_contacts_max && collider_grid3_deepest(grid, &body, &normal, &depth)) {
+    while (result.count < physics3_contacts_max) {
+        const byte last = result.count == physics3_contacts_max - 1 && !result.hit_ground;
+        if (!collider_grid3_deepest(grid, &body, last ? &up : NULL, &normal, &depth)) {
+            break;
+        }
         const float3 push = float3_scale(normal, depth);
         body.centre = float3_add(body.centre, push);
         result.correction = float3_add(result.correction, push);

@@ -1,6 +1,7 @@
 zox_tag(Saver);
 zox_tag(Saved);
 zox_tag(SavedLink);
+zox_tag(SaveApart);              // kept in a journal of its own: others' links to it aren't saved in theirs
 zox_tag(SavePrefabSource);
 zoxc_byte(SaveLod);
 zox_tag(Asset);
@@ -95,6 +96,7 @@ void zox_components_saves(ecs* world) {
     zoxd_tag(Saver);
     zoxd_tag(Saved);
     zoxd_tag(SavedLink);
+    zoxd_tag(SaveApart);
     zoxd_nf_link(SavePrefabSource);
     zoxd_tag(SaveWatched);
     zoxd_tag(SaveIdentify);

@@ -100,8 +100,11 @@ float3 item_mesh_offset(ecs* world, entity meta, float scale) {
 
 // a held item's biggest side in the world (the scale item_mesh_scale takes): its voxels voxel wide, its holder's body
 //  voxels, so their cubes line up with the hand's; scale if it has no voxels of its own, is a block (a block in hand, a
-//  small one) or there's no body
+//  small one) or there's no body; its own ItemHeldSize if it has one
 float item_held_size(ecs* world, entity meta, float voxel, float scale) {
+    if (zox_valid(meta) && zox_has(meta, ItemHeldSize)) {
+        return zox_getv(meta, ItemHeldSize);
+    }
     const entity model = zox_valid(meta) && zox_has(meta, ItemVox) ? zox_get_link(world, meta, ModelLink) : 0;
     const float3 extent = item_vox_extent(world, meta);
     if (voxel <= 0 || extent.x <= 0 || !zox_valid(model) || zox_has(meta, ItemBlock) || !zox_has(model, BlockScale)) {

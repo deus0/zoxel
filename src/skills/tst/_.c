@@ -7,5 +7,6 @@
 #include "punch_wind_up.c"
 #include "play_dead.c"
 #include "debuff_refresh.c"
+#include "burn_death.c"
 #include "damage_resolution.c"
 #endif

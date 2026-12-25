@@ -18,7 +18,7 @@ void zox_systems_meshing3(ecs *world) {
         vox_texture_system,
         zoxp_update,
         [in] rendering.TextureSize,
-        [in] blocks.VoxBakeSide,
+        [in] textures.VoxBakeSide,
         [out] textures.TextureData,
         [none] textures.VoxTexture,
         [none] textures.GenerateVoxTexture

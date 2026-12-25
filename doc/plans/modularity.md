@@ -281,7 +281,7 @@ object and its header, as they're included now.
 `_`, then src/modules.c's list: transforms, networking, screens, inputs, graphics, apps, names, saves, realms, games,
 players, colors, nodes, slots, cameras, rendering, sounds, animations, raycasts, shapes, textures, geometry, musics,
 ui, plots, genetics, neurals, blocks, chunks, physics, lights, models, bones, weathers, streaming, regions,
-particles, tunks, terrain, sky, biomes, heights, vegetation, mountains, towns, vrays, characters, pets, huds, space,
+particles, tunks, terrain, sky, biomes, heights, vegetation, mountains, towns, vrays, characters, pals, huds, space,
 markers, combat, projectiles, stats, skills, items, parts, equipment, lores, achievements, actions, classes, jobs,
 races, clans, quests, dialogues, pickups, crafting, farming, turrets, maps, ai, vodes, dungeons, npcs, controllers,
 imports, editor, debug, xr, then the game.

@@ -12,6 +12,7 @@ zox_tag(ItemSpawnNode);      // the item of PinA "model" and PinB "texture", out
 // its own placement, from where it'd sit, in its blueprint's voxels (32 a side): held, from its voxels' middle in the
 //  palm (a sword's grip in it, actions/sys/hold.c); worn, from its slot's place (a helm down over the head, parts combine)
 zoxc_int3(ItemOffset);
+zoxc_float(ItemHeldSize);   // held this wide, metres, whatever its model's voxels (a zoxball)
 zoxc_byte(Quantity);
 zox_tag(QuantityDirty);
 // where a block goes: its terrain and realm, its base cell, its value, size, turn and block data (item_place_plan)
@@ -42,6 +43,7 @@ void zox_components_items(ecs* world) {
     zoxd_tag(ItemBakeNode);
     zoxd_tag(ItemSpawnNode);
     zoxd_int3(ItemOffset);
+    zoxd_float(ItemHeldSize);
     zoxd_byte(Quantity);
     zoxd_tag(QuantityDirty);
     zoxd(ItemPlaceAim);

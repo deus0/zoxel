@@ -18,7 +18,7 @@ byte save_tree_append_fields(
             ok = save_tree_patch_header(&buffer, save_tree_patch_fields) &&
                 save_tree_put_id(&buffer, zox_getv(member, ID));
         }
-        ok = ok && save_tree_write_definition(world, &buffer, member, definition, zox_getp(world, member), 1);
+        ok = ok && save_tree_write_definition(world, &buffer, member, definition, zox_getp(world, member), 1, 0);
     }
     if (ok && buffer.length) {
         ok = save_tree_put_byte(&buffer, save_tree_end) && save_frame_write(file, buffer.data, buffer.length);

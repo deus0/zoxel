@@ -1,6 +1,7 @@
 // tst: colors_themes, realms' themes far apart: 12 seeds (near ones too: 1 to 12), each pair's colours compared tag
 //  for tag (their OKLab distance, a just seen difference ~0.02), the closest pair still far, the mean farther
 //  - and each theme sane: dark under mid under light, vivid more chroma than muted, neutral near grey
+//  - and its rarities told apart: each two of its five over twice a just seen difference
 //  - run: bash bsh/tst.sh colors_themes
 #define zox_tst_themes_count 12
 entity zox_tst_themes[zox_tst_themes_count];
@@ -67,4 +68,12 @@ void zox_tst_colors_themes_check(ecs* world) {
     }
     zox_tst_check(!dull, "[%i] vivid colours have no more chroma than their muted", dull);
     zox_tst_check(!coloured, "[%i] neutrals aren't near grey", coloured);
+    float least = 1;
+    for (int i = 0; i < zox_tst_themes_count; i++) for (byte r = 1; r < 5; r++) for (byte s = 0; s < r; s++) {
+        const float3 a = color_rgb_to_oklch(color_to_color_rgb(rarity_color(world, zox_tst_themes[i], r, color_black)));
+        const float3 b = color_rgb_to_oklch(color_to_color_rgb(rarity_color(world, zox_tst_themes[i], s, color_black)));
+        least = fminf(least, zox_tst_oklab_distance(a, b));
+    }
+    zox_log("[tst] [metric] colors_themes closest rarities [%.3f]", least);
+    zox_tst_check(least > 0.04f, "two rarities of a theme are [%.3f] apart, wants over 0.04", least);
 }

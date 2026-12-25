@@ -128,8 +128,13 @@ void arm_control_system(iter* it) {
         const entity owner = zox_get_parent(world, e);
         const float3 velocity = zox_valid(owner) && zox_has(owner, Velocity3D) ? zox_getv(owner, Velocity3D) : float3_zero;
         const float speed = sqrtf(velocity.x * velocity.x + velocity.z * velocity.z);
-        // running by its speed over its legs (any leg's length), not crouched
-        run->value = leg > 0 ? float_smoothstep((speed / leg - walk_run_from) / (walk_run_full - walk_run_from)) * (1 - crouch->value) : 0;
+        // running by its speed over its legs (any leg's length), not crouched; eased as its walk is, a run let go stood
+        //  its lean up in 4 frames, the head and its view with it (tst skeleton_run_stop)
+        const float run_target = leg > 0 ? float_smoothstep((speed / leg - walk_run_from) / (walk_run_full - walk_run_from)) * (1 - crouch->value) : 0;
+        run->value += (run_target - run->value) * blend_t;
+        if (run->value < 0.001f) {
+            run->value = 0;
+        }
         // in the air: fast up or down, held till it's grounded (or, with no ground to know, slow again)
         const byte has_ground = zox_valid(owner) && zox_has(owner, Grounded);
         const byte grounded = has_ground && zox_getv(owner, Grounded) == ground_state_grounded;

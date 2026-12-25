@@ -11,7 +11,7 @@
 //  - forces: gravity (and anything added before zoxp_physics: controllers, ai in zoxp_update)
 //  - an exact step of velocity and position (see physics/fun), friction included
 //  - spin: rolling sets it, balance adds its righting torque, then an exact step of omega and rotation, angular drag included
-//  - forces added in zoxp_physics by later modules (i.e. jump_force_system) land next frame
+//  - forces added in zoxp_physics by later modules (i.e. swim_system) land next frame, over its length
 //  - each body moves in exactly one linear and one spin system, picked by its components
 //  - by its clock (?ClockDelta: its realm's, 0 paused), the frame's without one (physics_body_dt)
 void zox_systems_physics3(ecs *world) {

@@ -1,4 +1,6 @@
 // places a grid's cells in rows of GridSize.x, from its top left (by its margins), from its first shown row
+//  - each by its own index (ChildIndex, else its order), not after the last: a cell hovered moves in its parent's order (its
+//    table), and the cells laid out after that were scattered (tst pals_window)
 
 void grid_system(iter* it) {
     zox_sys_on_begin();
@@ -28,7 +30,6 @@ void grid_system(iter* it) {
             - size->value.x / 2 + margins->value.x,
             size->value.y / 2 - margins->value.y + scrolled * frame_size.y
         };
-        int2 pos = start_pos;
         int k = 0;
         iter it2 = zox_children(world, e);
         while (zox_children_next(it2)) {
@@ -41,28 +42,13 @@ void grid_system(iter* it) {
                 int x = index % grid_size->value.x;
                 int y = index / grid_size->value.x;
                 k++;
-                if (x == 0) {
-                    pos.x = start_pos.x;
-                    if (y == 0) {
-                        pos.y -= frame_size.y / 2;
-                    } else {
-                        pos.y -= frame_size.y;
-                    }
-                }
-
                 if (!zox_valid(child)) {
                     continue;
                 }
-                LayoutPosition* position = zox_getm(child, LayoutPosition);
-
-                if (x == 0) {
-                    pos.x += frame_size.x / 2;
-                } else {
-                    pos.x += frame_size.x;
-                }
-
-                position->value = pos;
-                pos.x += padding->value.x;
+                zox_getm(child, LayoutPosition)->value = (int2) {
+                    start_pos.x + frame_size.x / 2 + x * (frame_size.x + padding->value.x),
+                    start_pos.y - frame_size.y / 2 - y * frame_size.y
+                };
             }
             if (k >= grid_size->value.x * grid_size->value.y) {
                 break;

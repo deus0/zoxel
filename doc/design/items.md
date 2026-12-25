@@ -25,6 +25,15 @@
 - a drinking sound (generated: gulps, a glassy clink as it's lowered)
 - restoring shows: particles in the stat's colour rising round the drinker, and its bar filling
 
+## Zoxballs
+
+- decided 2026-12-25: a ball is an item, not a skill: a stack that runs out, one a throw, bought at stores (to make)
+- thrown it's gone, whether it catches or not
+- a few kinds, each better at catching
+- decided 2026-12-25: a kind's tier, name and colour are a metal's, the realm's own as its coins' are, the basest metal's
+  the plainest ball; later they're invented in the realm's [history](history.md), and named by it
+- a healthy creature's hardly ever caught, one nearly down mostly is: a fight comes first
+
 ## Armour
 
 - worn in the body's gear slots (parts.md): a helm on the head (where a hat goes, down over the head's sides, open at the face), a
@@ -57,5 +66,6 @@
 - small things (coins, food, potions) are half the size of other items in the hand: fewer voxels, not smaller ones
 - a held item is at its holder's scale: its voxels the size of the body's, so the cubes line up (a block in hand stays a
   small block)
+- an item can say how wide it's held instead (a zoxball, a little under the size it's thrown at)
 - an item says where it's held: its own offset, a point in its shape (a sword's grip); without one, its middle
 - the same offset places it worn: a piece moved from its slot's place (a helm down over the head's sides)

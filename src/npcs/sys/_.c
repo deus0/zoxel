@@ -51,7 +51,8 @@ void zox_systems_characters3_terrain(ecs* world) {
         npc_despawn_system,
         zoxp_update,
         [none] ai.Npc,
-        [none] characters.Character
+        [none] characters.Character,
+        [none] !npcs.NpcKept
     );
     // NOTE: Writes to VoxelNode
     zox_system_1(

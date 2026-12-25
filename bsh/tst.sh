@@ -107,7 +107,7 @@ if [[ "${name}" == "code_stats" ]]; then
     exec bash bsh/stats/code.sh "$@"
 fi
 # Opted-in modules may build a rendered binary for discovered app tests; the rest always stay headless.
-verified_modules=(dialogues sounds apps rendering textures geometry chunks meshing particles lights models ui editor terrains huds portals skills)
+verified_modules=(dialogues sounds apps rendering textures geometry chunks meshing particles lights models ui editor terrains huds portals skills pals)
 module_rendered_optin=0
 [[ -n $module_name && " ${verified_modules[*]} " == *" $module_name "* ]] && module_rendered_optin=1
 module_has_app_tests=0
@@ -363,7 +363,7 @@ fi
 
 # runs the game with --tst <name>, output to <log>, returns its exit code
 # tests that need more terrain than --tiny (i.e. far lods to compare), the later --medium wins
-medium_tests=(lod_chunk_lights lod_swap stream_seams_world chunk_mesh_flicker landfill_refine)
+medium_tests=(camera_walk camera_walk_third camera_walk_hitch lod_chunk_lights lod_swap stream_seams_world chunk_mesh_flicker landfill_refine)
 # tests that need the game's far lods (far chunks generated coarse, grown finer as the stream comes: lights cleared)
 far_tests=(lod_light_flash_world)
 # performance tests: alone they run at far 8 (their measuring scale: not --tiny, whose numbers aren't the game's, the

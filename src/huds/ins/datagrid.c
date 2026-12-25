@@ -61,6 +61,7 @@ void spawn_datagrid_cells(ecs* world, entity grid, entity character, const entit
                 frame_size, icon_size, label_font_size, array_index);
             const entity icon = spawn.y;
             const entity text = spawn.z;
+            zox_setv(spawn.x, ChildIndex, array_index);     // its place (grid_system)
             if (icon) {
                 zox_add(icon, PickupDisabled);
                 zox_add(icon, SilentHold);

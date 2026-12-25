@@ -15,6 +15,11 @@
 #include "portal_saves.c"     // too
 #include "perf_portals.c"     // too
 #include "portal_town.c"      // its looks and shots
+#include "zoxball_throw.c"
+#include "pals_journey.c"
+#include "pals_window.c"
+#include "pal_bar.c"
+#include "perf_pals.c"
 
 void zox_tsts_zoxel_actions(ecs* world) {
     zox_tsts_held_item(world);
@@ -39,13 +44,26 @@ void zox_tsts_zoxel_actions(ecs* world) {
     zox_tst_add("portal_saves", zox_tst_portal_saves_ready, zox_tst_portal_saves_check, 150);
     zox_tst_set_setup("portal_saves", zox_tst_player_game_saves_setup, 1);
     zox_tst_add("portal_town", zox_tst_portal_town_ready, zox_tst_portal_town_check, 240);
+    zox_tst_add("zoxball_throw", zox_tst_zoxball_throw_ready, zox_tst_zoxball_throw_check, 180);
+    zox_tst_set_setup("zoxball_throw", zox_tst_level_setup, 0);
+    zox_tst_add("pals_journey", zox_tst_pals_journey_ready, zox_tst_pals_journey_check, 240);
+    zox_tst_set_setup("pals_journey", zox_tst_pals_journey_setup, 1);
+    zox_tst_add("pals_window", zox_tst_pals_window_ready, zox_tst_pals_window_check, 180);
+    zox_tst_add("pal_bar", zox_tst_pal_bar_ready, zox_tst_pal_bar_check, 180);
+    zox_tst_set_setup("pals_window", zox_tst_level_setup, 0);
+    zox_tst_set_setup("pal_bar", zox_tst_level_setup, 0);
+    zox_tst_add("perf_pals", zox_tst_perf_pals_ready, zox_tst_perf_pals_check, 180);
+    zox_tst_set_setup("perf_pals", zox_tst_level_setup, 0);
+    zox_tst_set_args("perf_pals", "--novsync");
+    zox_tst_set_perf("perf_pals");
     zox_tst_add("perf_portals", zox_tst_perf_portals_ready, zox_tst_perf_portals_check, 400);
     zox_tst_set_setup("perf_portals", zox_tst_level_setup, 0);
     zox_tst_set_args("perf_portals", "--novsync");
     zox_tst_set_perf("perf_portals");
     static const char* app_tests[] = {
         "bone_rebuild", "castbar", "drink_swing", "eat_swing", "held_block", "held_item", "held_sword", "held_view",
-        "mirror_hat", "portal_far", "portal_saves", "portal_town", "portal_walk",
+        "mirror_hat", "pal_bar", "pals_journey", "pals_window", "portal_far", "portal_saves", "portal_town", "portal_walk",
+        "zoxball_throw",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);

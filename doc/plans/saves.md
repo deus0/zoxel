@@ -87,7 +87,7 @@ unloaded entities before accepting newly allocated values. Persistent records re
    size: on load, at despawn or a game's end.
 5. **Persistence and simulation select detail independently.** Save LOD selects which components to write.
    Simulation LOD selects which systems run. A root tagged `SaveTransform` writes only its transform. Bosses
-   and pets can retain more components according to their persistence policy.
+   and pals can retain more components according to their persistence policy.
 
 ## Entries
 
@@ -177,5 +177,5 @@ and custom codecs remain proposals.
 - The dictionary (names only) is matched at game start; new components appended, gone or reshaped ones dropped. A
   warning when the player's character or the realm lost data, silent for npcs.
 - `SimulationLod` goes in core, later drives headless simulation (outer chunks).
-- Monsters save their transform only, bosses and pets everything, critters nothing.
+- Monsters save their transform only, bosses and pals everything, critters nothing.
 - A villager dying drops its save for now (spawns again as generated); long term undecided.

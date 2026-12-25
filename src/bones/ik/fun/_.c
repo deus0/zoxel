@@ -2,3 +2,4 @@
 #include "arm.c"
 #include "leg.c"
 #include "carry.c"
+#include "palm.c"

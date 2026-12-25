@@ -47,7 +47,8 @@ static inline byte collider_grid3_overlaps(collider_grid3* grid, obb box, float3
 //  - a buried face (the next cell over along the way out's main axis is solid: an inner seam or an edge's graze)
 //    belongs to that neighbour, the cell is skipped, never pushed out another way (that axis' overlap is usually a
 //    whole cell, which launches the box on top of it)
-static inline byte collider_grid3_deepest(collider_grid3* grid, const obb* box, float3* normal, float* depth) {
+//  - `along`: only contacts whose way out is along it (the floor's), any without
+static inline byte collider_grid3_deepest(collider_grid3* grid, const obb* box, const float3* along, float3* normal, float* depth) {
     byte found = 0;
     *depth = 0;
     int3 from, to, cell;
@@ -68,6 +69,9 @@ static inline byte collider_grid3_deepest(collider_grid3* grid, const obb* box, 
                 }
                 if (!obb_axes_contact(&axes, float3_sub(box->centre, other.centre), &n, &d) || d <= *depth) {
                     continue;   // touching, not in it, or shallower
+                }
+                if (along && float3_dot(n, *along) <= 0.7f) {
+                    continue;
                 }
                 const byte axis = float3_main_axis(n);
                 int3 neighbor = cell;

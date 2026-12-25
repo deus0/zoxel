@@ -175,6 +175,12 @@ static inline void chest_use_open(ecs* world, entity e) {
     block_window_begins(world, player, e);
 }
 
+// a chest's item becomes its character's: saved with it (its ID: a slot linking one without failed every save after)
+static inline void chest_item_taken(ecs* world, entity item, entity character) {
+    zox_set_parent_non_fragment(world, item, character);
+    save_identify_child(world, item, character);
+}
+
 // items in a player's slots that are its chest's (its contents' children) become its character's, items in its
 //  chest's slots its contents': a transfer moves a slot's link, not its owner (a taken item went with the chunk)
 static inline void chest_items_owned(ecs* world, entity character, entity contents) {
@@ -194,7 +200,7 @@ static inline void chest_items_owned(ecs* world, entity character, entity conten
         for (uint i = 0; i < count; i++) {
             const entity item = zox_get_link(world, slots[i], DataLink);
             if (zox_valid(item) && zox_get_parent(world, item) == contents) {
-                zox_set_parent_non_fragment(world, item, character);
+                chest_item_taken(world, item, character);
             }
         }
     }
@@ -214,7 +220,7 @@ void chest_close(ecs* world, entity player) {
         const entity mouse = get_player_data_mouse(world, player);
         const entity held = zox_valid(mouse) ? zox_get_link(world, mouse, DataLink) : 0;
         if (zox_valid(held) && zox_valid(contents) && zox_get_parent(world, held) == contents && zox_valid(character)) {
-            zox_set_parent_non_fragment(world, held, character);
+            chest_item_taken(world, held, character);
         }
         const entity vox = zox_get_link(world, window, ChestVoxLink);
         if (zox_valid(vox) && zox_has(vox, ChestOpen)) {

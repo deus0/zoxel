@@ -9,7 +9,7 @@ static void zox_tst_punch_solve(ecs* world, swing_pose pose) {
     const float4 head_rotation = quaternion_rotate(zox_getv(zox_tst_arm_head, Rotation3D),
         zox_getv(zox_tst_arm_camera, LocalRotation3D));
     const float3 look = float4_rotate_float3(head_rotation, float3_backward);
-    swing_arm_target(world, &now, zox_tst_arm_shoulder, head_rotation, look, -1, pose,
+    swing_arm_target(world, &now, zox_tst_arm_shoulder, head_rotation, look, -1, pose, NULL,
         zox_getv(zox_tst_arm_camera, Position3D), NULL);
     zox_run(world, zox_id(arm_ik_system));
     zox_run(world, zox_id(transform3_children_system));

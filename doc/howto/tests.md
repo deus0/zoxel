@@ -211,6 +211,12 @@ links, no frame past a cap) is a stress test: `zox_tst_set_stress("name")`, run 
 of `tst.sh all` and CI. Keep a small fixed workload of it as a perf test (`zox_tst_set_perf`) to compare before and
 after, sharing its code: `vode_edits_stress` and `perf_vode_edits` (items/tst/vode_edits_perf.c).
 
+## Manual tests
+
+A check too long or broad for every run (every direction by every move) is a [manual test](../engine/tests.md#manual-tests):
+run by hand while working on what it covers, in no suite. A new test is always manual first, and moves to the automatic ones
+once it's proved useful.
+
 ## Tools, not tests
 
 A capture or recording to look at, with nothing it checks, is a [tool](../engine/tools.md), not a test. A screenshot test that

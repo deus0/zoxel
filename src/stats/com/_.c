@@ -32,6 +32,8 @@ zox_tag(StatAgility);   // the agility attribute, raises movement speed (and ene
 zox_tag(StatIntelligence); // the intelligence attribute: an npc's quickens its attacks (fun/speed.c)
 zox_tag(SpawnNameLabel);   // has a name label near players (character_name_labels_system)
 zox_tag(NameLabelLink);
+zox_tag(Faints);                // its health gone it faints (Fainted), it doesn't die: a pal (pre_death_system)
+zox_tag(Fainted);
 
 
 void zox_components_stats(ecs *world) {
@@ -42,6 +44,8 @@ void zox_components_stats(ecs *world) {
     zoxd_nf_link(StatDefenceLink);
     zoxd_tag(SpawnNameLabel);
     zoxd_nf_link(NameLabelLink);
+    zoxd_tag(Faints);
+    zoxd_tag(Fainted);
     // Types
     zoxd_tag(StatBase);
     zoxd_tag(StatState);

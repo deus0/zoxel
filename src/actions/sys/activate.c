@@ -21,6 +21,9 @@ void action_activate_system(iter* it) {
             }
             continue;
         }
+        if (zox_has(e2, ActionOwnUse)) {
+            continue;
+        }
         // playing dead, only play dead is used (getting up)
         if (zox_has(e, PlayingDead) && !zox_has(e2, PlayDead)) {
             continue;

@@ -51,6 +51,7 @@ static inline byte npcs_spawn_dungeon_monsters(ecs* world, entity chunk, entity 
             alive[h / 32] |= 1u << (h & 31);
         }
     }
+    npc_homes_kept(world, realm, chunk, npc_dungeon_home, 256 - npc_dungeon_home, alive);
     byte spawned = 0, home = 0;
     for (int r = 0; r < rooms_count; r++) {
         // its floor in this chunk
@@ -231,6 +232,7 @@ void terrain_characters_spawn_system(iter* it) {
                 alive |= 1u << (zox_getv(npc, NpcHome) & 31);
             }
         }
+        npc_homes_kept(world, realm, e, 0, 32, &alive);
         zox_srand(seed->value);
         for (byte j = 0; j < character_spawn_rate; j++) {
             // Find Position First

@@ -1,6 +1,7 @@
 // /give: a realm's skill or item to a character, as play gives them (the actionbar first)
 //  - /give skill <who> <skill>, /give item <who> <item> [count]; who: me, the player's character
-//  - names as the realm's, any case, _ for a space (play_dead: child_named)
+//  - names as the realm's, any case, _ for a space (play_dead: child_named), or what it's saved by (zoxball_2: a
+//    generated name isn't known before it's seen)
 //  - the terminal's and the control pipe's (debug/ins/control.c); a command owns no state, the reply says what it did
 #define give_usage "Usage: /give skill|item me <name> [count]"
 
@@ -66,7 +67,13 @@ static const char* give_run(ecs* world, entity request) {
     if (!zox_valid(character)) {
         return "No such character (me)";
     }
-    const entity found = child_named(world, zox_get_link(world, character, RealmLink), skill ? zox_id(Skill) : zox_id(Item), name);
+    const entity realm = zox_get_link(world, character, RealmLink);
+    const entity tag = skill ? zox_id(Skill) : zox_id(Item);
+    entity found = child_named(world, realm, tag, name);
+    if (!found && zox_valid(realm)) {
+        const entity keyed = zox_lookup_child(world, realm, name);
+        found = zox_valid(keyed) && zox_has_id(keyed, tag) ? keyed : 0;
+    }
     if (!found) {
         return skill ? "No such skill" : "No such item";
     }

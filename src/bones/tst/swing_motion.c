@@ -49,7 +49,7 @@ static inline void zox_tst_swing_solve(ecs* world, swing_pose pose) {
     const skeleton_now now = skeleton_now_get(world, zox_tst_arm_skeleton);
     const float4 head_rotation = quaternion_from_axis_angle(float3_up, M_PI);
     const float3 look = float4_rotate_float3(head_rotation, float3_backward);
-    swing_arm_target(world, &now, zox_tst_arm_shoulder, head_rotation, look, -1, pose,
+    swing_arm_target(world, &now, zox_tst_arm_shoulder, head_rotation, look, -1, pose, NULL,
         zox_getv(zox_tst_arm_camera, Position3D), NULL);
     zox_run(world, zox_id(arm_ik_system));
     zox_run(world, zox_id(transform3_children_system));

@@ -3,6 +3,9 @@ zoxc_float(IKWeight);   // on a shoulder bone: 0 its animation, 1 the hand on IK
 zoxc_float3(IKPole);           // on a shoulder bone, optional: the way its elbow points, in the world (a swing's: under the view), else down, back and out from the chest
 zoxc_float4(IKTargetRotation);   // on a shoulder bone, optional: the hand turns to it (an XR controller's), its rest down along its forward (-z)
 zox_tag(IKHeld);        // on a shoulder bone: a driver holds its target (XR hands), a punch leaves it be
+zoxc_float3(PalmTarget);    // on a skeleton: a point in the world its right palm's held out to (skeleton_palm_out)
+zoxc_float(PalmHold);       // seconds it's held out yet, a driver keeps it up
+zoxc_float(PalmBlend);      // 0 its guard or swing, 1 the palm out
 zox_tag(PlantFeet);     // on a skeleton: its feet stay planted in the world as the body shifts, stepping when far (sys/feet.c)
 zoxc_float3(FootPlant);     // on a thigh bone: where its foot is planted in the world
 zoxc_float3(FootStepFrom);  // on a thigh bone: where its foot's step started
@@ -18,6 +21,9 @@ void zox_components_ik(ecs* world) {
     zoxd_float3(IKPole);
     zoxd_float4(IKTargetRotation);
     zoxd_tag(IKHeld);
+    zoxd_float3(PalmTarget);
+    zoxd_float(PalmHold);
+    zoxd_float(PalmBlend);
     zoxd_tag(PlantFeet);
     zoxd_float3(FootPlant);
     zoxd_float3(FootStepFrom);

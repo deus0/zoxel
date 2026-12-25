@@ -3,4 +3,5 @@
 #include "label.c"
 #include "water.c"
 #include "draw.c"
+#include "shade.c"
 #include "crack.c"

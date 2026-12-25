@@ -44,7 +44,7 @@ static void zox_tst_grid3_check(ecs* world) {
     float3 normal;
     float depth;
     const obb sunk = obb_aligned((float3) { -0.5f, 0.7f, 1 }, half);
-    const byte found = collider_grid3_deepest(&grid, &sunk, &normal, &depth);
+    const byte found = collider_grid3_deepest(&grid, &sunk, NULL, &normal, &depth);
     zox_tst_check(found && normal.y == 1 && float_abs(depth - 0.05f) < 0.0001f, "its way out [%f %f %f] by [%f]",
         normal.x, normal.y, normal.z, depth);
     // the door, shut then on

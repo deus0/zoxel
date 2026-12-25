@@ -79,6 +79,15 @@ entity spawn_coin_clink(ecs* world, byte level, entity source) {
     return e;
 }
 
+// plays a module's own effect (not in the table above) from a place
+entity spawn_sound_effect_data_at(ecs* world, const SoundEffect* effect, float3 position) {
+    const entity e = spawn_sound_effect_data(world, effect);
+    if (e) {
+        zox_set(e, SoundPosition, { position });
+    }
+    return e;
+}
+
 // plays an effect from a place (3D), i.e. a block
 entity spawn_sound_effect_at(ecs* world, SoundEffectType type, float3 position) {
     const entity e = spawn_sound_effect_sound(world, type);

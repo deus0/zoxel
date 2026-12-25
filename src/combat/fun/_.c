@@ -1,10 +1,12 @@
+#include "allies.c"
+
 // zox_current_time
 void combat_on_hit(
     ecs* world,
     entity e,
     entity attacker)
 {
-    if (!zox_valid(e)) {
+    if (!zox_valid(e) || combat_allies(world, e, attacker)) {
         return;
     }
     // NOTE: AttackerLink is exclusive, linking replaces the old attacker

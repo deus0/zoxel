@@ -25,7 +25,7 @@ entity spawn_debuff(ecs* world, entity prefab, entity target, entity user, entit
 
 // a skill's hit puts its debuffs on who it hit; hit again, the same one starts over
 void skill_on_hit(ecs* world, entity skill, entity user, entity target) {
-    if (!zox_valid(skill) || !zox_valid(target) || zox_has(target, Dead)) {
+    if (!zox_valid(skill) || !zox_valid(target) || zox_has(target, Dead) || combat_allies(world, user, target)) {
         return;
     }
     zox_each_link(world, skill, OnHitLinks, prefab) {

@@ -21,7 +21,9 @@
 #include "vox_gaps.c"
 #include "face_view.c"
 #include "potion.c"
+#include "vox_size.c"
 #include "sword.c"
+#include "icons.c"
 
 void zox_tsts_models() {
     zox_tsts_wfc();
@@ -51,6 +53,8 @@ void zox_tsts_models() {
     zox_tst_add("chest_mask", zox_tst_chest_mask_ready, zox_tst_chest_mask_check, 30);
     zox_tst_add("potion_level", zox_tst_potion_level_ready, zox_tst_potion_level_check, 30);
     zox_tst_set_setup("potion_level", NULL, 1);
+    zox_tst_add("model_icons", zox_tst_model_icons_ready, zox_tst_model_icons_check, 60);
+    zox_tst_set_setup("model_icons", NULL, 1);
     zox_tst_add("model_shapes", zox_tst_model_shapes_ready, zox_tst_model_shapes_check, 30);
     zox_tst_set_setup("model_shapes", NULL, 1);
     zox_tst_add("sword_model", zox_tst_sword_model_ready, zox_tst_sword_model_check, 30);
@@ -69,6 +73,9 @@ void zox_tsts_models() {
     zox_tst_add("block_motif", zox_tst_block_motif_ready, zox_tst_block_motif_check, 30);
     zox_tst_add("furniture_surfaces", zox_tst_furniture_surfaces_ready, zox_tst_furniture_surfaces_check, 30);
     zox_tst_add("vox_see_through", zox_tst_vox_see_through_ready, zox_tst_vox_see_through_check, 30);
+    zox_tst_add("vox_size", zox_tst_vox_size_ready, zox_tst_vox_size_check, 30);
+    zox_tst_set_manual("vox_size");
+    zox_tst_set_setup("vox_size", NULL, 1);
     zox_tst_add("slime_view", zox_tst_slime_view_ready, zox_tst_model_views_check, 60);
     zox_tst_set_args("slime_view", "--window 128x128");
     zox_tst_set_setup("slime_view", zox_tst_views_setup, 1);

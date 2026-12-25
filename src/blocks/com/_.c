@@ -67,7 +67,6 @@ zoxc_byte(BlockMaterial);  // zox_block_material_*: what a cube block's faces dr
 zox_tag(BlocksDirty);
 zox_tag(GenerateBlocks);  // a realm's own blocks to make: its work
 zox_tag(BlocksTilemapUpdate);
-zoxc_byte(VoxBakeSide);
 zoxc_byte(BlockVoxOffset);
 zoxc_byte(BlockIndex);      // NOTE: This includes Air in the index
 zoxc_int3(BlockPosition);
@@ -168,7 +167,6 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte(BlockModel);
     zoxd_byte(BlockCollider);
     zoxd_byte(BlockMaterial);
-    zoxd_byte(VoxBakeSide);
     zoxd_byte(BlockVoxOffset);
     zoxd_byte(BlockIndex);
     zoxd_byte(InsideBlock);

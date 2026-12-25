@@ -21,6 +21,12 @@ void pre_death_system(iter* it) {
             }
             continue;
         }
+        if (zox_has(user, Faints)) {
+            if (!zox_has(user, Fainted)) {
+                zox_add(user, Fainted);
+            }
+            continue;
+        }
         zox_add(user, PreDeath);
         // dying, stop all regens
         disable_user_regens(world, user);

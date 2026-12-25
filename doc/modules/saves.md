@@ -38,6 +38,7 @@ publication lets HUDs emit `ScreenReady`; render-texture creation still uses its
 | `blocks.txt` | each block index's persistent ID, a line each | after the realm's blocks generate | the same, to remap chunks |
 | `chunk_<x>_<y>_<z>.dat` | a chunk's voxels and block data | edited chunks, on save | the chunk streaming in |
 | `player.journal` | the player's character tree: place, seed, bed, stats, skills, quests, items, slots, portals | its changes, each save phase | a continued game |
+| `pals/<player>/<ID>.journal` | a pal: the caught character's own tree ([pals.md](pals.md#saves)) | its changes, each save phase, and as it's put away | a continued game |
 | `player.dat` | an older realm's character: position, heading, bed | no longer | migrating a realm without a journal |
 
 ### realm.txt
@@ -102,6 +103,7 @@ A managed journal (below) of the player's character, `player2.journal`.. in loca
 - **New**: a new character (a new game, a respawn) binds the file at the save phase, replacing an older one.
 - **Leave**: the game's end (and a respawn's dead body) unloads it (`save_journal_unload`). A failed save keeps
   the character alive, tries again each save phase and tells the player (a toast, and another once it saves).
+  A saved link to something without an ID fails a save (tried again), the last one leaves it out and logs it.
   A tree with a member still waiting for its ID doesn't unload (it would be lost): it's tried again too.
 - **A failed load** leaves the file untouched and no character takes its place: the game ends back to the menu,
   which says so (a toast), and Continue tries again (`CharacterJournalFailed` on the player; tst journal_failed).
@@ -140,7 +142,7 @@ Gameplay modules declare what persists, Saves writes it:
   reconciles them, none twice.
 - The body (its part slots, gear slots, body part items) regenerates from the realm each load, unsaved. Worn
   gear carries a saved `Equipped` (parts/equipment), and a restored body wears it again
-  (`character_restored_equips_system`), its saved bonus taken off first so it counts once.
+  (`character_restored_equips_system`, a player's or a pal), its saved bonus taken off first so it counts once.
   What its wearer took off carries a saved `TakenOff`: a sword on the action bar isn't worn again by itself.
 - A restored root carries `Loaded`: one-time gifts (starting items, gear, quests, the punch skill) skip it, systems
   that fill what's missing (base stats) run as for a new one.

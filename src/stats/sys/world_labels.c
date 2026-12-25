@@ -111,7 +111,7 @@ void character_name_labels_system(iter* it) {
             font_outline,
             ui_scale,
             e,
-            name_trail_offset,
+            overhead_name,
             prefab_text3_mapped);   // one mesh, its letters from a glyph map (texts' TextGlyphMap)
         zox_set_unique_name(e2.x, "name_label3");
         zox_setv(e2.x, DistanceFade, name_label_fade);

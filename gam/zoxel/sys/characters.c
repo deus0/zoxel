@@ -127,7 +127,8 @@ void character3_realm_spawn_system(iter* it) {
                 "slem",
                 character_depth,
                 variants,
-                &materials).x;
+                &materials,
+                vox_scale_at(character_depth)).x;
             if (zox_valid(model)) {
                 zox_set_parent(world, gel, model);
             }

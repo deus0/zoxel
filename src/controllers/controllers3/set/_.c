@@ -42,4 +42,3 @@ float2 player_script_stick = { 0, 0 };
 float player_script_turn = 0;
 byte auto_jump = 0;             // jumps up a block walked into (setting "Auto Jump"), on by default with a touchscreen
 // a 3D dialogue (on 3D huds, a headset's) over its speaker's head (fun/dialogue3.c, doc/design/vr.md)
-float dialogue3_above = 0.1f;               // metres from the speaker's head to the dialogue's bottom

@@ -26,6 +26,7 @@
 #include "conversion2.c"
 #include "math.c"
 #include "closest_point.c"
+#include "ballistics.c"
 #include "randf.c"
 #include "fmod.c"
 #include "pow.c"

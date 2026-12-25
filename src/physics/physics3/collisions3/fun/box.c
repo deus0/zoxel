@@ -51,6 +51,7 @@ typedef struct {
     byte balanced;      // stands up by itself (Balanced)
     byte grounded;      // ground_state_*
     float bounce;       // what a landing keeps of its speed
+    float dt;           // its frame's seconds, by its clock
     byte hit_ground;    // stood on something this frame
     float lifted;       // onto a step or stairs this frame
     byte bounced[3];    // the axes its velocity bounces along
@@ -145,7 +146,7 @@ void physics3_box_move(ecs* world, entity e, collider_grid3* grid, physics3_box*
     float4 turned;
     if (b->spins && physics3_squeezed(&b->push, up) &&
             physics3_turn_fit(grid, float3_add(pos, float3_sub(c, physics3_flatten(c, up))),
-                b->rotation, b->half, up, &turned)) {
+                b->rotation, b->half, up, physics3_squeeze_rate * b->dt, &turned)) {
         b->rotation = turned;
         b->omega = physics3_flatten(b->omega, float4_rotate_float3(quaternion_inverse(turned), up));
         box = obb_new(pos, turned, b->half);

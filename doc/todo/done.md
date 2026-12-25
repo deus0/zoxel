@@ -6,6 +6,23 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-25
 - 2026-12-25 [maps] towns' portal houses marked on the map with a doorway, while they're on it (tst map_portal_marker)
+- 2026-12-25 [saves] on Windows a grown journal is compacted: its file, still open and locked, couldn't be replaced, so it only ever grew (tst save_tree_compact)
+- 2026-12-25 [characters] some jumps went much too high: the push was worked out by one frame's length and given over the next's, so a hitch there multiplied it (tst jump_uneven)
+- 2026-12-25 [saves] loot taken from a chest had no ID, so its character couldn't save from then on and came back where it took it: it's identified as it's taken, a link that still can't be named is left out of the last save, not the whole of it lost (tst chest_taken)
+- 2026-12-25 [pals] the zoxballs' tiers are the realm's metals, named after them and in their colours as its coins are; `/give item me zoxball`, `zoxball_2`, `zoxball_3` by tier (tst give_command; rarities told apart in a realm's theme, tst colors_themes)
+- 2026-12-25 [bones] letting go of a run flicked the view: its lean went with the speed, the head 5cm back in 4 frames; eased as the walk is (tst skeleton_run_stop)
+- 2026-12-25 [uis] uis over a head overlapped, each at a height typed by hand (the marker over the name and the health bar): each has a place in a pile, put on those under it by their heights (TrailStack, trail_system, tst trail_stack)
+- 2026-12-25 [models] slimes were twice as big at Block Res 5 and 6 (their models a depth finer, a voxel still 1/64): their voxels by their depth now (vox_scale_at, tst vox_size)
+- 2026-12-25 [uis] a dead npc's health bar hung over its body up to 15 seconds and its name for as long as it lay there: every ui it holds fades out as it dies (on_ui_owner_died, tst burn_death), and they're its children)
+- 2026-12-25 [ui] a grid's icons scattered, some in its middle, once one was hovered: each cell's placed by its own index, not after the last (tst pals_window)
+- 2026-12-25 [pals] a pal's slot of the action bar was lost when the game's window was closed: saved as it changes (tst pals_journey)
+- 2026-12-25 [pals] beamed in, the arm's straight at the pal, its open ball on the palm; the viewer shows the pal put in its slot, its summon button gone; a pal's icon is overlaid as a skill's, not its frame coloured (tst pal_bar, pals_window)
+- 2026-12-25 [pals] a pal keeps the kind of ball it was caught with, through saves; a caught one is its thrower's once its ball's picked up, left 30 seconds it shakes and lets it go, wild again ([pals.md](../modules/pals.md))
+- 2026-12-25 [pals] a villager loaded from a save came out with no model once the pals window had been open: dressed for its icon it was `Invisible`, its mesh took that and kept it (tst pals_journey)
+- 2026-12-25 [pals] the viewer is a window of its own, by a button of the pals window; a pal's icon is in the window or the action bar, not both, its frame in the bar coloured while it's out; a villager's icon is its body waving; smaller balls ([pals.md](../modules/pals.md))
+- 2026-12-25 [physics] two walls at once turned a body up to 45 degrees in a frame to fit, a first person view with it, and took all its contacts, so it sank off its floor and couldn't jump: it turns 1.5 radians a second, its last contact's its floor's (tst tight_gap, camera_walk with walls)
+- 2026-12-25 [characters] a held jump past 120 frames a second crouched again and again and never left the ground (its landing's counted in frames), and a tap it couldn't jump on that frame was lost: no jump begins while one is, a tap's kept 0.2 seconds (tst jump_tap)
+- 2026-12-25 [tst] manual tests: they check, but are long or broad and run by hand, in no suite (zox_tst_set_manual, a table of the kinds in doc/engine/tests.md); camera_walk is one, a test a view, every way there is to walk and not random
 - 2026-12-25 [bones] the right arm was held out all the time a skill was picked: it hangs and swings with the walk, raised as it's used and 2 seconds after (tst arm_guard)
 - 2026-12-25 [models] coins, cookies and potions half as big in the hand, by fewer voxels, not a scale
 - 2026-12-25 [cameras] F2 went on from third person to top down, and back in first person the camera wasn't on the head: first and third now, the action and the opening mode the game's; walking back in third person turned it round and round (tst player_camera, camera_mode_presses)
@@ -22,6 +39,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [cameras] walking shook the first person view: it took all of the body's bob, 2.7cm a step (3.4 running), now 0.3 of it (tst walk_bob)
 - 2026-12-25 [skills] a portal is its caster's size in whole blocks, on their grid, and grows open and shrinks shut (tst portal_skill portal_link portal_walk)
 - 2026-12-25 [portals] a player's portals are saved with them, and lead to each other again when the game's continued (tst portal_save portal_saves)
+- 2026-12-25 [pals] a pal goes in the action bar from its icon in the window: used, its ball's thrown and it comes out where that lands, or beside the foe it hit; used again, a beam draws it back in. The window's a grid of icons, their frames coloured by where each is ([pals.md](../modules/pals.md))
+- 2026-12-25 [pals] a zoxball is an item that stacks, one used up a throw, with its own model in the hand, in three kinds coloured by the realm, each better at catching; it was a skill thrown for energy ([pals.md](../modules/pals.md#the-zoxball); tst zoxball_catch zoxball_throw, `/give item me zoxball 10`)
+- 2026-12-25 [textures] icons made from models are drawn by a texture graph: a model bake node that keeps depths, a shade node (light, creases, a rim), an outline, and a glow behind if asked ([nodes.md](../modules/nodes.md#model-icons); tst texture_shade model_icon model_icons)
 
 ## 2026-12-24
 - 2026-12-24 [tests] today's test changes reviewed: gpu_restore waits for the screen to fade in and allows less change, gpu_restore_game no longer passes on two black pictures
@@ -30,6 +50,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-24 [tests] mesh_fade waits for the view to open after the load, a fast machine took its pictures in the dark
 - 2026-12-24 [tests] coin_drop tosses its coin the same way each run, a random toss left it on its edge about 1 run in 12
 - 2026-12-24 [models] a vox file over 128 voxels wide loads, its loop in bytes never ended (tst vox_wide)
+- 2026-12-24 [pals] a caught character is its player's pal: summoned it follows and fights beside them, called in it costs nothing, saved it comes back itself, with a window, F and `/pal` ([pals.md](../modules/pals.md); tst pal_rules npc_kept pals_journey pals_window perf_pals)
+- 2026-12-24 [flecs] `!zox_get_name(e)` was always true in debug builds: its macro had no brackets round it
+- 2026-12-24 [pickups] a pickup gone while it flew to its picker crashed its event (tst pals_journey)
+- 2026-12-24 [pals] zoxballs: thrown at a character one draws it in, drops, wobbles, and holds it or bursts, easier the more hurt it is ([pals.md](../modules/pals.md); tst capture_chance zoxball_catch zoxball_throw maths_ballistics, then `/give skill me zoxball`)
 - 2026-12-24 [bones] running tipped the first person view down 14 degrees and a step snapped it: the chest leant twice, the head turned back once and a frame late (tst walk_view)
 - 2026-12-24 [bones] a punch swung the first person view 34 degrees: near bones went past their pose, now they slow in time and a first person body is joined to its pose (tst bone_pose touch_punch)
 - 2026-12-24 [touch] the attack button sat on the jump one on narrow screens (tst touch_punch), and finger places were read after sdl3 freed them

@@ -86,6 +86,7 @@ void zox_tst_texture_outline_check(ecs* world) {
 #include "stack_budget.c"
 #include "snapshots.c"
 #include "noise.c"
+#include "shade.c"
 
 static void zox_tst_texture_large_frame_check(ecs* world) {
     const int2 size = { 700, 620 };
@@ -112,6 +113,7 @@ void zox_tsts_textures() {
     zox_tst_add("texture_bmp", zox_tst_textures_ready, zox_tst_texture_bmp_check, 30);
     zox_tst_add("texture_graph_fill", zox_tst_texture_graph_fill_ready, zox_tst_texture_graph_fill_check, 30);
     zox_tst_add("texture_mask", zox_tst_texture_mask_ready, zox_tst_texture_mask_check, 30);
+    zox_tst_add("texture_shade", zox_tst_textures_ready, zox_tst_texture_shade_check, 30);
     zox_tst_add("texture_nodes", zox_tst_texture_nodes_ready, zox_tst_texture_nodes_check, 30);
     zox_tst_add("perf_texture_graphs", zox_tst_perf_texture_graphs_ready, zox_tst_perf_texture_graphs_check, 120);
     zox_tst_set_perf("perf_texture_graphs");

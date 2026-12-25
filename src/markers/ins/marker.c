@@ -9,7 +9,6 @@ entity spawn_marker(
     color background = color_null;
     byte resolution = 64;
     float ui_scale = zox_ui_scale3 * 8;
-    float trail_offset = name_trail_offset * 2.5f;
     entity2 e2 = spawn_label3(
         world,
         character,
@@ -20,7 +19,7 @@ entity spawn_marker(
         outline,
         ui_scale,
         parent,
-        trail_offset,
+        overhead_marker,
         prefab_text3_mapped);   // one mesh, its letters from a glyph map (texts' TextGlyphMap)
     entity marker = e2.x;
     entity text = e2.y;

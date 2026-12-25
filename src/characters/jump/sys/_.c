@@ -34,7 +34,7 @@ void zox_systems_jump(ecs* world) {
         [out] jumps.LandState,
         [out] jumps.Jump,
      );
-    // in water, after the forces: it floats, drags, strokes up (its forces land next frame, as the jump's)
+    // in water, after the forces: it floats, drags, strokes up (its forces land next frame)
     zox_system(
         swim_system,
         zoxp_physics,
@@ -45,9 +45,11 @@ void zox_systems_jump(ecs* world) {
         [none] physics.InWater,
         [none] !physics.DisableMovement
     );
+    // before the physics steps, so its push lands this frame: a push is worked out by a frame's length, given over the
+    //  next's a hitch multiplied it, and the jump went too high (tst jump_uneven)
     zox_system(
         jump_force_system,
-        zoxp_physics,
+        zoxp_update,
         // [in] physics3.Velocity3D,
         [out] physics3.Acceleration3D,
         [out] jumps.Jump,

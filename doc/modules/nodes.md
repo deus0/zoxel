@@ -20,11 +20,11 @@ A rough map of the content built from graphs, to see what a change to nodes touc
 | Gravity cube | panels, traces, leds, rune | [models/ins/block_blueprint.c](../../src/models/ins/block_blueprint.c), from [gam/zoxel/blocks/ins/gravity_cube.c](../../gam/zoxel/blocks/ins/gravity_cube.c) | `spawn_blueprint_animation`, a frame each, played by [vodes3/sys/animate.c](../../src/vodes/vodes3/sys/animate.c) |
 | Blocks from blueprints | a block's model, its faces baked | models/ins/block_blueprint.c | `spawn_realm_block_blueprint` |
 | Items (cookies) | spawn vox (its blueprint to a model variable), bake texture (the model to a texture variable, at its icon depth), spawn item (PinA model, PinB texture), consumable (its stat and value) | [items/consumables/ins/graph.c](../../src/items/consumables/ins/graph.c), from [gam/zoxel/sys/food.c](../../gam/zoxel/sys/food.c) | `item_graph_run`, its stack all at once as the realm's items step calls it (the item there that frame) |
+| Models' icons (cookies, potions, coins, swords, body parts, gear) | clear, glow, model bake, shade, outline ([below](#model-icons)) | [meshing3/pre/model_icon.c](../../src/meshing/meshing3/pre/model_icon.c) | each icon's texture its stack, once its model is made ([textures/sys/draw.c](../../src/textures/sys/draw.c)) |
 | The organ's base sound | oscillators and a mix ([audio.md](audio.md#sound-graphs)) | [sounds/ins/graph.c](../../src/sounds/ins/graph.c) | its stack, once a realm ([sounds/sys/graph.c](../../src/sounds/sys/graph.c)) |
 | Generic models | a type's graph | [models/fun/nodegraph.c](../../src/models/fun/nodegraph.c) | a model process |
 
-Icons of blueprint models (item icons) wait on their graphs: [meshing3/sys/vox_texture.c](../../src/meshing/meshing3/sys/vox_texture.c)
-bakes once the model's `Generating` is gone. Each is a `NodeGraph` entity (models: `spawn_model_graph`, dialogues: `spawn_dialogue_tree_texts` and the quest
+Icons of blueprint models (item icons) wait on their graphs: an icon is drawn once its model's `Generating` is gone. Each is a `NodeGraph` entity (models: `spawn_model_graph`, dialogues: `spawn_dialogue_tree_texts` and the quest
 giver's, their graph tagged `Dialogue`).
 
 ## Pieces
@@ -198,6 +198,27 @@ The WFC blueprint is
 - to do: a box much smaller than the source can end as the stretched source (no room for its features); a pengu can
   take up to a second a variant in a debug build (its tries lose a feature, then less of the feet is tried)
 
+## Model icons
+
+One texture graph draws every icon made from a model, each run with its icon's own values: `spawn_model_icon(world, vox,
+size, face, glow)`, or `spawn_texture_from_vox(world, vox, size, face)` with no glow
+([meshing3/ins/vox_texture.c](../../src/meshing/meshing3/ins/vox_texture.c)). Its nodes in order:
+
+| Node | Inputs | Does |
+|---|---|---|
+| fill | color: clear | an empty texture |
+| glow (`GlowNode`) | "glow": a colour, its alpha its strength (0, the default: none); radius: 1 reaches the sides | a soft round light behind |
+| model bake (`ModelBakeNode`) | "model", "side" (a direction) | that side's voxels flat, a see through one mixed with the solid one behind it; each pixel's depth kept on the texture (`TextureDepth`: 0 nothing, 1 the side's first voxels) |
+| shade (`ShadeNode`) | light 0.45, dark 0.5, rim 0.4 | lit from the top left by the depths' slopes, creases at a step's foot darker, the silhouette's edge brighter; only where there's a depth |
+| outline (`OutlineNode`) | "outline", thickness: 1 | with no "fill" wired, a ring round the picture's depths |
+
+- Quoted names are the graph's variables: `texture_stack_values` sets them from the icon's `ModelLink`, `VoxBakeSide`,
+  `GlowColor` and `OutlineColor`
+- A texture's rows go up as it's shown: its top left is its last row's first pixel
+- Block faces aren't icons: `prefab_vox_texture` and `vox_texture_system` draw them plain, with the same voxel reading
+  ([meshing3/fun/model_bake.c](../../src/meshing/meshing3/fun/model_bake.c))
+- To look at them: `bash bsh/tst.sh model_icons` saves tst/models/model_icons/icons.bmp beside icons_plain.bmp
+
 ## Examples
 
 - [src/quests/ins/dialogue.c](../../src/quests/ins/dialogue.c): the quest giver's dialogue, speech with
@@ -221,5 +242,8 @@ The WFC blueprint is
 | `node_variables_run` | nodes count in a variable as processes walk one graph: each reads 0 1 2 apart, one written 10 first reads 10 11 12, the graph unchanged after |
 | `node_inputs` | inputs wired to a graph variable, to a node's output, or holding their own reference; a process's own value read first |
 | `node_insert` | a node put in the chain before another, ownership following |
+| `texture_shade` | glow, shade and outline on hand made depths: nothing drawn where there's no depth, lit top left, a step's foot darker, a rim |
+| `model_icon` | a hand made model's icon: its depths, its see through voxel, waiting for its model, a glow round the same picture, the graph unchanged |
+| `model_icons` | a cookie, coin, potion and sword's icons beside their plain sides, saved to look at |
 | `node_repeat` | a repeat runs its target (off the chain, no step of its own) count times then the node after, its count a graph variable's |
 | `quest_dialogue` | a quest giver: offer, already commanded, slay, reward and hand in, done |

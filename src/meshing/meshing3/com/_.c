@@ -2,6 +2,7 @@
 zoxc_arrayd(TestMeshBorder, byte);
 byte zox_test_capture_mesh_border = 0;
 #endif
+zox_tag(ModelBakeNode);     // a texture graph's: one side of its "model" drawn, its depths kept (fun/model_bake.c)
 zox_tag(ChunkMaterial);    // a chunk's child for one block material: its lod meshes (fun/materials.c)
 // a voxel drawn by an entity of its own (a cracked block's vox, vodes3): a chunk's child at its VoxelLocalPosition,
 //  its voxel air in the chunk's mesh grids at full detail (fun/drawn.c), the chunk keeps it (collisions, light, saves)
@@ -46,6 +47,7 @@ void zox_components_meshing3(ecs* world) {
 #ifdef zox_tests
     zoxd_arrayd(TestMeshBorder);
 #endif
+    zoxd_tag(ModelBakeNode);
     zoxd_tag(ChunkMaterial);
     zoxd_tag(VoxelDrawn);
     zoxd_tag(VoxelsDrawn);

@@ -19,14 +19,15 @@ static inline byte canvas3_over_world(ecs* world, entity e) {
 }
 
 // its fade by the camera drawing it (DistanceFade: whole to x metres, gone at y), 1 without one: per camera, an eye's
-//  or a split screen's own, no state kept
+//  or a split screen's own, no state kept; and its own fade as it leaves (Alpha: fadeout_system)
 static inline float canvas3_alpha(ecs* world, entity e) {
+    const float own = zox_has(e, Alpha) ? zox_getv(e, Alpha) : 1;
     if (!zox_has(e, DistanceFade) || !zox_valid(renderer_camera) || !zox_has(renderer_camera, Position3D)) {
-        return 1;
+        return own;
     }
     const float2 fade = zox_getv(e, DistanceFade);
     const float distance = float3_distance(zox_getv(e, Position3D), zox_getv(renderer_camera, Position3D));
-    return clampf(1 - (distance - fade.x) / float_max(fade.y - fade.x, 0.001f), 0, 1);
+    return own * clampf(1 - (distance - fade.x) / float_max(fade.y - fade.x, 0.001f), 0, 1);
 }
 
 // could it be in view (planes: the view's, planes_from_view_projection): a sphere round it, its canvas's half diagonal

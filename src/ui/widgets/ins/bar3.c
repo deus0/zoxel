@@ -13,7 +13,7 @@ entity3 spawn_bar3(
     color font_fill,
     color font_outline,
     entity owner,
-    float trail_offset)
+    byte place)
 {
     const entity e = spawn_canvas3(world, prefab_canvas3, position, scale, size);
     zox_set_unique_name(e, "bar3");
@@ -22,6 +22,6 @@ entity3 spawn_bar3(
     zox_setv(bar.y, LayoutSize, size);
     // drawn at half the width, stretched to its level: its outline twice as thick at the sides
     zox_setv(bar.z, TextureSize, ((int2) { size.x / 2, size.y }));
-    canvas3_follow(world, e, owner, trail_offset);
+    canvas3_follow(world, e, owner, place);
     return (entity3) { e, bar.x, bar.y };
 }

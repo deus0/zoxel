@@ -1,4 +1,5 @@
 #include "com/_.c"
+#include "fun/_.c"
 #include "sys/follow.c"
 #include "sys/trail.c"
 #include "sys/billboards.c"
@@ -20,7 +21,7 @@ void import_motion(ecs* world) {
     zox_system(
         trail_system,
         zoxp_follow,
-        [in] UITrail,
+        [out] UITrail,
         [out] transforms3.Position3D
     );
 }

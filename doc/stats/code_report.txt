@@ -1,130 +1,157 @@
-# src: 152986 lines of code, 21206 of comments, 9255 blank, 83162 of tests, 3756 files
+# src: 169101 lines of code, 22596 of comments, 10358 blank, 96024 of tests, 4152 files
 module              code   tests  comment  files   change
-ui                 14868    7667     1616    433     +448
-models              8720    3753      905    158    +2540
-graphics            7601     235      691     87     +799
-chunks              7528    2141      982    115     +135
-rendering           6267     834      702    155     +327
-_                   5601    2010      835    141    +1063
-debug               5341       0      386     77     +714
-huds                5060    4711      446    111     +200
-lights              4652    3040      705     55     +139
-xr                  4376    5279      696     75    +1092
-saves               4198    2220      433     83    +2081
-terrains            3990    8650     1851    138     +114
-controllers         3954    5261      482    113     +321
-apps                3536     561      653     94      +77
-parts               3296    3336      385     61     +560
-editor              2991    2075      224     57      +17
-bones               2989     665      531     61     +586
-maths               2824     462      489     62      +30
+ui                 14611    8029     1591    415     +191
+models              9542    4228     1015    171    +3362
+graphics            7927     287      724     91    +1125
+rendering           6402     867      721    159     +462
+_                   5833    2197      867    137    +1295
+debug               5451       0      387     81     +824
+huds                5136    4766      453    108     +276
+editor              4938    2809      282     74    +1964
+meshing             4931    1460      544     52      new
+lights              4675    3301      718     57     +162
+xr                  4396    5355      702     75    +1112
+sounds              4292    1722      562     90    +1789
+saves               4206    2220      435     83    +2089
+controllers         3615    6094      455    119      -18
+apps                3560     561      655     94     +101
+terrains            3456    9934     1777    152     -420
+towns               3415    2712      398     54    +1029
+vodes               3378    4019      474     90     +988
+parts               3346    3451      393     63     +610
+chunks              3283     899      523     83    -4110
+bones               3160     790      569     65     +757
+maths               2963     806      530     74     +169
+collections         2854    1556      258     52     +423
 neurals             2748    2156       78     39    +2225
-collections         2622    1453      230     49     +191
-sounds              2547     657      391     64      +44
-vodes               2476    3412      390     70      +86
-stats               2397      22      354     59      -33
-towns               2389    2060      298     34       +3
-items               2076    1643      302     71     +288
-textures            2068    1248      202     61       -3
-transforms          1942     281      225     69      +60
-skills              1904     478      266     66     +125
-networking          1858     632      208     49        0
-geometry            1785     430      349     69      +16
-quests              1502     612      292     49     +157
-musics              1466     619      260     31        0
-physics             1414    1396      182     49      +67
-inputs              1374     101      122     41       +7
-dungeons            1313     920      183     28        0
-cameras             1178     393      169     54        0
-actions             1096     413      137     36     +271
-npcs                1096    5159      109     53      +89
-streaming           1051     314      162     19        0
-blocks              1016      99      124     27      +37
-ai                  1010     126      213     27       +6
-characters           997     611      441     59       -4
-nodes                993     720      131     23      +36
-maps                 965     482      184     26      +26
-vrays                913      57      148     17       +4
-particles            767     542      290     37        0
-dialogues            708     302       86     27      +60
-biomes               702      99      184     18        0
-animations           651     218      107     27       +2
-colors               640     209       56     14      +21
-shapes               630     171       46     13     +260
-pickups              615     297       62     20       +2
-heights              568     215       85      7      +12
+stats               2335     160      337     64      -95
+pals                2259     387      164     45      new
+textures            2244    1332      205     63     +173
+items               2195    1725      317     73     +407
+skills              2095     684      281     77     +316
+transforms          1944     330      223     68      +62
+musics              1941    1221      291     39     +475
+networking          1875     678      209     50      +17
+geometry            1779     520      349     70      +10
+physics             1683    1435      253     51     +336
+nodes               1654     810      165     28     +697
+inputs              1546     211      145     48     +179
+quests              1516     652      290     51     +171
+dungeons            1418    1153      192     34     +105
+cameras             1190     393      175     54      +12
+blocks              1168     138      130     30     +189
+npcs                1146    5423      118     56     +139
+portals             1122     674      111     31      new
+maps                1099     522      190     31     +160
+actions             1096     476      133     38     +271
+ai                  1079     183      221     29      +75
+characters          1056     616      445     61      +55
+streaming           1054     371      140     21       +3
+particles            922     708      295     43     +155
+vrays                917     134      149     18       +8
+biomes               854     127      175     21     +152
+colors               759     293       72     15     +140
+dialogues            702     302       86     27      +54
+colliders            680     217       71     26      new
+animations           651     235      109     28       +2
+pickups              640     412       69     21      +27
+shapes               632     171       46     13     +262
+heights              611     314       90      9      +55
+sky                  608     694       39     27     +340
+players              521       8       55     15      +31
 plots                520      53       95     19        0
-players              496       8       52     15       +6
-games                484     117       95     23      +19
-vegetation           472     262       66     10        0
-weathers             376      86       25     16       +1
-regions              333     163      104     13        0
-settings             327      62      220     21       +2
+games                480     115       95     23      +15
+vegetation           475     273       74     10       +3
+continents           427     242       41     21      new
+logs                 407     229       46     21      new
+caves                403     303       57     18     +403
+settings             353      81      224     22      +28
+regions              334     163      102     14       +1
 timing               319     122       17     13        0
-tunks                298      71       46     17        0
-slots                279      25       17      6      +20
-(root)               274       0       37      4       +7
-sky                  268     449       30     15        0
-mountains            235      19       31      8        0
-combat               177      51       22     11        0
-names                143      80        6      7      +31
+tunks                303      72       47     17       +5
+(root)               283       0       39      4      +16
+combat               270      95       33     14      +93
+mountains            270      44       40      9      +35
+slots                252      25       17      6       -7
+names                149      85        7      7      +37
 platforms            125      40        4      7        0
-raycasts             115      50       25      5        0
+raycasts             115      83       25      6        0
 events                91      57        4      6        0
-crafting              70       0        8      7        0
-projectiles           65       0       25      3        0
-realms                62       0       40      7        0
+crafting              85      14        8      8      +15
+realms                71       0        7      7       +9
+projectiles           68       0       26      3       +3
 markers               52       0       19      7       +1
 terminals             48       0        2      4        0
 genetics              22       0        9      1        0
-achievements          16       0       14      6        0
+achievements          18       0       14      6       +2
 space                 10       0       16      2        0
 clans                  9       0        8      2        0
 screens                8       0        2      2        0
 classes                5       0        9      1        0
+weathers               5       0        1      1     -370
 farming                3       0        8      1        0
 jobs                   3       0        8      1        0
 lores                  3       0        8      1        0
-pets                   3       0       15      1        0
 races                  3       0        8      4        0
 turrets                3       0        8      1        0
-caves                  0       0        8      1        0
 steam                  0       0        1      1        0
 tests                  0       0        1      1        0
 voxes                  0       0       15      8        0
-total code 152986 (+15385 since the baseline)
+total code 169101 (+31500 since the baseline)
 
 biggest files (code and comments):
-    1246 src/chunks/chunks3/fun/gpu_mesh.c
-    1043 src/lights/tst/sides.c
-    1030 src/terrains/voxel/collisions/sys/intersect2.c
-     890 src/collections/octrees/tst/_.c
-     864 src/terrains/voxel/tst/chunk_mesh_flicker.c
-     849 src/_/profile/fun/report.c
-     761 src/editor/tst/nodegraph_view.c
-     703 src/editor/ins/nodegraph.c
-     676 src/npcs/tst/npc_attacks.c
-     672 src/ui/glyphs/fun/default.c
-     669 src/lights/tst/_.c
-     652 src/parts/equipment/tst/body_poses.c
+    1214 src\meshing\meshing3\fun\gpu_mesh.c
+    1039 src\lights\tst\sides.c
+    1013 src\editor\tst\nodegraph_view.c
+     935 src\collections\octrees\tst\_.c
+     895 src\_\profile\fun\report.c
+     865 src\terrains\voxel\tst\chunk_mesh_flicker.c
+     711 src\chunks\chunks3\sys\combine.c
+     689 src\npcs\tst\npc_attacks.c
+     674 src\models\sys\block.c
+     674 src\lights\tst\_.c
+     672 src\ui\glyphs\fun\default.c
+     652 src\parts\equipment\tst\body_poses.c
 
 grown over 5% since the baseline:
-  models +2540 code lines (41%)
-  graphics +799 code lines (11%)
-  rendering +327 code lines (5%)
-  _ +1063 code lines (23%)
-  debug +714 code lines (15%)
-  xr +1092 code lines (33%)
-  saves +2081 code lines (98%)
-  controllers +321 code lines (8%)
-  parts +560 code lines (20%)
-  bones +586 code lines (24%)
+  models +3362 code lines (54%)
+  graphics +1125 code lines (16%)
+  rendering +462 code lines (7%)
+  _ +1295 code lines (28%)
+  debug +824 code lines (17%)
+  huds +276 code lines (5%)
+  editor +1964 code lines (66%)
+  xr +1112 code lines (33%)
+  sounds +1789 code lines (71%)
+  saves +2089 code lines (98%)
+  towns +1029 code lines (43%)
+  vodes +988 code lines (41%)
+  parts +610 code lines (22%)
+  bones +757 code lines (31%)
+  maths +169 code lines (6%)
+  collections +423 code lines (17%)
   neurals +2225 code lines (425%)
-  collections +191 code lines (7%)
-  items +288 code lines (16%)
-  skills +125 code lines (7%)
-  quests +157 code lines (11%)
+  textures +173 code lines (8%)
+  items +407 code lines (22%)
+  skills +316 code lines (17%)
+  musics +475 code lines (32%)
+  physics +336 code lines (24%)
+  nodes +697 code lines (72%)
+  inputs +179 code lines (13%)
+  quests +171 code lines (12%)
+  dungeons +105 code lines (7%)
+  blocks +189 code lines (19%)
+  npcs +139 code lines (13%)
+  maps +160 code lines (17%)
   actions +271 code lines (32%)
-  npcs +89 code lines (8%)
-  dialogues +60 code lines (9%)
-  shapes +260 code lines (70%)
+  ai +75 code lines (7%)
+  characters +55 code lines (5%)
+  particles +155 code lines (20%)
+  biomes +152 code lines (21%)
+  colors +140 code lines (22%)
+  dialogues +54 code lines (8%)
+  shapes +262 code lines (70%)
+  heights +55 code lines (9%)
+  sky +340 code lines (126%)
+  caves +403 code lines (40300%)
+  combat +93 code lines (52%)

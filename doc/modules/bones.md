@@ -108,6 +108,8 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
   punch's hit, tst punch_motion).
 - The elbow points to `IKPole` when set (a swing's: down the view, a little out), else down, back and out from the
   chest: it bent out to the side reaching up.
+- The right palm held out at a point (`skeleton_palm_out`, bones/ik/fun/palm.c; a ball beaming a pal in): the arm straight
+  to it over its guard, the fingers up, the upper body turned half the way. Said again each frame it stays, else it sinks.
 - A held item sits out of the palm (+z), upright along the thumb, its front along the fingers (actions/sys/hold.c).
 - Free roam (F1) keeps the pose: the camera leaving the head, the skeleton holds its look and its place on the head
   (`LookHeld`, `LookHeldEye`), the swing and the lean read it through `first_person_look` (tst free_roam_pose).

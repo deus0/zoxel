@@ -50,6 +50,7 @@ static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
 
 #include "links.c"
 #include "stream_npcs.c"
+#include "npc_kept.c"
 
 byte zox_tst_population_ready(ecs* world) {
     (void) world;
@@ -169,6 +170,9 @@ void zox_tsts_npcs(ecs* world) {
     }
     zox_tsts_stream_npcs(world);
     zox_tst_set_args("stream_npcs", "--window 128x128");
+    zox_tst_add("npc_kept", zox_tst_npc_kept_ready, zox_tst_npc_kept_check, 120);
+    zox_tst_set_setup("npc_kept", zox_tst_world_setup, 1);
     zox_tst_set_app("stream_npcs");
+    zox_tst_set_app("npc_kept");
 #endif
 }

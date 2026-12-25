@@ -7,8 +7,9 @@
 #define texture_frame_accent 1.2f      // its cut corners and inner rule, its outline lighter
 #define texture_icon_radius 0.569f     // an icon's circle, of its height (16 of 48 originally)
 // a texture's own values of its graph's variables by their names (set once a run, read by place): its colours (a
-//  mask's its channels, TextureMask), its frame's sizes, its seed; returns how many
-#define texture_stack_values_max 10
+//  mask's its channels, TextureMask), its frame's sizes, its seed, its model, the side it's of and its glow; returns
+//  how many
+#define texture_stack_values_max 13
 int texture_stack_values(ecs* world, entity texture, StackValue* values) {
     const byte mask = zox_has(texture, TextureMask);
     const color outline = mask ? (color) { 0, texture_mask_base, 0, 255 } :
@@ -29,7 +30,10 @@ int texture_stack_values(ecs* world, entity texture, StackValue* values) {
         { "corner_outer", { .b = int_min(corner + thickness, 255) } },
         { "rule", { .b = int_min(rule, 255) } },
         { "rule_width", { .b = size.x > rule * 4 && size.y > rule * 4 } },
-        { "seed", { .i = zox_has(texture, Seed) ? (int) zox_getv(texture, Seed) : 0 } } };
+        { "seed", { .i = zox_has(texture, Seed) ? (int) zox_getv(texture, Seed) : 0 } },
+        { "model", { .e = zox_get_link(world, texture, ModelLink) } },
+        { "side", { .b = zox_has(texture, VoxBakeSide) ? zox_getv(texture, VoxBakeSide) : 0 } },
+        { "glow", { .c = zox_has(texture, GlowColor) ? zox_getv(texture, GlowColor) : color_clear } } };
     memcpy(values, own, sizeof(own));
     return texture_stack_values_max;
 }
@@ -49,7 +53,7 @@ entity texture_graph_color(ecs* world, entity graph, const char* name, color val
     return e;
 }
 
-static entity texture_graph_byte(ecs* world, entity graph, const char* name, byte value) {
+entity texture_graph_byte(ecs* world, entity graph, const char* name, byte value) {
     const entity e = spawn_node_variable(world, graph, name);
     zox_setv(e, ByteValue, value);
     return e;
@@ -61,7 +65,7 @@ static entity texture_graph_int(ecs* world, entity graph, const char* name, int 
     return e;
 }
 
-static entity spawn_texture_graph_step(ecs* world, entity tag, entity source) {
+entity spawn_texture_graph_step(ecs* world, entity tag, entity source) {
     const entity e = spawn_node_leaf(world, prefab_node);
     zox_add_id(e, tag);
     spawn_node_input(world, e, zox_id(PinTexture), source, 0);
@@ -87,6 +91,11 @@ void texture_node_color(ecs* world, entity node, entity role, color value) {
     zox_setv(e, ColorValue, value);
 }
 
+void texture_node_float(ecs* world, entity node, entity role, float value) {
+    const entity e = spawn_node_input(world, node, role, 0, 0);
+    zox_setv(e, FloatValue, value);
+}
+
 static entity spawn_texture_fill_default(ecs* world) {
     const entity node = spawn_texture_graph_step(world, zox_id(FillNode), 0);
     texture_node_color(world, node, zox_id(PinColor), color_white);
@@ -110,13 +119,28 @@ static entity spawn_texture_border_default(ecs* world) {
     return node;
 }
 
-static entity spawn_texture_output_default(ecs* world) {
-    return spawn_texture_graph_step(world, zox_id(TextureOutputNode), 0);
+static entity spawn_texture_glow_default(ecs* world) {
+    const entity node = spawn_texture_graph_step(world, zox_id(GlowNode), 0);
+    texture_node_color(world, node, zox_id(PinColor), (color) { 255, 255, 255, 128 });
+    texture_node_float(world, node, zox_id(PinRadius), 1);
+    return node;
 }
 
-static void texture_node_float(ecs* world, entity node, entity role, float value) {
-    const entity e = spawn_node_input(world, node, role, 0, 0);
-    zox_setv(e, FloatValue, value);
+// a shade node's amounts (gen/shade.c)
+void texture_node_shade(ecs* world, entity node, float light, float dark, float rim) {
+    texture_node_float(world, node, zox_id(PinLight), light);
+    texture_node_float(world, node, zox_id(PinDark), dark);
+    texture_node_float(world, node, zox_id(PinRim), rim);
+}
+
+static entity spawn_texture_shade_default(ecs* world) {
+    const entity node = spawn_texture_graph_step(world, zox_id(ShadeNode), 0);
+    texture_node_shade(world, node, texture_shade_light, texture_shade_dark, texture_shade_rim);
+    return node;
+}
+
+static entity spawn_texture_output_default(ecs* world) {
+    return spawn_texture_graph_step(world, zox_id(TextureOutputNode), 0);
 }
 
 // a node's input wired to its graph's variable name
@@ -316,6 +340,8 @@ void spawn_texture_graphs(ecs* world) {
     add_graph_node_kind("fill", zox_id(TextureGraph), spawn_texture_fill_default);
     add_graph_node_kind("vary", zox_id(TextureGraph), spawn_texture_vary_default);
     add_graph_node_kind("border", zox_id(TextureGraph), spawn_texture_border_default);
+    add_graph_node_kind("glow", zox_id(TextureGraph), spawn_texture_glow_default);
+    add_graph_node_kind("shade", zox_id(TextureGraph), spawn_texture_shade_default);
     add_graph_node_kind("output", zox_id(TextureGraph), spawn_texture_output_default);
     texture_graph_fill = spawn_texture_graph_fill(world);
     texture_graph_frame = spawn_texture_graph_frame(world);

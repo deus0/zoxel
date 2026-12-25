@@ -59,6 +59,12 @@ void add_texture_step(entity tag, texture_step_draw draw) {
     }
 }
 
+// e's model's picture's depths, NULL if none are baked at its size (a texture of no model)
+static const byte* texture_depths(ecs* world, entity e, int2 size) {
+    const TextureDepth* depths = zox_get(e, TextureDepth);
+    return depths && depths->length == size.x * size.y ? depths->value : NULL;
+}
+
 // one node's step on e's pixels (data, made its size by the stack)
 static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 size) {
     ecs* world = run->world;
@@ -93,6 +99,18 @@ static byte texture_step(const StackRun* run, entity e, TextureData* data, int2 
                 texture_input_int(run, zox_id(PinSeed), 0));
         }
         free(region.depth);
+    } else if (zox_has(node, GlowNode)) {
+        draw_texture_glow(data->value, size, texture_input_color(run, zox_id(PinColor), color_clear),
+            texture_input_float(run, zox_id(PinRadius), 1));
+    } else if (zox_has(node, ShadeNode)) {
+        const byte* depths = texture_depths(world, e, size);
+        if (depths) {
+            draw_texture_shade(data->value, depths, size, texture_input_float(run, zox_id(PinLight), 0),
+                texture_input_float(run, zox_id(PinDark), 0), texture_input_float(run, zox_id(PinRim), 0));
+        }
+    } else if (zox_has(node, OutlineNode) && !stack_input_source(run, zox_id(PinFill)) && texture_depths(world, e, size)) {
+        draw_texture_outline_depth(data->value, texture_depths(world, e, size), size,
+            texture_input_color(run, zox_id(PinColor), color_black), texture_input_byte(run, zox_id(PinThickness), 1));
     } else if (zox_has(node, OutlineNode)) {
         draw_texture_outline(data->value, size, texture_input_color(run, zox_id(PinFill), color_white),
             texture_input_color(run, zox_id(PinColor), color_black), texture_input_byte(run, zox_id(PinThickness), 1));
@@ -185,6 +203,11 @@ void texture_stack_system(iter* it) {
         }
         if (!zox_has(graph, GraphStack)) {
             zox_add(graph, GraphStack);     // a loaded graph's (not saved)
+            continue;
+        }
+        // a model's icon: it waits for its model, its graph still running over frames
+        const entity model = zox_get_link(world, e, ModelLink);
+        if (zox_valid(model) && zox_has(model, Generating)) {
             continue;
         }
         if (texture_stack_over()) {

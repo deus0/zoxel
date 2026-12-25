@@ -26,7 +26,6 @@ what it lacks.
 | lores | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | names | 0 | 0 | 0 | 0.0 | done | +2 headless: names_generate (1000 seeds: stable, 2-4 syllables, capitalised, made of syllables, varied, null refused), names_system (the system names a seeded entity) |
 | nodes | 5 | 5 | 0 | 5.3 | done | node_graphs: a 4-frame floor before each stage dropped, it waits on the node reached (60-frame cap kept); antithesis: NextNodeLink ignored fails "the next node link didn't choose d"; suite 5/5 |
-| pets | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | races | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | screens | 0 | 0 | 0 | 0.0 | done | audited: components or prefab stubs only (11-57 lines), nothing to test |
 | settings | 0 | 0 | 0 | 0.0 | done | +1 headless: settings_args (/set and /toggle: float, byte, slider bounds, parse errors, unknown, unsupported; the terminal ui stays huds terminal_args). Its other tests (settings_persist/spawn/drag/load/restart/apply) sit in npcs: placement for the npcs audit. fun/ is commented out (zoxs_* registry, limits unused): refactors candidate |

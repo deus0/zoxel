@@ -57,7 +57,7 @@ void zox_tst_walk_motion_check(ecs* world) {
     zox_log("[tst] walk_motion: a long fall's thigh [%.1f] knee [%.1f] spread [%.1f]", thigh, knee, spread);
     zox_tst_check(spread > 10 && knee > 30 && knee < 70 && thigh < 0, "a long fall's legs aren't bent apart: thigh [%f] knee [%f] spread [%f]",
         thigh, knee, spread);
-    // the upper body leaned running (the arm skeleton has no legs: its own RunBlend is set again each frame)
+    // the upper body leaned running (the arm skeleton has no legs: its own RunBlend eases off)
     const entity skeleton = zox_tst_arm_skeleton;
     zox_setv(skeleton, RunBlend, 0);
     const float4 still = skeleton_motion_lean(world, skeleton);

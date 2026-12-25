@@ -1,3 +1,9 @@
+// a voxel's size for a model as big at any depth, its cube a block's (default_vox_scale): a finer one's voxels smaller,
+//  vox_model_scale's twice the size a depth more (blocks fit theirs as they're placed, block_model_scale)
+static inline float vox_scale_at(byte depth) {
+    return default_vox_scale / octree_size(depth);
+}
+
 // a lod mesh's prefab: meshed on the gpu with vox gpu meshing on and compute there
 static inline entity vox_lod_mesh_prefab() {
     return zox_vox_gpu_meshing && zox_gpu_compute_supported() ? prefab_vox_mesh_gpu : prefab_vox_mesh;

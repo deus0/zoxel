@@ -68,7 +68,7 @@ static byte save_tree_write_omitted_slots(
 static entity save_tree_next_link(ecs* world, entity member, entity definition, int* index) {
     const entity base = zox_getp(world, member);
     for (entity target; (target = zox_get_link_index_internal(world, member, definition, (*index)++)); ) {
-        if (!zox_is_linked_internal(world, member, definition, target)) continue;
+        if (!zox_is_linked_internal(world, member, definition, target) || zox_has(target, SaveApart)) continue;
         if (base && zox_is_linked_internal(world, base, definition, target)) {
             int earlier = 0;
             while (earlier < *index - 1 &&
@@ -80,13 +80,19 @@ static entity save_tree_next_link(ecs* world, entity member, entity definition, 
     return 0;
 }
 
+// a target without an ID can't be named: the save fails, tried again once it has one; at its last (closing) it's left out,
+//  logged, not the whole tree lost for it
 static byte save_tree_write_links(
-    ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base)
+    ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base, byte closing)
 {
     int index = 0;
     for (entity target; (target = save_tree_next_link(world, member, definition, &index)); ) {
         if (base && zox_is_linked_internal(world, base, definition, target)) continue;
         const ID* identity = zox_get(target, ID);
+        if (closing && (!identity || !identity->value)) {
+            zox_loge("[saves] [%s]'s [%s] to [%s] is left out, it has no ID", zox_getn(member), zox_getn(definition), zox_getn(target));
+            continue;
+        }
         if (!identity || !identity->value ||
             !save_tree_put_byte(buffer, save_tree_link) ||
             !save_tree_put_path(world, buffer, definition) ||
@@ -105,7 +111,7 @@ static byte save_tree_lost_prefab_links(ecs* world, entity member, entity defini
 }
 
 static byte save_tree_write_definition(
-    ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base, byte patch)
+    ecs* world, save_tree_buffer* buffer, entity member, entity definition, entity base, byte patch, byte closing)
 {
     if (!zox_copies_from_prefab(world, definition)) base = 0;
     if (zox_has(definition, SavedLink)) {
@@ -114,7 +120,7 @@ static byte save_tree_write_definition(
                 !save_tree_put_path(world, buffer, definition)) return 0;
             base = 0;
         }
-        return save_tree_write_links(world, buffer, member, definition, base);
+        return save_tree_write_links(world, buffer, member, definition, base, closing);
     }
     if (!zox_has_id(member, definition)) {
         return (!patch && (!base || !zox_has_id(base, definition))) ||
@@ -166,7 +172,7 @@ static byte save_tree_encode_node(
         for (int i = 0; i < definitions.count; i++) {
             const entity definition = definitions.entities[i];
             if (definition == zox_id(ID) || (!all_detail && !save_definition_at_lod(world, root, definition))) continue;
-            if (!save_tree_write_definition(world, buffer, member, definition, defaults, 0)) {
+            if (!save_tree_write_definition(world, buffer, member, definition, defaults, 0, all_detail)) {
                 zox_children_end(definitions);
                 return 0;
             }

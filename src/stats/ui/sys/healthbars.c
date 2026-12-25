@@ -8,7 +8,6 @@ static void zox_styles_stats_ui(ecs* world) {
 void healthbar_spawner_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
-    float healthbar_trail_offset = 0.28f;
     float ui_scale = zox_ui_scale3 * 1.8f;
     byte font_size = 16;
     byte2 padding = (byte2) { 10, 8 };
@@ -24,6 +23,10 @@ void healthbar_spawner_system(iter* it) {
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(CombatState, combat);
+        // dead, its bar fades out (on_ui_owner_died) and none comes, its fight's state still running out
+        if (zox_has(e, Dead)) {
+            continue;
+        }
         // remove old
         if (combat->value == zox_combat_leaving) {
             // destroy healthbar here
@@ -49,7 +52,6 @@ void healthbar_spawner_system(iter* it) {
         if (!zox_valid(health)) {
             continue;
         }
-        entity realm = zox_get_link(world, e, RealmLink);
         float3 spawn_position = float3_zero;
         entity3 spawns = spawn_bar3(
             world,
@@ -64,13 +66,12 @@ void healthbar_spawner_system(iter* it) {
             font_fill,
             font_outline,
             e,
-            healthbar_trail_offset);
+            overhead_health);
         entity healthbar = spawns.x;
         entity bar = spawns.y;
         entity text = spawns.z;
         // Healthbar
         zox_add(healthbar, Healthbar);
-        zox_set_parent(world, healthbar, realm);
         zox_link(world, e, HealthbarLink, healthbar);
         // Statbar
         zox_add(bar, Statbar);

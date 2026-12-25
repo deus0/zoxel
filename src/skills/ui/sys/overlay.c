@@ -7,6 +7,9 @@ void skill_overlay_system(iter* it) {
     zox_sys_begin();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
+        if (zox_has(e, IconOverlayOwn)) {
+            continue;
+        }
         entity link = zox_get_link(world, e, DataLink);
         entity overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
         if (!zox_valid(overlay)) {

@@ -58,6 +58,7 @@ entity spawn_prefab_character3(ecs *world) {
     zox_setv(e, JumpState, 0);
     zox_setv(e, LandState, 0);
     zox_setv(e, Jump, 0);
+    zox_setv(e, JumpPressed, 0);
     // Triggers
     zox_setv(e, TriggerActionA, 0);
     // Debug

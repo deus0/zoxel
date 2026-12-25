@@ -176,6 +176,8 @@ from an `EquipSlot`) are drawn, not collided; clothes have no bones. A swung doo
 corner wedged between them, `physics3_squeezed`) is turned about its up, the
 least way up to 45 degrees, to fit where it's going (`physics3_turn_fit`): a body turned too wide for a doorway gets
 through shoulders first, and its facing (a torque, or XR's head) turns it back after (tst doorway_turned, doorway_wedged).
+It turns 1.5 radians a second at most, all at once it flicked the view. A push out keeps its last contact for the floor, so two
+walls facing each other don't take them all and leave it off the ground (tst tight_gap).
 
 **Stairs by the feet**: the collider still steps a whole block up (`physics3_unblock`), but its skeleton (drawn, an
 XR view on its head) is held where it was and eases up after it (`collision_step_ease`, `LocalPosition3D` on the
@@ -235,7 +237,7 @@ A terrain chunk has a `GravityOctree` beside its voxels, as its `LightOctree`: w
 - **Bodies**: one with the `TerrainGravity` tag (characters) takes its `Gravity3D` from the field at its centre every
   frame (`terrain_gravity_system`, zoxp_update), so a cube toggled under it flips it without it moving. A body
   without the tag keeps its own (particles, the physics tests').
-- A jump pushes against its gravity (`jump_force_system`, `physics3_up`), a swim stroke too.
+- A jump pushes against its gravity (`jump_force_system`, `physics3_up`, before the physics so it lands the same frame), a swim stroke too.
 - **Standing on it**: `gravity_upright_system` turns a `TerrainGravity` body's up toward its gravity's, the shortest
   arc at 9 radians a second (a flip in a third of a second), right over it rolls about its forward so it faces the
   way it did; not while `DisableMovement` (laid on a bed). The first person camera rides its head, so it turns too.
@@ -258,8 +260,9 @@ A terrain chunk has a `GravityOctree` beside its voxels, as its `LightOctree`: w
   the wrong start.
 - **Physics skips frames over `zox_physics_max_delta_time` (0.2s)**, but `max_zox_delta_time` already clamps
   dt to 0.1s, so it only happens with a `zox_delta_time_override` (see `src/debug/fun/physics/big_frame.c`).
-- **Forces added during `zoxp_physics` by a later module land next frame**, i.e. `jump_force_system`. Add forces
-  before `zoxp_physics` (`zoxp_update`) to have them this frame.
+- **Forces added during `zoxp_physics` by a later module land next frame**, i.e. `swim_system`. Add forces
+  before `zoxp_physics` (`zoxp_update`) to have them this frame. One worked out by its frame's length has to be: the
+  jump's push was given over the next frame's, and a hitch there multiplied it (tst jump_uneven).
 - **`DisableMovement` is shared read state, not one system's flag.** Use the ownership helpers in
   [howto/physics.md](../howto/physics.md); `movement_locks` covers interleaved owners.
 - **Adding or removing `Acceleration3D`, `Alpha3D`, `Frictioned` or `Grounded` changes which system moves a

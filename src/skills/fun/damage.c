@@ -47,6 +47,9 @@ byte damage_character(
     float damage,
     float3 knockback_normal)
 {
+    if (combat_allies(world, user, hit)) {
+        return 0;
+    }
     // targets defence, ie physical defence (boosted by endurance)
     entity realm_damage_stat = zox_valid(skill) ?
         zox_get_link(world, skill, SkillDamageStat) :

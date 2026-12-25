@@ -11,7 +11,7 @@
 //    planes while their worker still wrote them, chunks beside the camera hidden a frame (2026-12-21)
 //  - run: bash bsh/tst.sh pipeline_syncs
 
-#define zox_tst_pipeline_merges_max 14
+#define zox_tst_pipeline_merges_max 15
 
 static const char* zox_tst_pipeline_phase_name(ecs* world, entity system) {
     const entity phase = ecs_get_target(world, system, EcsDependsOn, 0);
@@ -129,7 +129,8 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     //  steps (save_identify_system, the player's character_journal_system), immediate, in zoxp_writable,
     //  no workers waiting on them; 13 with zoxp_end before zoxp_cleanup (2026-12-19): render, time and present one
     //  main thread op, the resets after (doc/engine/systems.md Audit); 14 with chunk_frustum_system immediate
-    //  (2026-12-21): its meshes' Invisible tags in before this frame's draws
+    //  (2026-12-21): its meshes' Invisible tags in before this frame's draws; 15 with pals_journal_system (2026-12-25): the pals'
+    //  journals, a writable world step beside the character's, no workers waiting on it
     zox_tst_check(merges <= zox_tst_pipeline_merges_max, "[%i] merges, over [%i]: a main thread system in a multi \
 threaded phase? (listed above)", merges, zox_tst_pipeline_merges_max);
     zox_tst_check(!sandwiched, "[%i] main thread systems between multi threaded ones", sandwiched);

@@ -35,7 +35,7 @@ void aura_dot_system(iter* it) {
             for (int j = 0; j < it2.count; j++) {
                 zox_sys_e_2();
                 zox_sys_i_2(Position3D, position2);
-                if (user == e2) {
+                if (user == e2 || combat_allies(world, user, e2)) {
                     continue;
                 }
                 float distance = float3_distance(

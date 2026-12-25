@@ -15,7 +15,7 @@ void zox_systems_equipment(ecs* world) {
         zoxp_spawn,
         [in] characters.GenerateCharacter,
         [out] parts.BodyDirty,
-        [none] players.PlayerCharacter
+        [none] saves.Loaded
     );
     // gear's stats on its wearer: equipped, taken off
     zox_observer(equip_stats_added, EcsOnAdd, [none] (slots.DataLink, *), [none] parts.EquipSlot);

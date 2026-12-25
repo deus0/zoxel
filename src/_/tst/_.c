@@ -134,6 +134,18 @@ void zox_tst_set_tool(const char* name) {
     zox_loge("[tst] can't make a tool, no test [%s]", name);
 }
 
+// Makes a test a manual test: it passes or fails, but it's long or broad and run by hand while working on what it covers
+//  (bash bsh/tst.sh <name>), listed apart ("[tst] manual: <name>"), in no suite
+void zox_tst_set_manual(const char* name) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].manual = 1;
+            return;
+        }
+    }
+    zox_loge("[tst] can't make a manual test, no test [%s]", name);
+}
+
 // Makes a test a perf test: it measures, logging its numbers with zox_tst_perf; listed ("[tst] perf: <name>") for
 //  bsh/tests/perf.sh, which runs them all and reports each number against its last (doc/stats/perf.md); kept out of a
 //  full run (bsh/tst.sh all): timings are flaky on shared servers
@@ -387,9 +399,9 @@ void zox_tst_start() {
         zox_exit_code = 1;
     }
     // NOTE: bsh/tst.sh parses "[tst] test: <name>" and "[tst] folder: <name> <folder>" (its logs beside its outputs),
-    //  bsh/game_tests/run.sh "[tst] game: <name>" (a tool's in neither)
+    //  bsh/game_tests/run.sh "[tst] game: <name>" (a tool's and a manual test's in neither)
     for (int i = 0; i < zox_tsts_count; i++) {
-        const char* kind = zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : "test";
+        const char* kind = zox_tsts[i].tool ? "tool" : zox_tsts[i].manual ? "manual" : zox_tsts[i].game ? "game" : "test";
         zox_log("[tst] %s: %s", kind, zox_tsts[i].name);
         if (zox_tsts[i].perf) {
             zox_log("[tst] perf: %s", zox_tsts[i].name);
@@ -408,7 +420,7 @@ void zox_tst_start() {
         }
         zox_log("[tst] folder: %s %s", zox_tsts[i].name, zox_tst_folder(&zox_tsts[i]));
         zox_log("[tst] module-test: %s %s %s", zox_tsts[i].module ? ecs_get_name(zox_tst_world, zox_tsts[i].module) : "",
-            zox_tsts[i].name, zox_tsts[i].tool ? "tool" : zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" :
+            zox_tsts[i].name, zox_tsts[i].tool ? "tool" : zox_tsts[i].manual ? "manual" : zox_tsts[i].game ? "game" : zox_tsts[i].full ? "full" :
             zox_tsts[i].app ? "app" : "headless");
     }
     fflush(stdout);
