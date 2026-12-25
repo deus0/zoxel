@@ -36,6 +36,13 @@ static void process_launch_musics(iter* it) {
     }
 }
 
+#ifdef zox_tests
+// the test level (games/tst/level.c): silent, a realm's instruments took a second to make
+static void zox_tst_level_musics() {
+    zox_disable_instruments = 1;
+}
+#endif
+
 void import_musics(ecs* world) {
     zox_module(musics);
     zox_launch_help("Audio",
@@ -48,5 +55,6 @@ void import_musics(ecs* world) {
     zox_add_module(playlists);
 #ifdef zox_tests
     zox_tsts_musics(world);
+    zox_tst_add_level(zox_tst_level_musics);
 #endif
 }

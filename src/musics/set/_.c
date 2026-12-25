@@ -5,6 +5,7 @@ byte is_log_notes = 0;
     }
 
 byte nomusic = 0;
+byte zox_disable_instruments = 0;   // a realm makes none: silent (the test level, games/tst/level.c)
 byte is_log_playlists = 0;
 // instrument_piano_file | instrument_piano
 const byte music_load_instrument = instrument_piano_file;

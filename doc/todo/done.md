@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [tests] the test level's realm makes one of each block and no instruments, not 900 textures and models
 - 2026-12-26 [bug] a body combining read its parts with no lock, a part written on another core crashed it (body_death on Codeberg, combine_locks)
 - 2026-12-26 [bug] a tilemap with no textures (zeland, no blocks) is done, it was tried again each frame with an error (tilemap_none)
 - 2026-12-26 [bug] a right click crashed zeland: its bear has no TriggerActionB, the mouse's path now asks as the touch button does (right_click)
