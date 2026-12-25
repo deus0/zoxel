@@ -480,6 +480,7 @@ void zox_tst_screenshot_check(ecs* world) {
 #include "gamepad_reconnect.c"
 #include "gamepad_reconnect_keyboard.c"
 #include "stick_deadzone.c"
+#include "right_click.c"
 #include "touch_actions.c"
 #include "free_roam_pose.c"
 #include "third_person.c"
@@ -553,6 +554,8 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("orbit_drag", NULL, 1);
     zox_tst_add("stick_deadzone", zox_tst_stick_deadzone_ready, zox_tst_stick_deadzone_check, 30);
     zox_tst_set_setup("stick_deadzone", NULL, 1);
+    zox_tst_add("right_click", zox_tst_stick_deadzone_ready, zox_tst_right_click_check, 30);
+    zox_tst_set_setup("right_click", NULL, 1);
 #ifndef zox_module_universe
     zox_tst_add("coop_gamepad_reconnect", zox_tst_coop_gamepad_reconnect_ready, zox_tst_coop_gamepad_reconnect_check, 90);
     zox_tst_set_setup("coop_gamepad_reconnect", zox_tst_coop_level_setup, 0);

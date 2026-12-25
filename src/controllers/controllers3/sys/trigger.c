@@ -95,7 +95,8 @@ void player3d_trigger_system(iter* it) {
         if (is_triggered_a && !zox_getv(character, TriggerActionA)) {
             zox_setv(character, TriggerActionA, 1);
         }
-        if (is_triggered_b && !zox_getv(character, TriggerActionB)) {
+        // not every character uses things (zeland's bear)
+        if (is_triggered_b && zox_has(character, TriggerActionB) && !zox_getv(character, TriggerActionB)) {
             zox_setv(character, TriggerActionB, 1);
         }
     }
