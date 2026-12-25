@@ -3,7 +3,8 @@
 //  - its region's dungeons: chunk, its tunk (TunkLink), its region (RegionLink), its dungeons and their boxes
 //    (fun/region.c): the one layout, read at the chunk's own detail (fun/geometry.c), no neighbours needed
 //  - waits for its region to finish generating: its dungeons and their rooms are spawned (deferred) before it does
-//  - its walls the realm's BlockDungeonBricks, its glow stones (in its walls, at full detail) BlockGlowStone
+//  - its walls the realm's BlockDungeonBricks, its floors and ceilings BlockDungeonFloor and BlockDungeonCeiling where the
+//    realm has them, its glow stones (in its walls, at full detail) BlockGlowStone
 //  - its chests (the realm's BlockChest, its direction in its block data) at full detail with block data alone, as
 //    towns' furniture: a model doesn't show at lods
 //  - a chunk no dungeon reaches is passed on untouched; a loaded chunk never comes here (its observer skips Loaded:
@@ -31,11 +32,8 @@ void dungeon_chunk_system(iter* it) {
         }
         const entity terrain = zox_get_parent(world, e);
         const entity realm = zox_valid(terrain) ? zox_get_parent(world, terrain) : 0;
-        const entity wall = zox_valid(realm) ? zox_get_child_by_id(world, realm, zox_id(BlockDungeonBricks)) : 0;
-        const byte wall_id = zox_valid(wall) ? zox_getv(wall, BlockIndex) : 0;
-        const entity glow = zox_valid(realm) ? zox_get_child_by_id(world, realm, zox_id(BlockGlowStone)) : 0;
-        const byte glow_id = zox_valid(glow) ? zox_getv(glow, BlockIndex) : 0;
-        if (zox_valid(region) && wall_id) {
+        const DungeonBlocks blocks = dungeon_blocks_of(world, realm);
+        if (zox_valid(region) && blocks.wall) {
             const byte terrain_depth = zox_getv(terrain, NodeDepth);
             const int3 low = chunk_position_to_block_position(cposition->value, terrain_depth);
             const int3 high = int3_add(low, int3_single(octree_size(terrain_depth) - 1));
@@ -46,7 +44,7 @@ void dungeon_chunk_system(iter* it) {
                 spinlock* lock = zox_octree_lock(world, e);
                 zox_octree_lock_begin(lock);
                 dungeon_boxes_in_chunk(voctree, depth->value, low, octree_size(terrain_depth - depth->value),
-                    octree_size(depth->value), boxes, count, wall_id, glow_id);
+                    octree_size(depth->value), boxes, count, blocks);
                 zox_octree_lock_end(lock);
             }
             const entity chest = depth->value == terrain_depth && datas ?

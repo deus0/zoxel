@@ -156,8 +156,7 @@ static void zox_tst_dview_log_room(ecs* world) {
     const entity character = zox_tst_player_character(world);
     const entity terrain = zox_get_link(world, character, TerrainLink);
     const entity realm = zox_get_link(world, character, RealmLink);
-    const entity wall = zox_get_child_by_id(world, realm, zox_id(BlockDungeonBricks));
-    const int wall_id = zox_valid(wall) ? zox_getv(wall, BlockIndex) : -2;
+    const int floor_id = dungeon_blocks_of(world, realm).floor;
     const float block = zox_getv(terrain, BlockScale);
     const float3 p = zox_getv(character, Position3D);
     const int3 at = real_position_to_block_position(p, block);
@@ -167,7 +166,7 @@ static void zox_tst_dview_log_room(ecs* world) {
         at.y >= room->min.y && at.y <= room_max.y;
     zox_log("[tst] dungeon_view: the player stood at block [%i %i %i], %s", at.x, at.y, at.z,
         in_room ? "in the entrance room" : "outside the entrance room");
-    int solid_inside = 0, unloaded = 0, not_wall = 0, floor_blocks = 0;
+    int solid_inside = 0, unloaded = 0, not_floor = 0, floor_blocks = 0;
     const DungeonBox* insides[2] = { room, &zox_tst_dview_exit };
     for (byte b = 0; b < 2; b++) {
         const int3 max = dungeon_box_max(insides[b]);
@@ -180,11 +179,11 @@ static void zox_tst_dview_log_room(ecs* world) {
     }
     for (int x = room->min.x; x <= room_max.x; x++) for (int z = room->min.z; z <= room_max.z; z++) {
         const int v = terrain_voxel_at(world, terrain, (int3) { x, room->min.y - 1, z });
-        not_wall += v != wall_id;
+        not_floor += v != floor_id;
         floor_blocks++;
     }
-    zox_log("[tst] dungeon_view: [%i] solid voxels inside, [%i] unloaded, [%i] of [%i] floor blocks not the wall block [%i]",
-        solid_inside, unloaded, not_wall, floor_blocks, wall_id);
+    zox_log("[tst] dungeon_view: [%i] solid voxels inside, [%i] unloaded, [%i] of [%i] floor blocks not the floor block [%i]",
+        solid_inside, unloaded, not_floor, floor_blocks, floor_id);
     int monster_rooms = 0, monsters = 0;
     entity found[zox_children_capacity];
     monster_rooms = zox_get_children_by_id(world, zox_tst_dview_dungeon, found, zox_children_capacity, zox_id(DungeonMonsters));

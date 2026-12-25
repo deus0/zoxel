@@ -3,7 +3,9 @@ zox_tag(GenerateDungeons);       // a region's dungeons to place (sys/spawn.c), 
                                 //  (sys/chunks.c): its work
 zox_tag(DungeonCore);
 zox_tag(BlockDungeonCore);
-zox_tag(BlockDungeonBricks);
+zox_tag(BlockDungeonBricks);    // its walls'
+zox_tag(BlockDungeonFloor);     // under a room, and over it: a game's own, else its walls' (dungeon_blocks_of)
+zox_tag(BlockDungeonCeiling);
 zoxc_entity(DungeonWallType);
 // a dungeon's layout (dat/_.c), its children: boxes of open space, BlockPosition (lowest corner) and BlockSize
 zox_tag(DungeonRoom);
@@ -29,6 +31,8 @@ void zox_components_dungeons(ecs* world) {
     zoxd_tag(DungeonCore);
     zoxd_tag(BlockDungeonCore);
     zoxd_tag(BlockDungeonBricks);
+    zoxd_tag(BlockDungeonFloor);
+    zoxd_tag(BlockDungeonCeiling);
     zoxd_entity(DungeonWallType);
     zoxd_tag(DungeonRoom);
     zoxd_tag(DungeonEntrance);

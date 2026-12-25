@@ -1,15 +1,18 @@
 // A dungeon's boxes as voxels: what each voxel of a chunk becomes, from the boxes alone, at any detail
 //  - a voxel is a block at full detail, hmultiplier blocks a side at lods (blocks low to high)
-//  - air: any box's inside reaches it; wall: no inside does, but a box's walls (its wall thick round its inside) do;
-//    light: a wall block at full detail that's a glow stone of a box's (dungeon_box_lights); none: the terrain's own
+//  - air: any box's inside reaches it; floor: no inside does, but the slab under one; ceiling: else the slab over one;
+//    wall: else a box's walls (its wall thick round its inside) do;
+//    light: a block of those at full detail that's a glow stone of a box's (dungeon_box_lights); none: the terrain's own
 //  - walls only replace solid voxels: rock becomes dungeon walls, air stays air (a shaft opens to the sky, a cave
 //    beside a room stays open)
 //  - the same at every chunk border and in any order: a voxel looks only at the boxes, never its neighbours, and a
-//    lod voxel is what its blocks at full detail would make (air over wall over none), tst dungeon_chunks
+//    lod voxel is what its blocks at full detail would make (air over floor over ceiling over wall over none), tst dungeon_chunks
 #define dungeon_voxel_none 0
 #define dungeon_voxel_wall 1
 #define dungeon_voxel_air 2
 #define dungeon_voxel_light 3
+#define dungeon_voxel_floor 4
+#define dungeon_voxel_ceiling 5
 #define dungeon_chunk_boxes_max 96
 #define dungeon_chunk_chests_max 16  // boxes crossing one chunk
 
@@ -100,21 +103,30 @@ static inline byte dungeon_boxes_light(const DungeonBox* boxes, int count, int3 
     return 0;
 }
 
+// a box's slab under its inside (is_ceiling: over it), its walls thick, as a box of its own
+static inline DungeonBox dungeon_box_slab(const DungeonBox* box, byte is_ceiling) {
+    DungeonBox slab = *box;
+    slab.min.y += is_ceiling ? box->size.y : -box->wall;
+    slab.size.y = box->wall;
+    return slab;
+}
+
 // what blocks low to high (a voxel) become
 static inline byte dungeon_voxel_at(const DungeonBox* boxes, int count, int3 low, int3 high) {
-    byte voxel = dungeon_voxel_none;
+    byte is_wall = 0, is_floor = 0, is_ceiling = 0;
     for (int i = 0; i < count; i++) {
         if (dungeon_box_overlaps(&boxes[i], low, high, 0)) {
             return dungeon_voxel_air;
         }
-        if (dungeon_box_overlaps(&boxes[i], low, high, boxes[i].wall)) {
-            voxel = dungeon_voxel_wall;
-        }
+        const DungeonBox under = dungeon_box_slab(&boxes[i], 0), over = dungeon_box_slab(&boxes[i], 1);
+        is_wall |= dungeon_box_overlaps(&boxes[i], low, high, boxes[i].wall);
+        is_floor |= dungeon_box_overlaps(&under, low, high, 0);
+        is_ceiling |= dungeon_box_overlaps(&over, low, high, 0);
     }
-    if (voxel == dungeon_voxel_wall && int3_equals(low, high) && dungeon_boxes_light(boxes, count, low)) {
+    if (is_wall && int3_equals(low, high) && dungeon_boxes_light(boxes, count, low)) {
         return dungeon_voxel_light;
     }
-    return voxel;
+    return is_floor ? dungeon_voxel_floor : is_ceiling ? dungeon_voxel_ceiling : is_wall ? dungeon_voxel_wall : dungeon_voxel_none;
 }
 
 // a box's voxels in a chunk along an axis, grown by grow blocks, 0 if none (as towns' build_span)
@@ -125,19 +137,21 @@ static inline byte dungeon_span(int min, int max, int grow, int chunk_start, byt
 }
 
 // fills boxes into a chunk's voxels: chunk_block its first block, length voxels a side, hmultiplier blocks a voxel,
-//  wall its walls' block, glow its glow stones' (0 none); walls over solid voxels first, then insides carved, then
-//  at full detail glow stones in walls (so the result is dungeon_voxel_at's); the caller holds its octree lock.
+//  walls over solid voxels first, ceilings then floors over them, then insides carved, then
+//  at full detail glow stones in those (so the result is dungeon_voxel_at's); the caller holds its octree lock.
 //  Returns its writes
 static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 chunk_block, byte hmultiplier, byte length,
-    const DungeonBox* boxes, int count, byte wall, byte glow)
+    const DungeonBox* boxes, int count, DungeonBlocks blocks)
 {
     int changed = 0;
-    for (byte pass = 0; pass < 2; pass++) {
-        const int grow_all = pass ? 0 : -1;
+    const byte targets[] = { blocks.wall, blocks.ceiling, blocks.floor, 0 };
+    for (byte pass = 0; pass < 4; pass++) {
+        const byte target = targets[pass];
         for (int i = 0; i < count; i++) {
-            const DungeonBox* box = &boxes[i];
+            const DungeonBox slab = pass == 1 || pass == 2 ? dungeon_box_slab(&boxes[i], pass == 1) : boxes[i];
+            const DungeonBox* box = &slab;
             const int3 max = dungeon_box_max(box);
-            const int grow = grow_all < 0 ? box->wall : grow_all;
+            const int grow = pass ? 0 : box->wall;
             int3 from, to;
             if (!dungeon_span(box->min.x, max.x, grow, chunk_block.x, hmultiplier, length, &from.x, &to.x) ||
                 !dungeon_span(box->min.y, max.y, grow, chunk_block.y, hmultiplier, length, &from.y, &to.y) ||
@@ -149,8 +163,7 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
                     for (int z = from.z; z <= to.z; z++) {
                         const byte3 position = { x, y, z };
                         const byte value = getv_VoxelNode(voctree, depth, position);
-                        const byte target = pass ? 0 : wall;
-                        if (value == target || (!pass && !value)) {
+                        if (value == target || !value) {
                             continue;
                         }
                         // inheriting: a closed node opened keeps its value round the voxel (set_clean zeroes it)
@@ -161,7 +174,7 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
             }
         }
     }
-    if (hmultiplier != 1 || !glow) {
+    if (hmultiplier != 1 || !blocks.glow) {
         return changed;
     }
     int3 lights[dungeon_lights_max];
@@ -174,8 +187,9 @@ static inline int dungeon_boxes_in_chunk(VoxelNode* voctree, byte depth, int3 ch
                 continue;
             }
             const byte3 position = int3_to_byte3(p);
-            if (getv_VoxelNode(voctree, depth, position) == wall) {
-                set_VoxelNode(voctree, depth, position, glow);
+            const byte value = getv_VoxelNode(voctree, depth, position);
+            if (value == blocks.wall || value == blocks.floor || value == blocks.ceiling) {
+                set_VoxelNode(voctree, depth, position, blocks.glow);
                 changed++;
             }
         }

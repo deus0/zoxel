@@ -55,6 +55,8 @@ void dungeon_block_system(iter* it) {
         if (dbg_log) {
             zox_log("Dungeon Wall [%s]:[%i]", zox_get_name(place->value), place_id);
         }
+        // a floor or ceiling of a dungeon it's in is built already, as its walls
+        const DungeonBlocks blocks = dungeon_blocks_of(world, zox_get_parent(world, terrain));
         // Random chance to dissapear
         if (zox_rand() % 100 <= 2) {
             place_id = 0;
@@ -113,7 +115,7 @@ void dungeon_block_system(iter* it) {
                     const byte check_exists = check_subnode != NULL;
                     const byte check_value = check_exists ? check_subnode->value : 0;
                     zox_octree_read_end(check_lock);
-                    if (!check_exists || check_value == place_id) {
+                    if (!check_exists || check_value == place_id || (check_value && (check_value == blocks.floor || check_value == blocks.ceiling))) {
                         continue;
                     }
                     // can only place in air

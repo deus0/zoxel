@@ -4,6 +4,7 @@
 #include "layout.c"
 #include "dungeon_cells.c"
 #include "chunks.c"
+#include "room_blocks.c"
 #include "spawn.c"
 #include "states.c"
 #include "chunk_generate.c"
@@ -24,6 +25,7 @@ void zox_tsts_dungeons() {
     zox_tst_add("dungeon_inside", zox_tst_dungeon_inside_ready, zox_tst_dungeon_inside_check, 10);
     zox_tst_set_setup("dungeon_inside", NULL, 1);
     zox_tst_add("dungeon_chunks", zox_tst_dungeons_pure_ready, zox_tst_dungeon_chunks_check, 10);
+    zox_tst_add("dungeon_room_blocks", zox_tst_dungeons_pure_ready, zox_tst_dungeon_room_blocks_check, 10);
     zox_tst_add("dungeons_spawn", zox_tst_dungeons_spawn_ready, zox_tst_dungeons_spawn_check, 10);
     zox_tst_set_setup("dungeons_spawn", NULL, 1);
     zox_tst_add("dungeon_chunk_states", zox_tst_dungeon_chunk_states_ready, zox_tst_dungeon_chunk_states_check, 10);

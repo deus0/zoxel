@@ -60,7 +60,7 @@ static inline color_rgb dungeon_map_color(const DungeonLayout* l, const DungeonB
         }
         return (color_rgb) { 160, 120, 70 };
     }
-    if (voxel == dungeon_voxel_wall) {
+    if (voxel != dungeon_voxel_none) {
         return (color_rgb) { 130, 130, 140 };
     }
     const int2 low = { center.x - zone.x / 2, center.y - zone.y / 2 };

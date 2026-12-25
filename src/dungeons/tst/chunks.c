@@ -2,7 +2,7 @@
 //  - one layout at negative blocks (its middle -37, -61), floor at -2: rooms cross the chunk layer at y 0, corridors
 //    and rooms cross x and z chunk borders, a shaft rises through ground topped at 15 into the air chunks over it
 //  - ground: chunks under y 16 all stone (1), over it all air (0)
-//  - every voxel of every chunk as the layout says (dungeon_voxel_at): air inside, walls round in stone, the rest the
+//  - every voxel of every chunk as the layout says (dungeon_voxel_at): air inside, floor, ceiling and walls in stone, the rest the
 //    terrain's own (none of a far chunk changed, nor the air the shaft's walls reach)
 //  - the same chunks carved in reverse order, and one unloaded (freed) and carved again: the same voxels
 //  - lods: the chunks at 8 and 4 voxels a side (2 and 4 blocks a voxel) as their full detail voxels make them (air
@@ -12,6 +12,11 @@
 #define zox_tst_dc_ground 15   // the ground's top block
 #define zox_tst_dc_wall 7
 #define zox_tst_dc_glow 9
+#define zox_tst_dc_floor 5
+#define zox_tst_dc_ceiling 6
+static const DungeonBlocks zox_tst_dc_blocks = { zox_tst_dc_wall, zox_tst_dc_floor, zox_tst_dc_ceiling, zox_tst_dc_glow };
+// the block of a dungeon_voxel_ (none: the terrain's)
+static const byte zox_tst_dc_of[] = { 0, zox_tst_dc_wall, 0, zox_tst_dc_glow, zox_tst_dc_floor, zox_tst_dc_ceiling };
 
 typedef struct {
     int3 from;      // chunk positions, inclusive
@@ -54,7 +59,7 @@ static inline int zox_tst_dc_carve(const zox_tst_dc_grid* g, int index, const Du
     }
     const byte length = octree_size(g->depth);
     return dungeon_boxes_in_chunk(&g->chunks[index], g->depth, low, octree_size(zox_tst_dc_depth - g->depth), length,
-        reaching, reaching_count, zox_tst_dc_wall, zox_tst_dc_glow);
+        reaching, reaching_count, zox_tst_dc_blocks);
 }
 
 static inline void zox_tst_dc_make(zox_tst_dc_grid* g, int3 from, int3 to, byte depth) {
@@ -89,8 +94,7 @@ static inline int zox_tst_dc_wrong(const zox_tst_dc_grid* g, const DungeonBox* b
             const int3 v_high = int3_add(v_low, int3_single(blocks - 1));
             const byte terrain = zox_tst_dc_terrain(v_low.y);
             const byte voxel = dungeon_voxel_at(boxes, count, v_low, v_high);
-            const byte expected = voxel == dungeon_voxel_air ? 0 : voxel == dungeon_voxel_wall && terrain ? zox_tst_dc_wall :
-                voxel == dungeon_voxel_light && terrain ? zox_tst_dc_glow : terrain;
+            const byte expected = voxel == dungeon_voxel_none || !terrain ? terrain : zox_tst_dc_of[voxel];
             if (getv_VoxelNode(&g->chunks[i], g->depth, p) != expected) {
                 if (!wrong) {
                     *first = v_low;
@@ -170,21 +174,24 @@ void zox_tst_dungeon_chunks_check(ecs* world) {
         const int lod_wrong = zox_tst_dc_wrong(&lod, boxes, count, &first);
         zox_tst_check(!lod_wrong, "at depth [%i], [%i] voxels unlike their blocks at full detail, the first at [%i %i %i]",
             depth, lod_wrong, first.x, first.y, first.z);
-        // the same as its full detail voxels: air if any is, else wall if any is
+        // the same as its full detail voxels: air if any is, else floor, ceiling, wall
         int unlike = 0;
         const int blocks = octree_size(zox_tst_dc_depth - depth);
         for (int i = 0; i < lod.count; i++) {
             byte3 p;
             const byte length = octree_size(depth);
             for (p.x = 0; p.x < length; p.x++) for (p.y = 0; p.y < length; p.y++) for (p.z = 0; p.z < length; p.z++) {
-                byte any_air = 0, any_wall = 0;
+                byte any_air = 0, any_wall = 0, any_floor = 0, any_ceiling = 0;
                 const byte terrain = zox_tst_dc_terrain(zox_tst_dc_chunk(&lod, i).y * 16 + p.y * blocks);
                 for (int x = 0; x < blocks; x++) for (int y = 0; y < blocks; y++) for (int z = 0; z < blocks; z++) {
                     const byte v = getv_VoxelNode(&forward.chunks[i], zox_tst_dc_depth, (byte3) { p.x * blocks + x, p.y * blocks + y, p.z * blocks + z });
                     any_air |= terrain && !v;
                     any_wall |= v == zox_tst_dc_wall;
+                    any_floor |= v == zox_tst_dc_floor;
+                    any_ceiling |= v == zox_tst_dc_ceiling;
                 }
-                const byte expected = any_air ? 0 : any_wall ? zox_tst_dc_wall : terrain;
+                const byte expected = any_air ? 0 : any_floor ? zox_tst_dc_floor : any_ceiling ? zox_tst_dc_ceiling :
+                    any_wall ? zox_tst_dc_wall : terrain;
                 unlike += getv_VoxelNode(&lod.chunks[i], depth, p) != expected;
             }
         }

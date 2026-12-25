@@ -38,7 +38,7 @@ chunk    Generating: landfill → caves → vegetation → towns → dungeons �
   realm's Monster types, on its floor, spots from the chunk's seed; they despawn and come back with the chunk as
   other npcs do (homes from 200 up).
 - One layout for every lod: the entities are read at whatever depth the chunk has. A lod voxel is what its full detail
-  blocks would make: air if any is, else wall if any is.
+  blocks would make: air if any is, else floor, ceiling, then wall.
 
 ## The layout (fun/layout.c, dat/_.c)
 
@@ -77,9 +77,14 @@ including the surface exit. The rules for each voxel, given its blocks:
 | Voxel | Becomes |
 |---|---|
 | any box's inside reaches it | air |
-| a glow stone site in solid wall at full detail | the realm's `BlockGlowStone` block |
+| a glow stone site in solid wall, floor or ceiling at full detail | the realm's `BlockGlowStone` block |
+| else the slab under a box reaches it, and it's solid | the realm's `BlockDungeonFloor` block |
+| else the slab over a box reaches it, and it's solid | the realm's `BlockDungeonCeiling` block |
 | else a box's walls reach it, and it's solid | the realm's `BlockDungeonBricks` block |
 | else | unchanged (the terrain's) |
+
+A realm with no floor or ceiling block has its walls' there (`dungeon_blocks_of`), one with no wall of its own the
+plain dark one (`spawn_dungeon_blocks`).
 
 Walls only replace solid voxels, so a shaft opens to the sky and a cave beside a room stays open.
 
@@ -120,6 +125,7 @@ corridors.
 |---|---|
 | `dungeon_layouts` | 256 seeds, roles too (the same each time, rooms unchanged by them, the entrance safe, the farthest room treasure, chests on floors against walls facing in, clear of corridors): one layout per seed, different for other seeds; every room reachable; corridors straight, opening both rooms and crossing no other; rooms apart; boxes inside their zone; the shaft only through ground. Each checker is also proven against a broken layout |
 | `dungeon_chunks` | a layout at negative blocks, crossing x, y and z chunk borders, carved chunk by chunk, matches `dungeon_voxel_at`. Also: reverse order, a chunk unloaded and carved again, lods at 2 and 4 blocks a voxel, a far chunk untouched, a shaft's walls left as air above ground, and the antithesis (a corridor short fails) |
+| `dungeon_room_blocks` | one room carved into stone: floor under it, ceiling over it, walls round it; walls all round where the realm has those alone |
 | `dungeons_spawn` | each dungeon's roles and chests as its layout's (a moved chest fails it); regions place dungeons apart from their zones and each other. Each dungeon's children match its layout, with one entrance, corridors linked to two rooms, every room reached over links, and no octrees. An out-of-zone stair wall is found at the top bound. A deleted region takes its dungeons and rooms with it |
 | `dungeon_chunk_states` | a chest written at full detail with its direction, none at a lod; bare chunks wait while their region generates. Once it's done, full detail and lod chunks carve as the layout says, a far chunk passes untouched, and a chunk regenerated carves the same. An edit in a carved chunk is saved by `chunk3_save_system`, and a new chunk there is loaded by `chunk3_load_system` exactly as saved, not carved again |
 | `dungeon_monsters` | a chunk over monster rooms' floors spawns their count, each a Monster on its room's floor in the chunk; none again while they live; respawned, the same spots (the antithesis: a draw skipped for a live one moved the rest); a chunk with no floor, none |
