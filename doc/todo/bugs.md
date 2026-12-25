@@ -15,7 +15,12 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 ### Flaky broken tests
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
 - npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.
-  Another run of that seed passed when a late shot landed, so its shots mostly miss
+  Another run of that seed passed when a late shot landed, so its shots mostly miss. 4 of 8 runs four at once (2026-12-25)
+- body_joints (2026-12-25): fails every run, 13 to 64 frames a joint is past its limits. The same before balance
+- body_stairs (2026-12-25, four at once): in about half its runs the skeleton jumps up 15 to 20 blocks a second. The same before
+  balance; twice in 26 runs it also climbed only 3.8 of 4 blocks, not seen in 26 before it
+- xr_door (2026-12-25, four at once): about 1 run in 16 never starts playing, still loading at its limit. The same before balance
+- walk_bob (2026-12-25, busy machine): now and then the view bobs 1.31cm running, not 1.23. The same before balance
 - stream_seams_world (2026-12-22, debug build): ends at its 480s limit, still loading land
 - quest play test (scripted, 2026-12-16, unverified): no HUD in the world (no taskbar, stats or action bar); menu
   titles clipped by their panel ("Which", "Come"); the control pipe's `aim right yaw pitch` pitch unreliable.
