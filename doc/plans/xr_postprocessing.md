@@ -29,8 +29,8 @@ No headset screenshot path is needed. Tests set `zox_screenshot_request` with `z
 `app_gpu_end_system` (src/apps/sdl/fun/opengl.c) saves the completed window at the end of that frame and clears the
 request. Its extension picks the format: `.bmp` for pixel checks, `.png` to look at.
 
-`--xr-sim` draws both eyes side by side, normally 1440x720. `tst xr_sim_eyes` (src/xr/tst/sim.c) requests
-`tst/xr/xr_sim_eyes/xr_sim.bmp`, reads it back, and checks both halves drew, the ground is upright, and the eyes differ by
+`--xr-sim` draws both eyes side by side, normally 1440x720. `tst xr_quad` (src/xr/tst/eye_shapes.c) requests
+`tst/xr/xr_quad/xr_shapes.bmp`, reads it back, and checks where the quad's edges are in each eye's half, so their
 parallax. Other XR tests use the same request; `zox_tst_xr_eyes_screenshot` (src/xr/tst/eyes.c) writes named views to
 `tst/xr/xr_eyes/`.
 
@@ -85,7 +85,7 @@ a significant allocation, and XR has a fixed frame budget. Measure both on a hea
 bash bsh/tst.sh xr_outline_views
 bash bsh/tst.sh xr_outline_views --vulkan
 bash bsh/tst.sh outline_views
-bash bsh/tst.sh xr_sim_eyes
+bash bsh/tst.sh xr_quad
 bash bsh/tst.sh xr_play
 bash bsh/tst.sh xr_options
 bash bsh/tst.sh pipeline_syncs

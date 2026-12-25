@@ -25,7 +25,7 @@ Then (2026-11-17, second pass):
 
 - **y was flipped**: `camera_projection_from_angles` mapped up to -1 and render.c drew with `glFrontFace(GL_CW)`.
   On the simulator that drew the world upside down with its faces inside out (the ground on top, magenta backs).
-  Fixed: y up, `GL_CCW` as every other camera; tst xr_sim_eyes checks the ground is under the horizon
+  Fixed: y up, `GL_CCW` as every other camera; tst xr_corners checks each corner's colour is in its corner
 - **the pose handed back to OpenXR** was mixed (the matrix's rotation, its inverse's position). Each eye's located
   pose (`views[i].pose`) is now kept and submitted as is
 - **free roam in the engine**: xr/fun/roam.c, the left stick moves where the head looks, the right turns the body,
@@ -87,7 +87,7 @@ without one.
   sit behind small platform calls). A simulator implements it everywhere else: two eyes 64mm apart,
   a fixed headset fov, the head turned by the mouse, controllers from a gamepad or keyboard
 - done: `--xr-sim` draws both eyes side by side through the same eye render a headset uses; `zox_xr_active`
-  replaced the `#ifdef zox_xr` splits (main.c keeps its own: they're platform start up); tst `xr_sim_eyes`
+  replaced the `#ifdef zox_xr` splits (main.c keeps its own: they're platform start up); tst `xr_corners`
 - done: the `xr_runtime` interface (xr/fun/runtime.c): frame begin, locate (the head and both eyes), inputs (sticks,
   buttons, each hand's aim and grip), each eye begun, drawn and ended, the frame ended. One set of systems runs it
   (xr_frame_begin_system, xr_controllers_system, xr_render_system); OpenXR (openxr/runtime.c) and the simulator

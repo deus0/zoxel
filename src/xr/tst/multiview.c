@@ -1,6 +1,6 @@
 // tst: xr_multiview, both eyes drawn in one pass (multiview, doc/plans/multiview.md) against each eye drawn alone by
 //  the same shaders (xr_views_per_eye, the per eye path): the simulator's window the same, near enough pixel for pixel
-//  - the world as xr_sim_eyes stands in it, the vignette on (each eye's post processing on its own layer)
+//  - stood over land (sim.c), the vignette on (each eye's post processing on its own layer)
 //  - the head turned and tipped (xr_script_head_euler) once the world settles
 //  - like with like: the terrain done meshing (a chunk's crease remeshed between the shots), then game time stopped
 //    for both (updating_time: the body settling moved them a pixel); 2 runs in 5 failed
@@ -24,7 +24,7 @@ void zox_tst_xr_multiview_setup() {
 
 byte zox_tst_xr_multiview_ready(ecs* world) {
     if (!zox_tst_xr_mv_stage) {
-        if (!zox_tst_xr_sim_eyes_ready(world)) {
+        if (!zox_tst_xr_sim_land_ready(world)) {
             return 0;
         }
         zox_tst_xr_mv_stage = 1;

@@ -3,7 +3,7 @@
 //  - body: the roam's transform, the eye on top of it (eye, then body: tst camera_xr_eyes)
 //  - draws into whatever is bound (a swapchain image, or the window) at the viewport given, its post processing
 //    blended over its world (eye_post.c)
-//  - y up, triangles counter clockwise, as every other camera (tst xr_sim_eyes: the ground under the horizon)
+//  - y up, triangles counter clockwise, as every other camera (tst xr_corners)
 //  - flip_y: a headset's swapchain images are read top down, y flipped, its triangles' fronts clockwise
 //      (zox_gpu_front_clockwise); without it the headset showed the world upside down, its turning and the eyes'
 //      skew opposite; without the winding a vulkan eye drawn straight (post processing off) culled every 3D ui's

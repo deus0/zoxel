@@ -83,7 +83,7 @@ static inline float4 xr_sim_head_rotation() {
 static byte xr_sim_frame_begin(ecs* world, byte* running) {
     (void) running;
     // its eyes' images are the window's: read top down on vulkan, as a headset's are (gl's from the bottom); left 0
-    //  on vulkan the eyes drew upside down (tst xr_sim_eyes, xr_multiview)
+    //  on vulkan the eyes drew upside down (tst xr_corners, xr_multiview)
     xr_sim_runtime.flip_y = render_backend == zox_render_backend_vulkan;
     const entity keyboard = xr_sim_keyboard(world);
     if (!keyboard) {

@@ -1,9 +1,10 @@
-// tests: room scale (room.c), the simulator's (sim.c), its controllers on the 3D menus (menu.c), the body on its
+// tests: room scale (room.c), the simulator's eyes (eye_shapes.c), its controllers on the 3D menus (menu.c), the body on its
 //  fixture (body_fixture.c: no game), the huds in play on it (huds_fixture.c); the shared maths are tested in
 //  cameras (cameras/tst/xr.c)
 //  - the flows played into a game or a whole world are game tests (gam/zoxel/tst/xr), entering by xr_play's flow here
 //  - tst/cube.c, math.c, opengl.c, test_cubes.c are the standalone app's (bsh/android/build.sh --testxr), not these
 #include "sim.c"
+#include "eye_shapes.c"
 #include "multiview.c"
 #include "post.c"
 #include "post_targets.c"
@@ -46,7 +47,7 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_room(world);
     zox_tsts_xr_frustum(world);
 #ifndef zox_module_universe
-    zox_tsts_xr_sim(world);
+    zox_tsts_xr_eye_shapes(world);
     zox_tsts_xr_multiview(world);
     zox_tsts_xr_post(world);
     zox_tsts_xr_post_targets(world);
@@ -86,7 +87,7 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_icons(world);
     static const char* app_tests[] = {
         "xr_actionbar", "xr_body", "xr_billboards", "xr_grip", "xr_huds", "xr_look_down", "xr_lean", "xr_lean_step", "xr_menu", "xr_menu_hands",
-        "xr_options", "xr_pointing", "xr_reach", "xr_hand_point", "xr_hand_axes", "xr_hand_rest", "xr_ghost_hand", "xr_sim_eyes", "xr_multiview", "xr_multiview_nopost", "xr_post", "xr_portals", "xr_portal_walk", "xr_post_targets", "xr_stick", "xr_terminal", "xr_wall_lids", "xr_window_follow", "xr_wrist_stats",
+        "xr_options", "xr_pointing", "xr_reach", "xr_hand_point", "xr_hand_axes", "xr_hand_rest", "xr_ghost_hand", "xr_multiview", "xr_multiview_nopost", "xr_post", "xr_portals", "xr_portal_walk", "xr_post_targets", "xr_stick", "xr_terminal", "xr_wall_lids", "xr_window_follow", "xr_wrist_stats",
         "xr_ui_over", "xr_ui_over_nopost", "xr_ui_steady", "xr_fps", "xr_one_window", "xr_one_window_closed", "xr_menus_actionbar", "xr_pointer_triggers", "xr_gizmo_hands", "xr_icons",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {

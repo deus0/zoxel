@@ -2,7 +2,7 @@
 //  its own, not one fov, an eye's view isn't centred
 //  - x: the left and right edges map to -1 and 1 (tst camera_projection_angles)
 //  - y: the up edge maps to 1 and down to -1, as OpenXR's GL samples and the engine's cameras (it was flipped, drawn
-//      upside down with GL_CW to keep the faces: tst xr_sim_eyes, the ground under the horizon)
+//      upside down with GL_CW to keep the faces: tst xr_corners)
 //  - near and far are distances, depth maps near to -1 and far to 1
 static inline float4x4 camera_projection_from_angles(
     float4 fov,
