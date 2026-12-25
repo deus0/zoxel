@@ -170,6 +170,11 @@ Each eye sees through a portal from where that eye is (2026-12-25), so the other
 - **Multiview** (both eyes in one pass): on Vulkan the views are drawn an eye at a time and the portal picks its picture by the
   view's index. OpenGL's multiview programs can't draw one eye alone, so there portals are their colour
 - Its outlines follow the headset's: none while Post Processing is off, as in the eyes
+- **Going through**: the eyes are what goes through, by the stick or by leaning in. They come out where they went in, turned with
+  the pair, at the same speed (`xr_body_traversed_event`, src/xr/fun/body.c). The head's never pushed, so leaning back past
+  twice `portal_lead` goes back through
+- A portal that tips you over (a floor's to a wall's) stands you upright, clear of it. The view doesn't ride the body's
+  speed ([vr](../features/vr.md)), so you aren't flung as on a desktop
 
 What was planned, and why not: a view camera an eye would have made twice the cameras, culling and textures, and cut the four views
 a camera may have to two portals. One picture for both eyes looks flat, like a poster on the wall.
@@ -262,6 +267,7 @@ a change here. The rest are in the suite.
 - `perf_portals` (the game): the table above
 - `xr_portals`: each eye's picture of a portal is what that eye sees carried through by hand, the other eye's is told apart;
   far out, three deep, and See Through Portals off and on
+- `xr_portal_walk`: a headset's player through a portal by the stick, by leaning in and back, and down a floor's out of a wall
 - `xr_perf_portals` (the game): the headset's table
 - `maths_clip`: planes through matrices, a near plane laid on any plane
 - `portal_split`: a mesh half through shows both halves, they add up to the whole and neither shows behind its portal

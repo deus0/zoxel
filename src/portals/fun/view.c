@@ -13,10 +13,12 @@ typedef struct {
 
 // the camera a body sees through its own eyes by, from the bones it rides (their local transforms: the world ones are
 //  still last frame's)
+//  - a headset's: only where it is. Where it looks is the player's (xr/fun/body.c turns the view), and it's never moved off
+//    a portal its head went back behind: it goes back through
 static portal_eye portal_body_eye(ecs* world, entity body) {
     portal_eye eye = { 0, float3_zero, quaternion_identity };
     const entity camera = zox_get_link(world, body, CameraLink);
-    if (!zox_valid(camera) || !zox_has(camera, LocalPosition3D) || !zox_has(camera, LocalRotation3D) || zox_has(camera, XrCamera) ||
+    if (!zox_valid(camera) || !zox_has(camera, LocalPosition3D) || !zox_has(camera, LocalRotation3D) ||
         zox_getv(camera, CameraState) != zox_camera_state_first_person) {
         return eye;
     }
@@ -36,7 +38,7 @@ static portal_eye portal_body_eye(ecs* world, entity body) {
     if (zox_has(body, Scale1)) {
         eye.offset = float3_scale(eye.offset, zox_getv(body, Scale1));
     }
-    eye.camera = camera;
+    eye.camera = zox_has(camera, XrCamera) ? 0 : camera;
     return eye;
 }
 

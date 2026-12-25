@@ -76,6 +76,20 @@ static inline entity xr_body_head(ecs* world, entity camera);     // below: the 
 static inline byte xr_body_is_upright(ecs* world, entity character);    // below: not knocked down
 static float3 xr_body_eyes_unled(ecs* world, entity camera, entity head, entity character, float4 head_rotation);
 
+// is a place in a solid block to a body: one in its way through a wall (ColliderHole, by a portal) is open, as to its
+//  collisions
+static byte xr_body_in_wall(ecs* world, entity character, entity terrain, float3 point) {
+    const float scale = zox_getv(terrain, BlockScale);
+    const int3 block = real_position_to_block_position(point, scale);
+    if (zox_has(character, ColliderHole)) {
+        const float3 middle = { (block.x + 0.5f) * scale, (block.y + 0.5f) * scale, (block.z + 0.5f) * scale };
+        if (obb_contains(&zox_get(character, ColliderHole)->value, middle)) {
+            return 0;
+        }
+    }
+    return block_is_solid_at(world, terrain, zox_get_link(world, terrain, RealmLink), block);
+}
+
 // of the stick's move (0 to 1) a lead can take: up to xr_stick_lead_max from the body (a body stopped by a wall stops the
 //  view that far on), a lead already past it (the body knocked away) only coming back
 static inline float xr_stick_lead_room(float3 base, float3 stick) {
@@ -109,15 +123,12 @@ static inline float3 xr_stick_lead_now(ecs* world, entity character) {
     const entity terrain = zox_get_link(world, character, TerrainLink);
     const entity head = xr_body_head(world, xr_camera);
     if (t > 0 && zox_valid(terrain) && zox_has(terrain, BlockScale) && zox_valid(head)) {
-        const float scale = zox_getv(terrain, BlockScale);
-        const entity realm = zox_get_link(world, terrain, RealmLink);
         const float3 head_now = xr_body_eyes_unled(world, xr_camera, head, character, xr_head_now_rotation);
         // the led eyes, and their near plane the stick's way (the lead can be sideways, a body slid along a wall)
         const float3 ahead = float3_scale(stick, xr_stick_lead_clear / float_max(float3_length(stick), 0.0001f));
         for (; t > 0; t = float_max(0, t - 0.1f)) {
             const float3 led = float3_add(head_now, float3_add(base, float3_scale(stick, t)));
-            if (!block_is_solid_at(world, terrain, realm, real_position_to_block_position(led, scale)) &&
-                !block_is_solid_at(world, terrain, realm, real_position_to_block_position(float3_add(led, ahead), scale))) {
+            if (!xr_body_in_wall(world, character, terrain, led) && !xr_body_in_wall(world, character, terrain, float3_add(led, ahead))) {
                 break;
             }
         }
@@ -360,9 +371,7 @@ static void xr_wall_lids_update(ecs* world, entity character, float delta) {
     byte in = 0;
     if (zox_valid(terrain) && zox_has(terrain, BlockScale) &&
         xr_body_frame_get(world, xr_camera, xr_head_now_rotation, xr_head_now_position, &frame)) {
-        const float3 eyes = xr_body_frame_point(frame, xr_head_now_position);
-        in = block_is_solid_at(world, terrain, zox_get_link(world, terrain, RealmLink),
-            real_position_to_block_position(eyes, zox_getv(terrain, BlockScale)));
+        in = xr_body_in_wall(world, character, terrain, xr_body_frame_point(frame, xr_head_now_position));
     }
     xr_wall_lids = float_max(0, float_min(1, xr_wall_lids + (in ? delta : -delta) * xr_wall_lids_rate));
 }
@@ -651,8 +660,50 @@ void xr_body_placed_event(iter* it) {
     }
 }
 
+// a body gone through a portal (its PortalTraversed event): the view turned with it, its lead and this frame's stick too,
+//  so the eyes come out where they went in
+//  - one the way out turns over (a floor's to a wall's): the body's stood up again, the view turned about its up as far as
+//    the body's heading was, and led clear of a wall it comes out of: the view doesn't move with the body's speed, it'd
+//    stay in the portal, the body pulled back in after it
+void xr_body_traversed_event(iter* it) {
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_in(Position3D);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_i(Position3D, position);
+        const entity exit = zox_get_link(world, e, PortalExit);
+        const entity entry = zox_valid(exit) ? zox_get_link(world, exit, PortalLink) : 0;
+        if (e != xr_stick_body || !xr_stick_started || !zox_valid(entry)) {
+            continue;
+        }
+        const quad3 in = portal_quad(world, entry), out = portal_quad(world, exit);
+        const float3 up = character_up(world, e);
+        float4 turn = quad3_turn(&in, &out);
+        if (float3_dot(float4_rotate_float3(turn, up), up) > 0.999f) {
+            xr_stick_lead = float4_rotate_float3(turn, xr_stick_lead);
+            xr_stick_body_from = quad3_carry(&in, &out, xr_stick_body_from);
+        } else {
+            const float3 ahead = physics3_flatten(float4_rotate_float3(xr_body_level(world, e), (float3) { 0, 0, 1 }), up);
+            turn = quaternion_from_axis_angle(up, float3_angle_about(xr_body_heading, ahead, up));
+            const obb box = obb_new(position->value, zox_getv(e, Rotation3D), zox_getv(e, Bounds3D));
+            const float clear = obb_reach(&box, quad3_normal(&out)) + portal_lead - quad3_local(&out, position->value).z;
+            xr_stick_lead = float3_scale(physics3_flatten(quad3_normal(&out), up), float_max(0, clear));
+            xr_stick_body_from = position->value;
+        }
+        xr_view_rotation = float4_normalize(quaternion_rotate(turn, xr_view_rotation));
+        xr_body_heading = float4_rotate_float3(turn, xr_body_heading);
+        xr_stick_ahead = float4_rotate_float3(turn, xr_stick_ahead);
+        xr_stick_velocity = float4_rotate_float3(turn, xr_stick_velocity);
+        xr_stick_frame_velocity = float4_rotate_float3(turn, xr_stick_frame_velocity);
+        xr_ghost_off = physics3_flatten(float4_rotate_float3(turn, xr_ghost_off), up);
+        xr_body_stand = position->value;
+    }
+}
+
 void zox_systems_xr_body(ecs* world) {
     zox_on_add(xr_body_placed_event, [in] transforms3.Position3D, [none] characters3.Placed);
+    zox_on_add(xr_body_traversed_event, [in] transforms3.Position3D, [none] portals.PortalTraversed);
     // multi threaded, the xr camera its one entity (one worker runs it), after physics and the trails barrier: it
     //  leads the view (xr_stick_lead, read by the move next frame), turns the body (the hierarchy after its barrier
     //  places it), leans the spine (SpineLean, HipsShift: the head, spine, feet and hands read it next frame, all

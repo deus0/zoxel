@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-25
+- 2026-12-25 [portals] a headset's player goes through portals, by the stick and by leaning in: the view took the blocks behind one for a wall and stopped there, and didn't turn with its body (tst xr_portal_walk)
 - 2026-12-25 [portals] portals are seen through in XR, each eye its own picture, and See Through Portals works there ([portals](../modules/portals.md#in-a-headset)) (tst xr_portals, xr_perf_portals)
 - 2026-12-25 [tests] xr_post_targets failed by 171 pixels: the start menu's title bar's edge lay on a pixel's middle and fell either way, not post processing. It's gone before the shots now
 - 2026-12-25 [bones] the walk's tests run its systems, not the engine's frames: locomotion 40 seconds to 1; feet_planted on a bare skeleton, was a game test; walk_bob on a fixed clock (tst walk_bob locomotion locomotion_shoved feet_planted turn_about)
