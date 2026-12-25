@@ -31,6 +31,9 @@
 #include "sign.c"
 #include "torch.c"
 #include "clay_pot.c"
+#include "dungeon_wall.c"
+#include "dungeon_floor.c"
+#include "dungeon_ceiling.c"
 // a biome's
 #include "dirt.c"
 #include "sand.c"
