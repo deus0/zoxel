@@ -12,40 +12,11 @@
 - add particles when you hit block
 - add particles when you land on block, dust, based on the block too
 
-Portals
-- both portals and 3D labels on signs will flicker as meshes overlay
-	- fix mesh layering so they dont flicker
-	- think of solutions first and compare
-- characters lighting
-	- it goes dark and bright when moving through
-- outline shader
-	- the rendered portal doesnt have same post processing
-
-Pals
-*high priority
-- return pal animation - arm doesnt actually turn to the pal
-	- needs to aim palm facing the pal with ball opened in hand
-- pal viewer needs a slot where you place pal to view
-	- can remove the summon call in button, its not fun design, the ball action works more consistently
-- pal icon can just have overlay instead
-	- consistent with skill toggles
-	- we can upgrade this texture, helping hole game
+Pals (the rest of these and the portals' are done, 2026-12-25)
 - unclaimed balls and making ball types show in animations
 	- linking to balls from pals?
-*low priority
-- pal - missing an icon sometimes, intially, guess bodys generating
 - pals should be returned when you put them out of actionbar la
-- pal window missing a proper window footer
-- humanoid icon only top half - needs zoom out and centre the vox
-- pals window needs to stop moving the pals around la - just work like other grid uis
-- recolor pal frame uis when pal placed
-	- probably do same for skills, items etc. So we can tell them apart visually.
-- taskbar: zoxball and portals icon have backgrounds
-	- we use a single color in other bmps to make them transparent in engine
-- the ui panels of pals should have different color
--  we can add pal stat panels under players one
-	- like how wow does it for party members
-	
+
 - we getting black spots on map
 	- respawning map shows it, suggesting its chunk data errors
 	
