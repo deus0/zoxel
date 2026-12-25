@@ -367,6 +367,29 @@ static void zox_tst_ib_check_pause(ecs* world) {
     zox_setm(local_game, GameStateTarget, target);
 }
 
+// talking, escape leaves the dialogue and the game plays on; enter and start are its choices' to press
+static void zox_tst_ib_check_dialogue(ecs* world, entity character) {
+    const entity reader = zox_id(player_pause_system);
+    const entity process = zox_new();
+    zox_setv(process, NodeExit, 0);
+    zox_link(world, character, DialogueProcess, process);
+    zox_setm(dbg_player, PlayerStateDirty, 0);
+    zox_setm(local_game, GameState, zox_game_state_playing);
+    zox_setm(local_game, GameStateTarget, zox_game_state_playing);
+    zox_setv(dbg_player, PlayerState, zox_player_state_dialogue_active);
+    zox_tst_ib_key(world, zox_key_enter, reader);
+    zox_tst_ib_pad_button(world, zox_btn_start, reader);
+    zox_tst_check(!zox_getv(process, NodeExit), "enter or start left the dialogue");
+    zox_tst_ib_key(world, zox_key_escape, reader);
+    zox_tst_check(zox_getv(process, NodeExit), "escape didn't leave the dialogue");
+    zox_tst_check(zox_getv(local_game, GameStateTarget) == zox_game_state_playing, "the game was paused talking");
+    zox_delete(process);
+    zox_setv(dbg_player, PlayerState, zox_player_state_playing);
+    zox_tst_ib_key(world, zox_key_escape, reader);
+    zox_tst_check(zox_getv(local_game, GameStateTarget) == zox_game_state_paused, "the dialogue left, escape didn't pause");
+    zox_setm(local_game, GameStateTarget, zox_game_state_playing);
+}
+
 // the terminal open: its keys are its own, a gamepad's still play
 static void zox_tst_ib_check_terminal(ecs* world, entity character) {
     const entity canvas = zox_get_link(world, dbg_player, CanvasLink);
@@ -542,6 +565,7 @@ static void zox_tst_input_bindings_check(ecs* world) {
     zox_tst_ib_check_terminal(world, character);
     zox_tst_ib_check_move2(world, character);
     zox_tst_ib_check_pause(world);
+    zox_tst_ib_check_dialogue(world, character);
     zox_tst_ib_check_camera(world, character);
 }
 

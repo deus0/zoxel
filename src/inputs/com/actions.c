@@ -23,6 +23,7 @@ zox_tag(ActionMenus);
 zox_tag(MapGlobal);             // always on, under the others
 zox_tag(MapGameplay);           // the player playing
 zox_tag(MapMenus);              // its menus up
+zox_tag(MapDialogue);           // talking
 
 void zox_components_input_actions(ecs* world) {
     zoxd_tag(InputActions);
@@ -46,4 +47,5 @@ void zox_components_input_actions(ecs* world) {
     zoxd_tag(MapGlobal);
     zoxd_tag(MapGameplay);
     zoxd_tag(MapMenus);
+    zoxd_tag(MapDialogue);
 }

@@ -34,7 +34,6 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
   state with that quest, linked to that player, updated as it changes
 - Quest overlays set from tracking when the datagrid spawns
 - A text speed option: 1, 2, 3 (default 2)
-- Escape closes the dialogue
 - Dialogue generation: greetings and sentences from each npc's personality type
 - Dialogue look: more contrast, a solid background; black bars sliding in from the top and bottom (instead of the
   fade); it fades in as you come near (within a chunk); a little animated cube over npcs you can talk to,

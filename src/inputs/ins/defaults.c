@@ -42,4 +42,7 @@ void spawn_input_defaults(ecs* world) {
         bind_key(world, maps[i], zox_id(ActionMenus), zox_key_r);
         bind_button(world, maps[i], zox_id(ActionMenus), zox_btn_y);
     }
+    // talking, escape leaves the dialogue: enter and start may press its choices
+    zox_setv(zox_id(MapDialogue), InputMapPriority, 10);
+    bind_key(world, zox_id(MapDialogue), zox_id(ActionPause), zox_key_escape);
 }
