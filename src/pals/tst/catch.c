@@ -7,10 +7,12 @@
 //  - a player isn't caught, the ball knocks off
 //  - a stack of four: one less each throw, gone with its last
 //  - the rolls are the test's (ZoxballHolds), what the chance is: tst capture_chance
+//  - each stage waits on what the ball or character is, never on time; on a clock of its own (zox_tst_step), the same
+//    frames every run
 //  - run: bash bsh/tst.sh zoxball_catch
 entity zox_tst_zc_terrain = 0, zox_tst_zc_thrower = 0, zox_tst_zc_target = 0, zox_tst_zc_balls = 0;
 int zox_tst_zc_stage = 0, zox_tst_zc_frames = 0;
-byte zox_tst_zc_shook = 0;
+byte zox_tst_zc_shook = 0, zox_tst_zc_thrown = 0;      // this stage's
 double zox_tst_zc_time = 0;     // its stage's start
 float zox_tst_zc_arc = 0;       // the most it rose over a straight line to its target
 const float3 zox_tst_zc_spot = { 6, 2.5f, 3 }, zox_tst_zc_hand = { 1.5f, 2.85f, 3 };
@@ -30,6 +32,7 @@ static entity zox_tst_zc_ball(ecs* world) {
 static void zox_tst_zc_next(void) {
     zox_tst_zc_stage++;
     zox_tst_zc_frames = 0;
+    zox_tst_zc_thrown = 0;
     zox_tst_zc_time = zox_current_time;
 }
 
@@ -48,6 +51,17 @@ static void zox_tst_zc_same(ecs* world, const char* when) {
     zox_tst_check(zox_valid(e) && !strcmp(zox_getv(e, ZoxName), "bob"), "%s its name isn't its own", when);
 }
 
+// one thrown at the target, worn down to 4 of its health, once the stack's ready to
+static void zox_tst_zc_throw(ecs* world, entity target) {
+    const entity balls = zox_tst_zc_balls, health = zox_get_child_by_id(world, target, zox_id(StatHealth));
+    if (zox_tst_zc_thrown || !zox_valid(health) || !zox_valid(balls) || (zox_has(balls, CooldownAt) && zox_getv(balls, CooldownAt))) {
+        return;
+    }
+    zox_tst_zc_thrown = 1;
+    zox_setv(health, StatValue, 4);
+    zox_setv(balls, ActivateBegin, zox_dirty_trigger);
+}
+
 byte zox_tst_zoxball_catch_ready(ecs* world) {
     zox_tst_progress(zox_tst_zc_stage * 10000 + ++zox_tst_zc_frames);
     const entity target = zox_tst_zc_target, ball = zox_tst_zc_ball(world);
@@ -57,6 +71,7 @@ byte zox_tst_zoxball_catch_ready(ecs* world) {
     }
     switch (zox_tst_zc_stage) {
         case 0: {
+            zox_tst_step(1.0 / 60);
             const int3 chunks[] = { { 0, 0, 0 } };
             zox_tst_zc_terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, zox_tst_zc_solid);
             zox_tst_zc_thrower = zox_tst_zc_character(world, (float3) { 1.5f, 2.5f, 3 });
@@ -71,10 +86,7 @@ byte zox_tst_zoxball_catch_ready(ecs* world) {
         case 1:
         case 6:
             zox_tst_waiting = "a throw";
-            if (zox_tst_zc_frames == 10) {
-                zox_setv(zox_get_child_by_id(world, target, zox_id(StatHealth)), StatValue, 4);
-                zox_setv(zox_tst_zc_balls, ActivateBegin, zox_dirty_trigger);
-            }
+            zox_tst_zc_throw(world, target);
             if (ball && zox_has(ball, ZoxballFlying)) {
                 zox_tst_zc_arc = 0;
                 const byte left = zox_tst_zc_stage == 1 ? 3 : 2;
@@ -145,10 +157,11 @@ byte zox_tst_zoxball_catch_ready(ecs* world) {
             return 0;
         case 10:
             zox_tst_waiting = "the ball left lying";
-            if (zox_current_time - zox_tst_zc_time < 1.5) {
-                zox_tst_check(ball && !zox_has(ball, ZoxballCollecting), "it's picked up from across the room");
+            if (zox_getv(ball, ZoxballTime) <= zoxball_seal_time) {
+                zox_setm(ball, ZoxballTime, zoxball_seal_time);     // seen long enough: it can be picked up from the next frame
                 return 0;
             }
+            zox_tst_check(!zox_has(ball, ZoxballCollecting), "it's picked up from across the room");
             zox_setv(zox_tst_zc_thrower, Position3D, float3_add(zox_getv(ball, Position3D), (float3) { 0.8f, 0.4f, 0 }));
             zox_tst_zc_next();
             return 0;
@@ -169,9 +182,7 @@ byte zox_tst_zoxball_catch_ready(ecs* world) {
             return 0;
         case 12:
             zox_tst_waiting = "a ball to knock off a player";
-            if (zox_tst_zc_frames == 10) {
-                zox_setv(zox_tst_zc_balls, ActivateBegin, zox_dirty_trigger);
-            }
+            zox_tst_zc_throw(world, target);
             if (!ball || !zox_has(ball, ZoxballMissed)) {
                 zox_tst_check(!zox_has(target, PalCaptive), "a player was caught");
                 return 0;
@@ -190,10 +201,7 @@ byte zox_tst_zoxball_catch_ready(ecs* world) {
             return 0;
         case 14:
             zox_tst_waiting = "one caught and left";
-            if (zox_tst_zc_frames == 10) {
-                zox_setv(zox_get_child_by_id(world, target, zox_id(StatHealth)), StatValue, 4);
-                zox_setv(zox_tst_zc_balls, ActivateBegin, zox_dirty_trigger);
-            }
+            zox_tst_zc_throw(world, target);
             if (ball && zox_has(ball, ZoxballDeciding) && zox_getv(ball, ZoxballTime) < 0.2f) {
                 zox_setm(ball, ZoxballHolds, zoxball_wobbles);
             }

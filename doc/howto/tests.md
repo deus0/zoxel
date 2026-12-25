@@ -49,6 +49,8 @@ Before writing a setup, check the owning module's `tst/` fixtures and share a he
 Add new reusable helpers beside the module that owns the data, with their assumptions and reset behavior documented.
 Do not copy a fixture or make a lower module call a higher module's helper.
 
+- `zox_tst_step(1.0 / 60)` (`_/tst/_.c`): the test's clock, every frame that long and run as fast as it can: a wait of two
+  seconds is 120 frames, the same on any machine. Timeouts stay the wall's.
 - `zox_tst_clock_prepare` / `zox_tst_clock_tick` (`physics/tst/common.c`): fixed-dt frames and simulated time.
 - `zox_tst_world_ready` (`terrains/voxel/tst/world_only.c`): an explicit realm and terrain without an app or player.
 - `zox_tst_air_chunk` (`terrains/voxel/tst/air_chunk.c`): one direct, full-detail empty chunk; no streaming or world generation.

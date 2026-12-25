@@ -6,6 +6,7 @@ extern byte updating_time;
 extern byte target_fps;
 extern byte zox_delta_time_override_count;
 extern double zox_delta_time_override;
+extern double zox_time_step;
 extern int frames_count, frames_per_second;
 
 #define record_frames_ 15

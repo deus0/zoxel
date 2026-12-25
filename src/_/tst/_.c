@@ -62,15 +62,28 @@ void zox_tst_add_status(zox_tst_status_fun fun) {
 double zox_tst_started_time = 0;
 double zox_tst_heartbeat_time = 0;
 
+// the harness' own clock, the wall's: a hang's found whatever a test's clock does (zox_tst_step)
+static inline double zox_tst_now() {
+    static double begin = 0;
+    begin = begin ? begin : current_time_in_seconds() - zox_current_time;
+    return current_time_in_seconds() - begin;
+}
+
+// a test's clock: every frame's this long (1.0 / 60), and they run as fast as they can. A test that waits two seconds of
+//  the game waits 120 frames, the same on any machine
+static inline void zox_tst_step(double seconds) {
+    zox_time_step = seconds;
+}
+
 // called by ready functions with any number that changes while things progress (counts, states)
 void zox_tst_progress(double value) {
     if (!zox_tst_progress_used || value != zox_tst_progress_value) {
-        if (zox_tst_progress_used && zox_current_time - zox_tst_progress_time > zox_tst_progress_longest) {
-            zox_tst_progress_longest = zox_current_time - zox_tst_progress_time;
+        if (zox_tst_progress_used && zox_tst_now() - zox_tst_progress_time > zox_tst_progress_longest) {
+            zox_tst_progress_longest = zox_tst_now() - zox_tst_progress_time;
         }
         zox_tst_progress_used = 1;
         zox_tst_progress_value = value;
-        zox_tst_progress_time = zox_current_time;
+        zox_tst_progress_time = zox_tst_now();
     }
 }
 
@@ -356,14 +369,14 @@ void zox_tst_update(ecs* world) {
         zox_tst_end("");
         return;
     }
-    if (zox_tst_progress_used && zox_current_time - zox_tst_progress_time > zox_tst_stall_seconds * zox_tst_timescale) {
+    if (zox_tst_progress_used && zox_tst_now() - zox_tst_progress_time > zox_tst_stall_seconds * zox_tst_timescale) {
         zox_tst_fails++;
         zox_loge("[tst] stalled, no progress for [%.0fs] waiting for: %s", zox_tst_stall_seconds * zox_tst_timescale, zox_tst_waiting);
         zox_tst_end("stalled, failing fast");
         return;
     }
-    if (zox_current_time - zox_tst_heartbeat_time > zox_tst_heartbeat_seconds) {
-        zox_tst_heartbeat_time = zox_current_time;
+    if (zox_tst_now() - zox_tst_heartbeat_time > zox_tst_heartbeat_seconds) {
+        zox_tst_heartbeat_time = zox_tst_now();
         char status[256] = "";
         int length = 0;
         for (int i = 0; i < zox_tst_statuses_count && length < (int) sizeof(status) - 4; i++) {
@@ -371,9 +384,9 @@ void zox_tst_update(ecs* world) {
             length += zox_tst_statuses[i](status + length, sizeof(status) - length);
         }
         if (length) snprintf(status + length, sizeof(status) - length, ")");
-        zox_log("[tst] still waiting [%.0fs] for: %s%s", zox_current_time - zox_tst_started_time, zox_tst_waiting, status);
+        zox_log("[tst] still waiting [%.0fs] for: %s%s", zox_tst_now() - zox_tst_started_time, zox_tst_waiting, status);
     }
-    if (zox_current_time > zox_tst_active->timeout * zox_tst_timescale) {
+    if (zox_tst_now() > zox_tst_active->timeout * zox_tst_timescale) {
         zox_tst_fails++;
         zox_loge("[tst] timed out waiting for: %s", zox_tst_waiting);
         zox_tst_end("timed out before ready");
@@ -386,8 +399,8 @@ void zox_tst_start() {
         if (strcmp(zox_tsts[i].name, zox_tst_name) == 0) {
             zox_tst_active = &zox_tsts[i];
             zox_tst_errors_start = zox_log_errors_count;
-            zox_tst_started_time = zox_current_time;
-            zox_tst_heartbeat_time = zox_current_time;
+            zox_tst_started_time = zox_tst_now();
+            zox_tst_heartbeat_time = zox_tst_now();
             zox_log("[tst] running [%s], timeout [%.0fs]",
                 zox_tst_active->name,
                 zox_tst_active->timeout * zox_tst_timescale);

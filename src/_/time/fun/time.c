@@ -26,6 +26,10 @@ void iterate_time_system(iter* it) {
         zox_delta_time = 0;
         return;
     }
+    if (zox_time_step > 0) {
+        zox_current_time = last_time + zox_time_step;
+        time_begin = current_time_in_seconds() - zox_current_time;     // unset, it goes on from here
+    }
     zox_delta_time = zox_current_time - last_time;
     if (zox_delta_time_override_count) {
         zox_delta_time = zox_delta_time_override;
