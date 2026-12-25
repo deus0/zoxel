@@ -76,6 +76,8 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 ## Engine
 - Dynamic modules ([plan](../plans/dynamic_modules.md)): hot swap games in the editor (a shared library it loads; flecs can't unregister components, a swap
 	may restart the world), add and remove modules with an editor ui
+	- [ ] One module of zoxel (`blocks`) built as a library and loaded at boot in place of the linked one, the game's tests the same
+	- [ ] Loaded again while it runs: a test module's system adds 1, its new build adds 2, the world and its entities kept
 
 ## Platforms
 - A glut build: glut spawns the window, every sdl call we use wrapped for it

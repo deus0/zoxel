@@ -1,6 +1,9 @@
 # Modules loaded while it runs
-Proposal, 2026-12-26. Change a game's module, only it builds, and the running program takes the new one with its world still
-open. For desktop debug builds only: releases, web and phones stay one program.
+Steps 1 and 2 agreed 2026-12-26 ([todo](../todo/engine.md)), the rest a proposal.
+
+Change a module, only it builds, and the running program takes the new one with its world still
+open. The goal: every module but core (`src/_`) can be loaded again, so a change in one is tried in seconds. For desktop debug
+builds only: releases, web and phones stay one program.
 
 ## Where it starts from
 - A game's sub modules each have a header, a unit and an import ([modules.md](../engine/modules.md)), so one can be a library
@@ -21,11 +24,15 @@ open. For desktop debug builds only: releases, web and phones stay one program.
 2. Loaded again while it runs: a test module's system adds 1, its new build adds 2, the world and its entities kept
 3. Changed components are seen and refused, then the world restarted into its save
 4. The build watches the sources and loads what it built, a line in the log for each
-5. The editor lists the modules, with load and unload
+5. A test asked of the running program by name, on a world it keeps: load the module, run its test, no boot in between
+6. The engine's modules, from the top of `src/modules.h` down: one is loaded again with those that use it, in their order
+   (they hold its functions' addresses and its inline ones). Core stays: it has flecs, the world and the loader
+7. Later, less of a priority (2026-12-26): the editor lists the modules, with load and unload, and swaps the game it has open
 
 ## To watch
 - A function pointer kept anywhere but in flecs still points at the old code: the old library stays open, or those are found
 - `static` state in a module starts again with it. State belongs in components
 - Windows can't overwrite a library in use: each build has its own name
 - The engine's functions have to be seen by the library (`-rdynamic`, an export list on windows)
-- Tests run by themselves gain little, each starts fresh. Smaller units help those more
+- A test on a kept world can pass on what the one before left: a full, fresh run still decides before a commit
+- The lower a module, the more is loaded again with it: colors or maths is most of the engine, no better than a restart

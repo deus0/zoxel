@@ -117,6 +117,9 @@ os="${host_os}"
 [[ " $* " == *" --server "* ]] && server="1"
 [[ " $* " == *" --mesa "* ]] && is_mesa="1"
 [[ " $* " == *" --docker "* ]] && docker="1"
+# --libraries: each of the game's sub modules a library beside the program, loaded as it starts (doc/plans/dynamic_modules.md)
+libraries=0
+[[ " $* " == *" --libraries "* ]] && libraries=1
 
 
 # Change based on Parsed Args #
@@ -469,6 +472,10 @@ echo "  Compiler : ${compiler}"
 echo "============================================================"
 echo ""
 
+if [[ ${libraries} == 1 && ( ${os} != linux || ${debug} != 1 || -n ${module_name} ) ]]; then
+    echo "!! --libraries is for a game's debug build on linux"
+    exit 1
+fi
 source bsh/devops/objects.sh
 
 build_engine() {
@@ -522,9 +529,17 @@ build_engine() {
         fi
         libs+=" $target/icon.res.o"
     fi
+    # another program from the same objects
+    local engine_name=engine library
+    [[ ${libraries} == 0 ]] || engine_name=engine_libraries
     compile_engine_objects
+    # beside it, none left from another build of it
+    for library in "${bin_folder}"/libgame_*.so; do [[ ! -f ${library} ]] || unlink "${library}"; done
+    if [[ ${libraries} == 1 ]]; then
+        for library in $(game_modules "$game_name"); do cp "${target}/libgame_${library}.so" "${bin_folder}/"; done
+    fi
     local staged="${bin_path}.tmp.$$"
-    cp "${target}/engine" "${staged}"
+    cp "${target}/${engine_name}" "${staged}"
     mv "${staged}" "${bin_path}"
 }
 

@@ -96,8 +96,8 @@ compile_object() {
 
 compile_engine_objects() (
     mkdir -p "$cache" "$target"
-    local source name module lib relink=0
-    local -a objects=()
+    local source name module lib library relink=0 engine=$target/$engine_name
+    local -a objects=() game_libraries=() library_flags=()
     for source in $sources; do
         name=${source##*/}
         name=${name%.c}
@@ -115,7 +115,18 @@ compile_engine_objects() (
             name=${source##*/}
             name=${name%.c}
             compile_object "$source" "$target" "$name" "$flags -Isrc" || return 1
-            objects+=("$target/$name.o")
+            # a library of its own (build.sh --libraries), the game on top stays in the program
+            if [[ ${libraries:-0} == 1 && $name != game ]]; then
+                library="$target/lib$name.so"
+                game_libraries+=("$library")
+                if [[ ! -f $library || $target/$name.o -nt $library ]]; then
+                    echo "+ Linking [$library]"
+                    $compiler $flags -shared "$target/$name.o" -o "$library.$$" || return 1
+                    mv "$library.$$" "$library"
+                fi
+            else
+                objects+=("$target/$name.o")
+            fi
         done
     fi
     # a split module is linked when a linked unit includes its header (the target's, then each split module's own)
@@ -154,16 +165,24 @@ compile_engine_objects() (
         done
     done
     for source in "${objects[@]}"; do
-        if [[ $source -nt $target/engine ]]; then relink=1; fi
+        if [[ $source -nt $engine ]]; then relink=1; fi
     done
     for lib in $libs; do
-        if [[ -f $lib && $lib -nt $target/engine ]]; then relink=1; fi
+        if [[ -f $lib && $lib -nt $engine ]]; then relink=1; fi
     done
-    if [[ ! -f $target/engine || $relink == 1 ]]; then
-        echo "+ Linking [$target/engine]"
+    if [[ ! -f $engine || $relink == 1 ]]; then
+        echo "+ Linking [$engine]"
         local suffix=""
         [[ ${output_extension} == "exe" ]] && suffix=".exe"
-        $compiler $flags "${objects[@]}" -o "$target/engine.$$${suffix}" $libs
-        mv "$target/engine.$$${suffix}" "$target/engine"
+        # it finds them beside it, and they find the engine's functions in it
+        if (( ${#game_libraries[@]} )); then
+            library_flags=(-rdynamic '-Wl,-rpath,$ORIGIN' -L"$target")
+            for library in "${game_libraries[@]}"; do
+                library=${library##*/lib}
+                library_flags+=("-l${library%.so}")
+            done
+        fi
+        $compiler $flags "${objects[@]}" -o "$engine.$$${suffix}" "${library_flags[@]}" $libs
+        mv "$engine.$$${suffix}" "$engine"
     fi
 )

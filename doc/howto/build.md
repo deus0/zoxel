@@ -78,6 +78,7 @@ this machine's OS, with vulkan graphics.
 - `--check` — compile and link without optimization or staging: a build check.
 - `--syntax` — syntax check only, no binary staged.
 - `--check-modules` — check every source unit compiles standalone.
+- `--libraries` — debug linux only: each of the game's sub modules is a library beside the program (`libgame_blocks.so`), loaded as it starts.
 - `--module <name>` — build one module's tests.
 - `--nonet` — build without network.
 - `--profiler` — build with the profiler hooks.
