@@ -162,6 +162,7 @@ static void zox_tst_ib_check_move(ecs* world, entity character) {
 static byte zox_tst_ib_jumped(ecs* world, entity character) {
     const byte jumped = zox_getv(character, JumpState) == jump_state_trigger;
     zox_setm(character, JumpState, 0);
+    zox_setm(character, JumpPressed, 0);    // a press is kept a moment, not into the next check
     return jumped;
 }
 

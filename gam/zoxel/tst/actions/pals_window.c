@@ -355,6 +355,7 @@ byte zox_tst_pals_window_ready(ecs* world) {
         }
         case 10:
             if (zox_tst_pu_frames < 60) {
+                zox_setv(pals[3], PalRestUntil, zox_current_time + pal_faint_rest / 2);     // halfway however long the frames are
                 return 0;
             }
             if (zox_tst_pu_frames == 60) {

@@ -40,6 +40,8 @@ static byte zox_tst_player_camera_ready(ecs* world) {
     if (zox_tst_pc_stage == 0) {
         movement_unlock(world, character, movement_lock_chunk);     // the void has no chunk to wait for
         zox_setv(character, Rotation3D, quaternion_from_axis_angle(float3_up, 2 + zox_tst_pc_round));
+        zox_setv(character, FaceDirection, float3_zero);     // the walk before left one, it would turn it back
+        zox_setv(character, Omega3D, float3_zero);
         return zox_tst_pc_next(4);
     }
     if (zox_tst_pc_stage == 4) {
