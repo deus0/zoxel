@@ -1,6 +1,5 @@
 // game tests of models: zoxel's generated realm content
 #include "realm_models.c"
-#include "graph_view.c"
 #include "graph_preview.c"
 #include "editor_playtest.c"
 
@@ -9,10 +8,6 @@ void zox_tsts_zoxel_models(ecs* world) {
     zox_tst_add("realm_models", zox_tst_realm_models_ready, zox_tst_realm_models_check, 60);
     zox_tst_set_setup("realm_models", NULL, 1);
     zox_tst_set_app("realm_models");
-    zox_tst_add("graph_view", zox_tst_graph_view_ready, NULL, 120);
-    zox_tst_set_setup("graph_view", NULL, 1);
-    zox_tst_set_app("graph_view");
-    zox_tst_set_tool("graph_view");
     zox_tst_add("graph_preview", zox_tst_graph_preview_ready, zox_tst_graph_preview_check, 60);
     zox_tst_set_setup("graph_preview", NULL, 1);
     zox_tst_set_app("graph_preview");

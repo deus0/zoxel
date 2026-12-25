@@ -3,3 +3,4 @@
 #include "inspector.c"
 #include "label.c"
 #include "music_view.c"
+#include "graph_view.c"

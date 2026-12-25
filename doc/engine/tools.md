@@ -81,13 +81,13 @@ played through its control pipe (`--control`), a screenshot after each batch in 
 
 ```bash
 bash bsh/tool.sh view_graph                        # the biggest graph in a generated realm (seed 666)
-zox_tst_graph=head bash bsh/tool.sh view_graph     # the first graph named "head"
-zox_tst_graph=sound_organ bash bsh/tool.sh view_graph     # the graph every realm's organ is made by
+bash bsh/tool.sh view_graph head                   # the first graph named "head"
+bash bsh/tool.sh view_graph sound_organ            # the graph every realm's organ is made by
 ```
 
 A zoxel realm generated on the menus, one of its graphs opened in the editor's nodegraph window
-([editor/ins/nodegraph/](../../src/editor/ins/nodegraph/_.c)), saved to `tst/graph_view/graph_view.bmp`. A tool test
-(`zox_tst_set_tool`, gam/zoxel/tst/models/graph_view.c). In the game itself: the inspector's "open graph" row.
+([editor/ins/nodegraph/](../../src/editor/ins/nodegraph/_.c)), saved to `out/graph_view/1_graph_view.png`: the
+game's `--graph-view` (src/editor/dbg/graph_view.c). In the game itself: the inspector's "open graph" row.
 
 ## Nodegraph
 
