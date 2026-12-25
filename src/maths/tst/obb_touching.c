@@ -3,6 +3,7 @@
 //  - a way out of a turned box's middle comes out on the face it's to
 //  - a small box a little into a big one's top touches by its 4 corners, each as deep; hanging half off its edge, by a face
 //    cut at the edge; turned 45 degrees over a box its own size, by the 8 corners of what they share
+//  - a line at a turned box's face goes in where it's met, out of that face; past it, short of it or from in it, not at all
 //  - run: bash bsh/tst.sh maths_obb_touching
 static void zox_tst_maths_obb_surface(void) {
     const obb box = obb_aligned((float3) { 1, 0, 0 }, (float3) { 1, 0.5f, 2 });
@@ -20,9 +21,23 @@ static void zox_tst_maths_obb_surface(void) {
         "a turned box's way out along x is at [%f]", out.x);
 }
 
+static void zox_tst_maths_obb_ray(void) {
+    const obb box = obb_new((float3) { 0, 0, 3 }, quaternion_from_axis_angle(float3_up, (float) M_PI / 6), (float3) { 1, 1, 1 });
+    float along;
+    float3 normal;
+    // its near face is 1 off its middle along its own z: met on x 0 at 1 / cos 30 nearer
+    const byte met = obb_ray(&box, float3_zero, (float3) { 0, 0, 4 }, &along, &normal);
+    zox_tst_check(met && fabsf(along * 4 - (3 - 1 / cosf((float) M_PI / 6))) < 1e-4f && fabsf(normal.z + cosf((float) M_PI / 6)) < 1e-4f,
+        "a line at a turned box met it [%i] at [%f], its way out [%f %f %f]", met, along * 4, normal.x, normal.y, normal.z);
+    zox_tst_check(!obb_ray(&box, float3_zero, (float3) { 0, 0, 1 }, &along, &normal), "a line short of a box met it");
+    zox_tst_check(!obb_ray(&box, (float3) { 0, 2, 0 }, (float3) { 0, 2, 6 }, &along, &normal), "a line over a box met it");
+    zox_tst_check(!obb_ray(&box, box.centre, (float3) { 0, 0, 6 }, &along, &normal), "a line from in a box met it");
+}
+
 static void zox_tst_maths_obb_touching_check(ecs* world) {
     (void) world;
     zox_tst_maths_obb_surface();
+    zox_tst_maths_obb_ray();
     const obb big = obb_aligned(float3_zero, (float3) { 2, 1, 2 });
     const struct { obb box; int count; float most_x; } cases[3] = {
         { obb_aligned((float3) { 0.5f, 1.4f, 0 }, float3_single(0.5f)), 4, 1 },

@@ -61,3 +61,37 @@ static inline float3 collider_height_vertex(const float* heights, int2 cells, fl
         size.y * ((float) z / cells.y)
     };
 }
+
+// where a line from one point to another first goes under it: how far along (0 to 1) and the way out there; 0 if it
+//  doesn't, or begins under it. Looked at a few times a cell, then halved to the place
+static inline byte collider_heights_ray(collider_heights3 ground, const float3 from, const float3 to, float* along, float3* normal) {
+    const float cell = fminf(ground.size.x / ground.cells.x, ground.size.y / ground.cells.y);
+    const float3 way = float3_sub(to, from);
+    const int steps = int_clamp((int) ceilf(float3_length(way) / (cell * 0.25f)), 4, 256);
+    float over = 0;
+    for (int i = 0; i <= steps; i++) {
+        const float t = i / (float) steps;
+        const float3 at = float3_add(from, float3_scale(way, t));
+        if (at.y >= collider_height_at(ground.heights, ground.cells, ground.size, at.x, at.z)) {
+            over = t;
+            continue;
+        }
+        if (!i) {
+            return 0;
+        }
+        float under = t;
+        for (byte k = 0; k < 16; k++) {
+            const float middle = (over + under) * 0.5f;
+            const float3 p = float3_add(from, float3_scale(way, middle));
+            if (p.y >= collider_height_at(ground.heights, ground.cells, ground.size, p.x, p.z)) {
+                over = middle;
+            } else {
+                under = middle;
+            }
+        }
+        *along = over;
+        *normal = collider_height_normal(ground.heights, ground.cells, ground.size, from.x + way.x * over, from.z + way.z * over);
+        return 1;
+    }
+    return 0;
+}

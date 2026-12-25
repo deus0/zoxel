@@ -1,10 +1,17 @@
 // A fixture: loose boxes and bodies that stand, on a flat floor (y 0) or in the air, their frames run here; no game or terrain
-//  - zox_tst_loose_make: an entity made a loose box; zox_tst_loose_box, zox_tst_loose_stander: one of each at a place, its box's middle
+//  - zox_tst_loose_box, zox_tst_loose_stander: one of each at a place, its box's middle
 //  - zox_tst_loose_run: one frame: the pushes on each other, gravity, their own steps, then the floor as terrains answer it
 //    (out of it, its touching corners stopped: physics3_impulses)
 //  - a stander has no gravity and no spin: it's held up. Its drive's a push held at a speed, as a character's move
 
-void zox_tst_loose_make(ecs* world, entity e, float3 at, float3 half, float mass) {
+entity zox_tst_loose_box(ecs* world, float3 at, float3 half, float mass) {
+    const entity e = zox_new();
+    loose_body_add(world, e, at, half, mass);
+    return e;
+}
+
+// one that stands, its box half this size
+void zox_tst_loose_stand(ecs* world, entity e, float3 at, float3 half, float mass) {
     zox_setv(e, Position3D, at);
     zox_setv(e, Rotation3D, quaternion_identity);
     zox_setv(e, Bounds3D, half);
@@ -13,16 +20,10 @@ void zox_tst_loose_make(ecs* world, entity e, float3 at, float3 half, float mass
     zox_setv(e, Omega3D, float3_zero);
     zox_setv(e, Alpha3D, float3_zero);
     zox_setv(e, Gravity3D, zox_default_gravity);
-    zox_setv(e, Grounded, 0);
+    zox_setv(e, Grounded, ground_state_grounded);
     zox_setv(e, Mass, mass);
     zox_add(e, Frictioned);
-    zox_add(e, Loose3D);
-}
-
-entity zox_tst_loose_box(ecs* world, float3 at, float3 half, float mass) {
-    const entity e = zox_new();
-    zox_tst_loose_make(world, e, at, half, mass);
-    return e;
+    zox_add(e, Balanced);
 }
 
 static entity zox_tst_loose_stander(ecs* world, float3 at, float mass) {
@@ -75,6 +76,7 @@ void zox_tst_loose_land(ecs* world, entity e) {
 static void zox_tst_loose_run(ecs* world, const entity* boxes, int count, byte floor, double dt) {
     const double delta = zox_delta_time;
     zox_delta_time = dt;
+    zox_run(world, zox_id(loose_near_system));
     zox_run(world, zox_id(loose3_system));
     for (int i = 0; i < count; i++) {
         if (floor) {

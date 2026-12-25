@@ -1,3 +1,4 @@
+#include "near.c"
 #include "loose.c"
 
 void zox_systems_loose3(ecs* world) {
@@ -10,6 +11,27 @@ void zox_systems_loose3(ecs* world) {
         [in] physics3.Velocity3D,
         [out] physics3.Acceleration3D,
         [none] Loose3D || physics3.Balanced,
+        [none] !colliders.NoClip
+    );
+    // reads where the others are through a query of its own: it runs before the steps that move them (physics3/sys/_.c), and
+    //  loose3_system, on the main thread, has flecs wait for its workers in between
+    zox_filter(
+        loose_neighbours,
+        [in] transforms3.Position3D,
+        [in] transforms3.Bounds3D,
+        [in] physics3.Velocity3D,
+        [none] Loose3D || physics3.Balanced,
+        [none] !colliders.NoClip
+    );
+    zox_system_ctx(
+        loose_near_system,
+        zoxp_physics,
+        loose_neighbours,
+        [in] transforms3.Position3D,
+        [in] transforms3.Bounds3D,
+        [in] physics3.Velocity3D,
+        [out] LooseNear3D,
+        [none] Loose3D,
         [none] !colliders.NoClip
     );
     // (on no entities of its own: once a frame, all of them together)

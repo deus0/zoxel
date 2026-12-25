@@ -53,16 +53,16 @@ static byte loose_contact_find(const loose_body* a, const loose_body* b, const f
 
 // its ground, flat under its lowest corners: those a little up may come down to it
 static void loose_ground_find(const loose_body* a, const float dt, loose_contact* c) {
-    c->normal = a->up;
+    c->normal = a->ground;
     c->count = 0;
     c->grip = loose_ground_grip * a->grip;
     c->most = 0;
-    const float lowest = -obb_reach(&a->box, a->up);
+    const float lowest = -obb_reach(&a->box, a->ground);
     for (int k = 0; k < 8; k++) {
         const float3 corner = obb_corner(&a->box, k);
-        if (float3_dot(corner, a->up) < lowest + physics3_patch * 0.5f) {
+        if (float3_dot(corner, a->ground) < lowest + physics3_patch * 0.5f) {
             c->points[c->count] = float3_add(a->box.centre, corner);
-            c->out[c->count] = (lowest - float3_dot(corner, a->up)) / dt;
+            c->out[c->count] = (lowest - float3_dot(corner, a->ground)) / dt;
             c->pressed[c->count] = 0;
             c->gripped[c->count++] = float3_zero;
         }

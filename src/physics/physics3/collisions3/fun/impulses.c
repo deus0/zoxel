@@ -34,7 +34,7 @@ static inline float physics3_into(const float4 rotation, const float3 r, const f
 //  each point's summed over passes and never pulling (projected Gauss Seidel), bouncing back by `bounce`, sliding along
 //  it otherwise; off the centre they turn the body (its Omega3D, in its frame, none without one)
 //  - `grip`: how freely it turns about its own up (1 free): a character holds most of its heading (physics3_feet_grip)
-static void physics3_impulses(const float4 rotation, const float3 half, const float3* points, const int count,
+void physics3_impulses(const float4 rotation, const float3 half, const float3* points, const int count,
         const float3 normal, const float bounce, const float grip, float3* velocity, float3* omega) {
     const float3 n = physics3_world_to_body(rotation, normal);
     float pushed[8] = { 0 }, wanted[8];

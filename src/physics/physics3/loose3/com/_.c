@@ -18,10 +18,14 @@ typedef struct {
 
 zox_tag(Loose3D);               // a body others push, hold and stand on: its Bounds3D turned, its Mass
 zoxc_arrayd(Grips3D, grip3);    // on a body that stands (Balanced): what its hands hold
+zoxc_arrayd(LooseNear3D, entity);   // on a loose one: who may touch it this frame (sys/near.c); not links, it's written anew each frame, on workers
+zoxc_float3(GroundNormal);      // the way out of the ground a loose one lies on, zero: up (a smooth terrain's slope)
 zoxc_byte(OnLoose3D);           // it stands on a loose one: ground it is to it, its terrain doesn't know
 
 void zox_components_loose3(ecs* world) {
     zoxd_tag(Loose3D);
     zoxd_arrayd(Grips3D);
+    zoxd_arrayd(LooseNear3D);
+    zoxd_float3(GroundNormal);
     zoxd_byte(OnLoose3D);
 }

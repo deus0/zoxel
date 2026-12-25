@@ -20,8 +20,12 @@ static inline void body_simulation_set(ecs* world, entity e, byte distance) {
     }
 }
 
-// its chunk's distance now
+// its chunk's distance now; on land without chunks (a smooth terrain) all are near
 static inline byte body_chunk_distance(ecs* world, entity e) {
+    const entity terrain = zox_get_link(world, e, TerrainLink);
+    if (zox_valid(terrain) && !zox_has(terrain, ChunkLinks)) {
+        return 0;
+    }
     const entity chunk = zox_get_link(world, e, ChunkLink);
     return zox_valid(chunk) && zox_has(chunk, RenderDistance) ? zox_getv(chunk, RenderDistance) : 255;
 }

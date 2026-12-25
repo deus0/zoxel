@@ -10,7 +10,7 @@ How things move, spin, fall and hit the terrain, and the traps along the way.
 | `src/physics/physics3/collisions3/` | how a hit answers: a box in a world of cells (`physics3_box`), a capsule moved on heights, bounce and grip settings, drawing what was hit |
 | `src/colliders/` | what a body is to a collision and what touches what, see [colliders.md](colliders.md) |
 | `src/terrains/tiles/` | 2D bodies on solid tiles, see Tiles |
-| `src/terrains/poly/collisions/` | capsules on smooth terrain, see [colliders.md](colliders.md) Heights |
+| `src/terrains/poly/collisions/` | capsules and loose boxes on smooth terrain, see [colliders.md](colliders.md) Heights |
 | `src/terrains/voxel/collisions/` | turned boxes on voxel terrain: gathers the ground, runs the box's steps, its parts, feet and the ground's grip, see Terrain collision |
 | `src/maths/` | vectors, quaternions (tested in `src/maths/tst`) |
 
@@ -133,7 +133,8 @@ Everything is in `zoxp_physics`, in this order:
 `src/physics/physics3/loose3`: a crate, anything pushed, stacked, held or dragged. `Loose3D` on a body with a `Mass`,
 `Bounds3D` and the usual motion; whoever stands (`Balanced`) pushes it and is pushed back by it.
 
-- One system works out every contact and hold together, once a frame, and hands the answer over as forces: nothing sets a
+- Who is near whom is looked for across threads, each loose one its own list (`loose_near_system`, `LooseNear3D`).
+- One system works out every contact and hold of those pairs together, once a frame, and hands the answer over as forces: nothing sets a
   speed or a place.
 - A contact counts before it touches (its gap goes into it), else a body at a run was inside a crate for a frame.
 - It passes over them, in turns from either end, till nothing changes by a millimetre a second, 40 times at most. One
@@ -142,6 +143,8 @@ Everything is in `zoxp_physics`, in this order:
 - `Grips3D` on a standing body: each a damped spring from a point on a loose one to a place, no stronger than it's told. What
   it pulls with pulls the body back. Pulling its hardest at what doesn't come, its legs are held too (`stopped`).
 - The ground's friction holds a crate by its weight: heavy enough, a body can't shift it.
+- `loose_body_add` makes any entity one. On smooth land its box's corners rest on the ground and dry friction holds it on a slope
+  (`poly_box_collision_system`); `GroundNormal` tells the step above which way that slope faces (tst `poly_boxes`).
 - Its cost: 0.5 microseconds a frame with none, 52 lying still, 545 pushed (release, 2026-12-26, `perf_loose`).
 
 ## Terrain collision

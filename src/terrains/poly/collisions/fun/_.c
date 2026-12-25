@@ -1,5 +1,5 @@
 // a smooth terrain as colliders3 reads it, its heights where they are; 0 if they don't fit its cells
-static byte poly_ground(ecs* world, entity terrain, collider_heights3* ground) {
+byte poly_ground(ecs* world, entity terrain, collider_heights3* ground) {
     if (!zox_valid(terrain) || !zox_has(terrain, PolyTerrain)) {
         return 0;
     }
@@ -13,3 +13,5 @@ static byte poly_ground(ecs* world, entity terrain, collider_heights3* ground) {
     *ground = (collider_heights3) { heights->value, cells->value, size->value };
     return 1;
 }
+
+#include "feet.c"

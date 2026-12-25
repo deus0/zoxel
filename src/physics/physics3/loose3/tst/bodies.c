@@ -65,6 +65,7 @@ static void zox_tst_loose_hit(ecs* world, zox_tst_loose_measure* m, float dt) {
     const double delta = zox_delta_time;
     zox_delta_time = dt;
     for (int f = 0; f * dt < 1; f++) {
+        zox_run(world, zox_id(loose_near_system));
         zox_run(world, zox_id(loose3_system));
         zox_run(world, zox_id(acceleration3_system));
         zox_run(world, zox_id(spin3_system));

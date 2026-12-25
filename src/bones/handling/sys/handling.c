@@ -108,6 +108,14 @@ static void handling_limb_let(ecs* world, const handling_body* b, limb_hold* l) 
     if (l->state == limb_on && zox_valid(l->body)) {
         // its hand goes on after it as it went
         l->going = float3_sub(zox_getv(l->body, Velocity3D), zox_getv(b->owner, Velocity3D));
+    } else if (l->state == limb_bracing) {
+        // what it leaned on, the world's now: its hand goes down in front of it (hands_down)
+        if (zox_valid(l->body)) {
+            const float4 rotation = zox_getv(l->body, Rotation3D);
+            l->at = float3_add(zox_getv(l->body, Position3D), float4_rotate_float3(rotation, l->at));
+            l->out = float4_rotate_float3(rotation, l->out);
+        }
+        l->down = 1;
     }
     if (l->state != limb_free) {
         l->state = limb_letting;
@@ -318,6 +326,19 @@ static byte handling_nears(const handling_body* b, float3 point, const obb* box)
     return 0;
 }
 
+// a loose one a hand's on is pushed there
+static void handling_pushes(ecs* world, entity e, float3 at, float3 push) {
+    const float4 rotation = zox_getv(e, Rotation3D);
+    const float3 half = zox_getv(e, Bounds3D);
+    const float mass = loose_mass(world, e, half);
+    Acceleration3D* a = zox_getm(e, Acceleration3D);
+    a->value = float3_add(a->value, float3_scale(push, 1 / mass));
+    const float3 inertia = physics3_box_inertia(mass, half);
+    const float3 twist = physics3_world_to_body(rotation, float3_cross(float3_sub(at, zox_getv(e, Position3D)), push));
+    Alpha3D* alpha = zox_getm(e, Alpha3D);
+    alpha->value = float3_add(alpha->value, (float3) { twist.x / inertia.x, twist.y / inertia.y, twist.z / inertia.z });
+}
+
 // off balance, a free arm looks for a wall the way it tips, and one on a wall holds its body off it
 static void handling_brace(ecs* world, const handling_body* b, body_handling* h, const body_balance* balance) {
     h->braces = 0;
@@ -332,18 +353,40 @@ static void handling_brace(ecs* world, const handling_body* b, body_handling* h,
         }
         surface_probe* probe = &zox_getm(limb->root, SurfaceProbe)->value;
         if (l->state == limb_bracing) {
-            const float off = float3_distance(limb->rest, l->at);
-            if (!unsteady || off > limb->length * handling_shrug) {
+            float3 at = l->at, out = l->out;
+            obb box;
+            const byte gone = l->body && !handling_box(world, &(body_handling) { .body = l->body }, &box);
+            if (l->body && !gone) {
+                const float4 rotation = zox_getv(l->body, Rotation3D);
+                at = float3_add(box.centre, float4_rotate_float3(rotation, l->at));
+                out = float4_rotate_float3(rotation, l->out);
+            }
+            const float off = float3_distance(limb->rest, at);
+            // once on it, it stays as long as its arm reaches there: a body back up moves off it
+            const byte short_of = l->braced > 0 && float3_distance(limb->shoulder, at) > limb->length;
+            if (gone || !unsteady || short_of || off > limb->length * handling_shrug) {
                 handling_limb_let(world, b, l);
             } else if (l->braced > 0) {
-                const float into = -float3_dot(float3_add(zox_getv(b->owner, Velocity3D), balance->tipping), l->out);
-                const float push = handling_brace_rate * (handling_brace_rate * (l->braced - off) + 2 * into);
-                const float3 back = float3_scale(l->out, clampf(push, 0, handling_brace_strength * b->gravity));
-                const float3 across = physics3_flatten(back, b->ways.up);
+                // it holds up what tips to it, and slows its body's way there: its feet hold the rest
+                const float3 along = physics3_flatten(out, b->ways.up);
+                const float3 velocity = zox_getv(b->owner, Velocity3D);
+                const float into = -float3_dot(l->body ? float3_sub(velocity, zox_getv(l->body, Velocity3D)) : velocity, along);
+                const float tips = fmaxf(0, -handling_brace_rate * (handling_brace_rate * float3_dot(balance->tip, along) + 2 * float3_dot(balance->tipping, along)));
+                const float slows = fmaxf(0, 2 * handling_brace_rate * into);
+                float most = handling_brace_strength * b->gravity;
+                if (l->body) {
+                    // what gives way holds it up no more than it grips the ground itself
+                    most = fminf(most, loose_ground_grip * b->gravity * loose_mass(world, l->body, zox_getv(l->body, Bounds3D)) / b->mass);
+                }
+                const float share = tips + slows > most ? most / (tips + slows) : 1;
+                const float3 slowed = float3_scale(along, slows * share), across = float3_scale(along, (tips + slows) * share);
                 Acceleration3D* a = zox_getm(b->owner, Acceleration3D);
-                a->value = float3_add(a->value, across);
-                balance_meant(world, b->owner, float3_scale(across, physics3_body_step(world, b->owner).g));
-                balance_push(world, b->skeleton, across);
+                a->value = float3_add(a->value, slowed);
+                balance_meant(world, b->owner, float3_scale(slowed, physics3_body_step(world, b->owner).g));
+                balance_push(world, b->skeleton, float3_scale(along, tips * share));
+                if (l->body) {
+                    handling_pushes(world, l->body, at, float3_scale(across, -b->mass));
+                }
             }
             h->braces |= l->state == limb_bracing;
             continue;
@@ -353,7 +396,13 @@ static void handling_brace(ecs* world, const handling_body* b, body_handling* h,
             continue;
         }
         if (probe->asks && probe->hit && float3_distance(limb->rest, probe->point) < limb->length * handling_brace_ahead) {
-            *l = (limb_hold) { .state = limb_bracing, .at = probe->point, .out = probe->normal, .blend = l->blend,
+            float3 at = probe->point, out = probe->normal;
+            if (zox_valid(probe->body)) {
+                const float4 back = quaternion_inverse(zox_getv(probe->body, Rotation3D));
+                at = float4_rotate_float3(back, float3_sub(at, zox_getv(probe->body, Position3D)));
+                out = float4_rotate_float3(back, out);
+            }
+            *l = (limb_hold) { .state = limb_bracing, .body = probe->body, .at = at, .out = out, .blend = l->blend,
                 .palm = handling_to_body(b, limb->palm_now) };
             probe->asks = probe->hit = 0;
             h->braces = 1;
@@ -419,6 +468,11 @@ void handling_system(iter* it) {
         zox_sys_o(Handling, handling);
         zox_sys_o(LandDip, dip);
         body_handling* h = &handling->value;
+        if (!h->limbed) {
+            limbs_add(world, e);
+            h->limbed = 1;
+            continue;
+        }
         // nothing in its hands, on its feet: nothing to look at
         const byte unsteady = zox_has(e, Balance) && zox_get(e, Balance)->value.state != balance_steady;
         const entity owner = zox_get_parent(world, e);

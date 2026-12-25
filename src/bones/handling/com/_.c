@@ -12,6 +12,7 @@ typedef struct {
     byte lifts;         // not too heavy: it's carried
     byte braces;        // a hand of it is on a wall
     byte leans;         // more than a hair
+    byte limbed;        // its limbs are found: not till its bones are there, and again once they're new
     float time;         // seconds its hands have had it
     float3 place;       // where its middle's held, the body's space, on its way to where it's carried
     float4 turn;        // and turned
@@ -32,16 +33,35 @@ typedef struct {
     float blend;        // of the arm, its animation's the rest
     float stretched;    // seconds it couldn't reach what it's on
     float braced;       // metres from its shoulder as it met a wall
+    byte down;          // let go of a wall: it goes down in front of it before its arm's its own
 } limb_hold;
 zoxc(LimbHold, limb_hold);          // on a shoulder, or the head of a body without arms
 
-// what's in a limb's way in the world: it asks, its terrain answers by its next frame (terrains/voxel/collisions/sys/probe.c)
+// what's in a limb's way in the world: it asks, its terrain (terrains/*/collisions/sys/probe.c) and what's loose
+//  (sys/probe.c) answer by its next frame, the nearest is it
 typedef struct {
     float3 from, to;
     float3 point, normal;
+    entity body;        // the loose one that's there, 0 its terrain
     byte asks, hit;
 } surface_probe;
 zoxc(SurfaceProbe, surface_probe);
+
+static inline void surface_probe_found(surface_probe* probe, entity body, float3 point, float3 normal) {
+    if (!probe->hit || float3_distance(probe->from, point) < float3_distance(probe->from, probe->point)) {
+        probe->hit = 1;
+        probe->body = body;
+        probe->point = point;
+        probe->normal = normal;
+    }
+}
+
+// the terrain under a limb's body
+static inline entity surface_probe_terrain(ecs* world, entity limb) {
+    const entity skeleton = zox_get_link(world, limb, SkeletonLink);
+    const entity body = zox_valid(skeleton) ? zox_get_parent(world, skeleton) : 0;
+    return zox_valid(body) ? zox_get_link(world, body, TerrainLink) : 0;
+}
 
 void zox_components_handling(ecs* world) {
     zoxd(Handling);
@@ -49,5 +69,4 @@ void zox_components_handling(ecs* world) {
     zoxd(SurfaceProbe);
 }
 
-void limbs_add(ecs* world, entity skeleton);        // fun/limb.c, for fun/bodies.c
 void limbs_remove(ecs* world, entity skeleton);

@@ -21,6 +21,7 @@ static void zox_tst_perf_loose_time(ecs* world, const char* name, int boxes, byt
         }
         zox_delta_time = 1.0 / 60;
         const double begin = get_time_ms();
+        zox_run(world, zox_id(loose_near_system));
         zox_run(world, zox_id(loose3_system));
         zox_tst_bench_add(&bench, get_time_ms() - begin, 1);
         zox_tst_loose_run(world, zox_tst_perf_loose, boxes, 1, 1.0 / 60);

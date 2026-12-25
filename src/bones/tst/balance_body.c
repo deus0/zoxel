@@ -198,6 +198,7 @@ static void zox_tst_balance_run(ecs* world, int count, double dt) {
     }
     zox_run(world, zox_id(arm_control_system));
     if (zox_tst_balance_box_count) {
+        zox_run(world, zox_id(loose_near_system));
         zox_run(world, zox_id(loose3_system));
     }
     for (int i = 0; i < zox_tst_balance_box_count; i++) {
@@ -220,6 +221,7 @@ static void zox_tst_balance_run(ecs* world, int count, double dt) {
     for (int i = 0; i < zox_tst_balance_box_count; i++) {
         zox_tst_loose_land(world, zox_tst_balance_boxes[i]);
     }
+    zox_run(world, zox_id(loose_probe_system));
     zox_tst_balance_walls(world, count);
     zox_run(world, zox_id(spine_lean_system));
     zox_run(world, zox_id(head_steady_system));

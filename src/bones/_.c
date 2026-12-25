@@ -18,6 +18,7 @@
 #include "ins/_.c"
 #include "sys/_.c"
 #include "fun/_.c"
+#include "ins/capsule_body.c"     // its bones bodies (fun/bodies.c)
 #include "eve/_.c"
 #include "ik/_.c"
 #include "handling/_.c"

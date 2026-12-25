@@ -141,29 +141,37 @@ down, getting up: one body goes through them by its own weight, nothing plays an
 ## Handling
 
 `src/bones/handling`: a near body reaches for, holds, pushes and drags real things (`Loose3D`,
-[physics](physics.md#loose-bodies)), and braces against walls. No key or npc asks for it yet: call it.
+[physics](physics.md#loose-bodies)), and braces against walls. Zeland's action button asks for it; no npc or key of zoxel's does yet: call it.
 
 - `body_hold(world, body, thing)` picks it up, or drags it when it's too heavy to lift; `body_push` puts its hands on it to
-  walk it along; `body_reach` and `body_reach_point` only touch; `body_let_go`; `body_holds` asks if it has it.
+  walk it along; `body_pick_or_put` does what one button needs: takes the nearest ahead (`body_ahead`) or lets go; `body_reach` and `body_reach_point` only touch; `body_let_go`; `body_holds` asks if it has it.
 - Its hands go to places on the thing as it lies now (fun/places.c): either side of it, one hand round a narrow one, the
   side it comes at to push. They follow it as it moves and turns.
 - Only the hands' pull moves the thing (`Grips3D`), and it pulls back: the body leans against the load, bends its knees
   and spine to reach low, slows, and is tipped by a sudden weight but not a steady one (`balance_meant`).
 - An arm is as strong as `handling_strength` of the body's weight. Over `handling_lifts` of what its arms can, it's dragged.
 - Let go, a thing keeps the speed it had, and the arms ease back.
-- Off balance by a wall, a free hand goes to it and holds it up. The ground answers where its wall is
-  (`surface_probe_system`, src/terrains/voxel/collisions/sys/probe.c).
+- Off balance by something in reach, a free hand goes to it and pushes its body back up: a wall, steep land, a loose body (as
+  hard as that stays put). The nearest answers its look out (`SurfaceProbe`): each terrain's `collisions/sys/probe.c`, loose
+  ones' `loose_probe_system`. Tiles are 2D, no 3D body stands on them.
 - A hand on something doesn't push its body out of blocks (`collision_part_held`).
 - Its limbs are its skeleton's: any number of arms, of any length, its head with none. Legs aren't needed.
-- Not done: smooth and tile terrain don't answer the wall probe; a mouth reaches by its neck as it rests, the neck isn't bent;
+- Not done: a mouth reaches by its neck as it rests, the neck isn't bent;
   fingers close round what one hand holds, by one amount.
 - Tst, manual, on bare skeletons: `handling_reach` (heights and sides), `handling_hold` (sizes, walking, turning, knocked, let go),
   `handling_push` (masses, pushed and dragged), `handling_brace`, `handling_limbs` (0, 1, 2 and 4 arms, six bodies).
-  `handling_views` is a whole character, to look at (`--record`).
+  `handling_world` is a villager on real bricks by a real wall, `handling_views` a whole character to look at (`--record`).
 - What they measure: palms within 6mm of the thing, a knocked one back within 1mm; 3, 27 and 54kg pushed 2.1, 1.7 and
-  1.3 metres in the same time, 300kg not at all; hit at 7 metres a second it tips 0.09 by a wall, 0.25 with none.
+  1.3 metres in the same time, 300kg not at all; shoved at a wall it sways half as much as without arms, a hand
+  on the wall in 0.1 to 0.25 seconds.
 - It costs a body holding nothing 0.13 microseconds, one holding 3.5, the thing's physics 3.3 (release, 2026-12-26,
   `perf_handling`).
+
+## Capsule bodies
+
+`spawn_capsule_body` (ins/capsule_body.c) puts a small chibi body of capsule meshes on a character, no parts or voxels: one table for its
+bones, one for how it looks. It walks, balances and handles things as any skeleton. Zeland's placeholder. Tst: `capsule_carry`, it picks up and
+puts down a pebble and a boulder on flat ground.
 
 ## Crouching
 

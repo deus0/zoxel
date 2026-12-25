@@ -1,4 +1,4 @@
-// tst: poly_heights, triangle sampling and deterministic island generation
+// tst: poly_heights, triangle sampling, a line met by the ground and deterministic island generation
 static byte zox_tst_poly_heights_ready(ecs* world) {
     (void) world;
     return 1;
@@ -35,6 +35,16 @@ static void zox_tst_poly_heights_check(ecs* world) {
                 "flat sample [%f, %f] should point up", px, pz);
         }
     }
+    // a line down onto the plane (y = x + z) from 3 over its middle, along it and up off it
+    const collider_heights3 ground = { plane, cells, size };
+    float along = 0;
+    float3 out = float3_zero;
+    zox_tst_check(collider_heights_ray(ground, (float3) { 1, 5, 1 }, (float3) { 1, 1, 1 }, &along, &out) && fabsf(along - 0.75f) < epsilon &&
+        float3_distance(out, slope) < epsilon, "a line down onto the plane met it [%f] along, not 0.75", along);
+    zox_tst_check(collider_heights_ray(ground, (float3) { 0.2f, 1.4f, 0.2f }, (float3) { 2.2f, 1.4f, 0.2f }, &along, &out) && fabsf(along - 0.5f) < epsilon,
+        "a level line met the plane [%f] along, not 0.5", along);
+    zox_tst_check(!collider_heights_ray(ground, (float3) { 1, 2.1f, 1 }, (float3) { 1, 5, 1 }, &along, &out), "a line up off the plane met it");
+    zox_tst_check(!collider_heights_ray(ground, (float3) { 1, 1, 1 }, (float3) { 1, 5, 1 }, &along, &out), "a line from under the plane met it");
     // First triangle: 0 + 0.75 * (1 - 0) + 0.25 * (5 - 1) = 1.75.
     zox_tst_check(fabsf(collider_height_at(peak, cells, size, 0.75f, 0.25f) - 1.75f) < epsilon,
         "peak height on the first triangle should be 1.75");
@@ -74,6 +84,8 @@ static void zox_tst_poly_heights_check(ecs* world) {
 #include "capsule_motion.c"
 #include "perf_capsules.c"
 
+#include "boxes.c"
+
 void zox_tsts_poly_terrains(void) {
     zox_tst_add_physics("poly_land", zox_tst_poly_land_ready, zox_tst_poly_land_check, 30);
     zox_tst_set_setup("poly_land", NULL, 1);
@@ -93,5 +105,6 @@ void zox_tsts_poly_terrains(void) {
     zox_tst_set_args("poly_views", "--window 128x128");
     zox_tst_set_setup("poly_views", zox_tst_ui_screen_setup_or(NULL), 1);  // a game camera as the menu's
     zox_tst_set_app("poly_views");
+    zox_tsts_poly_boxes();
     zox_tsts_perf_poly();
 }

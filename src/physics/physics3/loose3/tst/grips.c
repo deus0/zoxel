@@ -53,6 +53,7 @@ static void zox_tst_loose_carry(ecs* world, zox_tst_loose_grip_measure* m, float
     zox_tst_loose_hands(world, body, box, 0.8f);
     const double delta = zox_delta_time;
     zox_delta_time = dt;
+    zox_run(world, zox_id(loose_near_system));
     zox_run(world, zox_id(loose3_system));
     m->back = -zox_getv(body, Acceleration3D).y * physics3_body_step(world, body).g / dt * 60 / zox_tst_loose_force(world, body).y;
     zox_setv(body, Acceleration3D, float3_zero);

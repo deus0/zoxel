@@ -5,6 +5,7 @@
 #define hands_speed 2.2f                // metres a second, reaching
 #define hands_brace_speed 5.0f          // catching itself
 #define hands_slow 9.0f                 // of what's left, a second: slowing as it gets there
+#define hands_brace_slow 40.0f          // catching itself, hardly
 #define hands_off 0.05f                 // metres off its place it comes in from
 #define hands_on 0.006f                 // near enough: it's there
 #define hands_clear 0.012f              // metres its palm keeps off what it goes round
@@ -12,14 +13,16 @@
 #define hands_brace_blend_rate 25.0f
 #define hands_let_rate 2.6f
 #define hands_let_slow 6.0f
+#define hands_hang 0.9f                 // of its arm's length under its shoulder, its palm at rest
+#define hands_hung 0.25f                // of it: near enough there
 #define hands_curl_round 0.45f
 #define hands_neck 0.25f                // of half its height, a mouth gets this near by its neck, which isn't posed
 #define hands_torn 0.15f                // seconds past its reach
 
-static float3 hands_toward(float3 from, float3 to, float speed, float dt) {
+static float3 hands_toward(float3 from, float3 to, float speed, float slow, float dt) {
     const float3 d = float3_sub(to, from);
     const float off = float3_length(d);
-    const float step = clampf(off * hands_slow, speed * 0.15f, speed) * dt;
+    const float step = clampf(off * slow, speed * 0.15f, speed) * dt;
     return off <= step ? to : float3_add(from, float3_scale(d, step / off));
 }
 
@@ -27,10 +30,15 @@ static float3 hands_toward(float3 from, float3 to, float speed, float dt) {
 static void hands_reach(const handling_body* b, limb_hold* l, const handling_limb* limb, const obb* box, float3 place, float3 out) {
     const float speed = l->state == limb_bracing ? hands_brace_speed : hands_speed;
     float3 palm = handling_to_world(b, l->palm);
+    if (l->braced > 0) {
+        // on it, wherever its body goes, as far as its arm does
+        palm = place;
+    }
     const float3 d = float3_sub(palm, place);
     const float over = float3_dot(d, out);
     const byte in = float3_length(physics3_flatten(d, out)) < hands_off * 0.5f && over > -hands_on;
-    palm = hands_toward(palm, in ? place : float3_add(place, float3_scale(out, hands_off)), speed, b->dt);
+    palm = hands_toward(palm, in ? place : float3_add(place, float3_scale(out, hands_off)), speed,
+        l->state == limb_bracing ? hands_brace_slow : hands_slow, b->dt);
     if (box && !in) {
         float3 surface, way;
         if (obb_surface(box, palm, &surface, &way) < hands_clear) {
@@ -44,6 +52,15 @@ static void hands_reach(const handling_body* b, limb_hold* l, const handling_lim
     const float3 from = float3_sub(palm, limb->shoulder);
     const float most = limb->length * (l->state == limb_bracing ? 1 : handling_shrug), far_out = float3_length(from);
     l->palm = handling_to_body(b, far_out > most ? float3_add(limb->shoulder, float3_scale(from, most / far_out)) : palm);
+}
+
+// off a wall and down to where its arm hangs, never past the wall: 1 as it's there
+static byte hands_down(const handling_body* b, limb_hold* l, const handling_limb* limb) {
+    const float3 hangs = float3_add(limb->shoulder, float3_scale(b->ways.up, -limb->length * hands_hang));
+    float3 palm = hands_toward(handling_to_world(b, l->palm), hangs, hands_brace_speed, hands_slow, b->dt);
+    palm = float3_add(palm, float3_scale(l->out, fmaxf(0, hands_clear - float3_dot(float3_sub(palm, l->at), l->out))));
+    l->palm = handling_to_body(b, palm);
+    return float3_distance(palm, hangs) < limb->length * hands_hung;
 }
 
 // its fingers, round what one hand holds: flat on what takes more
@@ -103,6 +120,10 @@ static void hands_limb(ecs* world, const handling_body* b, const body_handling* 
             }
             break;
         default:
+            if (l->down) {
+                l->down = !hands_down(b, l, limb);
+                break;
+            }
             l->palm = float3_add(l->palm, float4_rotate_float3(quaternion_inverse(b->rotation), float3_scale(l->going, b->dt)));
             l->going = float3_scale(l->going, expf(-hands_let_slow * b->dt));
             l->blend -= hands_let_rate * b->dt;

@@ -14,6 +14,7 @@ typedef struct {
     float3 twist;
     float3 turns;       // one over its inertia, each of its own axes: zero, it doesn't turn
     float3 up;
+    float3 ground;      // the way out of what it lies on
     physics_step step, spin_step;
     float light;        // one over its mass
     float mass;
@@ -54,8 +55,11 @@ static loose_body loose_body_get(ecs* world, entity e, byte loose) {
             push = float3_add(push, gravity);
         }
     }
+    const float3 ground = zox_has(e, GroundNormal) ? zox_getv(e, GroundNormal) : float3_zero;
+    b.ground = float3_length(ground) > 0.5f ? ground : b.up;
     b.velocity = float3_add(float3_scale(zox_getv(e, Velocity3D), b.step.keep), float3_scale(push, b.step.g));
     if (loose) {
+        b.stirred = float3_length(zox_getv(e, Acceleration3D)) > 0.01f;     // something pushes it besides its weight
         const float3 inertia = physics3_box_inertia(b.mass, half);
         b.turns = (float3) { 1 / inertia.x, 1 / inertia.y, 1 / inertia.z };
         const float3 spin = float3_add(float3_scale(zox_getv(e, Omega3D), b.spin_step.keep), float3_scale(zox_getv(e, Alpha3D), b.spin_step.g));

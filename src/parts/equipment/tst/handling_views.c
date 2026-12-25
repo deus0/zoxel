@@ -27,7 +27,7 @@ static void zox_tst_handling_views_spawn(ecs* world, entity character, float mas
     const float3 place = { at.x, at.y - bounds.y + half, at.z + bounds.z + half * 1.4f };
     const entity e = zox_tst_handling_views_crate = spawn_cube(world, prefab_cube, place, half * 2);
     zox_setv(e, Color, ((color) { 176, 122, 66, 255 }));
-    zox_tst_loose_make(world, e, place, float3_single(half), mass * zox_getv(character, Mass));
+    loose_body_add(world, e, place, float3_single(half), mass * zox_getv(character, Mass));
     zox_tst_handling_views_from = place.z;
 }
 

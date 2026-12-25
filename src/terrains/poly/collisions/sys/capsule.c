@@ -37,6 +37,7 @@ void poly_capsule_collision_system(iter* it) {
             physics3_hold_slope(&velocity->value, zox_getv(e, Gravity3D), support, was_grounded, body_dt);
         }
         position->value = float3_add(float3_sub(centre, offset->value), origin->value);
+        poly_feet(world, e, ground, origin->value, position->value.y + offset->value.y - height->value * 0.5f);
     }
     zox_sys_on_end();
 } zoxd_system(poly_capsule_collision_system);

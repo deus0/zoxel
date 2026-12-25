@@ -11,10 +11,11 @@ void surface_probe_system(iter* it) {
         if (!probe->asks) {
             continue;
         }
-        const entity skeleton = zox_get_link(world, e, SkeletonLink);
-        const entity body = zox_valid(skeleton) ? zox_get_parent(world, skeleton) : 0;
-        const entity terrain = zox_valid(body) ? zox_get_link(world, body, TerrainLink) : 0;
-        probe->hit = zox_valid(terrain) && voxel_ground_ray(world, terrain, probe->from, probe->to, &probe->point, &probe->normal);
+        const entity terrain = surface_probe_terrain(world, e);
+        float3 point, normal;
+        if (zox_valid(terrain) && voxel_ground_ray(world, terrain, probe->from, probe->to, &point, &normal)) {
+            surface_probe_found(probe, 0, point, normal);
+        }
     }
     zox_sys_on_end();
 } zoxd_system(surface_probe_system);

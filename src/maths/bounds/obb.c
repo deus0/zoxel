@@ -229,3 +229,29 @@ static inline int obb_touching(const obb* a, const obb* b, const float3 normal, 
     }
     return found;
 }
+
+// where a line from one point to another first goes in it: how far along (0 to 1) and the way out there; 0 if it doesn't,
+//  or begins in it
+static inline byte obb_ray(const obb* b, const float3 from, const float3 to, float* along, float3* normal) {
+    const float3 d = float3_sub(from, b->centre), way = float3_sub(to, from);
+    const float half[3] = { b->half.x, b->half.y, b->half.z };
+    float in = -1, out = 1;
+    for (byte i = 0; i < 3; i++) {
+        const float at = float3_dot(d, b->axes[i]), goes = float3_dot(way, b->axes[i]);
+        if (fabsf(goes) < 1e-9f) {
+            if (fabsf(at) > half[i]) {
+                return 0;
+            }
+            continue;
+        }
+        const float side = goes > 0 ? -1 : 1;
+        const float enters = (side * half[i] - at) / goes, leaves = (-side * half[i] - at) / goes;
+        if (enters > in) {
+            in = enters;
+            *normal = float3_scale(b->axes[i], side);
+        }
+        out = fminf(out, leaves);
+    }
+    *along = in;
+    return in >= 0 && in <= out;
+}

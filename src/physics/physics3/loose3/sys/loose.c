@@ -5,8 +5,11 @@
 #define loose_passes 40             // at most: a few boxes settle in ten or so
 #define loose_settled 0.001f        // metres a second: a pass that changes none more is the last
 
+typedef struct { int a, b; } loose_pair;      // indexes: b loose, a loose before it or one that stands
 typedef struct {
     loose_body* bodies;
+    loose_pair* pairs;
+    int pair_count, pairs_held;
     loose_contact* contacts;
     loose_hold* holds;
     int count, loose, contact_count, contacts_held, hold_count, holds_held;
@@ -24,13 +27,44 @@ static loose_contact* loose_contact_next(loose_frame* f) {
     return &f->contacts[f->contact_count];
 }
 
-static int loose_index(const loose_frame* f, entity e) {
-    for (int i = 0; i < f->loose; i++) {
+static int loose_index_of(const loose_frame* f, entity e, int count) {
+    for (int i = 0; i < count; i++) {
         if (f->bodies[i].e == e) {
             return i;
         }
     }
     return -1;
+}
+
+static int loose_index(const loose_frame* f, entity e) {
+    return loose_index_of(f, e, f->loose);
+}
+
+static int loose_pair_order(const void* x, const void* y) {
+    const loose_pair* p = x;
+    const loose_pair* q = y;
+    return p->a != q->a ? (p->a > q->a) - (p->a < q->a) : (p->b > q->b) - (p->b < q->b);
+}
+
+// who may touch whom, from what each loose one found near it (sys/near.c), always in the same order
+static void loose_pairs_add(ecs* world, loose_frame* f) {
+    for (int b = 0; b < f->loose; b++) {
+        const LooseNear3D* near_ones = zox_get(f->bodies[b].e, LooseNear3D);
+        for (int i = 0; near_ones && i < near_ones->length; i++) {
+            const int a = loose_index_of(f, near_ones->value[i], f->count);
+            if (a < 0 || (a < f->loose && a > b)) {
+                continue;       // paused, or the other has it
+            }
+            if (f->pair_count == f->pairs_held) {
+                f->pairs_held = f->pairs_held ? f->pairs_held * 2 : 32;
+                f->pairs = zox_realloc(f->pairs, f->pairs_held * sizeof(loose_pair));
+            }
+            f->pairs[f->pair_count++] = (loose_pair) { a, b };
+        }
+    }
+    if (f->pair_count > 1) {
+        qsort(f->pairs, f->pair_count, sizeof(loose_pair), loose_pair_order);
+    }
 }
 
 // what one that stands holds
@@ -67,23 +101,22 @@ static byte loose_held_by(const loose_frame* f, int holder, int body) {
 }
 
 static void loose_contacts_add(loose_frame* f, float dt) {
-    for (int a = 0; a < f->count; a++) {
-        for (int b = a < f->loose ? a + 1 : 0; b < f->loose; b++) {
-            loose_contact* c = loose_contact_next(f);
-            if (!loose_contact_find(&f->bodies[a], &f->bodies[b], dt, c) || (a >= f->loose && loose_held_by(f, a, b))) {
-                continue;
-            }
-            c->a = a;
-            c->b = b;
-            f->bodies[a].touched = f->bodies[b].touched = 1;
-            const float up = float3_dot(c->normal, f->bodies[a].up);
-            f->bodies[a].on_loose |= up > 0.7f;
-            f->bodies[a].rests |= up > 0.7f;
-            f->bodies[b].rests |= up < -0.7f;
-            f->bodies[a].stirred |= a >= f->loose;
-            f->bodies[b].stirred |= a >= f->loose;
-            f->contact_count++;
+    for (int i = 0; i < f->pair_count; i++) {
+        const int a = f->pairs[i].a, b = f->pairs[i].b;
+        loose_contact* c = loose_contact_next(f);
+        if (!loose_contact_find(&f->bodies[a], &f->bodies[b], dt, c) || (a >= f->loose && loose_held_by(f, a, b))) {
+            continue;
         }
+        c->a = a;
+        c->b = b;
+        f->bodies[a].touched = f->bodies[b].touched = 1;
+        const float up = float3_dot(c->normal, f->bodies[a].up);
+        f->bodies[a].on_loose |= up > 0.7f;
+        f->bodies[a].rests |= up > 0.7f;
+        f->bodies[b].rests |= up < -0.7f;
+        f->bodies[a].stirred |= a >= f->loose;
+        f->bodies[b].stirred |= a >= f->loose;
+        f->contact_count++;
     }
     for (int a = 0; a < f->loose; a++) {
         loose_body* b = &f->bodies[a];
@@ -175,6 +208,7 @@ void loose3_system(iter* it) {
         for (int i = f.loose; i < f.count; i++) {
             loose_holds_add(world, &f, i);
         }
+        loose_pairs_add(world, &f);
         loose_contacts_add(&f, dt);
         loose_solve(&f, dt);
         for (int i = 0; i < f.count; i++) {
@@ -185,8 +219,8 @@ void loose3_system(iter* it) {
             }
         }
     }
-    void* used[] = { f.bodies, f.contacts, f.holds };
-    for (byte i = 0; i < 3; i++) {
+    void* used[] = { f.bodies, f.pairs, f.contacts, f.holds };
+    for (byte i = 0; i < 4; i++) {
         if (used[i]) {
             zox_free(used[i]);
         }
