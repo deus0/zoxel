@@ -52,14 +52,12 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   its runners' ~10 minutes and proved steady before the next:
 	- first its runs faster: see that its caches are kept (ext, lib, inc/flecs, else SDL is compiled every run), time each step
 	  (apt, libs, flecs, the build), a prebuilt image with deps.sh's packages, no apt-get each run
-	- a quick build it copies today: linux x64 opengl (3 minutes on github)
-	- android phone vulkan is built there on the side, unsigned (2026-12-26): once steady, the signing key in codeberg's secrets
-	  (ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, as github's) and into the nightly, then its opengl and the
-	  Quest's two; a job its nightly doesn't wait for until it's steady
+	- vulkan only there (2026-12-26). The phone's and the quest's apks are built on the side, unsigned: once steady, the signing
+	  key in codeberg's secrets (ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, as github's) and into the nightly, then the copy
+	  step goes
 	- the engine's tests there (4 shards, 2026-12-25) steady over a few runs, then its builds wait for them as github's, and its
 	  results make its own tests release
-	- linux arm needs an arm runner (a self hosted one?), copied till then
-	- each one built there is no longer copied, with the last the copy step goes
+	- linux arm is cross compiled there and never run: try it on an arm machine
 	- flecs, SDL and the image from somewhere besides github when it can't be reached (bsh/devops/flecs.sh, libs-download.sh)
 - we should put zoxel.bin in a sub folder with the right lib files
 - Fix x86 on arm builds

@@ -156,13 +156,15 @@ from the other.
 	- caches: apt's downloads (zox_apt_cache, bsh/devops/ci_packages.sh), SDL, flecs, emscripten's and android's sdks, gradle, shaderc
 	- the engine's tests: one build of the full test program, then 4 shards on a runner each. The builds don't wait for them until
 	  they're steady there
-	- builds windows x64 vulkan, linux x64 vulkan, windows x64 opengl and web there, copies the rest from github's nightly release, then swaps
-	  codeberg's nightly release's files as github's does (the tag moved by a git push), the notes say both commits
+	- builds vulkan only (2026-12-26): windows x64, linux x64, linux arm, android phone and quest, and web (webgl). Opengl is
+	  github's. The two apks are unsigned there so far, so the nightly takes github's signed ones; then it swaps codeberg's
+	  nightly release's files as github's does (the tag moved by a git push), the notes say both commits
+	- linux arm is cross compiled (no arm runner): `bsh/deps.sh --arm-cross` names arm's libraries, `bsh/devops/ci_packages.sh`
+	  adds their source, then `build.sh --arm` as anywhere. It is not run there, only built
 	- turn on actions: the repo's settings, units, overview, enable actions
 	- needs the CODEBERG_TOKEN secret: codeberg, settings, applications, a token with write:repository, saved in
 	  the repo's settings, actions, secrets
-	- codeberg's hosted runners are small (codeberg-medium: 4 cpus, 8G, ~10 minutes by fair use, no arm), so only four
-	  builds run there
+	- codeberg's hosted runners are small (codeberg-medium: 4 cpus, 8G, 10 minutes a job, then it is stopped and saves no cache, no arm), a job each
 	- ubuntu 24.04 as catthehacker/ubuntu:act-24.04 (the actions need node), forgejo's upload/download-artifact
 	  forks (github's v4 refuses to run off github)
 	- measured there (2026-12-19): a build is 4 minutes with its caches, 5 to 8 without

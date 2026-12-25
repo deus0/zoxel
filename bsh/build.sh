@@ -235,6 +235,8 @@ fi
 if [[ ${arc} == "arm" ]]; then
     echo "+ [Arm] Enabled [gles]"
     is_desktop_gl="0"
+    # from x64: arm's libraries (bsh/deps.sh --arm-cross), not this machine's
+    [[ ${on_arc} != "arm" ]] && export PKG_CONFIG_LIBDIR="/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig"
 fi
 
 if [[ ${debug} == "1" ]]; then
@@ -596,6 +598,21 @@ if [[ ${os} == "windows" && "${out_name}" != */* ]]; then
     done
 fi
 
+# the paths of a program's shared libraries; ldd can't run another machine's, there each one's own list is followed
+shared_libs() {
+    if [[ ${arc} == "${on_arc}" ]]; then
+        ldd "$1" | awk '$3 ~ /^\// { print $3 }'
+        return
+    fi
+    local name path
+    for name in $(readelf -d "$1" | sed -n 's/.*(NEEDED).*\[\(.*\)\].*/\1/p'); do
+        path="$(${compiler} -print-file-name="${name}")"
+        [[ ${path} == /* && ${name} != libc.so* && ${name} != ld-linux* ]] || continue
+        echo "${path}"
+        shared_libs "${path}"
+    done
+}
+
 # ---- Packaging ----
 if [[ ${package} == "1" ]]; then
     mkdir -p ${package_path}
@@ -615,7 +632,7 @@ if [[ ${package} == "1" ]]; then
     # vulkan: shaderc and what it needs (glslang, spirv-tools) beside the binary (it looks there, rpath $ORIGIN);
     #  vulkan's loader is the system's, with its drivers
     if [[ ${graphics_lib} == "vulkan" && ${os} == "linux" ]]; then
-        ldd "${bin_path}" | awk '/shaderc|glslang|SPIRV/ { print $3 }' | while read -r shared; do
+        shared_libs "${bin_path}" | awk '/shaderc|glslang|SPIRV/' | sort -u | while read -r shared; do
             [[ -f "${shared}" ]] && cp -L "${shared}" "${bin_folder}/" && echo "  - Lib [$(basename "${shared}")]"
         done
     fi

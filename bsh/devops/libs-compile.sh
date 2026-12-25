@@ -134,7 +134,7 @@ case "$TARGET" in
                     PKG_CONFIG_LIBDIR=""
                 else
                     SYSROOT=""
-                    PKG_CONFIG_LIBDIR="/usr/aarch64-linux-gnu/lib/pkgconfig:/usr/aarch64-linux-gnu/share/pkgconfig"
+                    PKG_CONFIG_LIBDIR="/usr/lib/aarch64-linux-gnu/pkgconfig:/usr/share/pkgconfig"    # deps.sh --arm-cross
                     #SYSROOT="/usr/aarch64-linux-gnu"
                     #PKG_CONFIG_LIBDIR="$SYSROOT/lib/pkgconfig:$SYSROOT/share/pkgconfig:$SYSROOT/usr/lib/pkgconfig"
                 fi

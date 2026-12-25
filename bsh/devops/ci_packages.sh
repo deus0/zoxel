@@ -4,6 +4,7 @@
 #  - in the ubuntu containers (root) azure's mirror first, github's runners are in azure (archive.ubuntu.com went down on
 #    2026-11-29); a second try goes back to archive.ubuntu.com. Arm's ports.ubuntu.com is kept
 #  - zox_apt_cache=<folder>: the downloads kept there, for a cache between runs (.forgejo/workflows/build.yml)
+#  - arm packages asked for on x64 (deps.sh --arm-cross): arm64 added, from ports.ubuntu.com, the rest kept to amd64
 #  - bash bsh/devops/ci_packages.sh <packages..>
 set -euo pipefail
 sources=/etc/apt/sources.list.d/ubuntu.sources
@@ -18,6 +19,20 @@ fi
 if (( ! EUID )) && [[ -f $sources && ${GITHUB_SERVER_URL:-https://github.com} == https://github.com ]]; then
     sed -i 's#http://\(archive\|security\).ubuntu.com#http://azure.archive.ubuntu.com#g' "$sources"
     mirrored=1
+fi
+
+if [[ " $* " == *":arm64 "* && $(dpkg --print-architecture) == amd64 ]]; then
+    "${sudo[@]}" dpkg --add-architecture arm64
+    grep -q "^Architectures:" "$sources" || "${sudo[@]}" sed -i "s/^Types: deb$/Types: deb\nArchitectures: amd64/" "$sources"
+    . /etc/os-release
+    "${sudo[@]}" tee /etc/apt/sources.list.d/arm64.sources > /dev/null <<EOF
+Types: deb
+URIs: http://ports.ubuntu.com/ubuntu-ports
+Suites: ${VERSION_CODENAME} ${VERSION_CODENAME}-updates ${VERSION_CODENAME}-security
+Components: main restricted universe multiverse
+Architectures: arm64
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+EOF
 fi
 
 apt_try() {
