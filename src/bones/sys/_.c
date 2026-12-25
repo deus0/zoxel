@@ -8,6 +8,7 @@
 #include "init.c"
 #include "arm_swing.c"
 #include "arm_control.c"
+#include "balance.c"
 #include "arm_raise.c"
 #include "skeleton_meshes.c"
 #include "skeleton_gpu.c"
@@ -115,6 +116,18 @@ void zox_systems_bones(ecs *world) {
         [none] rendering3.SkeletonMesh,
         [none] rendering.BuildMeshWeights,
         [none] !rendering.GpuMesh,
+    );
+    // a near body tipped by a shove, catching itself, falling and getting up: before the walk poses it
+    zox_system(
+        balance_system,
+        zoxp_update,
+        [in] rendering3.BoneLinks,
+        [in] bones.WalkState,
+        [in] bones.AirBlend,
+        [out] bones.LandDip,
+        [out] bones.Balance,
+        [none] bones.Skeleton,
+        [none] physics.SimulationNear
     );
     zox_system(
         arm_control_system,

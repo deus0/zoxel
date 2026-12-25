@@ -22,11 +22,11 @@ static void zox_tst_place_glance_check(ecs* world) {
     zox_setv(skeleton, SwingTarget, point);
     const double previous_dt = zox_delta_time;
     zox_delta_time = 1;
-    zox_run(world, zox_id(head_look_system));
+    zox_run(world, zox_id(head_steady_system));
     zox_run(world, zox_id(transform3_children_system));
     const float turned = float3_dot(float4_rotate_float3(zox_getv(head, Rotation3D), float3_forward), to);
     zox_setv(skeleton, SwingStart, zox_current_time - 3);
-    zox_run(world, zox_id(head_look_system));
+    zox_run(world, zox_id(head_steady_system));
     zox_run(world, zox_id(transform3_children_system));
     zox_delta_time = previous_dt;
     const float after = 2 * acosf(float_min(1, fabsf(zox_getv(head, LocalRotation3D).w)));

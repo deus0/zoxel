@@ -1,3 +1,4 @@
+// A first person skeleton's head (LookLean: its camera on it; the rest's are ik/sys/head_steady.c's), and a bare head without one
 // Heads turn to their skeleton's LookTarget (a speaker in a dialogue), eased, and back ahead without one (the body's twist off)
 //  - placing a block the head turns part way to it (SwingTarget, head_place_nudge); not a first person head: the
 //    camera on it already aims there, turning it would move the view
@@ -33,6 +34,9 @@ void head_look_system(iter* it) {
         zox_sys_o(LocalRotation3D, rotation);
         // ahead: the body's twist (a punch's) turned back off it, so the look holds (ik/sys/spine.c)
         const entity skeleton = zox_get_link(world, e, SkeletonLink);
+        if (zox_valid(skeleton) && !zox_has(skeleton, LookLean)) {
+            continue;
+        }
         const entity target = zox_valid(skeleton) ? zox_getv(skeleton, LookTarget) : 0;
         const float twist = zox_valid(skeleton) ? zox_getv(skeleton, SpineTwistHead) : 0;
         const float4 untwist = twist ? quaternion_from_euler((float3) { 0, -twist, 0 }) : quaternion_identity;

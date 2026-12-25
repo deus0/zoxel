@@ -46,6 +46,7 @@ static inline byte zox_tst_npc_zone_changing(ecs* world, entity chunk) {
 #include "body_joints.c"
 #include "body_stairs.c"
 #include "body_death.c"
+#include "balance_fall.c"
 #include "ghost_body.c"
 
 #include "links.c"
@@ -152,6 +153,9 @@ void zox_tsts_npcs(ecs* world) {
     zox_tst_set_setup("body_stairs", NULL, 1);
     zox_tst_add("body_death", zox_tst_body_death_ready, zox_tst_body_death_check, 60);
     zox_tst_set_setup("body_death", NULL, 1);
+    zox_tst_add("balance_fall", zox_tst_balance_fall_ready, zox_tst_balance_fall_check, 30);
+    zox_tst_set_manual("balance_fall");
+    zox_tst_set_setup("balance_fall", NULL, 1);
     zox_tst_add("ghost_body", zox_tst_ghost_body_ready, zox_tst_ghost_body_check, 60);
     zox_tst_set_setup("ghost_body", NULL, 1);
     zox_tsts_block_vox_hits(world);
@@ -159,7 +163,7 @@ void zox_tsts_npcs(ecs* world) {
     zox_tsts_quest_dialogue(world);
     zox_tsts_find_quest(world);
     static const char* app_tests[] = {
-        "aura_poison", "block_vox_hits", "body_drops", "body_death", "body_joints", "body_stairs", "body_sim", "chest_weights", "dialogue_aim", "dungeon_monsters", "find_quest", "furniture_rotation", "ghost_body", "hit_sound_links", "monster_sight",
+        "aura_poison", "balance_fall", "block_vox_hits", "body_drops", "body_death", "body_joints", "body_stairs", "body_sim", "chest_weights", "dialogue_aim", "dungeon_monsters", "find_quest", "furniture_rotation", "ghost_body", "hit_sound_links", "monster_sight",
         "npc_flee_hurt", "npc_glance", "npc_leash", "npc_quests", "npc_skeletons", "npc_skill_switch", "npc_speed",
         "npc_stats", "quest_dialogue", "quest_marker", "settings_apply", "settings_drag",
         "settings_load", "settings_spawn", "shoot_burn", "slime_pounce", "slime_tentacle", "slime_tentacle_wall",

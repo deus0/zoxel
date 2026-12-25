@@ -39,6 +39,26 @@ zoxc_float3(MotionLean);     // its upper body's lean by that, along the ground 
 zoxc_float(FeetDrop);       // metres its planted feet hold its hips down past its walk's bob, too far apart to stand up over (ik/sys/feet.c)
 zoxc_float(JumpCrouch);     // seconds till it leaves the ground, crouching for it (set by its jump: characters/jump)
 zoxc_byte(WalkSpeed);
+// its balance's states: standing or walking as it means to, tipped and catching itself, going over, on the ground, getting up
+enum { balance_steady, balance_unsteady, balance_falling, balance_down, balance_rising };
+typedef struct {
+    float3 velocity;        // its body's last frame, what it changes from
+    float3 position;        // where it was and how it was turned
+    float4 rotation;
+    byte known;             // these are last frame's, not from before it was near or let go
+    float3 meant;           // metres a second its own move adds this frame (balance_meant)
+    float3 shove;           // metres a second it's pushed that it didn't mean, across the ground
+    float3 tip;             // metres its centre of mass is off its place, across the ground
+    float3 tipping;         // metres a second it tips
+    float3 reach;           // where its feet are asked to step to catch it, from their places
+    float3 lean;            // its upper body's as it tips (1 is 45 degrees)
+    float brace;            // 0 .. 1: its arms out for balance, to where it goes over
+    float time;             // seconds in its state
+    byte state;
+    byte catching;          // its feet are to catch it now, not walk
+} body_balance;
+zoxc(Balance, body_balance);    // on a near body's skeleton (sys/balance.c)
+zoxc_float4(HeadLook);          // on a skeleton: its head's own turn, over the level head its body carries (ik/sys/head_steady.c)
 zoxc_double(SwingStart);
 zoxc_float(SwingSpeed);
 zoxc_byte(SwingKind);       // the swing SwingStart starts, one of swings (dat/swings.c)
@@ -128,5 +148,7 @@ void zox_components_bones(ecs* world) {
     zoxd_float(FeetDrop);
     zoxd_float(JumpCrouch);
     zoxd_byte(WalkSpeed);
+    zoxd(Balance);
+    zoxd_float4(HeadLook);
     zoxd_dirty(Skeleton);
 }

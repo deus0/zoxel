@@ -33,9 +33,13 @@ typedef struct {
 } zox_tst_loco_body;
 
 static zox_tst_loco_body zox_tst_loco[zox_tst_loco_bodies + 1];
+static float zox_tst_loco_raised = 0;       // metres its owner's over its ankles (its box's middle: balance_body.c)
 
 static entity zox_tst_loco_bone(ecs* world, entity skeleton, entity parent, float3 at, float3 parent_at) {
-    const entity e = spawn_body_bone(world, prefab_bone, skeleton, parent, at, float3_sub(at, parent_at), float3_single(0.04f));
+    const float3 place = { at.x, at.y - zox_tst_loco_raised, at.z };
+    const float3 local = parent == skeleton ? place : float3_sub(at, parent_at);
+    const entity e = spawn_body_bone(world, prefab_bone, skeleton, parent, place, local, float3_single(0.04f));
+    zox_setv(e, BoneCentre, place);
     add_to_BoneLinks(zox_getm(skeleton, BoneLinks), e);
     return e;
 }
@@ -50,6 +54,7 @@ static void zox_tst_loco_spawn(ecs* world, int i) {
     zox_setv(b->owner, Position3D, ((float3) { i * 4.0f, 0, 0 }));
     zox_setv(b->owner, Rotation3D, quaternion_identity);
     zox_setv(b->owner, Velocity3D, float3_zero);
+    zox_add(b->owner, SkeletonOwner);
     const entity skeleton = b->skeleton = spawn_skeleton(world, b->owner);
     const float leg = kind->upper + kind->lower;
     const float3 chest = { 0, leg + 0.2f, 0 }, hips = { 0, leg + 0.06f, 0 }, head = { 0, leg + 0.4f, 0 };
@@ -85,9 +90,11 @@ static void zox_tst_loco_spawn(ecs* world, int i) {
 static void zox_tst_loco_run(ecs* world, double dt) {
     const double delta = zox_delta_time;
     zox_delta_time = dt;
+    zox_run(world, zox_id(balance_system));
     zox_run(world, zox_id(arm_control_system));
     zox_run(world, zox_id(velocity3_system));
     zox_run(world, zox_id(spine_lean_system));
+    zox_run(world, zox_id(head_steady_system));
     zox_run(world, zox_id(feet_plant_system));
     zox_run(world, zox_id(leg_ik_system));
     zox_run(world, zox_id(bone_bodies_system));

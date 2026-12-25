@@ -12,6 +12,8 @@
 //  - in the air (AirBlend) by its rise (up or down, its velocity): pushing off the legs trail straight and the arms
 //    swing up; at the top the knees tuck up; coming down the legs reach down for the ground, the arms ahead; a long
 //    fall (faster than a jump comes down) the legs bent apart and the arms out to the sides for balance
+//  - off balance (Balance's brace) the arms go out to the sides, the one it tips away from highest, and reach the way it
+//    tips to meet the ground: ahead of it falling ahead, back behind it falling back
 //  - x turns a limb: less ahead, more back (a shin's more bends its knee, a forearm's less its elbow); z out to its
 //    side (the right's -z)
 #define walk_follow_rate 18.0f     // how fast an arm slerps to its swing
@@ -47,6 +49,11 @@
 #define walk_air_elbow_top 80.0f
 #define walk_air_elbow_down 55.0f
 #define walk_fall_elbow 25.0f            // a long fall's, the arms out
+#define walk_brace_out 40.0f             // off balance, the arms out to the sides
+#define walk_brace_counter 30.0f         // more, the one it tips away from
+#define walk_brace_ahead 75.0f           // reaching ahead as it tips ahead
+#define walk_brace_back 45.0f            // and back as it tips back
+#define walk_brace_elbow 28.0f
 
 // a shoulder's arm hangs with an item in its hand (HoldingItem: the right's), not a tracked one (IKHeld)
 static inline byte arm_carries(ecs* world, entity shoulder) {
@@ -64,6 +71,9 @@ typedef struct {
     float air;
     float rise;     // in the air, -1 coming down fast .. 1 going up fast
     float fall;     // a long fall's, 0 .. 1
+    float brace;    // off balance, 0 .. 1 (sys/balance.c), and the way it tips: to its +x side, ahead
+    float tip_side;
+    float tip_ahead;
 } walk_motion;
 
 // a bone's child bone, along its limb (a thigh's shin, a shin's foot)
@@ -151,6 +161,8 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
     const float air_x = float_lerp(-(walk_air_arms_up * up + walk_air_arms_top * tuck + walk_air_arms_down * down), -20, m->fall);
     x = float_lerp(x, air_x, m->air);
     z = (10 + (walk_fall_arms_out - 10) * m->fall) * m->air * out;
+    x = float_lerp(x, m->tip_ahead > 0 ? -walk_brace_ahead * m->tip_ahead : -walk_brace_back * m->tip_ahead, m->brace);
+    z = float_lerp(z, (walk_brace_out - walk_brace_counter * m->tip_side * out) * out, m->brace);
     const float4 target = euler_to_quaternion((float3) { x * degrees_to_radians, 0, z * degrees_to_radians });
     LocalRotation3D* rotation = zox_getm(e, LocalRotation3D);
     rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, target, follow_t));
@@ -161,5 +173,5 @@ static inline void walk_limb(ecs* world, entity e, const walk_motion* m, byte li
         arm_carries(world, e) * walk_elbow_carry;
     const float air_bend = float_lerp(walk_air_elbow_up * up + walk_air_elbow_top * tuck + walk_air_elbow_down * down,
         walk_fall_elbow, m->fall);
-    walk_bend(world, elbow, -float_lerp(bend, air_bend, m->air), follow_t);
+    walk_bend(world, elbow, -float_lerp(float_lerp(bend, air_bend, m->air), walk_brace_elbow, m->brace), follow_t);
 }

@@ -24,6 +24,7 @@ void bone_bodies_remove(ecs* world, entity skeleton) {
     if (!zox_valid(skeleton) || !zox_has(skeleton, BoneLinks)) {
         return;
     }
+    balance_release(world, skeleton);
     zox_remove(skeleton, SimulationNear);
     zox_remove(skeleton, PlantFeet);
     zox_setv(skeleton, FeetDrop, 0);

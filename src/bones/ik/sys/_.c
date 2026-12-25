@@ -3,6 +3,7 @@
 #include "swing.c"
 #include "feet.c"
 #include "leg_ik.c"
+#include "head_steady.c"
 
 void zox_systems_ik(ecs* world) {
     // the right arm's guard while raised, a swing (dat/swings.c) as a motion
@@ -37,6 +38,15 @@ void zox_systems_ik(ecs* world) {
         [in] bones.SpineTwist,
         [out] bones.SpineTwistHead,
         [none] bones.Skeleton
+    );
+    // a head level and on its look, its chest leaned and turned by now
+    zox_system(
+        head_steady_system,
+        zoxp_follow,
+        [in] transforms3.Position3D,
+        [out] transforms3.LocalRotation3D,
+        [none] bones.HeadBone,
+        [none] !bones.HeadHeld
     );
     // feet planted as the body moves (PlantFeet: a near body's, XR's), stepping after it
     zox_system(

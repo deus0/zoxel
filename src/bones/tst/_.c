@@ -32,6 +32,10 @@ entity zox_tst_head_camera_pitch(ecs* world, entity skeleton, float pitch) {
 #include "feet_planted.c"
 #include "locomotion.c"
 #include "locomotion_shoved.c"
+#include "balance_body.c"
+#include "balance_shoved.c"
+#include "balance_steady.c"
+#include "balance_held.c"
 #include "perf_locomotion.c"
 #include "render_depth_mesh.c"
 #include "bounds_unlock.c"
@@ -51,6 +55,9 @@ void zox_tsts_bones(ecs* world) {
     zox_tsts_locomotion(world);
     zox_tsts_locomotion_shoved(world);
     zox_tsts_perf_locomotion();
+    zox_tsts_balance_shoved();
+    zox_tsts_balance_steady();
+    zox_tsts_balance_held();
     zox_tsts_render_depth_mesh(world);
     zox_tsts_bounds_unlock();
 }

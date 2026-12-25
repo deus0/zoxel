@@ -118,10 +118,13 @@ static inline void motion_lean_step(MotionVelocity* trail, MotionLean* lean, flo
 
 // a skeleton's upper body leaned by how it moves now: ahead running (RunBlend); the chest turns about the hips
 //  (arm_control_system, ik/sys/spine.c), a first person head turns back by it (look_lean_now); and the way it speeds
-//  up, slows or turns (MotionLean)
+//  up, slows or turns (MotionLean), or tips off balance (Balance)
 static inline float4 skeleton_motion_lean(ecs* world, entity skeleton) {
     const float run = zox_has(skeleton, RunBlend) ? zox_getv(skeleton, RunBlend) : 0;
-    const float3 motion = zox_has(skeleton, MotionLean) ? zox_getv(skeleton, MotionLean) : float3_zero;
+    float3 motion = zox_has(skeleton, MotionLean) ? zox_getv(skeleton, MotionLean) : float3_zero;
+    if (zox_has(skeleton, Balance)) {
+        motion = float3_add(motion, zox_get(skeleton, Balance)->value.lean);
+    }
     if (run <= 0 && float3_equals(motion, float3_zero)) {
         return quaternion_identity;
     }
@@ -268,9 +271,17 @@ void arm_control_system(iter* it) {
             takeoff->value = fmaxf(0, takeoff->value - delta);
         }
         const float rise = velocity.y / walk_air_rise_speed;
-        const walk_motion motion = { phase->value, blend->value, fminf(1, crouch->value + fmaxf(dip->value, springing) * (1 - air->value)),
+        walk_motion motion = { phase->value, blend->value, fminf(1, crouch->value + fmaxf(dip->value, springing) * (1 - air->value)),
             run->value, air->value, rise < -1 ? -1 : (rise > 1 ? 1 : rise),
-            float_smoothstep((-velocity.y - walk_air_fall_from) / walk_air_fall_full) };
+            float_smoothstep((-velocity.y - walk_air_fall_from) / walk_air_fall_full), 0, 0, 0 };
+        if (zox_has(e, Balance)) {
+            const body_balance* balance = &zox_get(e, Balance)->value;
+            const float tipped = float3_length(balance->tip);
+            const float3 way = float4_rotate_float3(quaternion_inverse(zox_getv(e, Rotation3D)), balance->tip);
+            motion.brace = balance->brace;
+            motion.tip_side = tipped > 1e-4f ? way.x / tipped : 0;
+            motion.tip_ahead = tipped > 1e-4f ? way.z / tipped : 0;
+        }
         for (uint j = 0; j < length; j++) {
             if (zox_getv(bones[j], SwingState)) {
                 walk_limb(world, bones[j], &motion, zox_has(bones[j], ThighBone), signs[j], follow_t);

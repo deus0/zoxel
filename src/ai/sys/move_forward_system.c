@@ -100,6 +100,7 @@ void move_forward_system(iter* it) {
         float slowdown = fminf(1.0f, (distance - stop_threshold) / (slow_down_distance - stop_threshold));
         float3 movement_force = float3_scale(forward, speed->value * slowdown);
         acceleration->value = float3_add(acceleration->value, movement_force);
+        balance_meant(world, e, float3_scale(movement_force, physics3_body_step(world, e).g));
         // a step in front of its feet, clear above: it hops up (no pathing yet, it got stuck in dips, tst npc_leash)
         if (can_jump->value && !jump->value && npc_step_ahead(world, e, position->value, forward, bounds->value)) {
             jump->value = zox_dirty_trigger;

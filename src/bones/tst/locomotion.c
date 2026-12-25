@@ -151,6 +151,7 @@ static void zox_tst_loco_move(ecs* world, int i, const zox_tst_loco_part* part, 
     }
     const float speed = float3_length(b->velocity);
     zox_setv(b->owner, Rotation3D, rotation);
+    balance_meant(world, b->owner, float3_sub(b->velocity, zox_getv(b->owner, Velocity3D)));     // its own move, not a shove
     zox_setv(b->owner, Velocity3D, b->velocity);
     const byte walking = zox_getv(b->skeleton, WalkState);  // as walk_state_system (controllers3)
     zox_setv(b->skeleton, WalkState, walking ? speed >= 0.15f : speed >= 0.4f);

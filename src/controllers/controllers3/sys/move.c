@@ -124,6 +124,7 @@ void character3_move_system(iter* it) {
         const float3 velocity_local = float4_rotate_float3(inverse, velocity->value);
         const float3 acceleration_local = float4_rotate_float3(inverse, acceleration->value);
         const physics_step step = character3_step(world, e);
+        const float3 pushed = acceleration->value;
         const float push_forward = character3_axis_push(step, velocity_local.z, acceleration_local.z, movement.z, max_speed.y);
         const float push_side = character3_axis_push(step, velocity_local.x, acceleration_local.x, movement.x, max_speed.x);
         if (movement.z) {
@@ -132,6 +133,7 @@ void character3_move_system(iter* it) {
         if (movement.x) {
             acceleration->value = float3_add(acceleration->value, float3_scale(push_x, push_side / movement.x));
         }
+        balance_meant(world, e, float3_scale(float3_sub(acceleration->value, pushed), step.g));
     }
     zox_sys_on_end();
 } zoxd_system(character3_move_system);

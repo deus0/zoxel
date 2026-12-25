@@ -104,6 +104,34 @@ bone bodies) and XR's; one further off has the walk's swing alone.
   a quarter of its leg); a planted foot whose ground is taken or raised under it goes there in a frame; under
   20 frames a second, setting off or turned back, a foot left behind is pulled up to 2.5cm off the ground for a frame.
 
+## Balance
+
+`bones/sys/balance.c` (`Balance` on a near body's skeleton), `ik/sys/head_steady.c` (its head). Steady, stumbling, falling,
+down, getting up: one body goes through them by its own weight, nothing plays an animation.
+
+- Its shove is what changed its velocity that it didn't mean: a hit's kick, another body, a held push. Its own move says what it
+  adds (`balance_meant`: call it from anything new that moves a character on the ground, after `balance_system`), else a slow
+  frame's start reads as a shove.
+- Stopped by a wall or a step at a run or slower it stops on its feet, from there to 4 metres a second it feels more of it.
+- It's an inverted pendulum: its centre of mass (its bones' `Mass`) tips off its feet. Where it would come to rest
+  (`tip + tipping / sqrt(g / height)`, the capture point) has to be within what its feet stretch over, any number of them.
+  Outside it, `reach` is where a step has to land and feet.c steps there in `feet_catch_time`, the foot on that side first.
+- A step begun to catch it is gone through with. Taken back as soon as it nearly held, it wobbled for seconds and fell late.
+- Past any step's reach it falls: `movement_lock_fallen`, tipped over by gravity, limp once it's down, up again after a
+  moment. Pinned, it lies down and tries again.
+- About how hard: a hit (3.5 metres a second at most, `combat_present_hit`) makes any body stumble and none fall. Two running
+  can. The knobs are the defines at the top of balance.c.
+- Never falls: one with a camera on its head or a headset's (it would throw the view), one with no legs. Dead, asleep or
+  talking, its balance lets go.
+- Put somewhere else as it stumbles (a portal, a respawn) it goes on stumbling, turned as its body is; its feet still at the old
+  place don't hold it. They did: it was metres off balance, and fell (tst portal_walk hung 3 runs in 14).
+- A head not seen from is level by its body's heading (`head_level_share`) and holds its look (`LookTarget`) in the world while
+  its body turns under it.
+- Tst, all manual, on bare skeletons (balance_body.c): `balance_shoved` (every side, six kinds of body), `balance_steady`
+  (moving as it means to, its head and look), `balance_held` (walls, pinned, killed or gone far as it lies, seen from).
+  `balance_fall`: a villager on real ground by the engine's own frames.
+- It costs a body 0.08 microseconds steady, 1.5 stumbling, its head 0.23 (release, 128 bodies, 2026-12-25, `perf_locomotion`).
+
 ## Crouching
 
 - `CrouchState` on the skeleton (bit 1 held, bit 2 toggled), eased into `CrouchBlend`. The player: left control held,
