@@ -163,21 +163,21 @@ its other half may be in view.
 
 ## What it costs
 
-`perf_portals` (2026-12-24, release, an AMD Radeon desktop, no vsync): milliseconds a frame over the same room with no
+`perf_portals` (2026-12-25, with the outlines in their pictures, which cost nothing it can tell; release, an AMD Radeon desktop, no vsync): milliseconds a frame over the same room with no
 portals, measured before and after each. In brackets the portals' own systems, the rest is drawing their views.
 
 | In view | Views | OpenGL, a 19ms frame | Vulkan, a 6ms frame | Vulkan, the gpu's |
 |---|---:|---:|---:|---:|
-| a pair shut | 0 | -0.1 (0.04) | -0.1 (0.03) | 0.0 |
-| a pair | 2 | 3.4 (0.08) | 1.5 (0.05) | 0.3 |
-| a pair, half `portal_view_scale` | 2 | 2.0 | 1.6 | 0.3 |
-| a pair, `portal_view_rate` 2 | 2 | 1.5 | 1.1 | 0.2 |
-| a pair, each in the other | 4 | 6.0 | 2.4 | 1.1 |
-| two pairs | 4 | 6.6 | 2.3 | 1.1 |
-| four pairs | 4 | 7.0 | 2.6 | 1.0 |
-| four pairs, `portal_views_most` 8 | 8 | 12.2 | 5.1 | 2.4 |
-| sixteen pairs shut | 0 | 0.5 (0.06) | 0.2 (0.06) | 0.0 |
-| sixteen pairs open behind the camera | 0 | 0.2 (0.11) | 0.0 (0.09) | 0.0 |
+| a pair shut | 0 | 0.0 (0.03) | 0.0 (0.03) | 0.0 |
+| a pair | 2 | 3.5 (0.06) | 1.3 (0.05) | 0.3 |
+| a pair, half `portal_view_scale` | 2 | 1.7 | 1.2 | 0.3 |
+| a pair, `portal_view_rate` 2 | 2 | 2.0 | 0.8 | 0.2 |
+| a pair, each in the other | 4 | 6.2 | 2.4 | 0.9 |
+| two pairs | 4 | 6.3 | 2.4 | 0.9 |
+| four pairs | 4 | 6.6 | 2.5 | 0.9 |
+| four pairs, `portal_views_most` 8 | 8 | 12.5 | 4.6 | 2.3 |
+| sixteen pairs shut | 0 | 0.5 (0.05) | 0.0 (0.05) | 0.0 |
+| sixteen pairs open behind the camera | 0 | 0.1 (0.08) | 0.1 (0.09) | 0.0 |
 
 A view costs what a camera does, so views are what's capped. The first lines' tenths are the measure's own noise.
 
@@ -217,6 +217,7 @@ a change here. The rest are in the suite.
 - `portal_saves` (the game): two opened, the game left and continued: the same two on their walls, and walked through
 - `portal_far` (the game): a pair twenty chunks apart: the land there comes before the player, a little of it, then the
   rest, and the land it left goes
+- `portal_layered`: none of the wall shows through a portal on it, 6 to 60 metres off, seen from the side. Manual
 - `perf_portals` (the game): the table above
 - `maths_clip`: planes through matrices, a near plane laid on any plane
 - `portal_split`: a mesh half through shows both halves, they add up to the whole and neither shows behind its portal
