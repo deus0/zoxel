@@ -104,7 +104,7 @@ Do not copy a fixture or make a lower module call a higher module's helper.
   a cell of `viewport_grid_cell`), never fixed coordinates, so a test runs at any size. A test whose subject has a
   size (ui layout, text, a window's dock) keeps the window it needs, set by `--window WxH` too: 640x360 holds
   every menu. An XR test that reads an eye's middle takes a square one (`xr_ui_over`, 240x240).
-- **A load's dark wait is skipped**: `zox_tst_player_spawn_ready` and what waits through it end the 3 seconds a load stays
+- **A load's dark wait is skipped**: `zox_tst_player_spawn_ready` and what waits through it end the second a load stays
   dark (`zox_tst_skip_fade`); a test that waits on a load its own way calls it too.
 - **Wait on the event, step by a fixed step.** Not on seconds or a count of frames: each is right on one machine only. Run the
   system and check at once, or wait on what it changes; what moves by time goes by a fixed step (`zox_delta_time_override`

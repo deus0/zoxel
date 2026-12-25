@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [games] a game's load stays dark a second before it begins, not three: the eyes shut and its label shown take 0.85
 - 2026-12-26 [tests] xr_sim_eyes ended on land still fading in (a slow machine), its land is drawn whole at once
 
 ## 2026-12-25
