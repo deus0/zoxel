@@ -24,11 +24,8 @@ void zox_systems_stats(ecs *world) {
         [none] stats.Stat,
         [none] stats.StatHealth,
     );
-    zox_system(
-        death_system,
-        zoxp_update,
-        [none] core.PreDeath
-    );
+    // last frame's deaths before this one's: after a merge the pipeline goes on past death_system, and one after it would
+    //  take DeathDirty away the frame it was given, before the rest saw it
     zox_system(
         post_death_system,
         zoxp_update,
@@ -40,6 +37,11 @@ void zox_systems_stats(ecs *world) {
         [out] animations.AnimationState,
         [out] animations.AnimationStart,
         [none] core.DeathDirty,
+    );
+    zox_system(
+        death_system,
+        zoxp_update,
+        [none] core.PreDeath
     );
     zox_system_1(
         experience_system,
