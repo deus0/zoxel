@@ -12,8 +12,13 @@ zox_tag(PortalView);        // view -> the portal it's shown on, gone with it
 zox_tag(PortalViewer);      // view -> the camera it's shown to, gone with it
 zoxc_double(PortalSeen);    // when it was last wanted, the engine's time
 typedef struct {
-    float4x4 matrix;        // the view projection its texture was last drawn with
+    float4x4 matrix;        // the view projection it was last drawn with, onto its part of the texture
     float4 depth_plane;     // its depth to metres (float4x4_depth_plane), for its outlines
+    float2 across;          // how much of the texture's width it has, from and to
+    float focal;            // the pixels a metre spans at a metre
+} portal_eye_picture;
+typedef struct {
+    portal_eye_picture eyes[2];     // a headset's two, side by side (camera_eye_viewport), else the first
     int2 size;              // what its texture was made for: made again when any of these isn't what it has now
     guint texture, fbo;
     byte hdr;

@@ -71,8 +71,7 @@ void zox_systems_portals(ecs* world) {
         [in] colorz.FogColor,
         [none] cameras.Camera3,
         [none] !cameras.CameraEarly,
-        [none] !cameras.CameraFilter,
-        [none] !cameras.XrCamera
+        [none] !cameras.CameraFilter
     );
     // after the cameras are where they'll draw from (zoxp_hierarchy, zoxp_follow), before their matrices
     zox_system_ctx(
@@ -89,8 +88,7 @@ void zox_systems_portals(ecs* world) {
         [in] colorz.FogColor,
         [none] cameras.Camera3,
         [none] !cameras.CameraEarly,
-        [none] !cameras.CameraFilter,
-        [none] !cameras.XrCamera
+        [none] !cameras.CameraFilter
     );
     // past a sync: by then every camera's thread has said which it wants
     zox_system(

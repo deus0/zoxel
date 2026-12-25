@@ -4,9 +4,6 @@ static void app_initialize_portals_event(iter* it) {
     for (int i = 0; i < it->count; i++) {
         const entity setting = spawn_setting_byte(world, it->entities[i], "See Through Portals", portal_see_through);
         setting_tags(world, setting, zox_id(SettingTabVideo), zox_id(SettingSeeThroughPortals));
-        if (zox_xr_active) {
-            zox_add(setting, SettingUnsupported);   // only their colour there
-        }
     }
 }
 

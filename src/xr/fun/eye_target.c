@@ -118,7 +118,7 @@ static void xr_eye_targets_draw_views(ecs* world, const xr_eye_view eyes[2], flo
     zox_gpu_views_offscreen_bind(&xr_eye_views, xr_eye_views_size, hdr, mips);
     xr_eye_target_begin();
     if (only < 2) {
-        xr_render_eye(world, eyes[only].matrix, eyes[only].fov, body, float2_zero, int2_to_float2(xr_eye_views_size), 0);
+        xr_render_eye(world, only, &eyes[only], body, float2_zero, int2_to_float2(xr_eye_views_size), 0);
     } else {
         xr_render_views(world, eyes, body, 0);
     }
@@ -191,7 +191,7 @@ void xr_eye_target_draw(ecs* world, byte i, const xr_eye_view eyes[2], float4x4 
         return;
     }
     xr_eye_target_begin();
-    xr_render_eye(world, eyes[i].matrix, eyes[i].fov, body, float2_zero, int2_to_float2(target->size), 0);
+    xr_render_eye(world, i, &eyes[i], body, float2_zero, int2_to_float2(target->size), 0);
     render_outlines = 0;
     zox_gpu_reset_fbo();
     xr_eye_target_mips(i);

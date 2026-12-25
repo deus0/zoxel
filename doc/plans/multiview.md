@@ -42,7 +42,8 @@ re-running every draw (~4ms cpu each). Multiview draws the world once, the gpu w
 ## Not yet
 
 - render cameras into textures (ui frames of 3D models) draw with the same programs: in a multiview run they'd
-  need single view twins; none are drawn in a headset now
+  need single view twins. A [portal](../modules/portals.md#in-a-headset)'s views are drawn in a headset: on Vulkan an eye at a time, its
+  pipelines are made for either; on OpenGL they aren't drawn, the portal's its colour
 
 ## Vulkan
 

@@ -55,7 +55,7 @@ typedef struct {
 guint render_view_ubo = 0;
 
 // multiview (doc/plans/multiview.md, zox_gpu_multiview): view.glsl's RenderEyes, each view's part of the camera
-//  - both eyes in one pass (render_views): render_camera_matrix the head's view, each eye's projection after it
+//  - both eyes in one pass (render_eyes_both): render_camera_matrix the head's view, each eye's projection after it
 //  - else (one eye, a render texture) identity projections, the camera's own fog for both
 typedef struct {
     float4x4 projections[2];    // the head's view to the eye's clip space
@@ -64,13 +64,14 @@ typedef struct {
 } RenderEyes;
 #define zox_render_eyes_binding 2
 guint render_eyes_ubo = 0;
-RenderEyes render_eyes;         // set before render_view_upload while render_views
-byte render_views = 0;          // both eyes drawing in one pass (xr_render_views)
-float4x4 render_cull_matrix;    // while render_views: a frustum holding both eyes
+RenderEyes render_eyes;         // set before render_view_upload while both eyes draw
+#define render_eyes_both 2
+byte render_eye = 0;            // the eye drawing: 0 the left, or a camera with one, 1 the right, or both in one pass
+float4x4 render_cull_matrix;    // while both draw: a frustum holding them
 
 // the frustum to cull by: the camera's, or one holding both eyes
 static inline float4x4 render_view_cull() {
-    return render_views ? render_cull_matrix : render_camera_matrix;
+    return render_eye == render_eyes_both ? render_cull_matrix : render_camera_matrix;
 }
 
 // clip space back to a point's offset from position (world axes), view_projection's
@@ -100,12 +101,12 @@ void render_view_dispose() {
     }
 }
 
-// the eyes' block: both eyes' (render_views), else this camera's alone in both
+// the eyes' block: both eyes' (render_eyes_both), else this camera's alone in both
 static inline void render_eyes_upload(float4x4 clip_to_view) {
     if (!render_eyes_ubo) {
         return;
     }
-    if (!render_views) {
+    if (render_eye != render_eyes_both) {
         for (byte i = 0; i < 2; i++) {
             render_eyes.projections[i] = float4x4_identity;
             render_eyes.clip_to_views[i] = clip_to_view;

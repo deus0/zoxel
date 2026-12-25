@@ -148,13 +148,31 @@ from anywhere.
 - The deepest is drawn first (`CameraEarlyOrder`), so no texture is drawn while it's read
 - `portal_views_most` is for all of a camera's, those in each other too: the ones it sees itself first, then the ones in
   the nearest of those. However many portals there are, or facing each other, it's never more
-- In XR portals are their colour, for now
 - **See Through Portals**, a toggle on the options' Video tab, on by default (`/set see-through-portals 0`): off, every
-  portal is its colour, no view is drawn and their textures go after `portal_view_keep`. You still go through. Greyed in XR
+  portal is its colour, no view is drawn and their textures go after `portal_view_keep`. You still go through. In XR too
 - `portal_view_scale` its resolution to the screen's, `portal_view_rate` frames to a picture (it stays lined up between,
   a picture keeps the matrix it was drawn with). Each is a launch argument, the depth and how far it streams too ([commands](../engine/commands.md))
 - `portal_views_spawn_system` makes views on the main thread, `portal_views_system` moves them on the workers
 - A view not wanted stops drawing at once, and goes with its texture after 5 seconds, or with its portal or its camera
+
+## In a headset
+
+Each eye sees through a portal from where that eye is (2026-12-25), so the other side has depth as the room does.
+
+- **One view, two pictures.** A portal in view has one view camera for the headset, not one an eye: a pair, its limits and its
+  depth count the same as on a desktop. Its texture holds the left eye's picture and the right's side by side, a gap between
+  (`camera_eye_viewport`, cameras)
+- **Its eyes.** The view has the turn and move through the pair (`CameraCarry`). At the draw each eye's own pose, the
+  latest the headset gave, is carried by it, with that eye's lens (`xr_early_draw`, src/xr/fun/eye_early.c), deepest first,
+  before the eyes. `PortalPicture` keeps a matrix an eye, and the portal shows an eye its own
+- **Culled once for both**: a view's frustum is the head's, widened by `portal_eyes_reach` (10cm), more than an eye is
+  off it
+- **Multiview** (both eyes in one pass): on Vulkan the views are drawn an eye at a time and the portal picks its picture by the
+  view's index. OpenGL's multiview programs can't draw one eye alone, so there portals are their colour
+- Its outlines follow the headset's: none while Post Processing is off, as in the eyes
+
+What was planned, and why not: a view camera an eye would have made twice the cameras, culling and textures, and cut the four views
+a camera may have to two portals. One picture for both eyes looks flat, like a poster on the wall.
 
 ## Bodies half through
 
@@ -184,17 +202,36 @@ portals, measured before and after each. In brackets the portals' own systems, t
 
 A view costs what a camera does, so views are what's capped. The first lines' tenths are the measure's own noise.
 
+In a headset, `xr_perf_portals` (2026-12-25, the simulator, each eye 432 by 864, release, the same room, no vsync): milliseconds a frame over
+none in view. Each view is drawn twice, once an eye.
+
+| In view | Views | OpenGL, a 17ms frame | Vulkan, a 3ms frame | its gpu's | Vulkan, `--multiview` | its gpu's |
+|---|---:|---:|---:|---:|---:|---:|
+| none | 0 | 0 | 0 | 0 | 0 | 0 |
+| one portal, its other behind you | 1 | 3.5 | 1.4 | 0.3 | 1.5 | 0.3 |
+| two portals | 2 | 6.9 | 2.3 | 0.5 | 2.5 | 0.6 |
+| two, half `portal_view_scale` | 2 | 4.6 | 2.5 | 0.6 | 2.5 | 0.5 |
+| two, `portal_view_rate` 2 | 2 | 3.7 | 1.5 | 0.3 | 1.3 | 0.3 |
+| two, as they come (three deep) | 4 | 12.3 | 4.6 | 1.2 | 4.9 | 1.5 |
+
+OpenGL's on a slow gpu (the processor's own AMD Radeon graphics), Vulkan's on a fast one (an RTX 5080), where nearly all of it is the processor's
+draw calls: a smaller picture helps the first and not the second. Under OpenGL's `--multiview` portals are their colour and cost nothing.
+
+These are a desktop's, not a headset's: its eyes have several times the pixels, its processor and gpu are slower, and its frame at
+90 Hz is 11.1ms. It's to be measured there.
+If it's too much, the settings above are there to try: fewer views, less deep, half size, every second frame.
+
 ## What it can't do yet
 
 - another realm: both of a pair are on one terrain ([ideas](../ideas/portals.md))
-- XR: portals there are only their colour, and a hand's ray stops at one
+- XR: a hand's ray stops at a portal, and with OpenGL's multiview portals are only their colour
 - light and sound don't come through, nor does an npc's path or its sight
 - a portal's picture ends where the land streamed round its way out does (`portal_stream_far`)
 - its settings but See Through Portals are launch arguments, not in Options
 
 ## Tests
 
-`portal_walk`, `portal_town`, `portal_far`, `portal_saves` and `portal_dispose` are [manual](../engine/tests.md#manual-tests), too long for CI: run them by name after
+`portal_walk`, `portal_town`, `portal_far`, `portal_saves`, `portal_dispose` and the `xr_` ones are [manual](../engine/tests.md#manual-tests), too long for CI: run them by name after
 a change here. The rest are in the suite.
 
 - `maths_quad3`: facing on any surface, through a pair and back, what counts as a crossing
@@ -223,5 +260,8 @@ a change here. The rest are in the suite.
 - `portal_layered`: none of the wall shows through a portal on it, a camera moving round it at the middle of the
   world, 500 and 2000 metres out. Manual
 - `perf_portals` (the game): the table above
+- `xr_portals`: each eye's picture of a portal is what that eye sees carried through by hand, the other eye's is told apart;
+  far out, three deep, and See Through Portals off and on
+- `xr_perf_portals` (the game): the headset's table
 - `maths_clip`: planes through matrices, a near plane laid on any plane
 - `portal_split`: a mesh half through shows both halves, they add up to the whole and neither shows behind its portal

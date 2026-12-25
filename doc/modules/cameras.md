@@ -22,7 +22,9 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
      (post processing: blur, vignette).
    - Others draw straight to their part of the screen (`spawn_viewport_camera`).
    - A `CameraEarly` draws before the rest (`camera_render3_early_system`): the others show its texture in the world, as a
-     [portal](portals.md)'s view. A `CameraIdle` isn't drawn at all.
+     [portal](portals.md)'s view. A `CameraIdle` isn't drawn at all. One with a `CameraCarry` is seen by a headset's eyes:
+     xr draws it (`xr_early_draw`), both eyes side by side in its texture (`camera_eyes_size`, `camera_eye_viewport`),
+     each from the eye's own place carried by that matrix.
    - `CameraClip` is a plane in the world: only what's on its side is drawn. The matrix' near plane is tilted onto it
      (`float4x4_clip_near`), its culling still uses the whole view's.
 4. `camera_render_ui_system`, each `CameraUI`: the canvas' uis (including the game view's render texture).

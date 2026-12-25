@@ -9,6 +9,10 @@ texture, which the portal shows (sys/render.c).
 A view has views of its own, of the portals seen through its portal: a view of a view, portal_view_depth deep, the last
 shows them as their colour. The deepest draws first (CameraEarlyOrder), so none is read before it's drawn. All a camera's
 are within its portal_views_most: the portals it sees itself first, then the ones in the nearest of those.
+
+A headset's camera (XrCamera) is one viewer with two eyes: a portal's open to both or to neither, so they never disagree. A
+view of its has a picture for each eye, side by side in one texture. Here it's only placed where the head was, for what's
+loaded and culled: the eyes are where the head is as they draw, and so are their pictures (CameraCarry, xr/fun/eye_early.c).
 */
 
 // a portal's view for a camera, 0 without one
@@ -22,11 +26,15 @@ static entity portal_view_of(ecs* world, entity portal, entity viewer) {
     return found;
 }
 
-static entity spawn_portal_view(ecs* world, entity portal, entity viewer, entity terrain, int2 size, float fov, byte depth) {
+static entity spawn_portal_view(ecs* world, entity portal, entity viewer, entity terrain, int2 size, float fov, const float4* angles, byte depth) {
     const entity e = spawn_camera(world, prefab_portal_view, float3_zero, quaternion_identity, 0, fov, int2_zero, size, float4_zero);
     zox_link(world, e, PortalView, portal);
     zox_link(world, e, PortalViewer, viewer);
     zox_setv(e, CameraEarlyOrder, depth);
+    if (angles) {
+        zox_setv(e, FieldOfViewAngles, *angles);
+        zox_setv(e, CameraCarry, float4x4_identity);
+    }
     const entity realm = zox_valid(terrain) ? zox_get_link(world, terrain, RealmLink) : 0;
     if (zox_valid(realm)) {
         zox_link(world, e, RealmLink, realm);   // its sky's light (camera_sky_system)
@@ -42,6 +50,7 @@ typedef struct {
     const quad3* window;    // the way out a view looks through, NULL for the camera itself
     byte depth;             // portals it's through already
     byte draws;             // it's drawn this frame
+    float4x4 carry;         // from the camera to here
 } portal_look;
 
 // a camera's views: what's the same for all of them
@@ -52,6 +61,7 @@ typedef struct {
     int2 size;
     float fov, nearest, farthest;
     float4x4 projection;
+    const float4* angles;   // a headset's: its eyes' views in one (FieldOfViewAngles), NULL for a camera with one
     FogColor fog;
     const color* sky;       // its Color, NULL without one
 } portal_views;
@@ -63,12 +73,13 @@ static int portal_views_pick(const portal_views* v, const portal_look* look, int
     if (look->window) {
         quad3_window_planes(look->window, look->position, window);
     }
+    const float reach = v->angles ? portal_eyes_reach : 0;     // what either eye might see
     float distances[most + 1];
     int count = 0;
     for (int d = 0; most && d < v->count; d++) {
         const quad3* q = &v->doors[d].in;
-        const float distance = quad3_distance(q, look->position), radius = hypotf(q->half.x, q->half.y);
-        if (distance >= portal_view_distance || quad3_local(q, look->position).z <= 0 || !is_sphere_in_frustum(planes, q->position, radius) ||
+        const float distance = quad3_distance(q, look->position), radius = hypotf(q->half.x, q->half.y) + reach;
+        if (distance >= portal_view_distance || quad3_local(q, look->position).z <= -reach || !is_sphere_in_frustum(planes, q->position, radius) ||
             (look->window && !is_sphere_in_frustum(window, q->position, radius))) {
             continue;
         }
@@ -90,9 +101,10 @@ static int portal_views_pick(const portal_views* v, const portal_look* look, int
     return count;
 }
 
-static int2 portal_view_size(int2 size) {
+static int2 portal_view_size(const portal_views* v) {
     const float scale = clampf(portal_view_scale, portal_view_scale_least, 1);
-    return (int2) { int_max(1, size.x * scale), int_max(1, size.y * scale) };
+    const int2 size = { int_max(1, v->size.x * scale), int_max(1, v->size.y * scale) };
+    return v->angles ? camera_eyes_size(size) : size;
 }
 
 // a view placed past its portal, 1 if it's drawn this frame
@@ -115,8 +127,12 @@ static byte portal_view_place(ecs* world, const portal_views* v, const portal_do
     zox_setm(view, Position3D, look->position);
     zox_setm(view, Rotation3D, look->rotation);
     zox_setm(view, CameraClip, clip);
-    zox_setm(view, PixelSize, portal_view_size(v->size));
+    zox_setm(view, PixelSize, portal_view_size(v));
     zox_setm(view, FieldOfView, v->fov);
+    if (v->angles) {
+        zox_setm(view, FieldOfViewAngles, *v->angles);
+        zox_setm(view, CameraCarry, look->carry);
+    }
     zox_setm(view, CameraNearDistance, v->nearest);
     zox_setm(view, CameraFarDistance, v->farthest);
     zox_setm(view, FogColor, v->fog.value);
@@ -137,12 +153,13 @@ static void portal_views_walk(ecs* world, portal_views* v, const portal_look* lo
         const entity view = portal_view_of(world, door->e, look->camera);
         if (!view) {
             if (v->spawns) {
-                spawn_portal_view(world, door->e, look->camera, door->terrain, portal_view_size(v->size), v->fov, look->depth);
+                spawn_portal_view(world, door->e, look->camera, door->terrain, portal_view_size(v), v->fov, v->angles, look->depth);
             }
             continue;   // its own once it's there
         }
         portal_look next = { view, quad3_carry(&door->in, &door->out, look->position),
-            float4_normalize(quaternion_rotate(quad3_turn(&door->in, &door->out), look->rotation)), &door->out, look->depth + 1, 0 };
+            float4_normalize(quaternion_rotate(quad3_turn(&door->in, &door->out), look->rotation)), &door->out, look->depth + 1, 0,
+            float4x4_multiply(look->carry, quad3_carry_matrix(&door->in, &door->out)) };
         next.draws = v->spawns || portal_view_place(world, v, door, &next, look->draws);
         if (next.depth < portal_view_depth) {
             portal_views_walk(world, v, &next);
@@ -180,8 +197,8 @@ static void portal_views_cameras(iter* it, byte spawns) {
             continue;
         }
         portal_views views = { doors, count, portal_views_most, spawns, size->value, fov->value, nearest->value, farthest->value,
-            projection->value, *fog, zox_has(e, Color) ? &zox_get(e, Color)->value : NULL };
-        const portal_look look = { e, position->value, rotation->value, NULL, 0, 1 };
+            projection->value, zox_has(e, XrCamera) ? &zox_get(e, FieldOfViewAngles)->value : NULL, *fog, zox_has(e, Color) ? &zox_get(e, Color)->value : NULL };
+        const portal_look look = { e, position->value, rotation->value, NULL, 0, 1, float4x4_identity };
         portal_views_walk(world, &views, &look);
     }
 }

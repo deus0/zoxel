@@ -3,6 +3,7 @@
 #include "cull.c"
 #include "eye_post.c"
 #include "eye_render.c"
+#include "eye_early.c"
 #include "eye_target.c"
 #include "body.c"
 #include "script.c"

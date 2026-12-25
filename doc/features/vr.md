@@ -42,6 +42,7 @@ down images) and the desktop's render_texture_rgb.frag, its outlines, bloom and 
 - with none on, no targets: each eye draws straight into its image as before; y flipped there (a gl headset's images,
   and vulkan's), its triangles' fronts turned clockwise with it (`zox_gpu_front_clockwise`): without that vulkan culled
   every 3D ui and drew the world's backs (tst xr_ui_over_nopost, on vulkan's suite)
+- a [portal](../modules/portals.md#in-a-headset)'s picture is drawn before the eyes, an eye at a time, its outlines on only with these
 - tst xr_post_targets: each on alone in both eyes (outlines round a model, the filmic curve, bloom round a bright
   cube, HDR alone the same as none), the targets made and freed
 - measured on a Quest 3 (2026-12-15, GLES per eye, a level's room, the display at 120 Hz, the `[XR] fps` log): none

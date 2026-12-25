@@ -122,12 +122,15 @@ static float4x4 xr_eye_scaled(float4x4 eye) {
     return eye;
 }
 
+// how closed the lids are: its camera's (CameraLids: loading, sleeping), or the eyes in a wall
+static float xr_eye_closure(ecs* world) {
+    return float_max(xr_wall_lids, zox_valid(xr_camera) && zox_has(xr_camera, CameraLids) ? zox_getv(xr_camera, CameraLids) : 0);
+}
+
 // an eye's or both eyes' start: cleared, the camera's state; returns how closed the lids are
 static float xr_eye_begin(ecs* world, float2 viewport_position, float2 viewport_size) {
     zox_gpu_set_viewport(viewport_position, viewport_size);
-    // its camera's lids (CameraLids: loading, sleeping), or the eyes in a wall
-    const float closure = float_max(xr_wall_lids,
-        zox_valid(xr_camera) && zox_has(xr_camera, CameraLids) ? zox_getv(xr_camera, CameraLids) : 0);
+    const float closure = xr_eye_closure(world);
     const color clear = closure >= 1 ? (color) { 0, 0, 0, 255 } : xr_clear_color;
     zox_gpu_set_clear_color(color_to_float4(clear));
     zox_gpu_clear_rect(viewport_position, viewport_size);
@@ -199,11 +202,16 @@ float4x4 xr_eye_view_projection(float4x4 eye, float4 fov, float4x4 body, byte fl
     return float4x4_multiply(float4x4_inverse(world_eye), xr_eye_projection(fov, flip_y));   // the view, then the projection
 }
 
-void xr_render_eye(ecs* world, float4x4 eye, float4 fov, float4x4 body, float2 viewport_position, float2 viewport_size, byte flip_y) {
+// an eye alone (index: 0 the left, 1 the right), into the viewport given
+void xr_render_eye(ecs* world, byte index, const xr_eye_view* view, float4x4 body, float2 viewport_position, float2 viewport_size, byte flip_y) {
+    const float4x4 eye = view->matrix;
+    const float4 fov = view->fov;
     const float closure = xr_eye_begin(world, viewport_position, viewport_size);
     render_camera_position = float4x4_get_position(float4x4_multiply(xr_eye_scaled(eye), body));
     render_camera_matrix = xr_eye_view_projection(eye, fov, body, flip_y);
+    render_eye = index;
     xr_eye_draw(world, &fov, 1, closure, viewport_position, viewport_size, flip_y);
+    render_eye = 0;
 }
 
 // both eyes in one pass (multiview, doc/plans/multiview.md) into the bound 2 layer target, at its whole size
@@ -235,9 +243,9 @@ void xr_render_views(ecs* world, const xr_eye_view eyes[2], float4x4 body, byte 
     const float4 both = { float_min(a.x, b.x), float_max(a.y, b.y), float_min(a.z, b.z), float_max(a.w, b.w) };
     const float4x4 behind = float4x4_multiply(float4x4_position((float3) { 0, 0, float3_distance(left, right) }), head);
     render_cull_matrix = float4x4_multiply(float4x4_inverse(float4x4_multiply(behind, body)), xr_eye_projection(both, flip_y));
-    render_views = 1;
+    render_eye = render_eyes_both;
     xr_views_drawn++;
     const float4 fovs[2] = { a, b };
     xr_eye_draw(world, fovs, 2, closure, float2_zero, size, flip_y);
-    render_views = 0;
+    render_eye = 0;
 }

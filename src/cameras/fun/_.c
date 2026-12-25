@@ -2,6 +2,7 @@
 #include "camera_mode.c"
 #include "position.c"
 #include "viewport.c"
+#include "eyes.c"
 #include "debug.c"
 #include "filters.c"
 #include "projection_angles.c"

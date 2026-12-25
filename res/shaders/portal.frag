@@ -2,6 +2,8 @@
 //  colour turning slowly. A rim of its colour round both
 in vec2 place;
 in highp vec3 view_point;
+flat in highp vec2 view_across;
+flat in highp vec4 view_plane;
 uniform sampler2D view_texture;
 uniform vec4 size;
 uniform vec4 tint;
@@ -14,7 +16,6 @@ uniform sampler2D depth_texture;
 precision highp usampler2D;
 uniform usampler2D mask_texture;
 uniform vec4 outline_data;      // as render_texture_rgba.frag's: on, and a line's width
-uniform highp vec4 outline_plane;   // the view's near plane is the way out, not square to it
 #endif
 
 const float CORNER = 0.2;   // its corners' radius, metres, and of its width at most
@@ -31,11 +32,12 @@ vec3 swirl() {
 }
 
 vec3 picture() {
-    vec2 at = view_point.xy / view_point.z * 0.5 + 0.5;
+    highp vec2 at = view_point.xy / view_point.z * 0.5 + 0.5;
+    at.x = clamp(at.x, view_across.x, view_across.y);
     vec3 color = texture(view_texture, at).rgb;
 #ifdef zox_outlines
     if (outline_data.x > 0.0) {
-        color = zox_outline(view_texture, depth_texture, mask_texture, at, color, outline_plane, outline_data.w);
+        color = zox_outline(view_texture, depth_texture, mask_texture, at, color, view_plane, outline_data.w);
     }
 #endif
     return color;

@@ -33,6 +33,7 @@ zox_tag(CameraEarly);        // a render camera drawn before the others: they sh
 zoxc_byte(CameraEarlyOrder);   // an early one before those of a lower order: they show its texture (0 without it)
 zox_tag(CameraIdle);         // not drawn now
 zoxc_float4(CameraClip);     // a plane in the world (xyz its normal, w): only what's on its side is drawn, zero for none
+zoxc(CameraCarry, float4x4); // a CameraEarly seen by a headset's eyes, a picture each: from where they are to where it sees for them (a portal's way through)
 zox_tag(RenderTextureLink);    // camera -> the render texture it draws to
 zoxc_float3(SkyTint);       // the light of its realm's sky on it: its suns summed, a night floor (sky/sys/camera_sky.c)
 zoxc_float3(SunDirection);  // towards its realm's brightest sun, normalized
@@ -84,6 +85,7 @@ void zox_components_cameras(ecs *world) {
     zoxd_byte(CameraEarlyOrder);
     zoxd_tag(CameraIdle);
     zoxd_float4(CameraClip);
+    zoxd(CameraCarry);
     zoxd_tag(CameraFilter);
     zoxd_nf_link(CameraRenderer);
     // temp properties

@@ -65,6 +65,9 @@ void xr_frame_begin_system(iter* it) {
             xr_head_now_rotation = rotation;
             xr_head_now_position = position;
             xr_cull_set(world, eyes[0].fov, eyes[1].fov);
+            if (zox_valid(xr_camera)) {
+                zox_setv(xr_camera, PixelSize, float2_to_int2(eyes[0].viewport_size));  // an eye's: a portal's view as sharp
+            }
         }
     }
     if (!running) {
@@ -183,13 +186,14 @@ static void xr_render_one(ecs* world, const xr_runtime* runtime, byte i, const x
     if (targets) {
         xr_eye_target_pass(world, i, eye, runtime->flip_y);
     } else {
-        xr_render_eye(world, eye->matrix, eye->fov, body, eye->viewport_position, eye->viewport_size, xr_direct_flip_y(runtime));
+        xr_render_eye(world, i, eye, body, eye->viewport_position, eye->viewport_size, xr_direct_flip_y(runtime));
     }
     runtime->eye_end(world, i);
 }
 
 void xr_render_system(iter* it) {
     zox_sys_on_begin();
+    zox_sys_query();
     zox_sys_world();
     const xr_runtime* runtime = xr_runtime_get();
     if (!runtime || !xr_runtime_frame_open) {
@@ -211,6 +215,7 @@ void xr_render_system(iter* it) {
     xr_roam_update(world, xr_camera, move, turn, head_rotation, head_position, delta);
     if (runtime->should_render(world)) {
         const float4x4 body = xr_view_body;
+        xr_early_draw(world, query, eyes, body);
         // the eyes' targets while outlines, bloom, a tonemap or hdr is on (fun/eye_target.c): drawn into first, each
         //  eye's image then given its pass
         //  - multiview: both eyes in one pass (doc/plans/multiview.md); its reference (xr_views_per_eye) each eye
@@ -240,5 +245,13 @@ void zox_systems_xr_runtime(ecs* world) {
         [out] inputs.DeviceHasInput,
         [none] xr.XrController
     );
-    zox_system_1(xr_render_system, zoxp_render, 0);
+    zox_filter(
+        xr_early_cameras,
+        [in] cameras.CameraCarry,
+        [in] core.PixelSize,
+        [in] render_cameras.FrameBufferLink,
+        [none] cameras.CameraEarly,
+        [none] !cameras.CameraIdle
+    );
+    zox_system_ctx_1(xr_render_system, zoxp_render, xr_early_cameras, 0);
 }

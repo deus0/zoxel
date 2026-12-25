@@ -24,7 +24,7 @@ Rendering, XR, cutscenes, sounds: features to do, by module. The near queue is i
 	- tst: a mirror in front of a coloured cube, the screenshot shows the cube flipped
 - Portals ([portals.md](../modules/portals.md)), what's left:
 	- between realms or dungeons: the other side's chunks streamed around the exit
-	- in XR: a view an eye, and a hand's ray through one
+	- in XR: a hand's ray through one; the views under OpenGL's multiview; their cost on the headset, and its defaults
 	- sliders in Options for a view's resolution, distance, rate and depth (launch arguments now)
 	- a mirror from the same view cameras, above
 - A slight directional light over the AO on coloured voxes

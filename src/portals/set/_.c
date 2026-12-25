@@ -32,5 +32,6 @@ byte portal_view_rate = 1;          // frames to a view's picture, 1 every one (
 byte portal_views_most = 4;         // views a camera has at once, its nearest portals, then the ones seen in them (--portal-views)
 byte portal_view_depth = 3;         // portals seen through one in another, past it only their colour (--portal-depth)
 #define portal_view_depth_most 16
+#define portal_eyes_reach 0.1f      // metres a headset's eyes are off its camera, at most
 #define portal_view_keep 5.0        // seconds a view not wanted keeps its texture
 #define portal_view_clip 0.02f      // metres behind the way out it draws from: no gap along the floor it stands on
