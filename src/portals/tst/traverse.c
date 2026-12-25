@@ -12,6 +12,7 @@
 //  - shut: a portal leading nowhere is wall
 //  - beside: next to the portal the wall is still wall
 //  - dither: pushed just into it and back out, over and over, it's never on neither side
+//  - sway: stopped as its eye comes out, its body still in, its head swaying back behind the portal doesn't take it back
 //  - run: bash bsh/tst.sh portal_traverse
 #define zox_tst_pt_seconds 2.5
 
@@ -38,9 +39,11 @@ const zox_tst_pt_case zox_tst_pt_cases[] = {
     { "into a ceiling", { 4, 4, 4 }, { 0, 9, 0 }, { 0, 0, 0 }, { 4, 7, 4 }, { 0, -1, 0 }, zox_tst_pt_zwall, zox_tst_pt_ceiling, 1 },
     { "endless", { 4, 6, 4 }, { 0, 0, 0 }, { 0, 0, 0 }, { 4, 2, 4 }, { 0, 1, 0 }, { 4, 7, 4 }, { 0, -1, 0 }, zox_tst_pt_ceiling, 6 },
     { "dither", { 5.6f, 2.5f, 2 }, { 0, 0, 0 }, { 0, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 0, 1 },
+    { "sway", { 4, 2.5f, 2 }, { 0, 0, 0 }, { 12, 0, 0 }, zox_tst_pt_xwall, zox_tst_pt_zwall, 0, 1 },
 };
 #define zox_tst_pt_count (sizeof(zox_tst_pt_cases) / sizeof(zox_tst_pt_cases[0]))
 #define zox_tst_pt_dither 10
+#define zox_tst_pt_sway 11
 
 typedef struct {
     entity e;
@@ -55,6 +58,7 @@ typedef struct {
 zox_tst_pt_body zox_tst_pt_bodies[zox_tst_pt_count];
 zox_tst_clock zox_tst_pt_clock;
 byte zox_tst_pt_spawned = 0;
+entity zox_tst_pt_eye = 0;      // the swaying one's, ahead of its middle
 
 byte zox_tst_pt_solid(const int3 b) {
     return b.y < 4 || b.x >= 12 || b.z >= 12 || b.x < 1 || b.z < 1;
@@ -93,6 +97,13 @@ byte zox_tst_portal_traverse_ready(ecs* world) {
             const zox_tst_tc_body body = { c->label, c->position, c->velocity, c->force.x != 0, { 0 }, { 0.2f, 0.49f, 0.2f } };
             zox_tst_pt_bodies[i] = (zox_tst_pt_body) { .e = zox_tst_tc_spawn_body(world, terrain, &body), .last = c->position };
         }
+        const entity swaying = zox_tst_pt_bodies[zox_tst_pt_sway].e;
+        zox_tst_pt_eye = zox_new();
+        zox_set_parent(world, zox_tst_pt_eye, swaying);
+        zox_setv(zox_tst_pt_eye, LocalPosition3D, ((float3) { 0.2f, 0.3f, 0 }));
+        zox_setv(zox_tst_pt_eye, LocalRotation3D, quaternion_identity);
+        zox_setv(zox_tst_pt_eye, CameraState, zox_camera_state_first_person);
+        zox_link(world, swaying, CameraLink, zox_tst_pt_eye);
         return 0;
     }
     zox_tst_clock_tick(&zox_tst_pt_clock);
@@ -115,6 +126,10 @@ byte zox_tst_portal_traverse_ready(ecs* world) {
         b->split_wrong += zox_has(b->e, MeshSplit) != zox_has(b->e, ColliderHole);
         if (c->force.x != 0 && !b->through) {
             zox_getm(b->e, Acceleration3D)->value.x += c->force.x;
+        }
+        if (i == zox_tst_pt_sway && b->through) {
+            zox_setv(b->e, Velocity3D, float3_zero);
+            zox_setv(zox_tst_pt_eye, LocalPosition3D, ((float3) { 0.1f + 0.1f * cosf(zox_tst_pt_clock.frame * 0.1f), 0.3f, 0 }));
         }
         if (i == zox_tst_pt_dither) {
             // held a hair either side of the way in, and out

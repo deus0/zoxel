@@ -8,6 +8,8 @@
 //  twice it
 #define portal_lead 0.03f
 
+#define portal_back_speed 0.1f       // metres a second into the portal it came out of, slower and only its head went back
+
 #define portal_side_room 0.15f       // metres either side of a body: with less it isn't moved to fit across a portal
 
 // a body coming out against its gravity (out of a floor) clears the portal by this, metres, its slowest

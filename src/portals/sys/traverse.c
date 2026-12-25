@@ -8,6 +8,9 @@ its hole now the one it's coming out of (PortalExit), until all of it is out.
 
 The point is followed from the frame before (PortalPoint), so a fast body can't step over a portal, and it's carried
 portal_lead early, back only twice that far behind: standing in a portal it doesn't flicker between the two.
+
+An eye moves without its body: a head settling as it stops, or turned round. Behind the portal it came out of like that, it
+isn't taken back: its body's moved out by as much instead, unless it's going back itself.
 */
 
 // an open portal and the one it leads to
@@ -105,6 +108,16 @@ void portal_traverse_system(iter* it) {
         float3 point = portal_body_point(&eye, position->value, rotation->value);
         const float3 last = PortalPoint_ ? PortalPoint_[i].value : point;
         entity exit = zox_get_link(world, e, PortalExit);
+        for (int d = 0; d < count && eye.camera && zox_valid(exit); d++) {
+            const float3 normal = quad3_normal(&doors[d].in);
+            const float behind = -quad3_local(&doors[d].in, point).z - portal_lead;
+            if (doors[d].e == exit && behind > 0 && float3_dot(velocity->value, normal) > -portal_back_speed) {
+                const float3 out = float3_scale(normal, behind);
+                position->value = float3_add(position->value, out);
+                point = float3_add(point, out);
+                box.centre = position->value;
+            }
+        }
         // the first it crosses
         const portal_door* through = NULL;
         float soonest = 2;

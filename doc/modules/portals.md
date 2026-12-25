@@ -88,7 +88,8 @@ thrown things. Not one with `NoClip`. A portal is only for the bodies of its own
    against its gravity (out of a floor) it leaves fast enough to clear it. One that stands (`Balanced`) is stood up again
    and keeps the way it looks: the turn goes to its heading and its view's pitch, a roll is dropped
 4. **Clear.** `PortalExit` is the portal it's still coming out of, its hole until all of it is out. Going back needs
-   more than going in did (`portal_lead`), so a body standing in a portal doesn't flicker between the two
+   more than going in did (`portal_lead`), so a body standing in a portal doesn't flicker between the two.
+   A head swaying or turning round just out of one doesn't take its body back: it's moved out by as much (`portal_back_speed`)
 
 What has no `Bounds3D` goes through on its own: `portal_crossing` is the first open portal in a move's way, a projectile
 asks it (`projectile_portal`, src/skills/fun).
