@@ -14,10 +14,12 @@ static void zox_tst_psaves_next(void) {
     zox_tst_psaves_time = zox_current_time;
 }
 
+// all but the towns', whoever's they are
 static int zox_tst_psaves_count(ecs* world) {
     int count = 0;
     zox_each_begin(Portal);
-        count++;
+        const entity owner = zox_get_parent(world, e);
+        count += !zox_valid(owner) || !zox_has(owner, PortalHouse);
     zox_each_end();
     return count;
 }

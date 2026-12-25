@@ -386,7 +386,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             }
             int count = 0;
             zox_each_begin(Portal);
-                count++;
+                count += zox_get_parent(world, e) == character;     // not a town's
             zox_each_end();
             zox_tst_check(count == 2, "after three shots there are [%i] portals, not 2", count);
             zox_tst_check(portal_cast_of(world, character, 1) == p[1] && float3_distance(zox_getv(p[1], Position3D), zox_tst_pw_red) < 0.001f, "the third shot moved the second portal");
