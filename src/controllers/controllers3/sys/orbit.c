@@ -18,13 +18,13 @@ float orbit_stick = 2.5f;           // radians a second at full stick
 float orbit_wheel = 0.8f;           // metres a wheel step
 
 // a look's turn of the orbit camera: x yaw, y pitch (up raises it over its target), from a mouse's delta (y up) or
-//  a stick's push (gamepad and touch: x is left, y up) this frame (play tests 2026-11-27: both were inverted)
+//  a stick's push (x is left, y up) this frame
 //  - mouse: right turns it right, up lowers it (it looks up, as first person)
-//  - stick: left turns it left, up raises it (a touch joystick drags the camera round its target)
+//  - stick: left turns it left, up lowers it: up looks up, by a stick as by the mouse, third person as first
 static inline float2 orbit_look_input(float2 mouse_delta, float2 stick, float dt) {
     return (float2) {
         -mouse_delta.x * orbit_mouse + stick.x * orbit_stick * dt,
-        -mouse_delta.y * orbit_mouse + stick.y * orbit_stick * dt };
+        -mouse_delta.y * orbit_mouse - stick.y * orbit_stick * dt };
 }
 
 static inline float orbit_follow_yaw(float yaw, float3 velocity, float amount) {
