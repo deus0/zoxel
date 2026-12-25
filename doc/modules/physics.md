@@ -187,6 +187,8 @@ box's. The head's box reaches `collision_part_eyes` past its face, so a view nev
 holds (`IKHeld`: XR hands on their controllers) go where they're held. Worn gear's bones (`WornBone`: a hat, a guard,
 from an `EquipSlot`) are drawn, not collided; clothes have no bones. A swung door's box is round its panel
 (`ColliderOffset`, off its vox's middle); open, it has none (`CollisionDisabled`, doors/sys/swing.c).
+A part whose middle is under the top of a step over the feet goes into stairs (`collider_cell_step`): a leg reaching the next
+stair pushed the body back off it before its box got there to be lifted, at 28 and 30fps it stuck there (tst body_stairs).
 
 **Squeezing**: a body pressed from two sides (a door frame's edges on its sides, or on its front faces with its
 corner wedged between them, `physics3_squeezed`) is turned about its up, the

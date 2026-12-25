@@ -103,9 +103,11 @@ static byte collision_part_held(ecs* world, entity bone, entity skeleton) {
 //  a hat's brim, a guard) don't
 //      (collision_part_held)
 //  - the head's box reaches forward over the eyes and their near plane (collision_part_eyes): a view never sees in
+//  - a part whose middle is under the top of a step over its feet goes into stairs: a leg reaching the next one pushed the
+//    body back before its box got there to be lifted onto it (tst body_stairs)
 //  - returns the push, each part moved with the ones before; `normals` the ways out, `count` of them
 static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
-        float3 at, float3 up, float3* normals, int* count) {
+        float3 at, float reach_up, float3 up, float3* normals, int* count) {
     float3 push = float3_zero;
     *count = 0;
     const entity skeleton = get_skeleton(world, e);
@@ -116,6 +118,12 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
     const float scale = zox_has(e, Scale1) ? zox_getv(e, Scale1) : 1;
     const float3 skeleton_at = zox_getv(skeleton, Position3D);
     const entity head = zox_get_link(world, skeleton, HeadBoneLink);
+    byte cells[256];
+    for (int i = 0; i < 256; i++) {
+        cells[i] = grid->cells[i] & collider_cell_step ? 0 : grid->cells[i];
+    }
+    collider_grid3 stepless = *grid;
+    stepless.cells = cells;
     for (int i = 0; i < bones->length; i++) {
         const entity bone = bones->value[i];
         if (!zox_valid(bone) || !zox_has(bone, BoneSize) || zox_has(bone, WornBone) || collision_part_held(world, bone, skeleton)) {
@@ -133,7 +141,8 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
             part.half.z += collision_part_eyes * 0.5f;
             part.centre = float3_add(part.centre, float3_scale(part.axes[2], collision_part_eyes * 0.5f));
         }
-        const physics3_push result = physics3_push_out(grid, part, up);
+        const byte low = float3_dot(float3_sub(part.centre, at), up) + reach_up < grid->scale;
+        const physics3_push result = physics3_push_out(low ? &stepless : grid, part, up);
         for (int k = 0; k < result.count; k++) {
             const float3 n = result.normals[k];
             if (fabsf(float3_dot(n, up)) > 0.7f) {
@@ -148,6 +157,7 @@ static float3 collision_parts(ecs* world, collider_grid3* grid, entity e,
             }
         }
     }
+    grid->missed |= stepless.missed;
     return push;
 }
 
@@ -277,7 +287,8 @@ void terrain_collision_system(iter* it) {
             // its parts out of blocks too: the body goes with them
             float3 part_normals[physics3_contacts_max];
             int part_count = 0;
-            const float3 parts_push = collision_parts(world, &grid, e, body.position, body.up, part_normals, &part_count);
+            const float3 parts_push = collision_parts(world, &grid, e, body.position,
+                float3_axis_value(body.reach, body.up_axis), body.up, part_normals, &part_count);
             physics3_box_push(&grid, &body, parts_push, part_normals, part_count);
             physics3_box_settle(&grid, &body);
             // its grip: the block just under its feet's middle

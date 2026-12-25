@@ -18,7 +18,7 @@ Current nightly/release blockers; keep intermittent entries here until a full gi
   Another run of that seed passed when a late shot landed, so its shots mostly miss. 4 of 8 runs four at once (2026-12-25)
 - walk_views (2026-12-25): fails every run since planted legs keep to their joints (fc4d6a931), crouched its feet are 3cm off the
   ground. Before it they weren't
-- body_stairs (2026-12-25, four at once): in about half its runs the skeleton jumps up 15 to 20 blocks a second. The same before
+- body_stairs (2026-12-25, four at once, before its own 30fps clock): in about half its runs the skeleton jumps up 15 to 20 blocks a second. The same before
   balance; twice in 26 runs it also climbed only 3.8 of 4 blocks, not seen in 26 before it
 - xr_door (2026-12-25, four at once): about 1 run in 16 never starts playing, still loading at its limit. The same before balance
 - walk_bob (2026-12-25, busy machine): now and then the view bobs 1.31cm running, not 1.23. The same before balance

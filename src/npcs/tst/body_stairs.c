@@ -4,6 +4,7 @@
 //  - walked along +x (its own move off: DisableMovement): its collider steps a whole block up onto each
 //    (physics3_unblock), its skeleton (drawn, an XR view on its head) eases up after it (collision_step_ease): never
 //    faster than 15 blocks a second (a step's block in a frame: 20 at 20fps, 60 at 60), and up on the landing
+//  - at 30fps by its own clock: there a leg reaching the next step pushed its body back off it for ever (collision_parts)
 //  - its feet planted (PlantFeet, as XR's): a foot left on the step under its feet as it rises (FootLift a block
 //    down, collision_feet), its target there (bones/ik/sys/feet.c)
 //  - run: bash bsh/tst.sh body_stairs
@@ -33,6 +34,7 @@ static inline byte zox_tst_body_stairs_at(int x, int y, int z) {
 }
 
 byte zox_tst_body_stairs_ready(ecs* world) {
+    zox_tst_step(1.0 / 30);
     entity realm, terrain;
     if (!zox_tst_npc_world(world, &realm, &terrain)) {
         return 0;

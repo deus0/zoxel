@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [physics] a body no longer sticks on stairs at 30fps, a leg reaching the next step pushed it back (body_stairs, now by its own clock)
 - 2026-12-26 [tests] sea_level waits for its land, not 4 seconds (15 to 9s), two_streamers steps twice (17 to 4s), ui_layout checks the least and most scale (7 to 3s)
 - 2026-12-26 [tests] what npcs see and fight is tested on bare npcs (npc_sight, ten cases in 0.3 seconds), monster_sight and villager_guard are manual
 - 2026-12-26 [xr] what each eye draws is tested on plain shapes, no land: xr_quad, xr_corners, xr_distances, each edge within 0.75 pixels of where it's worked out, in place of xr_sim_eyes
