@@ -81,6 +81,7 @@ static void character_journal_load(ecs* world) {
         free(path);
         zox_disable(character);
         zox_link(world, player, CharacterLink, character);
+        zox_link(world, character, PlayerLink, player);     // quit before its chunk came, its unload reads its bed there
         if (zox_has(character, HomePosition)) {
             zox_setv(player, HomePosition, zox_getv(character, HomePosition));
         } else if (zox_has(player, HomePosition)) {

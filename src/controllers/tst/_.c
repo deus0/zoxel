@@ -1,3 +1,4 @@
+#include "character_saves.c"
 #include "void_player.c"
 // tst: player_spawn, a new realm spawns the player's character standing in the terrain
 //  - waits for the player's character to be grounded, outside solid blocks and above ground
@@ -542,6 +543,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_setup("navigator_inventory", zox_tst_level_setup, 0);
     zox_tst_set_game("navigator_inventory");
 #endif
+    zox_tsts_character_saves(world);
     zox_tsts_player_spawn_gate(world);
     zox_tst_add("physics_turn_gravity", zox_tst_physics_turn_gravity_ready, zox_tst_physics_turn_gravity_check, 30);
     zox_tst_set_setup("physics_turn_gravity", NULL, 1);
@@ -567,18 +569,22 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_args("player_game_saves", "--window 128x128");
     zox_tst_set_setup("player_game_saves", zox_tst_player_game_saves_setup, 1);
     zox_tst_set_app("player_game_saves");
+    zox_tst_set_manual("player_game_saves");
     zox_tst_add("player_game_saves_npcs", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
     zox_tst_set_args("player_game_saves_npcs", "--window 128x128");
     zox_tst_set_setup("player_game_saves_npcs", zox_tst_player_game_saves_npcs_setup, 1);
     zox_tst_set_app("player_game_saves_npcs");
+    zox_tst_set_manual("player_game_saves_npcs");
     zox_tst_add("player_save_lost", zox_tst_player_game_saves_ready, zox_tst_player_game_saves_check, 180);
     zox_tst_set_args("player_save_lost", "--window 128x128");
     zox_tst_set_setup("player_save_lost", zox_tst_player_save_lost_setup, 1);
+    zox_tst_set_manual("player_save_lost");
     zox_tst_set_app("player_save_lost");
     zox_tst_add("journal_failed", zox_tst_journal_failed_ready, zox_tst_journal_failed_check, 180);
     zox_tst_set_args("journal_failed", "--window 128x128");
     zox_tst_set_setup("journal_failed", zox_tst_journal_failed_setup, 1);
     zox_tst_set_app("journal_failed");
+    zox_tst_set_manual("journal_failed");
     zox_tst_add("coop_join_continue", zox_tst_coop_continue_ready, zox_tst_coop_join_continue_check, 150);
     zox_tst_set_setup("coop_join_continue", zox_tst_coop_join_continue_setup, 1);
     zox_tst_add("screenshot", zox_tst_screenshot_ready, zox_tst_screenshot_check, 90);
