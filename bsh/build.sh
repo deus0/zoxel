@@ -486,6 +486,8 @@ build_engine() {
     local cache="obj/${key%% *}"
     # used now, then the ones no build used for days go (bsh/devops/clear_cache.sh)
     mkdir -p "$cache" && touch "$cache/used"
+    # a test build's program too
+    if [[ ${bin_folder} == tst/bin/* ]]; then mkdir -p "${bin_folder}" && touch "${bin_folder}/used"; fi
     bash bsh/devops/clear_cache.sh
     local target="$cache/${target_name}"
     if [[ -n $module_name ]]; then
