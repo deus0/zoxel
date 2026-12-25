@@ -9,4 +9,5 @@
 #include "debuff_refresh.c"
 #include "burn_death.c"
 #include "damage_resolution.c"
+#include "dots.c"
 #endif

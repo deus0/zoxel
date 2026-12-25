@@ -149,6 +149,8 @@ settling runs 90 frames, not 1.5 seconds.
 
 ## One binary, many tests
 
+- Measured 2026-12-25: a bare test starts, runs and ends in 0.014s, the 0.57s it took was tst.sh sleeping half a second at a time.
+  It ends its wait as the test does now (maths 12.9s to 2.1s), so groups save about a second in all: not needed for the time
 - **Groups**: `--tst a,b,c` (or a tier's name) runs those tests in order in one process. Each logs its
   `[tst] running` and `PASSED` / `FAILED` lines as now, so tst.sh reads them the same way.
 - **State reset**: tests keep their state in file globals now (`zox_tst_th_root`, `zox_tst_swim_stage`). Each test's

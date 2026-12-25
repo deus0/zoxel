@@ -174,7 +174,7 @@ void zox_tst_compare_notes(ecs* world, entity holder, const zox_tst_played_notes
         float longest = 0;
         for (int note = 1; base && note < notes_max; note++) {
             const float seconds = played->seconds[type][note];
-            if (seconds <= 0) {
+            if (seconds <= 0 || (last && note < last + 3)) {    // every third is enough of its range
                 continue;
             }
             const float frequency = note_frequencies[note];

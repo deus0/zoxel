@@ -25,6 +25,7 @@
 #include "navigator.c"
 #include "taskbar.c"
 #include "taskbar_icons.c"
+#include "split_join.c"
 #include "split_screen.c"
 #include "coop_fixture.c"
 #include "realm_name.c"
@@ -50,10 +51,11 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("menu_flow", zox_tst_menu_flow_ready, zox_tst_menu_flow_check, 120);
     zox_tst_set_game("menu_flow");
     zox_tst_add("end_game_cleanup", zox_tst_end_game_ready, zox_tst_end_game_check, 180);
-    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
+    // the whole game, a minute or two: manual, its joining and split are tst split_join
     zox_tst_set_game("end_game_cleanup");
+    zox_tst_set_manual("end_game_cleanup");     // two minutes (bsh/tests/game_flows.sh)
     zox_tst_set_setup("end_game_cleanup", zox_tst_end_game_setup, 1);
-    zox_tst_set_vulkan("end_game_cleanup");     // leaving crashed on vulkan alone: a program destroyed mid frame
+    // leaving crashed on vulkan alone, a program destroyed mid frame: run it there too
     zox_tst_set_args("end_game_cleanup", "--far 2 --window 320x180");  // counts, not looks: less land to stream and free
     zox_tst_set_setup("menu_flow", zox_tst_level_setup, 1);
     zox_tst_add("realm_name_input", zox_tst_realm_name_input_ready, zox_tst_realm_name_input_check, 60);
@@ -64,11 +66,15 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("split_screen", zox_tst_split_screen_ready, zox_tst_split_screen_check, 180);
     zox_tst_set_setup("split_screen", zox_tst_level_setup, 1);
     zox_tst_set_full("split_screen");
+    zox_tst_set_manual("split_screen");
     zox_tst_add("split_screen_game", zox_tst_split_screen_ready, zox_tst_split_screen_check, 180);
-    // game flow, failing (doc/todo/bugs.md, Game tests to reduce): a game test till its check has a minimal test
+    // the whole game, a minute or two: manual, its joining and split are tst split_join
     zox_tst_set_game("split_screen_game");
+    zox_tst_set_manual("split_screen_game");
     zox_tst_set_setup("split_screen_game", zox_tst_split_screen_game_setup, 1);
 #endif
+    zox_tst_add("split_join", zox_tst_split_join_ready, zox_tst_split_join_check, 30);
+    zox_tst_huds_set_app("split_join");
     zox_tsts_window_fit3();
     zox_tst_add("mouse_click", zox_tst_mouse_click_ready, zox_tst_mouse_click_check, 60);
     zox_tst_huds_set_app("mouse_click");
@@ -92,6 +98,7 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("exit_game", zox_tst_exit_game_ready, zox_tst_exit_check, 90);
     zox_tst_set_exits("exit_game");
     zox_tst_set_full("exit_game");
+    zox_tst_set_manual("exit_game");
 #endif
     zox_tst_add("list_order", zox_tst_list_order_ready, zox_tst_list_order_check, 60);
     zox_tst_huds_set_app("list_order");

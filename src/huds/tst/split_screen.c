@@ -118,57 +118,6 @@ static inline void zox_tst_sscreen_next() {
     zox_tst_sscreen_frames = 0;
 }
 
-// the join ui's player labels (P1, P2..)
-static inline int zox_tst_sscreen_join_labels(ecs* world, entity canvas) {
-    int count = 0;
-    iter it2 = zox_children(world, canvas);
-    while (zox_children_next(it2)) {
-        for (int j = 0; j < it2.count; j++) {
-            const entity e = it2.entities[j];
-            if (!zox_has(e, PlayerJoinUI) || !zox_has(e, TextData)) {
-                continue;
-            }
-            char* text = get_zext_text(zox_get(e, TextData));
-            count += text && text[0] == 'P';
-            free(text);
-        }
-    }
-    return count;
-}
-
-// each player's cameras and canvas in their cell of the window
-static inline void zox_tst_sscreen_check_screens(ecs* world, int count, const char* when) {
-    const int2 window = zox_getv(main_app, WindowSize);
-    zox_tst_check(main_cameras_count == count, "%s: [%i] main cameras, expected [%i]", when, main_cameras_count, count);
-    for (int i = 0; i < count && i < players_playing; i++) {
-        const float4 cell = viewport_grid_cell(i, count, 1);
-        const entity player = zox_players[i];
-        const entity camera = zox_get_link(world, player, CameraLink);
-        const entity canvas = zox_get_link(world, player, CanvasLink);
-        zox_tst_check(zox_valid(camera) && camera == main_cameras[i], "%s: player [%i]'s camera isn't main camera [%i]", when, i + 1, i);
-        zox_tst_check(zox_valid(canvas), "%s: player [%i] has no canvas", when, i + 1);
-        if (!zox_valid(camera) || !zox_valid(canvas)) {
-            continue;
-        }
-        // the first player's game camera hears 3D sounds, the mixer from where it is
-        zox_tst_check(zox_has(camera, SoundListener) == (i == 0), "%s: player [%i]'s camera %s the sound listener",
-            when, i + 1, i == 0 ? "isn't" : "is also");
-        if (i == 0) {
-            float3 listener = float3_zero;
-            float4 rotation;
-            zox_tst_check(get_sound_listener(world, &listener, &rotation), "%s: no sound listener", when);
-            const float off = float3_distance(listener, zox_getv(camera, Position3D));
-            zox_tst_check(off < 0.5f, "%s: the sound listener is [%.2f] from the camera", when, off);
-        }
-        zox_tst_camera_in_cell(world, camera, window, cell, when);
-        zox_tst_camera_in_cell(world, zox_get_link(world, canvas, CameraLink), window, cell, when);
-        const int2 size = zox_getv(canvas, LayoutSize);
-        const int2 expected = screen_to_canvas_size(window, cell);
-        zox_tst_check(int2_equals(size, expected), "%s: player [%i]'s canvas [%ix%i], expected [%ix%i]",
-            when, i + 1, size.x, size.y, expected.x, expected.y);
-    }
-}
-
 byte zox_tst_split_screen_ready(ecs* world) {
     const entity player = zox_players[0];
     const entity canvas = zox_valid(player) ? zox_get_link(world, player, CanvasLink) : 0;
@@ -188,7 +137,7 @@ byte zox_tst_split_screen_ready(ecs* world) {
     switch (zox_tst_sscreen_stage) {
         case 0:
             zox_tst_waiting = "the main menu";
-            if (!zox_tst_main_menu(world, player, canvas)) {
+            if (!zox_tst_main_menu(world, player, canvas) || zox_tst_sscreen_join_labels(world, canvas) != 1) {
                 return 0;
             }
             memset(zox_tst_pad_held, 0, sizeof(zox_tst_pad_held));

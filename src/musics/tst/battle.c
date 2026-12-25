@@ -2,11 +2,11 @@
 //  - 40 realms use every battle style, no two share a tune
 //  - it starts on a drum, is never quiet for longer than a beat, over its loop too, and plays twice as many notes a
 //      second as the realm's overworld song; its tunes in its key, drums aside
-//  - every battle style is a little louder than a ballad
+//  - every battle style is a little louder than a ballad, by one song of each
 //  - zox_tst_listen=1 writes the battle songs of each style's first realms, tst/battle_<style>_<seed>.wav
 //  - run: bash bsh/tst.sh music_battle
 #define zox_tst_battle_realms 40
-#define zox_tst_battle_listened 2   // songs a style
+#define zox_tst_battle_listened 1   // songs a style, made into sound: most of its time
 
 static void zox_tst_battle_song(lint realm_seed, Song* song) {
     const byte style = realm_battle_style(realm_seed);

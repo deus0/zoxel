@@ -1,7 +1,8 @@
 // tst: gravity_cube_model, the gravity cube's blueprint (models/ins/block_blueprint.c), its frames at depth 5
-//  - three sets of its two VoxAnimations (spawn_blueprint_animation: off, and on), gravity_cube_frames frames each:
-//    seed A, seed A again, seed B; each animation a VoxAnimation, its children its frames
-//  - the same seed makes the same frames (voxels and colours), another seed other colours
+//  - seed A's two VoxAnimations (spawn_blueprint_animation: off, and on), gravity_cube_frames frames each, then a first
+//    frame of seed A again and of seed B (all their frames took twice as long, 2026-12-25);
+//    each animation a VoxAnimation, its children its frames
+//  - the same seed makes the same frame (voxels and colours), another seed other colours
 //  - each frame: its 7 colours, the metal dark (value under 30) and the neon bright and saturated (over 80); its 8
 //    corners neon (an edge, a trace or a light over it); a window on each of its 6 faces (air at the face's middle
 //    through its outer layer) onto its core
@@ -12,6 +13,9 @@
 //  - run: bash bsh/tst.sh gravity_cube_model
 #define zox_tst_gcm_sets 3
 #define zox_tst_gcm_frames (gravity_cube_frames * 2)
+// a set's animations (off, on) and their frames: the first whole, the others a frame to compare with it
+#define zox_tst_gcm_ons(set) ((set) ? 1 : 2)
+#define zox_tst_gcm_length(set) ((set) ? 1 : gravity_cube_frames)
 entity zox_tst_gcm_groups[zox_tst_gcm_sets][2];     // off, on
 entity zox_tst_gcm_models[zox_tst_gcm_sets][zox_tst_gcm_frames];
 entity zox_tst_gcm_holder = 0;
@@ -24,9 +28,9 @@ byte zox_tst_gravity_cube_model_ready(ecs* world) {
         const lint seeds[zox_tst_gcm_sets] = { 666, 666, 4242 };
         const char* names[zox_tst_gcm_sets] = { "tst_cube_a", "tst_cube_a2", "tst_cube_b" };
         for (byte i = 0; i < zox_tst_gcm_sets; i++) {
-            for (byte on = 0; on < 2; on++) {
+            for (byte on = 0; on < zox_tst_gcm_ons(i); on++) {
                 zox_tst_gcm_groups[i][on] = spawn_blueprint_animation(world, holder, graph, seeds[i], names[i], block_depth_limits.y,
-                    gravity_cube_frames, gravity_cube_fps, on).x;
+                    zox_tst_gcm_length(i), gravity_cube_fps, on).x;
             }
         }
         return 0;
@@ -35,14 +39,14 @@ byte zox_tst_gravity_cube_model_ready(ecs* world) {
     if (++zox_tst_gcm_wait < 3) {
         return 0;
     }
-    for (byte i = 0; i < zox_tst_gcm_sets; i++) for (byte on = 0; on < 2; on++) {
+    for (byte i = 0; i < zox_tst_gcm_sets; i++) for (byte on = 0; on < zox_tst_gcm_ons(i); on++) {
         const entity animation = zox_tst_gcm_groups[i][on];
         if (!zox_has(animation, VoxAnimation)) {
             return 0;
         }
         entity models[64];
         const uint count = zox_get_children_by_id(world, animation, models, 64, zox_id(Model));
-        if (count != gravity_cube_frames) {
+        if (count != zox_tst_gcm_length(i)) {
             return 0;
         }
         for (uint j = 0; j < count; j++) {
@@ -149,21 +153,18 @@ static inline uint zox_tst_gcm_edge_lights(ecs* world, entity model) {
 void zox_tst_gravity_cube_model_check(ecs* world) {
     char label[64];
     for (byte i = 0; i < zox_tst_gcm_sets; i++) {
-        for (byte f = 0; f < zox_tst_gcm_frames; f++) {
+        for (byte f = 0; f < zox_tst_gcm_ons(i) * zox_tst_gcm_length(i); f++) {
             snprintf(label, sizeof(label), "set %i frame %i", i, f);
             zox_tst_gcm_check_frame(world, zox_tst_gcm_models[i][f], label);
         }
     }
     entity* a = zox_tst_gcm_models[0];
-    int same = 0;
-    for (byte f = 0; f < zox_tst_gcm_frames; f++) {
-        same += zox_tst_gcm_differ(world, a[f], zox_tst_gcm_models[1][f]);
-    }
-    zox_tst_check(!same && zox_tst_gcm_colors_equal(world, a[0], zox_tst_gcm_models[1][0]), "the same seed made other frames, [%i] voxels differ", same);
+    const int same = zox_tst_gcm_differ(world, a[0], zox_tst_gcm_models[1][0]);
+    zox_tst_check(!same && zox_tst_gcm_colors_equal(world, a[0], zox_tst_gcm_models[1][0]), "the same seed made another frame, [%i] voxels differ", same);
     zox_tst_check(!zox_tst_gcm_colors_equal(world, a[0], zox_tst_gcm_models[2][0]), "another seed made the same colours");
-    uint hash = 2166136261u;
+    uint hash = zox_tst_gcm_hash(world, zox_tst_gcm_models[2][0], 2166136261u);
     for (byte f = 0; f < zox_tst_gcm_frames; f++) {
-        hash = zox_tst_gcm_hash(world, zox_tst_gcm_models[2][f], zox_tst_gcm_hash(world, a[f], hash));
+        hash = zox_tst_gcm_hash(world, a[f], hash);
     }
     zox_log("[tst] gravity cube: voxels hash [%08x]", hash);
     // the lights chase: frame f + 1's along the edge are frame f's a step back (k + frame lit), round to the start

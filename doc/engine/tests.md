@@ -266,6 +266,7 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `xr_portals` | a pair seen in the simulator's two eyes, turned, aside, far out, in each other, See Through Portals off and on | each eye's picture is what it'd see there, not the other's | `bash bsh/tst.sh xr_portals --unity` (`--vulkan`, `--multiview`) |
 | `xr_portal_walk` | a headset's body through a portal by the stick, a lean in and back, a drop into a floor's | the eyes come out where they went in, turned with it, at the same speed, the lids open | `bash bsh/tst.sh xr_portal_walk --unity` |
 | `portal_dispose` | portals seen, then destroyed, shut, their terrain or camera gone, See Through Portals off | textures and buffers back to what they were | `bash bsh/tst.sh portal_dispose --module portals` |
+| `player_game_saves` `player_game_saves_npcs` `player_save_lost` `journal_failed` `split_screen` `exit_game` `end_game_cleanup` | whole games: saved and continued, a journal that can't be written, two players, a game left, four begun and ended | what was saved comes back, the screens split, nothing left behind | `bash bsh/tests/game_flows.sh`, before a push |
 
 ## Game tests
 

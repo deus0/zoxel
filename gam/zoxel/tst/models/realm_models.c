@@ -4,6 +4,7 @@
 //  - body parts mirrored left to right (solid or not, colours may differ: eyes)
 //  - Chest: no layer under 70% of the layers above and below it (the belly joined to the ribs)
 //  - Head: a neck at the bottom, centred, narrower than the head, the widest above it; eyes showing on the face
+//  - its head graphs fit its own cranium shape (parts/_.c)
 //  - cookie: its chips stand out from the dough (hues apart, or far brighter or darker)
 //  - clothes given a new name keep the one they're saved by (a player's inventory finds them by it)
 //  - the game's: its realm's content (gam/zoxel/sys: body_parts.c's sizes and builds, food.c's colours from the realm's
@@ -120,4 +121,5 @@ void zox_tst_realm_models_check(ecs* world) {
         zox_tst_check(item && name && !strcmp(name, saved), "the [%s] is saved as [%s], not [%s]", shown, name, saved);
     }
     zox_tst_check(checked >= zox_tst_shapes_needed_count, "only [%i] models checked", checked);
+    zox_tst_realm_heads_check(world, realm);
 }

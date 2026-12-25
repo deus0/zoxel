@@ -140,6 +140,9 @@ Do not copy a fixture or make a lower module call a higher module's helper.
 
 ## When a world is needed
 
+- **Start at the part you check, not at the main menu** (2026-12-25): a game flow is split into its parts, each a small test on a
+  fixture that begins there: a save written by hand to load, a player put in a paused game to leave, one chunk and one npc to
+  free. The whole flow, start to end, stays one manual test at most (`bash bsh/tests/game_flows.sh`).
 - The least it needs: a void, an air chunk, the menus' camera ([onboarding.md](onboarding.md), Small and fast).
 - **Wait on what you check**, not everything settling: one voxel's light, not the whole chunk's. Waiting for a chunk's
   sunlight to settle was most of `glow_views`' and `door_glow`'s time.

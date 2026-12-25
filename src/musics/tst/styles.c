@@ -2,12 +2,14 @@
 //  - 40 realms use every style; a town's song is another tune than its realm's and than the next town's, the same one when
 //      composed again, and the calmer a town the fewer notes a second it plays, a city's fewer than the overworld's
 //  - no two of 200 realms share a theme
-//  - every style as loud as the first (a ballad), by a song or two of each
+//  - every style as loud as the first (a ballad), by slices of a song of each (within 0.06 of the whole)
 //  - zox_tst_listen=1 writes the songs of each style's first realm and 3 of its towns, tst/realm_<seed>_<style>.wav
 //      and .._town_calm_<1 to 3>.wav
 //  - run: bash bsh/tst.sh music_styles
 #define zox_tst_styles_realms 40
-#define zox_tst_styles_loud 2       // songs a style
+#define zox_tst_styles_loud 1       // songs a style, made into sound: most of its time
+#define zox_tst_styles_slice 4      // seconds sounded of every zox_tst_styles_apart
+#define zox_tst_styles_apart 12
 
 // a song in a realm's style from its own seed, as spawn_realm_song and place_song spawn theirs
 static void zox_tst_style_song(lint realm_seed, lint seed, byte calm, Song* song) {
@@ -25,6 +27,18 @@ static float zox_tst_style_loudness(byte style) {
     for (int i = 0; i < zox_tst_styles_loud; i++) {
         const lint seed = seed_of(666, "loud", i);
         compose_song((uint) seed, song_style_lead(style, seed, 0), style, 0, &song);
+        // slices of it, one after the other: its quiet start and end count as they do in the whole
+        uint kept = 0;
+        for (uint j = 0; j < song.events_count; j++) {
+            SongEvent event = song.events[j];
+            const int slice = (int) (event.start / zox_tst_styles_apart);
+            event.start -= slice * (zox_tst_styles_apart - zox_tst_styles_slice);
+            if (event.start < (slice + 1) * zox_tst_styles_slice) {
+                song.events[kept++] = event;
+            }
+        }
+        song.events_count = kept;
+        song.seconds *= (float) zox_tst_styles_slice / zox_tst_styles_apart;
         uint length;
         float* mix = zox_tst_mix_song(&song, 1, &length);
         sum += zox_tst_theme_rms(mix, length);

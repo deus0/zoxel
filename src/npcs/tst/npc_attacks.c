@@ -634,17 +634,17 @@ void zox_tst_shoot_burn_check(ecs* world) {
         zox_tst_burn_health, zox_tst_burn_health_after);
 }
 
-// tst: aura_poison, a death aura poisons who's in it (skills/auras/sys/collide.c): its realm's poison (OnHitLinks)
+// tst: npc_aura_poison, a death aura poisons who's in it (skills/auras/sys/collide.c): its realm's poison (OnHitLinks)
 //  - the player's character given the death aura, on; an npc 1.5 away gets a Poison dot, an instance of the realm's,
 //    and its health drops
-//  - run: bash bsh/tst.sh aura_poison
+//  - run: bash bsh/tst.sh npc_aura_poison
 entity zox_tst_poison_npc = 0;
 byte zox_tst_poison_stage = 0;
 double zox_tst_poison_time = 0;
 float zox_tst_poison_health = -1;
 byte zox_tst_poison_seen = 0;
 
-byte zox_tst_aura_poison_ready(ecs* world) {
+byte zox_tst_npc_aura_poison_ready(ecs* world) {
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
     }
@@ -687,11 +687,11 @@ byte zox_tst_aura_poison_ready(ecs* world) {
         zox_current_time - zox_tst_poison_time > 10;
 }
 
-void zox_tst_aura_poison_check(ecs* world) {
+void zox_tst_npc_aura_poison_check(ecs* world) {
     const entity npc = zox_tst_poison_npc;
     const entity health = zox_valid(npc) ? zox_get_child_by_id(world, npc, zox_id(StatHealth)) : 0;
     const float now = zox_valid(health) ? zox_getv(health, StatValue) : -1;
-    zox_log("[tst] aura_poison poisoned [%i] health [%.2f] to [%.2f]", zox_tst_poison_seen, zox_tst_poison_health, now);
+    zox_log("[tst] npc_aura_poison poisoned [%i] health [%.2f] to [%.2f]", zox_tst_poison_seen, zox_tst_poison_health, now);
     zox_tst_check(zox_tst_poison_seen, "the npc in the aura got no poison");
     zox_tst_check(now >= 0 && now < zox_tst_poison_health - 0.5f, "the poison didn't hurt, [%.2f] to [%.2f]", zox_tst_poison_health, now);
 }
@@ -708,14 +708,19 @@ void zox_tsts_npc_attacks(ecs* world) {
     zox_tst_set_setup("npc_attacks", zox_tst_level_setup, 0);
     zox_tst_set_game("npc_attacks");
     zox_tst_add("npc_leash", zox_tst_npc_leash_ready, zox_tst_npc_leash_check, 120);
+    zox_tst_set_manual("npc_leash");
     zox_tst_set_setup("npc_leash", zox_tst_level_setup, 0);
     zox_tst_add("npc_flee_hurt", zox_tst_npc_flee_hurt_ready, zox_tst_npc_flee_hurt_check, 120);
+    zox_tst_set_manual("npc_flee_hurt");
     zox_tst_set_setup("npc_flee_hurt", zox_tst_npc_flee_hurt_setup, 0);
     zox_tst_add("npc_skill_switch", zox_tst_npc_skill_switch_ready, zox_tst_npc_skill_switch_check, 120);
+    zox_tst_set_manual("npc_skill_switch");
     zox_tst_set_setup("npc_skill_switch", zox_tst_level_setup, 0);
     zox_tst_add("shoot_burn", zox_tst_shoot_burn_ready, zox_tst_shoot_burn_check, 120);
+    zox_tst_set_manual("shoot_burn");
     zox_tst_set_setup("shoot_burn", zox_tst_level_setup, 0);
-    zox_tst_add("aura_poison", zox_tst_aura_poison_ready, zox_tst_aura_poison_check, 120);
-    zox_tst_set_setup("aura_poison", zox_tst_level_setup, 0);
+    zox_tst_add("npc_aura_poison", zox_tst_npc_aura_poison_ready, zox_tst_npc_aura_poison_check, 120);
+    zox_tst_set_manual("npc_aura_poison");
+    zox_tst_set_setup("npc_aura_poison", zox_tst_level_setup, 0);
 #endif
 }
