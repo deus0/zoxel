@@ -22,12 +22,21 @@ static int portal_ground_hold(collider_grid3* grid, const obb* box) {
         collider_grid3_cell(grid, float3_add(box->centre, bounds)), 0);
 }
 
-// are the chunks it holds all there, none of them still made or coarser far away
+// has a chunk its blocks: made, not waiting to be (just spawned, it isn't Generating yet) and not coarser, far away
+static byte portal_chunk_whole(ecs* world, entity chunk, byte depth) {
+    if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) || zox_has(chunk, Generating) || zox_getv(chunk, NodeDepth) < depth) {
+        return 0;
+    }
+    const byte dirty = zox_has(chunk, ChunkLodDirty) ? zox_getv(chunk, ChunkLodDirty) : zox_chunk_lod_dirty_end;
+    return dirty != zox_chunk_lod_dirty_generate && dirty != zox_chunk_lod_dirty_generating;
+}
+
+// are the chunks it holds all there
 static byte portal_ground_whole(ecs* world, const ChunkLinks* chunks, const collider_grid3* grid, int held) {
     for (int i = 0; i < held; i++) {
         const int3 at = { grid->from.x + i % grid->size.x, grid->from.y + i / grid->size.x % grid->size.y, grid->from.z + i / (grid->size.x * grid->size.y) };
         const entity chunk = int3_hashmap_get(chunks->value, at);
-        if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) || zox_has(chunk, Generating) || zox_getv(chunk, NodeDepth) < grid->depth) {
+        if (!portal_chunk_whole(world, chunk, grid->depth)) {
             return 0;
         }
     }
@@ -54,7 +63,7 @@ static byte portal_on_surface(collider_grid3* grid, const quad3* q, byte clear) 
 }
 
 // is what a portal's quad is on still there (portal_surface_*)
-static byte portal_surface(ecs* world, entity terrain, const quad3* q) {
+byte portal_surface(ecs* world, entity terrain, const quad3* q) {
     byte cells[256];
     collider_grid3 grid;
     if (!portal_ground(world, terrain, cells, &grid)) {

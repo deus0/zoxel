@@ -15,6 +15,7 @@
 #include "home_for_player.c"
 #include "settled.c"
 #include "map_markers.c"
+#include "portals.c"
 void zox_tsts_towns(ecs* world) {
     zox_tst_add("sea_level", zox_tst_sea_level_ready, zox_tst_sea_level_check, 120);
     zox_tst_set_args("sea_level", "--window 128x128");
@@ -29,6 +30,7 @@ void zox_tsts_towns(ecs* world) {
     zox_tsts_town_maps(world);
     zox_tsts_map_town_markers(world);
     zox_tsts_town_build(world);
+    zox_tsts_town_portals(world);
     zox_tsts_home_ground(world);
     zox_tsts_tunk_generate(world);
     zox_tsts_highways_by_hand(world);

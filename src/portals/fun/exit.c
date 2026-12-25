@@ -42,7 +42,7 @@ static byte portal_exit_clear(ecs* world, entity terrain, const quad3* out, obb 
     box.half = float3_scale(box.half, 0.9f);    // it may graze the floor it comes out on
     const int3 at = collider_grid3_cell(&grid, box.centre);
     const entity chunk = int3_hashmap_get(chunks->value, (int3) { at.x >> grid.depth, at.y >> grid.depth, at.z >> grid.depth });
-    if (!zox_valid(chunk) || !zox_has(chunk, VoxelNode) || zox_has(chunk, Generating)) {
+    if (!portal_chunk_whole(world, chunk, grid.depth)) {
         return 0;
     }
     const float3 bounds = obb_bounds(&box);

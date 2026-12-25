@@ -1,3 +1,12 @@
+// a home's corners a block inside its town's walls (they curve, fun/town.c), and it's off the gate's road
+static byte town_home_fits(const TownShape* shape, int2 at, byte2 size) {
+    byte inside = 1;
+    for (byte c = 0; c < 4 && inside; c++) {
+        inside = town_inside(shape, (int2) { at.x + (c & 1 ? 1 : -1) * (size.x / 2 + 1), at.y + (c & 2 ? 1 : -1) * (size.y / 2 + 1) }, 1);
+    }
+    return inside && town_gate_road_clear(shape, at, size);
+}
+
 // TODO: Add Region Position to Town Positions
 // NOTE: Spawns X Towns per region
 void homes_spawn_system(iter* it) {
@@ -56,8 +65,8 @@ void homes_spawn_system(iter* it) {
         }
         // placed: only placed homes count, a failed try left a gap the next ones checked against
         // its square first, in its middle, homes placed round it (fun/town.c)
-        int2 home_positions[spawn_count + 1];
-        byte2 home_sizes[spawn_count + 1];
+        int2 home_positions[spawn_count + 2];
+        byte2 home_sizes[spawn_count + 2];
         home_positions[0] = position->value;
         home_sizes[0] = byte2_single(town_square_half * 2 + 1);
         // clear of its walls, room for a road round them (8 left homes in walls up to 12 thick); its walls curve
@@ -71,12 +80,7 @@ void homes_spawn_system(iter* it) {
             }
             const int2 home_position = home_positions[placed];
             const byte2 home_size = home_sizes[placed];
-            byte inside = 1;
-            for (byte c = 0; c < 4 && inside; c++) {
-                inside = town_inside(&shape, (int2) { home_position.x + (c & 1 ? 1 : -1) * (home_size.x / 2 + 1),
-                    home_position.y + (c & 2 ? 1 : -1) * (home_size.y / 2 + 1) }, 1);
-            }
-            if (!inside || !town_gate_road_clear(&shape, home_position, home_size)) {
+            if (!town_home_fits(&shape, home_position, home_size)) {
                 continue;
             }
             placed++;
@@ -85,6 +89,19 @@ void homes_spawn_system(iter* it) {
             spawn_home(world, prefab_home, e, home_seed, home_position, home_size, floor, home_facing_to(home_position, position->value));
             if (dbg_log) {
                 zox_log("   + Home [%ix%i] Size [%ix%i]", home_position.x, home_position.y, home_size.x, home_size.y);
+            }
+        }
+        // its portal's house last: the homes it had without one are where they were
+        for (int k = 0; k < portal_house_tries && zox_has(e, PortalRegion); k++) {
+            if (!region_place_rect(seed->value + 7919 + k * 6151, town_position2, town_size2, padding, byte2_single(portal_house_size),
+                byte2_single(portal_house_size + 1), home_padding, home_positions, home_sizes, placed, NULL, NULL, 0, max_attempts)) {
+                break;
+            }
+            if (town_home_fits(&shape, home_positions[placed], home_sizes[placed])) {
+                const int2 at = home_positions[placed];
+                spawn_portal_house(world, prefab_portal_house, e, zox_get_parent(world, region), position_seed2(seed->value, at), at,
+                    home_floor_level(terrain_height_at(&th, at)), home_facing_to(at, position->value), zox_getv(e, PortalRegion));
+                break;
             }
         }
         // its roads next, once its homes are in (sys/roads.c)

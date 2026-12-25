@@ -8,6 +8,7 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
   holes in the ground ([colliders](colliders.md)), a camera drawn into a texture ([cameras](cameras.md)), a mesh drawn
   twice (rendering3), land round a point (streaming)
 - `src/skills/portals`: the skill that shoots them, whose they are, their colours ([skills](skills.md))
+- `src/towns`: the portals between towns, below
 - `src/maths/bounds/quad3.c`: the maths of the way through
 - a portal is its terrain's child, or its caster's (the skill's), a view its camera's and its portal's: each goes with
   what it's on
@@ -68,6 +69,23 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
 - `portal_place` moves a portal there: its pair, its colour and its view stay
 - `PortalAttached`, for one that goes with its surface: `portal_surface_system` looks behind it every
   `portal_surface_rate` seconds, and it's gone once a block there is. Chunks not loaded, or coarser far away, say nothing
+
+## Between towns
+
+A city or a town has a portal to another far off, in a building of its own (2026-12-25).
+
+- which leads where: `town_portals_pair` (`src/towns/fun/portal_pairs.c`), from the seed and the regions' places alone, so
+  both ends say the same before either's made. The world's in squares of 8 x 8 regions, in groups of 4 x 4. A group's
+  squares are paired, land with land first, and the towns of the two are, cities first. Those over are paired with each
+  other nearby, an odd one out has none
+- a region with no dry room for its city or town gives the portal to its first village
+- the house (`fun/portal_house.c`): one room, its front open, the portal a doorway's size on its back wall. It's placed after
+  the homes, so those are where they were without it. A `PortalHouse`, no `Home`: nobody's given it to live in
+- its portal's shut until someone's within `town_portals_reach` (96 metres). Then the region it leads to is loaded by a
+  streamer of its own (`PortalScout`), no land, and the two are linked (`sys/portals.c`). Nearer still the portal has the
+  land there loaded, as any does
+- its wall dug away it closes, and is shut each time after. So is one whose region over there had no room for any
+- seen as a map: `bash bsh/tool.sh portals` ([tools](../engine/tools.md#portals-which-towns-lead-where))
 
 ## The way through
 
@@ -161,7 +179,7 @@ A view costs what a camera does, so views are what's capped. The first lines' te
 
 ## What it can't do yet
 
-- another world: both of a pair are on one terrain
+- another realm: both of a pair are on one terrain ([ideas](../ideas/portals.md))
 - XR: portals there are only their colour, and a hand's ray stops at one
 - light and sound don't come through, nor does an npc's path or its sight
 - a portal's picture ends where the land streamed round its way out does (`portal_stream_far`)
@@ -173,6 +191,9 @@ A view costs what a camera does, so views are what's capped. The first lines' te
 - `portal_link`: pairs, relinking, destroying, lifetimes, closing, opening in
 - `portal_traverse`: walking in, falling in, out of a floor, in at a ceiling and out of one, round and round between a
   floor and a ceiling, 60 metres a second, a blocked way out, a shut portal, beside one, and standing on the line
+- `town_portal_pairs`, `town_portal_house`, `town_portal_places` (towns): which towns are paired and from both ends, the
+  building round its portal each way, room for it in towns of every size that has one
+- `portal_town` (the game): the first city's portal, walked through to the other town and back
 - `portal_stream`: which of a pair loads the ground round it as a camera comes and goes
 - `portal_skill` (skills): room for a portal, along its surface or none, on a ceiling, two casters' pairs apart, its
   surface dug away, a caster gone

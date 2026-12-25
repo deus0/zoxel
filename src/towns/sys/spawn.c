@@ -69,6 +69,8 @@ void region_towns_system(iter* it) {
         const byte first = settled >= settled_town || (settled == settled_wild && !seed_range(seed->value + seed_shift, 0, town_lone_chance));
         const byte spawn_count = first + seed_range(seed->value, plan->villages.x, plan->villages.y);
         const int sea = terrain_sea_height * render_distance_y;
+        // its city's or town's portal, a village's if there was no room for that: the other end counts on one here
+        byte portal_due = settled >= settled_town && has_heights && !zox_disable_homes;
         for (int j = 0; j < spawn_count; j++) {
             int2 town_position;
             byte2 town_size;
@@ -96,7 +98,12 @@ void region_towns_system(iter* it) {
             lint town_seed = position_seed2(seed->value, town_position);
             byte wall_height = seed_range(town_seed + seed_shift * 2, wall_height_range.x, wall_height_range.y);
             byte wall_thickness = seed_range(town_seed + seed_shift * 3, wall_thickness_range.x, wall_thickness_range.y);
-            spawn_town(world, prefab_town, e, town_seed, town_position, town_size, wall_height, wall_thickness);
+            const entity town = spawn_town(world, prefab_town, e, town_seed, town_position, town_size, wall_height, wall_thickness);
+            int2 other;
+            if (portal_due && town_portals_pair(world, terrain, th.seed, zox_getv(e, RegionPosition), &other)) {
+                zox_setv(town, PortalRegion, other);
+            }
+            portal_due = 0;
             if (dbg_log) {
                 zox_log(" + Town [%ix%i] Size [%ix%i]", town_position.x, town_position.y, town_size.x, town_size.y);
             }

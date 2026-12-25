@@ -135,6 +135,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--maps-regions <n>` | `--maps` of the regions n each way, no tunks | towns |
 | `--maps-slice <x,z,x,z>` | `--maps` of a line through the land from the side, its chunks at full detail | towns |
 | `--maps-seed <n>` / `--maps-out <folder>` | `--maps`' seed (666, the same seed draws the same maps) and where it writes | towns |
+| `--portals-map <folder>` | which towns' portals lead to each other, as images, and quits (`bash bsh/tool.sh portals`, [tools.md](tools.md)); the seed is `zox_tst_seed` | [towns](../../src/towns/dbg/portals_map.c) |
 | `--blocks <names>` | pictures of a realm's blocks and quits: a list of names, `all` or `items` (`bash bsh/tool.sh view_realm_blocks`, [tools.md](tools.md)) | [debug](../../src/debug/dbg/realm_blocks.c) |
 | `--blocks-realms <n>` / `--blocks-out <folder>` | `--blocks`' realms, seeds 1 to n, and where it writes | debug |
 | `--smash-view <folder>` | pictures of a new realm's smashable blocks being broken, with `--autostart`, and quits (`bash bsh/tool.sh view_smash`, [tools.md](tools.md)) | [vodes](../../src/vodes/dbg/smash_view.c) |

@@ -273,6 +273,18 @@ For an off/on comparison, hold all properties and the seed range fixed except fo
 `structure_overlap / structure_union` from `metrics.jsonl` for the occupancy intersection-over-union
 against the source sampled in the output box. The report also records solved and skipped coarse passes.
 
+## portals: which towns lead where
+
+```bash
+bash bsh/tool.sh portals            # seed 1, 96 x 96 regions round the middle
+bash bsh/tool.sh portals 666        # another world
+```
+
+The portals between towns ([portals](../modules/portals.md#between-towns)) as planned from the seed, over the continents' land, in
+`out/portals/` (`src/towns/dbg/portals_map.c`): `<seed>_portals_map`, a dot a town and a bigger one a city, the two of a pair in the
+same colour, grey for one without; `<seed>_portals_links`, the same with a line from each to its other. Pngs with
+imagemagick, bmps without.
+
 ## maps: world generation as images
 
 ```bash

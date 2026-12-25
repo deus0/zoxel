@@ -7,6 +7,7 @@
 #include "maps_view.c"
 #include "maps_cost.c"
 #include "maps_dump.c"
+#include "portals_map.c"
 
 static void process_launch_towns(iter* it) {
     zox_sys_world();
@@ -14,6 +15,7 @@ static void process_launch_towns(iter* it) {
         char* argv[3];
         if (launch_argument(world, it->entities[i], zox_lookup(world, "towns"), argv)) {
             process_arguments_maps_dump(world, argv, 3);
+            process_portals_map(world, argv);
         }
     }
 }
@@ -35,7 +37,7 @@ void zox_systems_towns_debug(ecs* world) {
     );
     zox_set_enabled_id(zox_id(maps_dump_system), 0);
     static const char* launch_args[] = { "--maps", "--maps-chunks", "--maps-seed", "--maps-out", "--maps-full",
-        "--maps-regions", "--maps-slice", "--maps-view" };
-    spawn_launch_args(world, zox_lookup(world, "towns"), launch_args, 8);
+        "--maps-regions", "--maps-slice", "--maps-view", "--portals-map" };
+    spawn_launch_args(world, zox_lookup(world, "towns"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_towns, [none] args.ArgInvoke);
 }

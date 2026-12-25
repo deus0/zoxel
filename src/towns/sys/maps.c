@@ -204,11 +204,7 @@ void town_map_system(iter* it) {
             TownHome town_homes[town_homes_max];
             byte town_homes_count = 0;
             if (!zox_disable_homes) {
-                entity homes[zox_children_capacity];
-                const uint homes_length = zox_get_children_by_id(world, town, homes, zox_children_capacity, zox_id(Home));
-                for (uint k = 0; k < homes_length && town_homes_count < town_homes_max; k++) {
-                    town_homes[town_homes_count++] = town_home(world, homes[k]);
-                }
+                town_homes_count = town_buildings(world, town, town_homes, town_homes_max);
             }
             for (byte inside_pass = 0; inside_pass < 2; inside_pass++)
             for (byte k = 0; k < town_homes_count; k++) {

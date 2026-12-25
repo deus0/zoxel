@@ -35,6 +35,7 @@ typedef struct {
     byte height;    // its walls, its roof on top
     const char* name;   // its ZoxName, on its sign, NULL for none
     uint seed;      // its Seed: its smashable blocks
+    byte portal;    // it's a portal house, not a home (fun/portal_house.c)
 } TownHome;
 
 typedef struct {
@@ -106,7 +107,21 @@ static inline TownHome town_home(ecs* world, entity home) {
     const byte2 size = zox_getv(home, HomeSize);
     return (TownHome) { zox_getv(home, BlockPosition2), { size.x / 2, size.y / 2 }, zox_getv(home, HomeStyle),
         zox_getv(home, HomeFloor), zox_getv(home, HomeFacing), zox_getv(home, HomeHeight),
-        zox_has(home, ZoxName) ? zox_get(home, ZoxName)->value : NULL, (uint) zox_getv(home, Seed) };
+        zox_has(home, ZoxName) ? zox_get(home, ZoxName)->value : NULL, (uint) zox_getv(home, Seed), zox_has(home, PortalHouse) };
+}
+
+// a town's buildings, its homes then its portal house: how many
+static inline byte town_buildings(ecs* world, entity town, TownHome* homes, byte most) {
+    const entity kinds[2] = { zox_id(Home), zox_id(PortalHouse) };
+    byte count = 0;
+    for (byte k = 0; k < 2; k++) {
+        entity children[zox_children_capacity];
+        const uint found = zox_get_children_by_id(world, town, children, zox_children_capacity, kinds[k]);
+        for (uint i = 0; i < found && count < most; i++) {
+            homes[count++] = town_home(world, children[i]);
+        }
+    }
+    return count;
 }
 
 // its half size in its own frame (x across, z out of its front)
@@ -149,10 +164,10 @@ static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, 
     entity towns[zox_children_capacity];
     const uint towns_count = zox_valid(region) ? zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town)) : 0;
     for (uint t = 0; t < towns_count; t++) {
-        entity children[zox_children_capacity];
-        const uint homes_count = zox_get_children_by_id(world, towns[t], children, zox_children_capacity, zox_id(Home));
-        for (uint h = 0; h < homes_count && count < town_homes_max; h++) {
-            const TownHome home = town_home(world, children[h]);
+        TownHome buildings[town_homes_max];
+        const byte buildings_count = town_buildings(world, towns[t], buildings, town_homes_max);
+        for (byte h = 0; h < buildings_count && count < town_homes_max; h++) {
+            const TownHome home = buildings[h];
             if (home.center.x + home.half.x + 1 < from.x || home.center.x - home.half.x - 1 > to.x ||
                 home.center.y + home.half.y + 1 < from.y || home.center.y - home.half.y - 1 > to.y) {
                 continue;
@@ -234,11 +249,11 @@ static inline void build_home_windows(Building* b, int x, int z, byte levels, co
     }
 }
 
-// its sign, hung outside beside its door at eye height, facing out: its name on it
-static inline void build_home_sign(Building* b, int z, const char* name, const HomeBlocks* blocks) {
+// its sign, hung outside at eye height x along its front, facing out: its name on it
+static inline void build_home_sign(Building* b, int x, int z, const char* name, const HomeBlocks* blocks) {
     const byte before = b->pieces_count;
     if (name && name[0]) {
-        build_single(b, (int3) { 1, 3, z + 1 }, (int2) { 0, 1 }, blocks->sign, blocks->filler);
+        build_single(b, (int3) { x, 3, z + 1 }, (int2) { 0, 1 }, blocks->sign, blocks->filler);
     }
     if (b->pieces_count > before) {
         b->pieces[before].words = name;
@@ -293,7 +308,7 @@ static inline void build_home(Building* b, const TownHome* h, const HomeBlocks* 
     }
     build_home_smash(b, h, x, z, blocks);
     build_home_windows(b, x, z, home_levels(h), blocks);
-    build_home_sign(b, z, h->name, blocks);
+    build_home_sign(b, 1, z, h->name, blocks);     // beside its door
     // its roof: flat, or layers rising to a ridge along its longer side, gables filling its ends
     int rise = 0;
     if (!type->peaked) {

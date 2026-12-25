@@ -2,6 +2,7 @@
 #include "maps.c"
 #include "walls.c"
 #include "homes.c"
+#include "portals.c"
 #include "roads.c"
 #include "in_town.c"
 #include "map_marker.c"
@@ -70,6 +71,22 @@ void zox_systems_towns(ecs* world) {
         [out] towns.RoadSegments,
         [out] towns.StreetLamps,
         [none] towns.Town
+    );
+    zox_filter(
+        town_portal_cameras,
+        [in] transforms3.Position3D,
+        [in] streaming.StreamerLevel,
+        [none] streaming.Streamer,
+        [none] cameras.Camera3
+    );
+    // main thread: it spawns
+    zox_system_ctx_1(
+        town_portals_system,
+        zoxp_spawn,
+        town_portal_cameras,
+        [in] blocks.BlockPosition2,
+        [in] towns.PortalRegion,
+        [none] towns.PortalHouse
     );
     zox_system_1(
         in_town_system,

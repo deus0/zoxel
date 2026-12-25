@@ -21,7 +21,7 @@ static void continent_sheet_plan(uint world_seed, int2 position, continent_plan*
     }
 }
 
-static color_rgb continent_sheet_land(byte land) {
+static inline color_rgb continent_sheet_land(byte land) {
     if (land <= continent_sea_level) {
         const float t = land / (float) continent_sea_level;
         return (color_rgb) { 14 + 30 * t, 34 + 76 * t, 80 + 90 * t };
@@ -37,7 +37,7 @@ static color_rgb continent_sheet_uplift(byte uplift) {
 }
 
 // a picture into the folder
-static void continent_sheet_save(const char* folder, const char* name, const byte* rgb, int2 size) {
+static inline void continent_sheet_save(const char* folder, const char* name, const byte* rgb, int2 size) {
     char path[300];
     snprintf(path, sizeof(path), "%s/%s.bmp", folder, name);
     if (!zox_save_bmp(path, rgb, size)) {

@@ -22,7 +22,7 @@ const zox_tst_psk_shot zox_tst_psk_shots[] = {
     { "nudged off the floor", { 6, 2.3f, 3 }, 1, { 6, 2.5f, 3 }, { -1, 0, 0 } },
     { "no room", { 4.75f, 4.2f, 4.5f }, 0, { 0, 0, 0 }, { 0, 0, 0 } },
     { "through the floor's", { 2, 2, 2 }, 0, { 0.5f, 0, 0 }, { 1, 0, 0 } },
-    { "the ceiling", { 2.75f, 7.5f, 4.25f }, 1, { 3, 7.5f, 4.5f }, { 0, -1, 0 } },
+    { "the ceiling", { 2.9f, 7.5f, 4.4f }, 1, { 3, 7.5f, 4.5f }, { 0, -1, 0 } },
     { "off the grid, a block up", { 0.5f, 3.2f, 1.7f }, 0, { 0.5f, 2.5f, 1.5f }, { 1, 0, 0 } },
     { "another caster's first", { 4, 4, 0.5f }, 0, { 4, 4, 0.5f }, { 0, 0, 1 }, 1 },
     { "another caster's second", { 6, 4, 5 }, 1, { 6, 4, 5 }, { -1, 0, 0 }, 1 },
@@ -155,6 +155,12 @@ byte zox_tst_portal_skill_ready(ecs* world) {
             // the block behind its middle dug
             const entity chunk = int3_hashmap_get(zox_get(zox_tst_psk_terrain, ChunkLinks)->value, int3_zero);
             set_VoxelNode(zox_getm(chunk, VoxelNode), zox_tst_tc_depth, (byte3) { 5, 15, 8 }, 0);
+            // a chunk still to be made has no blocks yet: that says nothing of its wall
+            const quad3 on = portal_quad(world, second);
+            zox_setv(chunk, ChunkLodDirty, zox_chunk_lod_dirty_start);
+            zox_tst_check(portal_surface(world, zox_tst_psk_terrain, &on) == portal_surface_unknown, "a chunk not made yet says its wall's gone");
+            zox_remove(chunk, ChunkLodDirty);
+            zox_tst_check(portal_surface(world, zox_tst_psk_terrain, &on) == portal_surface_none, "a dug wall is still there");
             zox_tst_psk_dug = zox_current_time;
             zox_tst_psk_frames = 0;
             zox_tst_psk_stage++;

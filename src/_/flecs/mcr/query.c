@@ -12,6 +12,13 @@ typedef ecs_query_t query;
         return;\
     }
 
+// a system's query in a function it calls, that returns `none` without one
+#define zox_sys_query_or(none)\
+    ecs_query_t* query = it->ctx;\
+    if (!query) {\
+        return none;\
+    }
+
 #define zox_sys_query_begin()\
     iter it2 = ecs_query_iter(world, query);
 

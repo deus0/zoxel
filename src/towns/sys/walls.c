@@ -209,7 +209,11 @@ void town_walls_system(iter* it) {
         for (byte k = 0; k < homes_count; k++) {
             Building building;
             int3 glow_block;
-            build_home(&building, &homes[k], &blocks, &glow_block);
+            if (homes[k].portal) {
+                build_portal_house(&building, &homes[k], &blocks);
+            } else {
+                build_home(&building, &homes[k], &blocks, &glow_block);
+            }
             build_in_chunk(voctree, datas, build_depth, chunk_block_position, hmultiplier, length, &building);
         }
         zox_octree_lock_end(write_lock);

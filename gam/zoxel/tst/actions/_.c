@@ -14,6 +14,7 @@
 #include "portal_far.c"       // in its room
 #include "portal_saves.c"     // too
 #include "perf_portals.c"     // too
+#include "portal_town.c"      // its looks and shots
 
 void zox_tsts_zoxel_actions(ecs* world) {
     zox_tsts_held_item(world);
@@ -37,13 +38,14 @@ void zox_tsts_zoxel_actions(ecs* world) {
     zox_tst_set_setup("portal_far", zox_tst_portal_far_setup, 0);
     zox_tst_add("portal_saves", zox_tst_portal_saves_ready, zox_tst_portal_saves_check, 150);
     zox_tst_set_setup("portal_saves", zox_tst_player_game_saves_setup, 1);
+    zox_tst_add("portal_town", zox_tst_portal_town_ready, zox_tst_portal_town_check, 240);
     zox_tst_add("perf_portals", zox_tst_perf_portals_ready, zox_tst_perf_portals_check, 400);
     zox_tst_set_setup("perf_portals", zox_tst_level_setup, 0);
     zox_tst_set_args("perf_portals", "--novsync");
     zox_tst_set_perf("perf_portals");
     static const char* app_tests[] = {
         "bone_rebuild", "castbar", "drink_swing", "eat_swing", "held_block", "held_item", "held_sword", "held_view",
-        "mirror_hat", "portal_far", "portal_saves", "portal_walk",
+        "mirror_hat", "portal_far", "portal_saves", "portal_town", "portal_walk",
     };
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);

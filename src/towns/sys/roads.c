@@ -33,12 +33,7 @@ void town_roads_system(iter* it) {
         }
         zox_sys_budget_start(town_roads);
         TownHome homes[town_homes_max];
-        byte homes_count = 0;
-        entity children[zox_children_capacity];
-        const uint count = zox_get_children_by_id(world, e, children, zox_children_capacity, zox_id(Home));
-        for (uint k = 0; k < count && homes_count < town_homes_max; k++) {
-            homes[homes_count++] = town_home(world, children[k]);
-        }
+        const byte homes_count = town_buildings(world, e, homes, town_homes_max);
         const TownShape shape = town_shape(seed->value, position->value, size->value, thickness->value, gate_side->value,
             (int) gate_at->value - 128);
         town_roads_build((uint) seed->value, &shape, homes, homes_count, roads, lamps);
