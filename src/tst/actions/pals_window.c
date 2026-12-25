@@ -1,15 +1,17 @@
 // tst: pals_window, the pals window of a player with none, then of eight, slimes and people
 //  - none: it says so; eight: an icon each, how many
 //  - its cells keep their places as one moves in the grid's order (hovered, it does)
-//  - an icon clicked leaves the window for the mouse; in the bar it isn't in the window, taken off it can be put back
+//  - widened, its columns follow
+//  - an icon clicked leaves the window for the mouse; in the bar it isn't in the window, taken off it can be put in any slot,
+//    and stays there
 //  - out, blocks march round its icon in the bar as a skill's that's on; resting, it's overlaid in part; stored or the slot
 //    empty, neither
 //  - the viewer, by the window's button, shows the one put in its slot: its name, level, health and model; there it's not in
-//    the window; shut, it's back in the window
+//    the window; shut, it's back in its own slot. Its button's lit while it's open
 //  - each that's out has a panel under the player's stats; one that's out, taken off the bar and put down, comes back in
 //  - left behind with no room by its player (walled in), it's in its ball, and none can be called out there
 //  - the key calls as many out as can be, and all in; shut, nothing of it's left
-//  - saves pals_window_none, _slime, _person, _out, _alone .bmp
+//  - saves pals_window_none, _slime, _person, _out, _wide, _alone .bmp
 //  - run: bash bsh/tst.sh pals_window [--window 1280x720] (its two windows side by side)
 #define zox_tst_pu_count 8
 entity zox_tst_pu_window = 0, zox_tst_pu_viewer = 0, zox_tst_pu_pals[zox_tst_pu_count];
@@ -49,10 +51,16 @@ static entity zox_tst_pu_part(ecs* world, entity tag, uint n) {
     return found;
 }
 
+// the window's icon of the box's nth slot
 static entity zox_tst_pu_cell(ecs* world, uint n) {
+    iter it = zox_children(world, get_window_grid(world, zox_tst_pu_window));
     entity cell = 0;
-    for (uint i = 0; (cell = zox_tst_pu_part(world, zox_id(PalCell), i)) && zox_getv(cell, PalCell) != n; i++) { }
-    return cell;
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            cell = zox_getv(it.entities[i], ChildIndex) == n ? it.entities[i] : cell;
+        }
+    }
+    return cell ? zox_get_child_by_id(world, cell, zox_id(Icon)) : 0;
 }
 
 static void zox_tst_pu_says(ecs* world, entity tag, uint n, const char* words) {
@@ -182,7 +190,7 @@ byte zox_tst_pals_window_ready(ecs* world) {
                 return 0;
             }
             zox_tst_pu_says(world, zox_id(PalNameText), 0, "No pal here");
-            zox_tst_pu_says(world, zox_id(PalsCountText), 0, "8 pals, 0/2 out");
+            zox_tst_pu_says(world, zox_id(PalsCountText), 0, "8 pals\n0/2 out");
             for (int i = 0; i < zox_tst_pu_count; i++) {
                 const entity icon = zox_tst_pu_cell(world, i);
                 zox_tst_check(zox_valid(icon) && zox_get_link(world, icon, DataLink) == pals[i], "[%i]'s icon isn't its own", i);
@@ -193,7 +201,7 @@ byte zox_tst_pals_window_ready(ecs* world) {
             zox_add(moved, Coward);     // any tag, another table
             zox_add(zox_get_parent(world, moved), Refresh);
             zox_tst_check(!zox_valid(zox_get_link(world, zox_tst_pu_viewer, PalPortrayed)), "its slot empty, the viewer shows one");
-            pals_icon_click(world, (ClickEventData) { player, zox_tst_pu_cell(world, 1) });
+            pal_box_click(world, (ClickEventData) { player, zox_tst_pu_cell(world, 1) });
             pals_icon_click(world, (ClickEventData) { player, zox_tst_pu_part(world, zox_id(PalViewSlot), 0) });
             zox_tst_pu_next();
             return 0;
@@ -215,8 +223,9 @@ byte zox_tst_pals_window_ready(ecs* world) {
             snprintf(cut, sizeof(cut), "%.12s", pal_name(world, pals[1], name, sizeof(name)));
             zox_tst_pu_says(world, zox_id(PalNameText), 0, cut);
             const entity view = zox_tst_pu_part(world, zox_id(PalViewSlot), 0);
+            zox_tst_check(zox_getv(zox_tst_pu_part(world, zox_id(PalViewerFrame), 0), ActiveState), "the viewer open, its button isn't lit");
             zox_tst_check(zox_get_link(world, view, DataLink) == pals[1], "the second isn't in the viewer's slot");
-            zox_tst_check(zox_get_link(world, zox_tst_pu_cell(world, 1), DataLink) == pals[2], "in the viewer, it's in the window too");
+            zox_tst_check(!zox_valid(zox_get_link(world, zox_tst_pu_cell(world, 1), DataLink)), "in the viewer, it's in the window too");
             zox_tst_check(zox_get_link(world, zox_tst_pu_viewer, PalPortrayed) == pals[1], "its portrait isn't the second's");
             pals_icon_click(world, (ClickEventData) { player, view });      // out of it again
             const entity mouse = get_player_data_mouse(world, player);
@@ -232,7 +241,7 @@ byte zox_tst_pals_window_ready(ecs* world) {
             if (t < 2 || !zox_tst_pj_landed(world, pals[1])) {
                 return 0;
             }
-            zox_tst_pu_says(world, zox_id(PalsCountText), 0, "8 pals, 1/2 out");
+            zox_tst_pu_says(world, zox_id(PalsCountText), 0, "8 pals\n1/2 out");
             zox_tst_check(pal_slot_of(world, character, pals[1]) == 5, "it's in slot [%i], not [5]", pal_slot_of(world, character, pals[1]));
             for (int i = 0; i < zox_tst_pu_count; i++) {
                 zox_tst_check(zox_get_link(world, zox_tst_pu_cell(world, i), DataLink) != pals[1], "in the bar, it's in the window too");
@@ -242,6 +251,10 @@ byte zox_tst_pals_window_ready(ecs* world) {
             if (!zox_tst_pu_shoot(3, "pals_window_out.bmp")) {
                 return 0;
             }
+            // widened two cells and a bit
+            const int2 size = zox_getv(zox_tst_pu_window, LayoutSize), cell = zox_getv(zox_get_parent(world, zox_tst_pu_cell(world, 0)), LayoutSize);
+            zox_setv(zox_tst_pu_window, LayoutSize, ((int2) { size.x + cell.x * 5 / 2, size.y }));
+            zox_add(zox_tst_pu_window, Dirty);
             const entity other = pal_bar_slot(world, character, 6);
             zox_set_link(world, other, DataLink, pals[1]);
             zox_add(other, DataDirty);
@@ -250,15 +263,17 @@ byte zox_tst_pals_window_ready(ecs* world) {
             return 0;
         case 6:
             zox_tst_waiting = "it called in, then two by the key";
-            if (t < 2 || !zox_is_disabled(pals[1])) {
+            if (t < 2 || !zox_is_disabled(pals[1]) || !zox_tst_pu_shoot(5, "pals_window_wide.bmp")) {
                 return 0;
             }
+            const byte2 cells = zox_getv(get_window_grid(world, zox_tst_pu_window), GridSize);
+            zox_tst_check(cells.x == 6 && cells.y == 4, "widened its grid is [%ix%i], not [6x4]", cells.x, cells.y);
             zox_tst_check(pal_slot_of(world, character, pals[1]) == 7, "it's in slot [%i], not only [7]", pal_slot_of(world, character, pals[1]));
             zox_tst_check(!zox_tst_pu_bar_overlaid(world, pal_bar_slot(world, character, 4)), "its old slot's still overlaid");
             zox_tst_check(!zox_tst_pu_bar_overlaid(world, pal_bar_slot(world, character, 6)), "called in, it's overlaid");
             const entity taker = get_player_data_mouse(world, player);
             zox_tst_check(data_ui_transfer(world, pal_bar_slot(world, character, 6), taker), "it can't be taken off the bar");
-            pals_icon_click(world, (ClickEventData) { player, zox_tst_pu_cell(world, zox_tst_pu_count) });
+            pal_box_click(world, (ClickEventData) { player, zox_tst_pu_cell(world, zox_tst_pu_count + 2) });
             data_ui_set(world, zox_tst_pu_part(world, zox_id(PalViewSlot), 0), pals[0]);
             zox_tst_pu_keyboard(world, 0);
             zox_tst_pu_next();
@@ -266,7 +281,7 @@ byte zox_tst_pals_window_ready(ecs* world) {
         case 7:
             zox_tst_waiting = "two called out by the key";
             if (zox_tst_pu_frames == 30) {
-                zox_tst_check(!pal_slot_of(world, character, pals[1]) && zox_get_link(world, zox_tst_pu_cell(world, 0), DataLink) == pals[1], "put back, it isn't in the window");
+                zox_tst_check(!pal_slot_of(world, character, pals[1]) && zox_get_link(world, zox_tst_pu_cell(world, zox_tst_pu_count + 2), DataLink) == pals[1], "put in the eleventh slot, it isn't there");
                 zox_tst_check(!zox_valid(zox_get_link(world, get_player_data_mouse(world, player), DataLink)), "put back, it's on the mouse");
             }
             if (zox_tst_pu_frames == 31) {
@@ -344,6 +359,7 @@ byte zox_tst_pals_window_ready(ecs* world) {
             }
             if (zox_tst_pu_frames == 60) {
                 zox_tst_check(zox_get_link(world, zox_tst_pu_cell(world, 0), DataLink) == pals[0], "the viewer shut, its pal isn't back in the window");
+                zox_tst_check(!zox_getv(zox_tst_pu_part(world, zox_id(PalViewerFrame), 0), ActiveState), "the viewer shut, its button's lit still");
                 const float resting = zox_tst_pu_overlaid(world, zox_tst_pu_cell(world, 3));
                 zox_tst_check(resting > 0.3f && resting < 0.7f, "resting, its icon's overlaid [%.2f]", resting);
                 zox_delete(zox_tst_pu_window);
