@@ -36,7 +36,7 @@ static void pals_grid_refresh(ecs* world, entity window, entity owner) {
         }
     }
     if (cells < count) {
-        zox_add(window, LayoutSizeDirty);
+        zox_add(window, Dirty);     // its rows fit again
     }
 }
 
