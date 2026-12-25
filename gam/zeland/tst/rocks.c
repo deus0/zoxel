@@ -61,9 +61,7 @@ static void zox_tst_zeland_rock_stand(ecs* world, entity character, entity rock)
 }
 
 static byte zox_tst_zeland_rocks_ready(ecs* world) {
-    if (!getenv("zox_tst_seed")) {
-        putenv("zox_tst_seed=666");     // the same island each run (huds/eve/new_game.c)
-    }
+    setenv("zox_tst_seed", "666", 0);    // the same island each run (huds/eve/new_game.c), one given is kept
     zox_tst_step(1.0 / 60);
     zox_tst_waiting = "the game to play, its character on the ground";
     if (!zox_tst_zeland_boot_ready(world)) {

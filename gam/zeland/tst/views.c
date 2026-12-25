@@ -3,13 +3,14 @@
 //    at the game's pitch and distance, each taken once the camera has eased there (still against the character for 3
 //    frames: a character on a slope creeps, doc/todo/bugs.md)
 //  - the game's fog and light, no hud
-//  - checks: each saved, not one colour, the character (its orange capsule) in it
+//  - checks: each saved, not one colour, the character on screen (projected by its camera), drawn is zeland_walk's
 //  - run: bash bsh/tools/poly_terrain.sh --player (joins them into tst/poly/player_views.png)
 const char* zox_tst_zpv_files[4] = { "player_view_1.bmp", "player_view_2.bmp", "player_view_3.bmp", "player_view_4.bmp" };
 int zox_tst_zpv_view = 0;
 byte zox_tst_zpv_turned = 0;
 int zox_tst_zpv_still = 0;
 float3 zox_tst_zpv_last;
+float4 zox_tst_zpv_seen[4];         // where the character is in each view (camera_project_point)
 
 byte zox_tst_zeland_player_views_ready(ecs* world) {
     nohud = 1;
@@ -33,7 +34,7 @@ byte zox_tst_zeland_player_views_ready(ecs* world) {
         zox_setv(camera, Euler, euler);
         zox_tst_zpv_turned = 1;
         zox_tst_zpv_still = 0;
-            zox_tst_zpv_last = float3_sub(zox_getv(camera, Position3D), zox_getv(character, Position3D));
+        zox_tst_zpv_last = float3_sub(zox_getv(camera, Position3D), zox_getv(character, Position3D));
         return 0;
     }
     const float3 position = float3_sub(zox_getv(camera, Position3D), zox_getv(character, Position3D));
@@ -43,6 +44,7 @@ byte zox_tst_zeland_player_views_ready(ecs* world) {
         return 0;
     }
     snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path(zox_tst_zpv_files[zox_tst_zpv_view]));
+    zox_tst_zpv_seen[zox_tst_zpv_view] = camera_project_point(zox_getv(camera, ViewProjectionMatrix), zox_getv(character, Position3D));
     zox_tst_zpv_view++;
     zox_tst_zpv_turned = 0;
     return 0;
@@ -58,15 +60,14 @@ void zox_tst_zeland_player_views_check(ecs* world) {
             continue;
         }
         byte varied = 0;
-        int orange = 0;
         const size_t count = (size_t) size.x * size.y;
         for (size_t p = 1; p < count; p++) {
             const byte* rgb = pixels + p * 3;
             varied |= memcmp(pixels, rgb, 3) != 0;
-            orange += rgb[0] > 120 && rgb[0] > rgb[1] + 40 && rgb[1] > rgb[2] + 15;
         }
         zox_tst_check(varied, "[%s] is one colour", zox_tst_zpv_files[i]);
-        zox_tst_check(orange > 50, "[%s] doesn't show the character ([%i] orange pixels)", zox_tst_zpv_files[i], orange);
+        const float4 seen = zox_tst_zpv_seen[i];
+        zox_tst_check(seen.w > 0 && fabsf(seen.x) < 0.5f && fabsf(seen.y) < 0.5f, "[%s] has the character at [%.2f %.2f]", zox_tst_zpv_files[i], seen.x, seen.y);
         free(pixels);
     }
 }
