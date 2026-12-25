@@ -36,7 +36,14 @@ byte spawn_dialogue_choices(ecs* world, entity footer, entity node) {
         const entity button = spawn_dialogue_button(world, footer, zox_getv(options[i], ZoxName), int2_zero, anchor,
             zox_alignment_centre, 9 * ui_scale);
         zox_link(world, button, NodeLink, options[i]);
+        if (!i) {
+            zox_add(button, NavigationStart);
+        }
         ui_pop_in(world, button);
+    }
+    if (count) {
+        // a gamepad moves off Next (hidden) to the first choice, as it does into a window just opened
+        zox_add(zox_get_parent_by_id(world, footer, zox_id(Window)), NavigationPending);
     }
     return count;
 }

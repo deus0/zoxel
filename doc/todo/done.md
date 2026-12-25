@@ -10,6 +10,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [docs] zox goes to its git hosts independently, spelled out in devops.md
 - 2026-12-25 [tests] the five long portal tests are manual, out of CI, whose whole run is to take under 10 minutes for Codeberg's runners
 - 2026-12-25 [maps] towns' portal houses marked on the map with a doorway, while they're on it (tst map_portal_marker)
+- 2026-12-25 [dialogues] a gamepad was stuck at a line with choices: it stayed on Next, hidden then; it's put on the first choice, as in a window just opened (tst dialogue_choices)
 - 2026-12-25 [saves] on Windows a grown journal is compacted: its file, still open and locked, couldn't be replaced, so it only ever grew (tst save_tree_compact)
 - 2026-12-25 [characters] some jumps went much too high: the push was worked out by one frame's length and given over the next's, so a hitch there multiplied it (tst jump_uneven)
 - 2026-12-25 [saves] loot taken from a chest had no ID, so its character couldn't save from then on and came back where it took it: it's identified as it's taken, a link that still can't be named is left out of the last save, not the whole of it lost (tst chest_taken)
