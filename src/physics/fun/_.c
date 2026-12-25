@@ -7,20 +7,21 @@ enum {
     movement_lock_chest = 32,
     movement_lock_play_dead = 64,
     movement_lock_held = 128,       // a ball has it (pals)
+    movement_lock_fallen = 256,     // it lost its balance, till it's up again (bones/sys/balance.c)
 };
 
 // Independent owners hold movement without releasing one another (terrain linking versus sleep, dialogue or death).
-static inline void movement_lock(ecs* world, entity e, byte reason) {
-    const byte locks = (zox_has(e, MovementLocks) ? zox_getv(e, MovementLocks) : 0) | reason;
+static inline void movement_lock(ecs* world, entity e, ushort reason) {
+    const ushort locks = (zox_has(e, MovementLocks) ? zox_getv(e, MovementLocks) : 0) | reason;
     zox_setv(e, MovementLocks, locks);
     zox_add(e, DisableMovement);
 }
 
-static inline void movement_unlock(ecs* world, entity e, byte reason) {
+static inline void movement_unlock(ecs* world, entity e, ushort reason) {
     if (!zox_has(e, MovementLocks)) {
         return;
     }
-    const byte locks = zox_getv(e, MovementLocks) & ~reason;
+    const ushort locks = zox_getv(e, MovementLocks) & ~reason;
     if (locks) {
         zox_setv(e, MovementLocks, locks);
     } else {

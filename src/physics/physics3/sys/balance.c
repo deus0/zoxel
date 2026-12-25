@@ -10,9 +10,10 @@
 #define balance_spin_max 9.0f        // radians a second, a flip in about a third of a second
 #define balance_torque_max 400.0f    // radians a second squared
 
-// the torque (its frame) that rights a body turned by `rotation` toward `up`, spinning by `omega` (its frame)
+// the torque (its frame) that rights a body turned by `rotation` toward `up`, spinning by `omega` (its frame), at most
+//  `fastest` radians a second (standing: balance_spin_max; getting up off the ground, slower: bones/sys/balance.c)
 static inline float3 physics3_balance(const float4 rotation, const float3 omega, const float3 up, const physics_step step,
-        const float dt) {
+        const float dt, const float fastest) {
     const float3 body_up = float4_rotate_float3(rotation, (float3) { 0, 1, 0 });
     const float d = clampf(float3_dot(body_up, up), -1, 1);
     float3 axis = float3_cross(body_up, up);
@@ -24,8 +25,8 @@ static inline float3 physics3_balance(const float4 rotation, const float3 omega,
     const float rate = float_min(balance_rate, 1 / dt);
     float3 spin = float3_scale(tilt, rate);
     const float speed = float3_length(spin);
-    if (speed > balance_spin_max) {
-        spin = float3_scale(spin, balance_spin_max / speed);
+    if (speed > fastest) {
+        spin = float3_scale(spin, fastest / speed);
     }
     const float3 tilting = { omega.x, 0, omega.z };   // its spin less its turn about its up
     float3 torque = float3_scale(float3_sub(spin, float3_scale(tilting, step.keep)), 1 / step.g);
@@ -61,7 +62,7 @@ void balance3_system(iter* it) {
         }
         const physics_step step = physics_step_new(zox_has(e, Frictioned) ? omega_dissipation3 : 0, body_dt);
         alpha->value = float3_add(alpha->value, physics3_balance(rotation->value, omega->value,
-            physics3_up(gravity->value), step, body_dt));
+            physics3_up(gravity->value), step, body_dt, balance_spin_max));
     }
     zox_sys_on_end();
 } zoxd_system(balance3_system);

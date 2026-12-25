@@ -89,7 +89,7 @@ void zox_tst_npc_wander_check(ecs* world) {
             missing++;
             continue;
         }
-        const byte locks = zox_has(npc, MovementLocks) ? zox_getv(npc, MovementLocks) : 0;
+        const ushort locks = zox_has(npc, MovementLocks) ? zox_getv(npc, MovementLocks) : 0;
         residual_locks += (locks & (movement_lock_chunk | movement_lock_bounds)) != 0;
         const float3 at = zox_getv(npc, Position3D);
         const float3 delta = float3_sub(at, watch->start);
