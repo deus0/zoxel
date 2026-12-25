@@ -158,10 +158,17 @@ byte zox_tst_npc_talk_ready(ecs* world) {
                 return 0;
             }
             if (!zox_tst_talk_click) {
-                zox_log("[tst] a line waits on [%s], the pad on [%s]", zox_get_link(world, next, NodeLink) ? "a choice" : "Next",
-                    zox_getv(zox_tst_pad, Target) == next ? "it" : "something else");
+                // the pad moves to a button just shown in a few frames: not there by then, it's stuck
+                static int moving = 0;
+                const byte on = zox_has(zox_tst_pad, Navigator) && zox_getv(zox_tst_pad, Target) == next;
+                if (!on && ++moving < 15) {
+                    return 0;
+                }
+                zox_log("[tst] a line waits on [%s], the pad on [%s] after [%i] frames",
+                    zox_get_link(world, next, NodeLink) ? "a choice" : "Next", on ? "it" : "something else", moving);
+                zox_tst_talk_navigation_errors += !on;
+                moving = 0;
             }
-            zox_tst_talk_navigation_errors += !zox_has(zox_tst_pad, Navigator) || zox_getv(zox_tst_pad, Target) != next;
             zox_tst_pad_held[zox_btn_a] = zox_tst_talk_click >= 2 && zox_tst_talk_click < 6;
             if (++zox_tst_talk_click < 6) {
                 return 0;

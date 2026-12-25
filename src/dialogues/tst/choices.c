@@ -1,5 +1,6 @@
 // manual test: dialogue_choices, a gamepad selects a line's choices (ins/ui.c spawn_dialogue_choices)
-//  - a dialogue window on the fixture canvas, its pad on Next; a line with two choices: the pad moves to the first
+//  - a dialogue window on the fixture canvas, its pad on Next; a line with two choices typed out: the pad moves to the
+//      first of them
 //  - the choices cleared, as the next line does: the pad's back on Next
 //  - before: it stayed on Next, hidden while there are choices, and A did nothing (tst npc_talk, 2026-12-25)
 //  - run: bash bsh/tst.sh dialogue_choices
@@ -35,7 +36,13 @@ static byte zox_tst_dialogue_choices_ready(ecs* world) {
             const entity line = zox_new();
             zox_link(world, line, NodeLink, spawn_node_option(world, "Yes"));
             zox_link(world, line, NodeLink, spawn_node_option(world, "No"));
-            zox_tst_check(spawn_dialogue_choices(world, footer, line) == 2, "the line hasn't its two choices");
+            // said to its end, its choices come as they do in a game: mid frame, from the text's observer
+            const entity process = zox_new();
+            zox_link(world, process, CurrentNodeLink, line);
+            zox_link(world, window, DialogueProcess, process);
+            const entity text = zox_get_link(world, window, DialogueLabel);
+            set_TargetText(world, text, "Well");
+            zox_setv(text, AnimateTextBegin, zox_current_time);
             break;
         }
         case 2: {
