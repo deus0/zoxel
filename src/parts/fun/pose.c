@@ -70,8 +70,8 @@ static void body_pose_slot(ecs* world, body_pose* pose, entity slot, byte turn, 
     }
 }
 
-// tall_most: only this many voxels down from its top (0 all of it); 0 while its body isn't made
-entity spawn_body_posed(ecs* world, entity character, int tall_most) {
+// 0 while its body isn't made
+entity spawn_body_posed(ecs* world, entity character) {
     const entity vox = zox_get_link(world, character, VoxLink), chest = zox_get_child_by_id(world, character, zox_id(Body));
     if (!zox_valid(vox) || !zox_valid(chest) || zox_has(vox, CombineVox) || !zox_has(vox, VoxelNode) || !zox_has(vox, BoneNode) ||
         !zox_has(vox, CombineParents) || !zox_has(vox, ColorRGBs) || !zox_get(vox, ColorRGBs)->length) {
@@ -138,9 +138,6 @@ entity spawn_body_posed(ecs* world, entity character, int tall_most) {
     }
     free(voxels);
     free(parts);
-    if (tall_most) {
-        first.y = int_max(first.y, last.y - tall_most + 1);
-    }
     const int3 size = { last.x - first.x + 1, last.y - first.y + 1, deep };
     byte out_depth = 0;
     while (octree_size(out_depth) < int_max(size.x, int_max(size.y, size.z))) {

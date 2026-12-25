@@ -71,7 +71,6 @@ const byte2 pal_limit_bounds = { 1, 6 };
 #define capture_chance_max 0.97f
 
 #define pal_icon_size 32            // pixels
-#define pal_icon_body ((pal_icon_size - 2) * 2)  // a body's voxels down it, two a pixel, an outline round them: its feet are out of it
 #define pal_icon_glow 150           // behind it, its ball's colour this strong
 
 const color zoxball_kind_color = { 64, 214, 200, 255 };     // the plain ball's, what a pal with none known comes and goes in

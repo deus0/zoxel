@@ -83,13 +83,20 @@ static void pals_journal_stored(ecs* world) {
     dispose_entity_array_d(pals);
 }
 
-// an icon for each put away or loaded, one with no body yet once it's been dressed
+// an icon for each put away or loaded, asked for till it has one: its body may be on its way still. One in the bar with
+//  none at all (loaded, not out since) is dressed for it, the others when they're looked at in the window
+#define pal_icon_frames 15
 static void pals_journal_icons(ecs* world) {
     entity_array_d* pals = zox_each_collect(world, zox_id(PalIconWanted));
     for (size_t i = 0; i < pals->size; i++) {
-        zox_remove(pals->data[i], PalIconWanted);
-        if (zox_is_linked_any(world, pals->data[i], PalOwner)) {
-            pal_icon(world, pals->data[i]);
+        const entity pal = pals->data[i];
+        if (!zox_sys_turn(pal, pal_icon_frames)) {
+            continue;
+        }
+        if (!zox_is_linked_any(world, pal, PalOwner) || pal_icon(world, pal) || zox_has(pal, PalUndressable)) {
+            zox_remove(pal, PalIconWanted);
+        } else if (zox_has(pal, PalSlot) && zox_getv(pal, PalSlot)) {
+            pal_dress(world, pal);
         }
     }
     dispose_entity_array_d(pals);
