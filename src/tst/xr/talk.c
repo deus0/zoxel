@@ -247,6 +247,6 @@ void zox_tst_xr_qt_check(ecs* world) {
 void zox_tsts_xr_talk(ecs* world) {
     zox_tst_add("xr_talk", zox_tst_xr_qt_ready, zox_tst_xr_qt_check, 240);
     zox_tst_set_setup("xr_talk", zox_tst_xr_sim_setup, 1);
-    // the game's: its quest dialogue (slem infestation, gam/zoxel/sys/quests.c) on its humanoid npc
+    // the game's: its quest dialogue (slem infestation, gam/zoxel/story/sys/quests.c) on its humanoid npc
     zox_tst_set_game("xr_talk");
 }

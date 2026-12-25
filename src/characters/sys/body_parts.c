@@ -1,5 +1,5 @@
 // the player's chest's blueprint scale, flatter front to back than across, its shirt is fitted to its blobs
-//  (spawn_realm_shirt, gam/zoxel/sys/equipment.c)
+//  (spawn_realm_shirt, gam/zoxel/characters/sys/equipment.c)
 const float3 player_chest_scale = { 0.5f, 0.54f, 0.44f };
 // a foot's blueprint scale, flat, a shoe covers it (spawn_realm_shoes)
 const float3 player_foot_scale = { 0.3f, 0.3f, 0.86f };

@@ -4,7 +4,7 @@
 #define realm_coins_max 3
 
 // the realm's ores of different rarities, commonest first, up to max (the first ore of each rarity)
-static byte realm_coin_ores(ecs* world, entity realm, entity* ores, byte max) {
+byte realm_coin_ores(ecs* world, entity realm, entity* ores, byte max) {
     entity by_rarity[8] = { 0 };
     iter it = zox_children(world, realm);
     while (zox_children_next(it)) {

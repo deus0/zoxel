@@ -1,3 +1,4 @@
+static const byte mrpenguin_mode = 0;     // 1: every npc a penguin
 // Spawns a realm's characters as prefabs (npc kinds), with their stats
 //  - the player's come from the same helper, fill_character_base_stats, when it spawns (player_character_stats_system)
 //  - every character's stats are made here once, instances copy them (no stats spawned per npc)

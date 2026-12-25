@@ -12,3 +12,13 @@
 #ifdef zox_tests
 #include "tst/_.c"
 #endif
+
+
+void import_zoxel_blocks(ecs* world) {
+    zox_module(zoxel_blocks);
+    zox_systems_zoxel_blocks(world);
+    spawn_zoxel_block_graphs(world);    // before a realm spawns them
+#ifdef zox_tests
+    zox_tsts_zoxel_blocks(world);
+#endif
+}

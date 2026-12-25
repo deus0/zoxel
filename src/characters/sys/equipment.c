@@ -52,7 +52,7 @@ entity spawn_realm_model_item_filename(
     return e2;
 }
 
-// the size in body voxels of a realm part, from its blueprint scale (gam/zoxel/sys/body_parts.c)
+// the size in body voxels of a realm part, from its blueprint scale (gam/zoxel/characters/sys/body_parts.c)
 //  - a fill spans its blueprint size and one, parts at the limbs' depth (body_limb_depth) are half that, the chest's all of it
 static inline byte3 body_part_voxels(float3 scale, byte half) {
     const byte3 size = byte3_add(byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), scale), byte3_single(1));

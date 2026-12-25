@@ -57,9 +57,10 @@ void zox_tst_zoxel_block_graphs_check(ecs* world) {
 }
 
 #include "motifs.c"
+#include "vodes/_.c"
 
 void zox_tsts_zoxel_blocks(ecs* world) {
-    (void) world;
+    zox_tsts_zoxel_vodes(world);
     zox_tst_add("zoxel_block_graphs", zox_tst_zoxel_block_graphs_ready, zox_tst_zoxel_block_graphs_check, 30);
     zox_tst_add("zoxel_block_motifs", zox_tst_maths_ready, zox_tst_zoxel_motifs_check, 30);
 }
