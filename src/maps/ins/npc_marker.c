@@ -1,7 +1,7 @@
 // npcs' marker looks on a map, by their tags: a monster's x, a critter's small square, a villager's square (a quest
 //  giver's ! or ? over it, quests/sys/map_marker.c); their colours their kind's style (MapMarkerVillager..)
 
-// the engine's neutral marker styles (a game's theme colours them, gam/zoxel/sys/colors.c)
+// the engine's neutral marker styles (a game's theme colours them, gam/zoxel/colors/sys/colors.c)
 void zox_styles_maps(ecs* world) {
     spawn_element_style(world, zox_id(MapMarkerVillager), (color) { 200, 200, 200, 230 }, (color) { 60, 60, 60, 233 });
     spawn_element_style(world, zox_id(MapMarkerMonster), (color) { 90, 90, 90, 240 }, (color) { 30, 30, 30, 233 });

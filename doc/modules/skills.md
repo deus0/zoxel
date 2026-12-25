@@ -2,7 +2,7 @@
 
 A realm's skills are prefabs under the realm (`spawn_realm_skill`, src/skills/ins), a character's are instances of
 them (`spawn_user_skill`), in its actionbar or skillbook slots. A skill acts on its `Activate` (the timers: a press
-starts its warmup, its end activates it and starts its cooldown). The game's skills are data: gam/zoxel/sys/skills.c.
+starts its warmup, its end activates it and starts its cooldown). The game's skills are data: gam/zoxel/characters/sys/skills.c.
 
 ## Giving one
 

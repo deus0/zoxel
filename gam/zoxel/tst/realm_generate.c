@@ -2,7 +2,7 @@
 //  - a bare realm (the realm prefab, its seed) started generating, no game or terrain
 //  - each frame: the frame each step's data is first there (its theme, biomes and their blocks, suns, shapes, stats,
 //    blocks indexed, skills, the cookie, the head, the top hat, the chicken head, characters, quests, dialogues, music)
-//  - order: each step's data after the data it reads (gam/zoxel/sys, doc/plans/realm_generate.md's table)
+//  - order: each step's data after the data it reads (gam/zoxel/<module>/sys, doc/plans/realm_generate.md's table)
 //  - done: every block in BlockLinks an item and found by its persistent ID, the quests' rewards linked, a dialogue a quest, a
 //    sword its slash; the frames to a done realm and its blocks' order (a sum of their keys by index) logged
 //  - run: bash bsh/tst.sh realm_generate

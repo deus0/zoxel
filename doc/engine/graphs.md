@@ -16,7 +16,7 @@ The feature: [design/graphs.md](../design/graphs.md). Modules: [nodes.md](../mod
   FillColor and OutlineColor: a hover, a selection or a theme changes uniforms, not textures
 - a 2D text's letters (MaskBackdrop, not 3D ones: their panels are behind them) sit on a backdrop of their outline colour at half alpha (ui_text_backdrop), drawn
   in the same pass (view.glsl zox_ui_masked); the look's alphas and colours are the game's style picks
-  (gam/zoxel/sys/colors.c)
+  (gam/zoxel/colors/sys/colors.c)
 - later option, if resize uploads ever show up: frame masks at a fixed small size, nine-sliced in the ui shaders (its
   vertical gradient moved into the shader), so a resize redraws nothing; one mask texture could then be shared by
   every frame of a style. Skipped for now: a resize is one stack draw (about 0.05 ms) and an upload

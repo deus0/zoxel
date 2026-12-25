@@ -4,7 +4,7 @@ byte realm_generating(ecs* world, entity realm) {
 }
 
 // A realm starts generating (core Generating, src/_/fun/generate.c): each step's observer adds its work, a game's
-//  steps in the game (gam/zoxel/sys)
+//  steps in the game (gam/zoxel/<module>/sys)
 //  - one still generating is held (RealmGeneratePending) and starts again once it's done
 void realm_generate_start(ecs* world, entity realm) {
     if (realm_generating(world, realm)) {

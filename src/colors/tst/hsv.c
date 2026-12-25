@@ -1,7 +1,7 @@
 // tst: colors_hsv, pure logic for src/colors/fun/hsv_rgb.c (no world, no gpu)
 //  - saturating past 100 keeps a pure colour pure: red stays (255, 0, 0); a channel went below 0 and its float to
 //    byte was undefined, gcc wrapped it (green 154), clang (web, -O3) dropped stats_realm_spawn_system for it
-//  - the realm's stat colours (saturate 1.4, darken 0.4, gam/zoxel/sys/stats.c) stay within their darkened value
+//  - the realm's stat colours (saturate 1.4, darken 0.4, gam/zoxel/characters/sys/stats.c) stay within their darkened value
 //  - colours go to hsv and back within a step
 //  - run: bash bsh/tst.sh colors_hsv
 

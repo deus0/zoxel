@@ -49,7 +49,7 @@ There is no fun folder; the spawn functions and flip flags in `_.c`, ins/ and pr
 | Name | Where it is | Who uses it outside src/maps |
 |---|---|---|
 | `spawn_map` | ins/map.c | src/dungeons/sys/map_marker.c, src/towns/sys/map_marker.c, src/quests/tst/map_marker.c |
-| `spawn_player_menu_map` | pre/menu.c | gam/zoxel/tst/maps/big_map.c |
+| `spawn_player_menu_map` | pre/menu.c | gam/zoxel/world/tst/maps/big_map.c |
 | `spawn_map_npc_marker` | ins/npc_marker.c | src/quests/tst/map_marker.c |
 | `spawn_map_place_style` | ins/place_marker.c | src/dungeons/sys/map_marker.c, src/towns/sys/map_marker.c |
 | `minimap_size` | _.c | src/quests/ui/ins/tracker.c |

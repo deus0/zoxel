@@ -1,5 +1,5 @@
 // tst: day_night, a realm's sun lights its cameras by the realm's time (sys/camera_sky.c, doc/features/day_night.md)
-//  - a realm with a sun (spawn_sun, its game spawns it as the realm generates: gam/zoxel/sys/solar.c)
+//  - a realm with a sun (spawn_sun, its game spawns it as the realm generates: gam/zoxel/world/sys/solar.c)
 //  - a camera linked straight to the realm: noon full daylight from above, dawn dimmer, its sunset's
 //    colour, low in the east,
 //    midnight the night's light with the sun under the ground

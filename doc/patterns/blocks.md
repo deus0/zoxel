@@ -78,7 +78,7 @@ entity spawn_zoxel_block_weapon_rack(ecs* world, entity realm, lint realm_seed) 
 }
 ```
 
-Choose harmony, lightness and chroma in [colors.c](../../gam/zoxel/sys/colors.c) if a material needs a
+Choose harmony, lightness and chroma in [colors.c](../../gam/zoxel/colors/sys/colors.c) if a material needs a
 new pick. Steel shares metal's hue and uses greater lightness. Terrain blocks take a hue of the theme by their seed (`realm_seeded_color`).
 Set physical properties on the definition, such as [friction for ice](../../gam/zoxel/blocks/ins/ice.c).
 

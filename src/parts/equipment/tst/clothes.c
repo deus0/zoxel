@@ -1,5 +1,5 @@
 #ifndef zox_module_universe
-// clothes found and logged, for body_views and outline_views; the clothes test plays the game (gam/zoxel/tst/parts)
+// clothes found and logged, for body_views and outline_views; the clothes test plays the game (gam/zoxel/characters/tst/parts)
 #define zox_tst_clothes_max 8
 typedef struct {
     entity slot;

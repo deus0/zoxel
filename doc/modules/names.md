@@ -23,11 +23,11 @@ All three of `src/names/fun/names.c` are used outside the module (git grep):
   `src/actions/ui/sys/castbar.c`, `src/ai/eve/summon.c`, `src/dialogues/ins/ui.c`, `src/items/ui/eve/icon.c`,
   `src/logs/fun/log.c`, `src/npcs/tst/quest_dialogue.c`, `src/parts/sys/tooltip.c`, `src/quests/ui/fun/tracker.c`,
   `src/skills/ui/sys/tooltip.c`, `src/stats/sys/world_labels.c`, `src/stats/ui/eve/icon.c`, `src/stats/ui/sys/labels.c`
-- `name_is`, whether a name is the one asked for, case ignored, `_` a space: `gam/zoxel/tst/parts/_.c`,
+- `name_is`, whether a name is the one asked for, case ignored, `_` a space: `gam/zoxel/characters/tst/parts/_.c`,
   `src/ai/eve/summon.c`
-- `child_named`, a parent's first child with a tag and `ZoxName` matching: `gam/zoxel/sys/characters.c`,
-  `gam/zoxel/sys/dialogues.c`, `gam/zoxel/sys/equipment.c`, `gam/zoxel/sys/quests.c`, `gam/zoxel/sys/shapes.c`,
-  `gam/zoxel/tst/parts/_.c`, `gam/zoxel/tst/parts/chicken_head.c`, `gam/zoxel/tst/realm_generate.c`,
+- `child_named`, a parent's first child with a tag and `ZoxName` matching: `gam/zoxel/characters/sys/characters.c`,
+  `gam/zoxel/story/sys/dialogues.c`, `gam/zoxel/characters/sys/equipment.c`, `gam/zoxel/story/sys/quests.c`, `gam/zoxel/characters/sys/shapes.c`,
+  `gam/zoxel/characters/tst/parts/_.c`, `gam/zoxel/characters/tst/parts/chicken_head.c`, `gam/zoxel/tst/realm_generate.c`,
   `src/actions/eve/give.c`, `src/items/tst/names.c`, `src/npcs/tst/npc_attacks.c`,
   `src/parts/ins/chest.c`, `src/parts/ins/chicken_head.c`, `src/parts/ins/clothes.c`, `src/parts/ins/head.c`,
   `src/parts/ins/limb.c`

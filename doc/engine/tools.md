@@ -439,20 +439,20 @@ dungeon with stairs and looks up from the entrance room. If only shafts are avai
 through the nearest shaft. The tool saves `dungeon_view.png` and, when present, `dungeon_chest.png` under
 `tst/dungeon/dungeon_view/`. It logs the exit, the room, where the player stood and the voxels inside.
 Tool `dungeon_view`
-([gam/zoxel/tst/dungeons](../../gam/zoxel/tst/dungeons/view.c)).
+([gam/zoxel/world/tst/dungeons](../../gam/zoxel/world/tst/dungeons/view.c)).
 
 ## view_cave: a cave's mouth and its tunnel
 
 `bash bsh/tools/view_cave.sh` (`zox_tst_seed=<n>` for one world) stands the player in front of the nearest cave mouth,
 then inside its tunnel with glow stones set in its walls. It saves `cave_mouth.png` and `cave_tunnel.png` under
-`tst/cave/caves/cave_view/`. Tool `cave_view` ([gam/zoxel/tst/caves](../../gam/zoxel/tst/caves/view.c)).
+`tst/cave/caves/cave_view/`. Tool `cave_view` ([gam/zoxel/world/tst/caves](../../gam/zoxel/world/tst/caves/view.c)).
 
 ## view_chest: a chest opening
 
 `bash bsh/tools/view_chest.sh`: the test level, a chest placed in front of the player. Captures to
 `tst/vodes/chests/chest_view/`: `chest_shut.png`, its lid alone half way (`chest_swing.png`) and open (`chest_lid.png`), then
 opened by the player with its "Chest" window and the inventory's (`chest_open.png`). Tool `chest_view`
-([gam/zoxel/tst/vodes](../../gam/zoxel/tst/vodes/chest_view.c)), the chests: [vodes.md](../modules/vodes.md).
+([gam/zoxel/blocks/tst/vodes](../../gam/zoxel/blocks/tst/vodes/chest_view.c)), the chests: [vodes.md](../modules/vodes.md).
 
 ## view_blocks: every block kind's vox
 

@@ -63,7 +63,7 @@ void zox_tst_vegetation_trees_check(ecs* world) {
 
 void zox_tst_vegetation_cover_check(ecs* world) {
     (void) world;
-    // grasslands, desert, jungle (gam/zoxel/sys/biomes.c)
+    // grasslands, desert, jungle (gam/zoxel/world/sys/biomes.c)
     const float biomes[3][4] = { { 0.02f, 0.53f, 0.30f, 0.10f }, { 0.70f, 0.20f, 0.06f, 0.01f }, { 0.02f, 0.40f, 0.40f, 0.14f } };
     const char* names[3] = { "grasslands", "desert", "jungle" };
     for (byte b = 0; b < 3; b++) {

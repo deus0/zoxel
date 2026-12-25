@@ -22,6 +22,7 @@ engine improves (doc/plans/editor.md "Refactored games", doc/plans/poly_terrains
 ```text
 gam/<game>/
     _.c         the game's module: settings and hooks, import_zoxgame
+    <part>/_.c  a sub module, once it grows: its import, header and build of its own ([modules](../engine/modules.md#games))
     eve/_.c     its observers: what it does when the game's or a player's state changes
     tst/_.c     its tests (only built with zox_tests)
     res/        its own resources, packaged with the game (optional, the engine's res/ is shared)
@@ -117,7 +118,7 @@ void zox_events_<game>(ecs* world) {
 ```
 
 - Without `spawn_boot_menu` at `zox_game_boot` there's no main menu (zedit spawns its editor windows instead).
-- Play goes: main menu, the realm generates (`realm_generate_start`, a step a work tag: gam/zoxel/sys/_.c), the terrain spawns (by mode), players load, then
+- Play goes: main menu, the realm generates (`realm_generate_start`, a step a work tag: gam/zoxel/<module>/sys/_.c), the terrain spawns (by mode), players load, then
   `zox_player_state_play_trigger`, `zox_player_state_play_begin` (the game's ui spawns) and playing.
 - The ui played with is the game's choice (2026-12-23): an observer on the player's state calls the pieces it wants, each
   spawning as play begins and going as it pauses (`player_ui_zoxel`, gam/zoxel/eve). A game that calls none has none.
@@ -163,6 +164,6 @@ wants `gam/<game>/android/res` icons (bsh/android/icons.sh).
 
 - A 3D game without voxels has no character yet: character3 still needs the voxel terrain (poly terrains plan,
   step "poly terrain physics").
-- Realm generation runs for every game: zoxel's realm content (blocks, items) is game code in gam/zoxel/sys, a new
+- Realm generation runs for every game: zoxel's realm content (blocks, items) is game code in gam/zoxel/<module>/sys, a new
   game's realm starts without it.
 - Settings are globals: a game sets them in `import_zoxgame`, not per realm.

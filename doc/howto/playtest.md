@@ -118,7 +118,7 @@ becomes a small test of the logic under it. Its input:
 - `add_text_typed("12 12 12")`: typed into the focused field
 - `zox_screenshot_request`: a screenshot to look at; wait for it to empty before the next
 
-Two: `editor_playtest` (gam/zoxel/tst/models) plays the nodegraph editor (F1, the inspector's open graph, a right
+Two: `editor_playtest` (gam/zoxel/characters/tst/models) plays the nodegraph editor (F1, the inspector's open graph, a right
 click's create menu, pins wired by clicks, a value typed and Enter, a node deleted, a screenshot after each in
 tst/models/editor_playtest/), and `terrain_playtest` ([remote_playtest.md](remote_playtest.md)): the terrain, circled
 and from below.

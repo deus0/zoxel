@@ -40,7 +40,7 @@ The build script currently selects Vulkan by default. Use `--opengl` when buildi
 The test uses the normal no-save test path; do not point it at a real save unless you intend to test that save's exact
 player position.
 
-The implementation is `gam/zoxel/tst/terrains/terrain_playtest.c`. Change its path or timings there when a regression
+The implementation is `gam/zoxel/world/tst/terrains/terrain_playtest.c`. Change its path or timings there when a regression
 needs a new angle; keeping it as a named test makes that scenario repeatable without adding gameplay debug commands.
 
 ## Mouse and keyboard

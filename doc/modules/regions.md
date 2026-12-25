@@ -30,8 +30,8 @@ None registered: `zox_systems_regions` (sys/_.c) is empty and the module's one s
 | `region_zones_find` | a region's placed zones, whoever placed them | src/caves/sys/spawn.c, src/dungeons/sys/spawn.c, src/mountains/sys/spawn.c, src/towns/sys/spawn.c, src/dungeons/tst/spawn.c |
 | `region_zones_place_circle` | a new circle zone apart from the other circles | src/mountains/sys/spawn.c |
 | `region_zones_place_rect` | a new rect zone apart from every rect and circle | src/caves/sys/spawn.c, src/dungeons/sys/spawn.c, src/towns/sys/spawn.c |
-| `region_tunk_begin` | a tunk's view of its region: its region and sizes, 0 if the region is still generating | src/mountains/sys/maps.c, src/towns/sys/maps.c, src/towns/tst/town_maps.c, gam/zoxel/tst/towns/town_maps.c, gam/zoxel/tst/towns/town_furniture.c |
-| `region_tunk_global` | a map column's position in blocks | src/mountains/sys/maps.c, src/towns/sys/maps.c, src/towns/tst/town_maps.c, gam/zoxel/tst/towns/town_maps.c, gam/zoxel/tst/towns/town_furniture.c |
+| `region_tunk_begin` | a tunk's view of its region: its region and sizes, 0 if the region is still generating | src/mountains/sys/maps.c, src/towns/sys/maps.c, src/towns/tst/town_maps.c, gam/zoxel/world/tst/towns/town_maps.c, gam/zoxel/world/tst/towns/town_furniture.c |
+| `region_tunk_global` | a map column's position in blocks | src/mountains/sys/maps.c, src/towns/sys/maps.c, src/towns/tst/town_maps.c, gam/zoxel/world/tst/towns/town_maps.c, gam/zoxel/world/tst/towns/town_furniture.c |
 | `region_tunk_range` | the map columns (from, to) whose blocks are in low to high | src/towns/fun/highways.c |
 | `region_tunk_box` | the map columns a thing's box covers, so it only touches its own | src/mountains/sys/maps.c, src/towns/sys/maps.c |
 

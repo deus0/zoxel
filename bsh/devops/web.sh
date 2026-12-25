@@ -190,7 +190,7 @@ mkdir -p "${web_path}/res"
 cp -a "${root}/res/." "${web_path}/res/"
 [[ -d "${gam_path}/res" ]] && cp -a "${gam_path}/res/." "${web_path}/res/"
 
-mapfile -t split_units < <(cd "${root}" && source bsh/devops/objects.sh && write_split_units obj/web_units && write_game_unit obj/web_units "${game_name}")
+mapfile -t split_units < <(cd "${root}" && source bsh/devops/objects.sh && write_split_units obj/web_units && write_game_units obj/web_units "${game_name}")
 split_units=("${split_units[@]/#/${root}/}")
 emcc \
     "${main_file}" \

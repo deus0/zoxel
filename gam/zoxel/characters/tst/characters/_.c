@@ -4,7 +4,7 @@
 #include "head_camera.c"
 #include "skeleton_render.c"
 
-void zox_tsts_zoxel_characters(ecs* world) {
+void zox_tsts_zoxel_bodies(ecs* world) {
     zox_tsts_skeleton_render(world);
     zox_tsts_guard_pitch(world);
     zox_tsts_realm_pause(world);

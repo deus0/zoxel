@@ -49,7 +49,7 @@ void menu_music_boot_event(iter* it) {
 #define town_song_city 128
 
 // how calm a town's song is, by its size: the smaller the calmer, the largest livelier but never as an overworld's
-static byte town_song_calm(byte2 size) {
+byte town_song_calm(byte2 size) {
     const int side = (size.x + size.y) / 2;
     return side < town_song_village ? song_calm_max : side < town_song_city ? 2 : 1;
 }

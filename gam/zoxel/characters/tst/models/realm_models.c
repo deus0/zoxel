@@ -7,7 +7,7 @@
 //  - its head graphs fit its own cranium shape (parts/_.c)
 //  - cookie: its chips stand out from the dough (hues apart, or far brighter or darker)
 //  - clothes given a new name keep the one they're saved by (a player's inventory finds them by it)
-//  - the game's: its realm's content (gam/zoxel/sys: body_parts.c's sizes and builds, food.c's colours from the realm's
+//  - the game's: its realm's content (gam/zoxel/<module>/sys: body_parts.c's sizes and builds, food.c's colours from the realm's
 //    theme), a realm of its own on the menus; the shape nodes themselves are models' model_shapes, on graphs of its own
 //    (helpers in src/models/tst/shapes.c)
 //  - run: bash bsh/tst.sh realm_models (models to look at: bash bsh/tools/model.sh <name>)

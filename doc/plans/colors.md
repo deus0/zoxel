@@ -37,6 +37,6 @@ stage.
 ## Next
 
 - Block shades nodes from the theme: a vox's shades its colour's darker and lighter links, not a brightness scale.
-- Skills and debuffs from the theme (gam/zoxel/sys/skills.c still sets its own).
+- Skills and debuffs from the theme (gam/zoxel/characters/sys/skills.c still sets its own).
 - A biome its own theme from its realm's (a child theme, the base hue moved).
 - Hue node (flowers' petals) from the vox's SecondaryColor (the realm's petal pick).

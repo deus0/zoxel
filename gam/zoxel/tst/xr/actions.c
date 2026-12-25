@@ -175,6 +175,6 @@ void zox_tst_xr_actions_check(ecs* world) {
 void zox_tsts_xr_actions(ecs* world) {
     zox_tst_add("xr_actions", zox_tst_xr_actions_ready, zox_tst_xr_actions_check, 120);
     zox_tst_set_setup("xr_actions", zox_tst_xr_sim_setup, 1);
-    // the game's: its punch skill (gam/zoxel/sys/skills.c) and a realm block item placed in its streamed terrain
+    // the game's: its punch skill (gam/zoxel/characters/sys/skills.c) and a realm block item placed in its streamed terrain
     zox_tst_set_game("xr_actions");
 }

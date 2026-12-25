@@ -29,12 +29,32 @@ write_split_units() {
     done
 }
 
-# write_game_unit folder game: the game, a module on top: every module's header, then its _.c (compile with -Isrc)
-write_game_unit() {
-    local unit="$1/game.c" text
-    text=$(printf '#include "%s"\n' defines.c includes.c _/_.h modules.h "gam/$2/_.c")
+# a game's sub modules (gam/<game>/<module>/, those with an import), in the order they use each other: none for a small game
+game_modules() {
+    [[ ! -f gam/$1/modules.h ]] || sed -nE "s/^#include \"gam\/$1\/([a-z_0-9]+)\/_\.h\"\$/\1/p" "gam/$1/modules.h"
+}
+
+# write_unit path includes...: writes a unit of these includes, only if it's another, and prints its path
+write_unit() {
+    local unit=$1 text
+    shift
+    text=$(printf '#include "%s"\n' "$@")
     [[ $(cat "$unit" 2> /dev/null) == "$text" ]] || printf '%s\n' "$text" > "$unit"
     printf '%s\n' "$unit"
+}
+
+# write_game_units folder game: the game, a module on top (game.c), and each of its sub modules under it (game_<module>.c):
+#  every engine module's header, those of its sub modules before it, then its _.c (compile with -Isrc)
+write_game_units() {
+    local module
+    local -a lower=(defines.c includes.c _/_.h modules.h)
+    mkdir -p "$1"
+    for module in $(game_modules "$2"); do
+        write_unit "$1/game_$module.c" "${lower[@]}" "gam/$2/$module/_.c"
+        lower+=("gam/$2/$module/_.h")
+    done
+    [[ ! -f gam/$2/modules.h ]] || lower=(defines.c includes.c _/_.h modules.h "gam/$2/modules.h")
+    write_unit "$1/game.c" "${lower[@]}" "gam/$2/_.c"
 }
 
 object_needs_build() {
@@ -91,9 +111,12 @@ compile_engine_objects() (
     done
     # the game's own, in the target's folder
     if [[ -z $module_name ]]; then
-        write_game_unit "$target" "$game_name" > /dev/null
-        compile_object "$target/game.c" "$target" game "$flags -Isrc" || return 1
-        objects+=("$target/game.o")
+        for source in $(write_game_units "$target" "$game_name"); do
+            name=${source##*/}
+            name=${name%.c}
+            compile_object "$source" "$target" "$name" "$flags -Isrc" || return 1
+            objects+=("$target/$name.o")
+        done
     fi
     # a split module is linked when a linked unit includes its header (the target's, then each split module's own)
     local -A linked=()

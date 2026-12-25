@@ -29,7 +29,7 @@ A ball is in one stage at a time, a tag each and a system each (`zoxball_stage`,
 
 - the chance (`capture_chance`): low at full health, climbing as it's hurt, fastest near none; then its level and the ball's
   power. The table's at level 1
-- the realm's kinds (gam/zoxel/sys/zoxballs.c), a tier a metal of its coins', named after it and
+- the realm's kinds (gam/zoxel/items/sys/zoxballs.c), a tier a metal of its coins', named after it and
   that ore's colour; `/give item me zoxball_2` by tier, as names are each realm's own:
 
 | Kind | Power | Whole | Half health | A tenth left |

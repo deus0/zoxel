@@ -1,12 +1,12 @@
+ecs gam/zoxel/characters/tst/characters/realm_pause.c 3
 ecs gam/zoxel/tst/actions/mirror_hat.c 2
-ecs gam/zoxel/tst/characters/realm_pause.c 3
-ecs gam/zoxel/tst/dungeons/view.c 6
 ecs gam/zoxel/tst/huds/coop_crack.c 6
-ecs gam/zoxel/tst/terrains/occlusion_count.c 4
-ecs gam/zoxel/tst/terrains/perf_rotate.c 5
-ecs gam/zoxel/tst/terrains/play_still.c 3
-ecs gam/zoxel/tst/towns/aesthetic.c 3
-ecs gam/zoxel/tst/towns/view_home.c 3
+ecs gam/zoxel/world/tst/dungeons/view.c 6
+ecs gam/zoxel/world/tst/terrains/occlusion_count.c 4
+ecs gam/zoxel/world/tst/terrains/perf_rotate.c 5
+ecs gam/zoxel/world/tst/terrains/play_still.c 3
+ecs gam/zoxel/world/tst/towns/aesthetic.c 3
+ecs gam/zoxel/world/tst/towns/view_home.c 3
 ecs src/actions/eve/give.c 1
 ecs src/bones/sys/skeleton_meshes.c 1
 ecs src/characters/characters2/sys/bob_spawn_system.c 1
@@ -71,7 +71,6 @@ ecs src/vodes/vodes3/sys/spawn.c 2
 ecs src/xr/fun/body.c 3
 ecs src/xr/fun/eye_render.c 3
 ecs src/xr/fun/hands.c 5
-globals gam/zoxel/_.c 1
 globals gam/zoxel/blocks/ins/anvil.c 1
 globals gam/zoxel/blocks/ins/barrel.c 1
 globals gam/zoxel/blocks/ins/beehive.c 1
@@ -86,9 +85,9 @@ globals gam/zoxel/blocks/ins/mossy_stone.c 1
 globals gam/zoxel/blocks/ins/pot_plant.c 1
 globals gam/zoxel/blocks/ins/weapon_rack.c 1
 globals gam/zoxel/blocks/ins/woodpile.c 1
+globals gam/zoxel/characters/sys/stats.c 7
+globals gam/zoxel/colors/sys/colors.c 1
 globals gam/zoxel/eve/_.c 2
-globals gam/zoxel/sys/colors.c 1
-globals gam/zoxel/sys/stats.c 7
 globals src/_/_.c 1
 globals src/_/args/help.c 2
 globals src/_/flecs/_.c 14
@@ -146,7 +145,6 @@ globals src/caves/_.c 1
 globals src/characters/_.c 1
 globals src/characters/characters2/_.c 2
 globals src/characters/characters3/_.c 3
-globals src/characters/characters3/fun/_.c 1
 globals src/characters/characters3/pre/_.c 2
 globals src/characters/jump/sys/force.c 1
 globals src/characters/jump/sys/jump_state.c 2
@@ -161,7 +159,7 @@ globals src/continents/_.c 1
 globals src/controllers/controllers3/game/character_journal.c 1
 globals src/controllers/controllers3/game/character_spawner.c 3
 globals src/controllers/controllers3/game/town_placer.c 1
-globals src/controllers/controllers3/sys/orbit.c 12
+globals src/controllers/controllers3/sys/orbit.c 11
 globals src/debug/fun/amd.c 1
 globals src/debug/fun/camera.c 1
 globals src/debug/fun/canvas.c 1

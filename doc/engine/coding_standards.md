@@ -55,7 +55,7 @@ organise with tags:
 * **Derive, don't store.** A heading from a target position, an attacker's position through its link, a particle
   count from the time.
 
-See the [burn prefab](../../src/skills/pre/burn.c) and its [realm definition](../../gam/zoxel/sys/skills.c).
+See the [burn prefab](../../src/skills/pre/burn.c) and its [realm definition](../../gam/zoxel/characters/sys/skills.c).
 
 ## System Files
 

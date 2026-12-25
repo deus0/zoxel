@@ -66,7 +66,7 @@ physics barrier. A child whose world position comes from hierarchy needs a later
 
 [Chunk culling](../../src/streaming/sys/_.c) reads camera planes through another query. Its existing
 main-thread group follows the camera merge. The [ordering check](../../src/_/flecs/tst/pipeline_syncs.c)
-and [stationary view test](../../gam/zoxel/tst/terrains/play_still.c) cover scheduling and visible output.
+and [stationary view test](../../gam/zoxel/world/tst/terrains/play_still.c) cover scheduling and visible output.
 See [thread safety](../engine/thread_safety.md) for shared buffers and octrees.
 
 ## When to split a system into stages

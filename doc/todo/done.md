@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [games] zoxel is sub modules, as the engine is: colors, blocks, items, characters, story, world, each with its own header, build and tests (`--module zoxel/blocks`)
 - 2026-12-26 [tests] save_journal_reopen writes 128 updates not 768 (4 to 0.7s), flecs_event_scaling stops at 1000 events (4 to 1.3s), gpu_mesh_views runs 2 seconds (6.5 to 2.9s)
 - 2026-12-26 [docs] heights, slots, streaming, sky and vrays have a module page
 - 2026-12-26 [devops] codeberg builds vulkan only, with linux arm (cross compiled) and quest

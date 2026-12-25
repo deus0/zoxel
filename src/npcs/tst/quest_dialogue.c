@@ -27,7 +27,7 @@ int zox_tst_qd_slain = 0;
 int zox_tst_qd_jingle_notes = 0;    // delayed sounds after taking the quest (its jingle)
 int zox_tst_qd_voices = 0;
 
-// the realm's quest dialogue whose lines this checks, its quest Slem Infestation (gam/zoxel/sys/quests.c)
+// the realm's quest dialogue whose lines this checks, its quest Slem Infestation (gam/zoxel/story/sys/quests.c)
 static inline entity zox_tst_qd_tree(ecs* world, entity realm) {
     entity trees[64];
     const uint count = zox_get_children_by_id(world, realm, trees, 64, zox_id(QuestDialogue));

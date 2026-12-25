@@ -72,10 +72,4 @@ void zox_events_zoxel(ecs* world) {
     zox_on_add(player_ui_zoxel, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
     zox_on_add(camera_mode_zoxel_event, [none] zoxgame.ActionCameraMode, [none] inputs.KeyDown);
     zox_on_add(app_initialize_zoxel_event, [none] apps.App, [none] core.Initialize);
-    zox_on_add(character_music_event, [none] towns.InTown, [none] players.PlayerCharacter);
-    zox_on_add(character_music_event, [none] towns.TownLeft, [none] players.PlayerCharacter);
-    zox_on_add(character_music_event, [none] combat.InBattle, [none] players.PlayerCharacter);
-    zox_on_add(character_music_event, [none] combat.BattleOver, [none] players.PlayerCharacter);
-    zox_observer(realm_preview_theme_event, EcsOnSet, [in] core.Seed, [none] huds.MenuNewRealm);
-    zox_on_add(main_menu_theme_event, [none] huds.MenuMain);
 }

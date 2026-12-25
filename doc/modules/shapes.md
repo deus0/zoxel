@@ -1,7 +1,7 @@
 # Shapes
 
 Shapes owns reusable geometry. Models and Textures consume it through node pins. The Shapes module
-builds independently of both consumers. Game content belongs to the [realm shape library](../../gam/zoxel/sys/shapes.c).
+builds independently of both consumers. Game content belongs to the [realm shape library](../../gam/zoxel/characters/sys/shapes.c).
 
 ## Ownership
 

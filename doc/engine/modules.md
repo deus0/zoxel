@@ -60,5 +60,19 @@ are separate checks.
 
 A new module needs nothing listed: a folder with a `_.c` and its import, the build orders and compiles it.
 
-A game (`gam/<game>`) is a module on top: its header `gam/<game>/_.h` is generated too, and its unit (every module's
-header, then its `_.c`) compiles in the target's folder; `main.c` includes its header (`zox_nexus_game`).
+## Games
+A game (`gam/<game>`) is a module on top: its header `gam/<game>/_.h` is generated too, and its unit (`game.c`: every
+module's header, then its `_.c`) compiles in the target's folder; `main.c` includes its header (`zox_nexus_game`). A game
+uses the engine, the engine never uses a game.
+
+A game's own folder is a sub module when its `_.c` has an import (`gam/zoxel/blocks/_.c`, `import_zoxel_blocks`, named for
+the game first: the engine has a `blocks`). Without one it's just a folder its game includes, all a small game needs. Each has:
+- its own generated header, and its own unit (`game_blocks.c`) that sees the engine's headers and those of the sub modules
+  before it, so one changed builds alone
+- a place in `gam/<game>/modules.h` (generated), the order they use each other: two using each other stop the build, as the
+  engine's do (`module_deps.sh --game zoxel --module blocks` shows who uses it)
+- its tests in its `tst/`: `bash bsh/tst.sh all --module zoxel/blocks` runs them, in the game
+
+The game's import calls the sub modules' (`zox_add_module(zoxel)`), and its `_.c`, on top, uses them all: settings, menus,
+and the tests that play it. The engine's own sub modules (`physics/physics3`) have no header or unit of their own yet, their
+module's has them.

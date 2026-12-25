@@ -5,8 +5,8 @@ How a character's body is built from parts, and how gear (hats, shirts, shorts, 
 - Parts: [src/parts](../../src/parts), including `parts/equipment` as code within the same ECS module
 - Attachment definitions and dynamic slot ownership: [parts.md](../modules/parts.md)
 - Slots: [src/slots](../../src/slots)
-- The realm's parts and gear: [gam/zoxel/sys/body_parts.c](../../gam/zoxel/sys/body_parts.c) and
-  [gam/zoxel/sys/equipment.c](../../gam/zoxel/sys/equipment.c)
+- The realm's parts and gear: [gam/zoxel/characters/sys/body_parts.c](../../gam/zoxel/characters/sys/body_parts.c) and
+  [gam/zoxel/characters/sys/equipment.c](../../gam/zoxel/characters/sys/equipment.c)
 
 ## The idea
 
@@ -64,7 +64,7 @@ character
 
 `spawn_blueprint_plate` (`src/parts/ins/plate.c`) is one shape for every piece: a hollow metal box of a size, its
 edges bevelled, trim rims at its bottom or top and a ridge down its front. The game fits it to each part
-(`spawn_realm_plate_set`, `gam/zoxel/sys/equipment.c`): the part's blueprint scale (`player_head_scale`..) and a
+(`spawn_realm_plate_set`, `gam/zoxel/characters/sys/equipment.c`): the part's blueprint scale (`player_head_scale`..) and a
 margin, the metal's colour an ore's `Color` (the realm's commonest, its basest coin's), its trim darker. A helm is a
 hat (`zox_slot_hat`), sabatons shoes (`zox_slot_shoes`), the others take the new slots. Nobody wears it yet.
 
@@ -79,13 +79,13 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
    - The definitions include empty gear slots: the shirt and armour over the chest, shorts over the hips, a shoe over
      each foot, a leg guard over each calf, a shoulder guard over each shoulder, gloves over each hand, the hat on the
      head. Other anatomies can supply different slots, such as hips with a tail.
-   - Gear slots are the game's data (`zoxel_gear_slot`, `gam/zoxel/sys/body_parts.c`): a definition with
+   - Gear slots are the game's data (`zoxel_gear_slot`, `gam/zoxel/characters/sys/body_parts.c`): a definition with
      `EquipSlot`, its kind's tag and its `SlotType`. `part_slot_spawn_gear` spawns a part's gear definitions on the
      slot it's attached to, for its side, so a new gear slot needs no engine code.
 2. Equipment systems run when generation ends:
    - `character_player_equips_system` (`src/parts/equipment/sys/character.c`) puts the realm's first `Hat`, `Shirt`, `Shorts`
      and `Shoes` in every player slot with the matching tag (a shoe in each `ShoeSlot`).
-   - `character_npc_equips_system` (`gam/zoxel/sys/equipment.c`) gives each town villager a shirt and shorts variant
+   - `character_npc_equips_system` (`gam/zoxel/characters/sys/equipment.c`) gives each town villager a shirt and shorts variant
      selected from its own `Seed`, independently of spawn order and the global random stream.
    - Both set `BodyDirty` again. Other npc kinds keep their gear slots empty.
 3. `body_combine_system` (`src/parts/sys/combine.c`): `build_body_parts` walks the slots from the chest, depth first.
@@ -123,7 +123,7 @@ Each step sets the next by the character's `BodyDirty` and `GenerateCharacter`.
   - A change sets `BodyDirty`, and the body rebuilds.
 - **Hats** are vox files (`hatty`, `cavalier_hat`, `top_hat`), cloned into the realm (`spawn_realm_model_item_filename`).
 - **Clothes** are the cubey gear, made from blueprints of box nodes (`src/parts/ins/clothes.c`), realm items in
-  `gam/zoxel/sys/equipment.c`:
+  `gam/zoxel/characters/sys/equipment.c`:
   - Each box covers a part's bounds, `margin` more each side. For now one model fits every character (later, one a
     character from the blueprint, fitted to its chest). Body parts are ellipsoids, so a box their size already
     hides them: the shirt, shorts and shoes use margin 0 (1 in all for shoes, so they centre on the foot).

@@ -11,7 +11,7 @@ How a realm's biomes are made and where they lie. Each realm has its own, 12 to 
 
 ## Made and picked
 
-- `biomes_realm_spawn_system` (gam/zoxel/sys/biomes.c) makes them once the realm's blocks are numbered, their climates spread as
+- `biomes_realm_spawn_system` (gam/zoxel/world/sys/biomes.c) makes them once the realm's blocks are numbered, their climates spread as
   evenly as any count can be (`climate_spread`)
 - `biome_from_climate` (src/biomes/fun/generate.c): how green, bare, wooded and hilly one is, from its climate and seed
 - `biome_pick_blocks` (src/biomes/fun/pick.c): one block of each family, the nearest its climate, less likely the more biomes

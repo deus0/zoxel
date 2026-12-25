@@ -36,5 +36,5 @@ The [modularity plan](../plans/modularity.md) covers build baselines, the Flecs 
 - Not opted in yet (their app tests run in the full app): npcs (`npc_attack_void`: projectiles apart from shader and ui
   resources), parts (`parts_tabs`: its populated parts canvas), towns (`home_ground`, `sea_level`, `lakes` and the
   rest need a generated realm fixture)
-- Game tests, by design: the two process `network_pair` and its client; `model_shapes` (gam/zoxel/tst/models) moves
+- Game tests, by design: the two process `network_pair` and its client; `model_shapes` (gam/zoxel/characters/tst/models) moves
   back as an engine test of general model shapes once it doesn't rely on zoxel's content ([current.md](current.md))

@@ -11,6 +11,7 @@
 #     gpu_restore_game; opengl's suite runs them too, so both backends are tested)
 #   bash bsh/tst.sh <list|all> --engine-suite, --game-suite   (all's two halves: the engine's tests, src/, and the game's own,
 #     gam/<game>/, so CI builds the other games without waiting for zoxel's)
+#   bash bsh/tst.sh <list|all> --module <game>/<module>   (a game's sub module's, in the game: --module zoxel/blocks)
 #   bash bsh/tst.sh <name|list|all> --module <module>   (all tests owned by that isolated module)
 #     a module-owned test (one its module's suite runs, as CI does) runs by name in its module build by default,
 #     --unity runs it in the full (unified) app instead
@@ -72,9 +73,21 @@ module_name=""
 xr_suite=0
 vulkan_suite=0
 half=""    # engine or game: only that half of the suite
+game_folder=""
+game_module=""    # a sub module of the game (gam/<game>/<module>/): only its tests of the game half
 test_args=()
 while (( $# )); do
-    if [[ $1 == --module ]]; then
+    if [[ $1 == --module && ${2-} == */* ]]; then
+        if [[ ! $2 =~ ^[a-z_0-9]+/[a-z_0-9]+$ || ! -f gam/$2/_.c ]]; then
+            echo "Expected --module <game>/<its module>" >&2
+            exit 2
+        fi
+        export zox_tst_game=${2%/*}
+        game_module=$(sed -nE 's/^ *zox_module\(([a-z_0-9]+)\);.*/\1/p' "gam/$2/_.c")
+        half=game
+        game_folder=$2
+        shift 2
+    elif [[ $1 == --module ]]; then
         module_name=${2-}
         [[ $module_name == octrees ]] && module_name=collections
         if [[ ! $module_name =~ ^[a-zA-Z_][a-zA-Z_0-9]*$ || ! -f src/$module_name/_.c ]]; then
@@ -213,7 +226,11 @@ if [[ "${name}" == "all" && -z $shard ]]; then
         suite_args=(--vulkan-suite)
         export zox_tst_out="${zox_tst_out:-tst_vulkan}"
     fi
-    [[ -n $half ]] && suite_args+=("--${half}-suite")
+    if [[ -n $game_module ]]; then
+        suite_args+=(--module "$game_folder")
+    elif [[ -n $half ]]; then
+        suite_args+=("--${half}-suite")
+    fi
     exec bash bsh/tests/all.sh "$@" "${suite_args[@]}"
 fi
 
@@ -750,6 +767,15 @@ module_owners() {
     grep -hoP '^\s*zox_module\(\K\w+' "src/$source_module" --include='*.c' -r
 }
 
+# the names a game's tests are listed under: its own module's (zoxgame) and its sub modules'
+game_owners() {
+    if [[ -n $game_module ]]; then
+        echo "$game_module"
+    else
+        grep -hoP '^\s*zox_module\(\K\w+' "gam/${zox_tst_game:-zoxel}" --include='*.c' -r
+    fi
+}
+
 build_rendered_module() {
     [[ -n $render_bin ]] || return 0
     if (( build )); then
@@ -816,7 +842,7 @@ list_tsts() {
                 grep -aoP "\[tst\] (perf|stress): \K\S+" "${log_dir}/list.log"
                 list_xr_tsts
                 grep -aoP "\[tst\] module-test: \K\S+ \S+ \S+" "${log_dir}/list.log" |
-                    awk '$3 == "headless" && $1 != "zoxgame" { print $2 }'    # a game's have no module build
+                    awk -v owners=" $(game_owners | paste -sd' ' -) " '$3 == "headless" && !index(owners, " " $1 " ") { print $2 }'    # a game's have no module build
                 for module in "${verified_modules[@]}"; do
                     owners="$(module_owners "$module")"
                     owners=${owners//$'\n'/ }
@@ -834,9 +860,9 @@ list_suite_tsts() {
     for paired in "${paired_tests[@]}"; do
         excluded+=("${paired}_client")
     done
-    # a game's tests are its zoxgame module's (gam/<game>/_.c), the lints the engine half's
+    # a game's tests are its modules' (gam/<game>/_.c and its sub modules), the lints the engine half's
     local games="${log_dir}/games.list" keep=(cat)
-    { echo; grep -aoP "\[tst\] module-test: zoxgame \K\S+" "${log_dir}/list.log"; } > "$games"
+    { echo; grep -aoP "\[tst\] module-test: \K\S+ \S+" "${log_dir}/list.log" | grep -f <(game_owners | sed 's/.*/^& /') | cut -d' ' -f2; } > "$games"
     [[ $half == game ]] && keep=(grep -xF -f "$games")
     [[ $half == engine ]] && keep=(grep -vxF -f "$games")
     { printf '%s\n' "${lints[@]}"; cat "$registered"; } | "${keep[@]}" |

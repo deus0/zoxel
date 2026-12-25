@@ -1,6 +1,6 @@
 // model shape helpers: a model's voxels as a grid, its pieces, mirroring and layers, the checks of a shape (one piece,
 //  mirrored, a neck, a pinch, specks on its surface); a realm's model by name
-//  - model_shapes (model_shapes.c) checks the shape nodes on its own graphs, realm_models (gam/zoxel/tst/models) a
+//  - model_shapes (model_shapes.c) checks the shape nodes on its own graphs, realm_models (gam/zoxel/characters/tst/models) a
 //    game's generated models
 // a voxel grid read from a model's octree, for the shape checks
 typedef struct {

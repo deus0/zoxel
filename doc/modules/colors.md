@@ -55,7 +55,7 @@ The owner is a theme or has one as a child (a realm, the game's own).
 
 ## Who uses it
 
-- The game (gam/zoxel/sys/colors.c): a realm's theme at its clear stage; materials (`theme_pick_soil`..) and the
+- The game (gam/zoxel/colors/sys/colors.c): a realm's theme at its clear stage; materials (`theme_pick_soil`..) and the
   ui's element styles as picks of tags.
 - The ui style ([uis.md](uis.md) Styles): its element styles' colours, picked from a theme, open ui restyled.
 - Solid blocks' second and third colours (above).

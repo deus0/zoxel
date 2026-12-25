@@ -8,7 +8,7 @@ keeps its own changing values.
 
 1. The engine defines the reusable kinds and operations. A [skill instance](../../src/skills/ins/user.c)
    is created from the selected prefab and parented to its user.
-2. The game builds the realm's catalogue. In [Zoxel's skills](../../gam/zoxel/sys/skills.c), burn and
+2. The game builds the realm's catalogue. In [Zoxel's skills](../../gam/zoxel/characters/sys/skills.c), burn and
    poison are defined once for the realm. Skills link the effects they apply through `OnHitLinks`.
 3. Put mutable state on the user or effect instance. Changing one user's progress must leave the shared
    definition and other users intact. Give saved kinds [stable keys](persistence.md).
@@ -27,4 +27,4 @@ const color glow = vary_color(wood, seed, 0.5f);
 Use the same role and index for the same definition across loads. Use distinct indices for siblings.
 Test repeatability with a fixed seed, then inspect more than one realm. The [weapon rack](../../gam/zoxel/blocks/ins/weapon_rack.c)
 combines a reusable graph, a role seed and per-realm swatches. See [adding a block](blocks.md),
-[theme picks](../../gam/zoxel/sys/colors.c) and [seeds](../engine/seeds.md).
+[theme picks](../../gam/zoxel/colors/sys/colors.c) and [seeds](../engine/seeds.md).

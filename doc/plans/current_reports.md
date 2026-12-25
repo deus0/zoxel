@@ -5,7 +5,7 @@ the place to change, the smallest fix, under 40 lines. No code, no commit.
 
 ## Goal 1: clothes' skin holes check only on unripped garments
 current.md 3, item 1: clothes_res6's skin holes check fails by seed; ripped clothes have holes by design. Read the
-clothes test (gam/zoxel/tst/parts/clothes.c) and how a garment is ripped (gam/zoxel/sys/equipment.c,
+clothes test (gam/zoxel/characters/tst/parts/clothes.c) and how a garment is ripped (gam/zoxel/characters/sys/equipment.c,
 spawn_realm_shirt_rips). How can the check tell ripped from unripped (an existing component or tag first; a new tag
 only if nothing fits)? Which garments does the test check now?
 

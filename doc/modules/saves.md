@@ -131,7 +131,7 @@ Gameplay modules declare what persists, Saves writes it:
   set after the parent, unique under it (`Sword_2`), a key cut past 55 chars says so. The realm is
   `realm_<seed>`, its stat, skill, item and quest definitions their code names (`health`).
 - A key is the definition's role, never a generated name: an ore's name is a seed's, so its block item, coin,
-  sword and plate are `ore_<rank>`, `ore_<rank>_coin`, `ore_<rank>_helm` (gam/zoxel/sys/items_blocks.c
+  sword and plate are `ore_<rank>`, `ore_<rank>_coin`, `ore_<rank>_helm` (gam/zoxel/items/sys/items_blocks.c
   `ore_thing_key`, its rank the ore's among the realm's ores). Display text is `ZoxName`, apart from the key.
 - **Migration** of a key: a member whose prefab path is gone is matched to its parent's prefab child whose
   `ZoxName`, as a key, is the path's last part (saves/fun/tree/bytes.c `save_tree_lookup_former`): journals from

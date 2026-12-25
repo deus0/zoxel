@@ -12,7 +12,7 @@ Report time per call and the input size. The neural benchmark prepares its brain
 
 An application performance test runs the real pipeline. Use it for frame time, load time, worker merges,
 GPU waits or interactions between systems. A cheaper function call may have little effect on the whole frame.
-Measure both levels when claiming both improvements. [Fixed streaming route](../../gam/zoxel/tst/terrains/perf_stream_game.c)
+Measure both levels when claiming both improvements. [Fixed streaming route](../../gam/zoxel/world/tst/terrains/perf_stream_game.c)
 
 ## Measure one change
 

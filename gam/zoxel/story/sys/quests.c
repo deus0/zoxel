@@ -1,4 +1,4 @@
-// the realm's quests, each its own dialogue (gam/zoxel/sys/dialogues.c), given by some villagers
+// the realm's quests, each its own dialogue (gam/zoxel/story/sys/dialogues.c), given by some villagers
 //  - slay: target slimes; collect (item set): hold target of the item, rewarded with the reward item
 //  - xp and coins paid as it's handed in
 //  - lines: greet, lead on, ask, given, still doing, done (and after handed in), reward, bye, declined

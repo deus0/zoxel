@@ -1,4 +1,4 @@
-// perf_stream's (the game, gam/zoxel/tst/terrains/perf.c) state and helpers, and tables_stream
+// perf_stream's (the game, gam/zoxel/world/tst/terrains/perf.c) state and helpers, and tables_stream
 #define zox_tst_perf_steps 2
 #define zox_tst_perf_step_max_seconds 20.0    // tables_stream's fixture step limit
 int zox_tst_perf_step = -1;     // -1 waiting for the player to spawn

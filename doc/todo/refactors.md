@@ -592,7 +592,7 @@ it, an Update variant tag the update systems read as a [none] term)
 - Test realm: tests make their own data, not the game's (doc/engine/coding_standards.md)
 	- a realm of a few hand made blocks (bricks, one plant) and one npc kind, no generation stages: the player's
 		character spawned on the test level (_/tst zox_tst_level_setup) still waits ~12s on the game's realm
-		generation (biomes, models, items, characters, quests, music; gam/zoxel/sys)
+		generation (biomes, models, items, characters, quests, music; gam/zoxel/<module>/sys)
 	- terrain_collisions builds its realm by hand already; player tests need autostart's new game to take it
 	- then npc_glance and the npc tests spawn the test's own npc, not the realm's generated humanoid
 - Void tests (2026-11-22): tests that don't need terrain run with the player's character in the void

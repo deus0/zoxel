@@ -68,7 +68,7 @@ region, and it goes with it.
 | `cave_mouths` | five regions: each has a mouth, open and dry; no other column over a tunnel opens |
 
 `bash bsh/tools/view_cave.sh` (`zox_tst_seed=<n>` for one world) captures the nearest mouth and its tunnel to
-`tst/cave/caves/cave_view/` (tool `cave_view`, [gam/zoxel/tst/caves](../../gam/zoxel/tst/caves/view.c)).
+`tst/cave/caves/cave_view/` (tool `cave_view`, [gam/zoxel/world/tst/caves](../../gam/zoxel/world/tst/caves/view.c)).
 
 `zox_disable_caves` turns them off (the test level's).
 

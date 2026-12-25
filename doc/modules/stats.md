@@ -4,7 +4,7 @@ A character's numbers: its level, health, energy and mana, what regenerates them
 movement speed, and the attributes a player raises with points.
 
 - Module: [src/stats](../../src/stats) (its ui: [src/stats/ui](../../src/stats/ui))
-- The realm's stats: [gam/zoxel/sys/stats.c](../../gam/zoxel/sys/stats.c)
+- The realm's stats: [gam/zoxel/characters/sys/stats.c](../../gam/zoxel/characters/sys/stats.c)
 - A character's: `fill_character_base_stats` ([src/stats/sys/character.c](../../src/stats/sys/character.c))
 
 ## The idea
@@ -44,7 +44,7 @@ Tags name the stats systems look for: `StatHealth`, `StatSoul`, `StatDamage`, `S
 
 ## The realm's stats
 
-`stats_realm_spawn_system` (gam/zoxel/sys/stats.c) makes them with `spawn_realm_stat(world, realm, prefab, name,
+`stats_realm_spawn_system` (gam/zoxel/characters/sys/stats.c) makes them with `spawn_realm_stat(world, realm, prefab, name,
 texture, colour)`. The texture is the icon's file name in res/textures/stats (`movement_speed` is
 movement_speed.bmp); a missing one logs "Stat Texture not found". There are icons there for stats not made yet
 (attack speed, magic damage, willpower, perception).
@@ -63,7 +63,7 @@ movement_speed.bmp); a missing one logs "Stat Texture not found". There are icon
 
 `set_realm_stat_scale(world, stat, attribute, amount)` links a realm stat to the attribute raising it
 (`StatScaleLink`) and how much each point adds (`StatScaleAmount`). The amounts are at the top of
-gam/zoxel/sys/stats.c (`attribute_health_scale`...).
+gam/zoxel/characters/sys/stats.c (`attribute_health_scale`...).
 
 - A player spends a stat point on an attribute (the stats window's plus button), the attribute gets `DataDirty` and
   `attribute_bonus_event` runs `apply_attribute_bonus` ([fun/bonus.c](../../src/stats/fun/bonus.c)): every stat of
@@ -76,7 +76,7 @@ gam/zoxel/sys/stats.c (`attribute_health_scale`...).
 
 ## Gear's stats
 
-Gear carries stats as children of its realm item, each an instance of a realm stat (gam/zoxel/sys/equipment.c: the
+Gear carries stats as children of its realm item, each an instance of a realm stat (gam/zoxel/characters/sys/equipment.c: the
 Top Hat's +3 strength, +2 agility). Put in an equip slot, `add_source_stats` adds them to the wearer's own stats of
 each; taken off, it takes them back (observers on an `EquipSlot`'s `DataLink`, parts/equipment/sys/stats.c). An
 attribute's bonuses follow (`DataDirty`).
@@ -91,7 +91,7 @@ have (`get_realm_base_stats` lists them: the soul, the states, regens, bases, an
   value.
 - a player: its energy and mana start at their base (they fill), its movement speed the realm's 1, its attributes
   and currencies at 0 (it raises them).
-- Character kinds (gam/zoxel/sys/characters.c) are prefabs, filled once at realm generation; their instances copy
+- Character kinds (gam/zoxel/characters/sys/characters.c) are prefabs, filled once at realm generation; their instances copy
   the stats. `character_stats_system` fills any an npc is missing. It checks what the character has, not what's
   spawned in the same deferred batch, so call it once per character.
 

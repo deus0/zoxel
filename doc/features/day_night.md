@@ -16,7 +16,7 @@ Done (2026-11-27):
 
 - `Sun`: a light source entity (src/sky: its components, prefab and `spawn_sun`), a child of its realm. Realm data
   is spawned by each game: zoxel spawns its sun as the realm generates (`GenerateSuns`,
-  gam/zoxel/sys/solar.c; later its planets and their orbits there too). `DayLength` (1200s), `DayStart` (0.3, the
+  gam/zoxel/world/sys/solar.c; later its planets and their orbits there too). `DayLength` (1200s), `DayStart` (0.3, the
   morning), `ColorRGB` (high up), `SecondaryColorRGB` (its sunset: zoxel's from the realm's seed, most warm, some
   alien). A game without suns has full daylight.
 - Its time of day is the realm's `ClockTime` over its day length from its start: 0 midnight, 0.5 noon. Nothing

@@ -303,7 +303,7 @@ The ui style (`ui_style`, src/ui/fun/style.c) groups the ui's colours, decoupled
 - A window in a style of its own: `spawn_window_styled`.
 - The ui style links its canvases (`UiStyleLinks`, spawn_canvas). `Dirty` on it restyles them: every linked element
   takes its style's colours and its texts its fonts (eve/style.c, tst `window_restyle`).
-- A game sets them: zoxel picks each from its theme (gam/zoxel/sys/colors.c), its own at boot, its realm's as it's
+- A game sets them: zoxel picks each from its theme (gam/zoxel/colors/sys/colors.c), its own at boot, its realm's as it's
   made, the open menus restyled. The editor's windows keep the editor's colours (the editor theme unlinks them).
 
 ## Masks

@@ -22,7 +22,7 @@ Items, quests, saves: features to do, by module. The near queue is in [next.md](
 - A quest to craft a bed: the npc tells you how (the bed recipe, Items)
 - Direction at the start: a player feels lost. An npc that sees a new player comes up, talks to them and gives the
   town starter quest (a tag on the player for npcs to find)
-- Quest hand in rewards: particles (xp, coins and items paid: gam/zoxel/sys/quests.c)
+- Quest hand in rewards: particles (xp, coins and items paid: gam/zoxel/story/sys/quests.c)
 - Long dialogue lines (not high priority): cut with ... now (text_truncate); show them in parts (Next shows the rest,
   the window animating between them), or scale the text to fit
 - Dialogue choices: a conditional dialogue node, reply options in the games' dialogues, the footer grows to fit them;

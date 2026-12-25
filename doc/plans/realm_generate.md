@@ -2,7 +2,7 @@
 Built (2026-12-22), as regions and tunks do
 (doc/plans/generate_steps.md, src/_/fun/generate.c). The `GenerateRealm` byte stepped one a frame from 1
 to 32 then 0 (src/realms/_.c:7, src/_/_.h:1830), never holding: 32 frames, 9-12 and 21-31 empty. Every step is a zoxel
-system (gam/zoxel/sys/_.c:22-140); zixel's an OnSet observer (gam/zixel/eve/realm.c:8); zeland has none.
+system (gam/zoxel/<module>/sys/_.c:22-140); zixel's an OnSet observer (gam/zixel/eve/realm.c:8); zeland has none.
 
 ## Built (2026-12-22)
 - Start: `realm_generate_start`, asked by `realm_generating` (src/realms/fun/_.c). A start while generating is held
@@ -12,12 +12,12 @@ system (gam/zoxel/sys/_.c:22-140); zixel's an OnSet observer (gam/zixel/eve/real
   achievements.GenerateAchievements, biomes.GenerateBiomes (a tunk's too), stats.GenerateStats,
   blocks.GenerateBlocks, skills.GenerateSkills, consumables.GenerateConsumables, items.GenerateBlockItems,
   parts.GenerateBodies, GenerateGear and GeneratePartGear (the chicken head), characters.GenerateCharacters,
-  quests.GenerateQuests, dialogues.GenerateDialogues. The waits are section 1's, in gam/zoxel/sys/_.c's queries.
+  quests.GenerateQuests, dialogues.GenerateDialogues. The waits are section 1's, in gam/zoxel/<module>/sys/_.c's queries.
 - Biomes: spawned once, the tag kept till each one's `Generate` is gone. A realm generated again keeps its biomes.
 - Core ends a `Generating` nothing counted (src/_/fun/generate.c), i.e. a game with no steps.
 - 6 frames to a done realm, was 32 (tst realm_generate, realm_restart, generate_uncounted).
 The sections below are the plan it was built from.
-## 1. Dependencies, from each system's reads (files in gam/zoxel/sys unless named)
+## 1. Dependencies, from each system's reads (files in gam/zoxel/<module>/sys unless named)
 | Step (value) | System, check | Reads, made by an earlier step | Waits on |
 |---|---|---|---|
 | clear (2) | realm_colors_spawn_system, colors.c:176 | the seed: makes the realm's theme | nothing |
@@ -64,7 +64,7 @@ The longest chain (theme, stats, skills, gear, chicken head, characters, quests,
   block_views.c:221, maps_dump.c:205, and 11 in those tests (gam/zoxel/tst/_.c :77 and :85): realm_generate_start
   (GenerateCounter 0, Generating added). Fixtures at 0, 4: src/games/tst/state.c:21 and 46, src/sky/tst/clouds.c:134,
   src/chunks/chunks3/tst/io.c:315; the prefab (src/realms/pre/realm.c:6) sets GenerateCounter.
-- Steps 18: 16 systems' checks and their 16 queries (gam/zoxel/sys/_.c), zixel's observer (gam/zixel/eve/_.c:25).
+- Steps 18: 16 systems' checks and their 16 queries (gam/zoxel/<module>/sys/_.c), zixel's observer (gam/zixel/eve/_.c:25).
   Then the byte, its values and the increment go: 151 lines in 52 files in all, generated headers aside.
 ## 4. Steps for the work
 0. tst realm_generate (gam/zoxel/tst, region_generate's pattern) on today's byte: the data each step makes (theme,

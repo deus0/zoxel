@@ -578,7 +578,7 @@ LOCAL_MODULE := main
 
 LOCAL_SRC_FILES := \\
 ${local_main_file} \\
-$(cd "${root}" && source bsh/devops/objects.sh && { write_split_units "${jni_src_path}/units" && write_game_unit "${jni_src_path}/units" "${game_name}"; } | sed "s|^${jni_src_path}/||; s|\$| \\\\|")
+$(cd "${root}" && source bsh/devops/objects.sh && { write_split_units "${jni_src_path}/units" && write_game_units "${jni_src_path}/units" "${game_name}"; } | sed "s|^${jni_src_path}/||; s|\$| \\\\|")
 ../flecs/flecs.c
 
 LOCAL_C_INCLUDES := \\

@@ -42,7 +42,7 @@ The rest of `fun/` is `static inline` in its own file (population.c: none export
 
 | Name | File | Used by |
 |---|---|---|
-| `spawn_character3_meta_ghost` | `fun/ghost.c` | `gam/zoxel/sys/characters.c`: makes a humanoid kind (prefab) a ghost, one body for every ghost |
+| `spawn_character3_meta_ghost` | `fun/ghost.c` | `gam/zoxel/characters/sys/characters.c`: makes a humanoid kind (prefab) a ghost, one body for every ghost |
 | `npc_keep`, `npc_let_go` | `fun/kept.c` | `src/pals/fun/captive.c`: keeps an npc (`NpcKept`, `HomeChunk`) so streaming leaves it be, lets it go |
 
 ## Tests
