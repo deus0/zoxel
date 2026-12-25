@@ -1,0 +1,132 @@
+# Playtest
+- NOTE: Move to done.md when they are completed
+
+- add rake item
+	- scrape ground to prepare for seeds
+	- grass to drop seeds instead of grass
+	- plant and wait and it will grow in stages per morning
+- lit blocks
+	- placing block on top of grassy dirt makes it dark right
+	- but dark block, it will kill the grass
+	- turns back to dirt in a certain time
+- add particles when you hit block
+- add particles when you land on block, dust, based on the block too
+
+Portals
+- both portals and 3D labels on signs will flicker as meshes overlay
+	- fix mesh layering so they dont flicker
+	- think of solutions first and compare
+- characters lighting
+	- it goes dark and bright when moving through
+- outline shader
+	- the rendered portal doesnt have same post processing
+
+Pals
+*high priority
+- return pal animation - arm doesnt actually turn to the pal
+	- needs to aim palm facing the pal with ball opened in hand
+- pal viewer needs a slot where you place pal to view
+	- can remove the summon call in button, its not fun design, the ball action works more consistently
+- pal icon can just have overlay instead
+	- consistent with skill toggles
+	- we can upgrade this texture, helping hole game
+- unclaimed balls and making ball types show in animations
+	- linking to balls from pals?
+*low priority
+- pal - missing an icon sometimes, intially, guess bodys generating
+- pals should be returned when you put them out of actionbar la
+- pal window missing a proper window footer
+- humanoid icon only top half - needs zoom out and centre the vox
+- pals window needs to stop moving the pals around la - just work like other grid uis
+- recolor pal frame uis when pal placed
+	- probably do same for skills, items etc. So we can tell them apart visually.
+- taskbar: zoxball and portals icon have backgrounds
+	- we use a single color in other bmps to make them transparent in engine
+- the ui panels of pals should have different color
+-  we can add pal stat panels under players one
+	- like how wow does it for party members
+	
+- we getting black spots on map
+	- respawning map shows it, suggesting its chunk data errors
+	
+- power cube
+	- place next to others to increase
+	- place this group/single next to the gravity cube to enhance its size
+	- when selecting a power cube, it will highlight the group of them lighlty
+	- when highlighting gravity cube, will show lightly the mana area too - the edge of the faces
+		- like a lightly invisible shield
+- collect quests
+	- cookie quest not implemented, still asks to slay la
+- towns
+	- town population vs houses should be somewhat related
+	- wall quality too
+	- ruins - we can decay the walls and buildings in some towns, based on town wealth la
+- dungeon maps
+	- when you enter dungeon it can switch minimap to a dungeon one based on layer you're in
+- dungeon levels
+	- and more levels to dungeons
+- dungeon wall blocks
+	- we should use floor and wall and ceiling blocks
+	- make them all dungeon like with more sinister feeling
+	- they should be stronger than normal wall blocks
+- dungeon core should be inside the dungeon, behind the boss room, but hidden
+	- dungeon cores should know the structure
+	- it can place blocks to replace broken dungeon blocks
+- cheats items / skills uis should just have a big window
+	- you click to pick them up
+	- has a rubbish bin if you need to delete you drop them in there
+	- like a craft miners game, basically holds all items, maybe in tabs
+	- same thing for skills la
+	- atm we just give all to player which isnt the best
+- terminal
+	- need a list items command too
+	- terminal needs a popout ui
+	- terminal can also dock on top, but not move our game ui, so maybe it needs to be on another canvas? idk
+- add in item drop action and input action (z on keyboard?)
+- add a 2 tall, 1 wide mirror, similar to portal, reflects back
+	- add some material roughness on it
+	- maybe noise too idk, creative la
+- towns need refinement
+	- more decor
+- more structures (like buildings)
+	- consolidate code more for these placements
+	- farm structures
+	- graves structure
+	- shops - i think i designed somewhere
+		- general store
+		- blacksmith
+		- potions shop? nameidk
+	- place structures better based on town sizes
+- placed blocks should fade in like others
+- crates need more 3D feeling if theyre minivoxes la
+- particles on smashed blocks need to be right size, atm theyre too small, need to be tested
+	- vox particle spawner needs testing to make sure it lines up with what it pops from
+	- it also needs to work on skeletons for when we decay their flesh particles later
+- selection gizmo for terrain really needs some love
+	- looks terrible atm
+	- needs some cool shader, its the main thing we see too
+	- crosshair too could use some love
+	- crosshair can be fancier and animate more
+-x hand ready punching is gone why??
+- taskbar: zoxball and portals icon have backgrounds
+- maybe we just make png imports a thing - but no dependencies, is the code big for that?
+- third person should go down lower as you zoom in so it centres character
+- when you go pause menu it should overlay game ui, with an additional fade screen, basically gets darker as a whole, should also block raycasts of game menu
+- no panning on map ui when i click drag
+- mirror ui - should be able ot just rotate character by click drag too - can have a turntable toggle instead
+	- and zoom in for that
+- third person zoom also scrolls actionbar, need that input priority or something working here
+- should add chest to starting house
+- first click on quest ui and it centres to grid la
+- for quest tracking we should just highlight frame instead
+- for quest tracker ui, we should have a set width and overlow down
+	- and track multiple quests la if user wants
+	- just truncaet at end
+- hide doing/done tab in quest ui when no done
+- click on map to add marker
+	- see on minimap + edge too
+	- second click removes it
+- generate stat icons, skills, taskbar ones, all unique per realm
+	- use wfc with resources ones
+- implement genetics wfc for more variation
+- action ui frame should be brighter, more contrast to regular ones and action ui panel
