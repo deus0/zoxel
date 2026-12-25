@@ -6,5 +6,6 @@
 #include "owner.c"
 #include "summon.c"
 #include "slot.c"
+#include "box.c"
 #include "icon.c"
 #include "save.c"

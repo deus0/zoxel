@@ -299,7 +299,7 @@ The ui style (`ui_style`, src/ui/fun/style.c) groups the ui's colours, decoupled
   (`link_element_style`, `ElementStyleLink`).
 - A slot's frame takes the style of what's in it, so an item, a skill, a pal, a stat and a quest are told apart
   (`ItemFrame`, `SkillFrame`..: `spawn_data_frame_style`, containers/sys/frame.c); empty, the plain `Frame`'s. The picked
-  action's grows and takes its colour whole (actions/ui/sys/lit.c); one that's on has blocks marching round it (`IconOn`).
+  action's grows and takes its colour whole (widgets/sys/lit.c); one that's on has blocks marching round it (`IconOn`).
 - A window in a style of its own: `spawn_window_styled`.
 - The ui style links its canvases (`UiStyleLinks`, spawn_canvas). `Dirty` on it restyles them: every linked element
   takes its style's colours and its texts its fonts (eve/style.c, tst `window_restyle`).

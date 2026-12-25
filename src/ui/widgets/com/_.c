@@ -21,6 +21,7 @@ zox_tag(ToggleGroup);
 zox_tag(ToggleGroupLinks);
 // Frames
 zox_tag(Frame);
+zox_tag(LitFrame);          // it stands out while it's active (sys/lit.c)
 zox_tag(Icon);
 zox_tag(IconOverlay);
 zox_tag(IconOn);            // an icon whose data's on (a skill, a pal out): blocks march round its slot (sys/shine.c)
@@ -98,6 +99,7 @@ void zox_components_widgets(ecs *world) {
     zoxd_tag(ElementHandle);
     zoxd_tag(Icon);
     zoxd_tag(Frame);
+    zoxd_tag(LitFrame);
     zoxd_tag(IconOverlay);
     zoxd_nf_tag(IconOn);
     zoxd_tag(IconShine);

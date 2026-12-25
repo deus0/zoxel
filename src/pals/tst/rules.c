@@ -6,6 +6,8 @@
 //  - its health gone it faints, not dies: in its ball, resting, out again after with half its health
 //  - a foe on its owner's its own to fight, and gone it goes back to following
 //  - all called in, and out again
+//  - in its owner's box each has a slot of its own, stays in the one it's put in, and is back there in a box made again
+//  - each stage waits on what they are, never on time; on a clock of its own (zox_tst_step), the same frames every run
 //  - run: bash bsh/tst.sh pal_rules
 entity zox_tst_pr_owner = 0, zox_tst_pr_other = 0, zox_tst_pr_foe = 0, zox_tst_pr_pals[3];
 int zox_tst_pr_stage = 0, zox_tst_pr_frames = 0;
@@ -32,6 +34,17 @@ static byte zox_tst_pr_refused(ecs* world, entity owner, entity pal, const char*
     return same;
 }
 
+// what's in each slot of the box, the three by their number from 1, 0 for none
+static void zox_tst_pr_box(ecs* world, int first, int second, int third, const char* when) {
+    const int expected[] = { first, second, third };
+    const entity box = pal_box(world, zox_tst_pr_owner);
+    for (int i = 0; i < 3; i++) {
+        const entity slot = zox_valid(box) ? zox_get_slot_by_data(world, box, zox_tst_pr_pals[i]) : 0;
+        const int at = slot ? (int) zox_getv(slot, ChildIndex) + 1 : 0;
+        zox_tst_check(at == expected[i], "%s, [%i]'s in slot [%i], not [%i]", when, i, at, expected[i]);
+    }
+}
+
 byte zox_tst_pal_rules_ready(ecs* world) {
     entity* pals = zox_tst_pr_pals;
     const entity owner = zox_tst_pr_owner, foe = zox_tst_pr_foe;
@@ -43,6 +56,7 @@ byte zox_tst_pal_rules_ready(ecs* world) {
     }
     switch (zox_tst_pr_stage) {
         case 0: {
+            zox_tst_step(1.0 / 60);
             const int3 chunks[] = { { 0, 0, 0 } };
             zox_tst_zc_terrain = zox_tst_tc_spawn_terrain(world, chunks, 1, zox_tst_zc_solid);
             zox_tst_pr_owner = zox_tst_zc_character(world, (float3) { 3, 2.5f, 3 });
@@ -60,9 +74,6 @@ byte zox_tst_pal_rules_ready(ecs* world) {
             return 0;
         }
         case 1:
-            if (zox_tst_pr_frames < 5) {
-                return 0;
-            }
             for (int i = 0; i < 3; i++) {
                 zox_tst_check(pal_own(world, owner, pals[i]), "[%i] can't be owned", i);
                 zox_tst_check(!pal_own(world, owner, pals[i]) && !pal_own(world, zox_tst_pr_other, pals[i]), "[%i]'s owned twice", i);
@@ -74,8 +85,10 @@ byte zox_tst_pal_rules_ready(ecs* world) {
             return 0;
         case 2: {
             zox_tst_waiting = "them put away";
-            if (zox_tst_pr_frames < 5) {
-                return 0;
+            for (int i = 0; i < 3; i++) {
+                if (!zox_tst_pr_away(world, pals[i])) {
+                    return 0;
+                }
             }
             entity_array_d* mine = pals_collect(world, owner);
             zox_tst_check(mine->size == 3, "[%i] in the collection, not 3", (int) mine->size);
@@ -84,6 +97,18 @@ byte zox_tst_pal_rules_ready(ecs* world) {
                 zox_tst_check(zox_tst_pr_away(world, pals[i]) && zox_is_disabled(pal_health(world, pals[i])), "[%i] isn't all away", (int) i);
             }
             dispose_entity_array_d(mine);
+            // the box: the second put in the third's place, swapped, the first in an empty one
+            pal_box_fill(world, owner);
+            zox_tst_pr_box(world, 1, 2, 3, "caught");
+            entity box = pal_box(world, owner);
+            zox_tst_check(data_ui_transfer(world, pal_box_slot(world, box, 1), pal_box_slot(world, box, 2)), "two can't be swapped");
+            zox_tst_check(data_ui_transfer(world, pal_box_slot(world, box, 0), pal_box_slot(world, box, 9)), "one can't be put in an empty slot");
+            zox_tst_check(!can_place_in_slot(world, pal_box_slot(world, box, 0), foe), "what's no pal goes in the box");
+            pal_box_fill(world, owner);
+            zox_tst_pr_box(world, 10, 3, 2, "moved");
+            zox_delete(box);
+            pal_box_fill(world, owner);
+            zox_tst_pr_box(world, 10, 3, 2, "its box made again");
             zox_tst_check(!pals_out(world, zox_tst_pr_other), "another has pals out");
             zox_tst_pr_refused(world, zox_tst_pr_other, pals[0], "That's not your pal");
             zox_tst_check(!pal_summon(world, owner, pals[0]), "the first can't come out");

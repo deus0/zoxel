@@ -10,8 +10,19 @@
 #include "list_render_dirty.c"
 #include "input.c"
 #include "shine.c"
+#include "lit.c"
 
 void zox_systems_widgets(ecs *world) {
+    zox_system(
+        frame_lit_system,
+        zoxp_update,
+        [in] interactions.ActiveState,
+        [in] ui.ElementFillColor,
+        [in] ui.ElementOutlineColor,
+        [out] rendering.FillColor,
+        [out] rendering.OutlineColor,
+        [none] widgets.LitFrame
+    );
     zox_system_1(icon_shine_system, zoxp_spawn, [none] widgets.Icon, [none] widgets.IconOn);
     zox_system_1(icon_shine_end_system, zoxp_spawn, [none] widgets.IconShine);
     // main thread (with the others in zoxp_spawn): it sets texts and the app's text input

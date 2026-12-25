@@ -1,7 +1,7 @@
 // The pals' journals (fun/save.c), one immediate system at the save phase, after their owner's character's own
 //  - a player whose character's there gets their pals back, once a game (PalsLoaded), before its chunks spawn their npcs
 //  - a new one's journal begins; one put away is written as it is then (disabled, the journals' own system passes it by)
-//  - which slot of the bar each is in is kept on it as it changes
+//  - which slot of the bar and of the box each is in is kept on it as it changes, and one that's nowhere put in the box
 //  - one dressed for its portrait goes back in (dress.c)
 //  - the game ending (PalsUnload, eve/_.c), each saved and removed; one that fails stays and is tried again, its realm
 //    waits for it, till pal_save_give_up seconds have gone
@@ -23,6 +23,7 @@ static void pals_journal_load(ecs* world) {
         }
         zox_add(player, PalsLoaded);
         const uint count = pals_load(world, player, realm, terrain);
+        pal_box_fill(world, player);
         if (count) {
             zox_log("[pals] [%u] back from their journals", count);
         }
@@ -59,14 +60,15 @@ static void pals_journal_call(ecs* world) {
     dispose_entity_array_d(pals);
 }
 
-// the action bar's slots, twice a second about: kept only as the game was left, a window closed lost them
-#define pals_slots_frames 30
+// the action bar's slots and the box's, a few times a second: kept only as the game was left, a window closed lost them
+#define pals_slots_frames 15
 static void pals_journal_slots(ecs* world) {
     entity_array_d* players = zox_each_collect(world, zox_id(PalsLoaded));
     for (size_t i = 0; i < players->size; i++) {
         if (!zox_has(players->data[i], PalsUnload) && zox_sys_turn(players->data[i], pals_slots_frames)) {
             pals_slots_return(world, players->data[i]);
             pals_slots_keep(world, players->data[i]);
+            pal_box_fill(world, players->data[i]);
         }
     }
     dispose_entity_array_d(players);
@@ -130,6 +132,10 @@ static void pals_journal_unload(ecs* world) {
         }
         dispose_entity_array_d(pals);
         if (!left) {
+            const entity box = pal_box(world, player);
+            if (box) {
+                zox_delete(box);
+            }
             zox_remove(player, PalsUnload);
             zox_remove(player, PalsLoaded);
         }

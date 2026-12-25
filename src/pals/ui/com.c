@@ -1,11 +1,10 @@
 zox_tag(MenuPals);              // the window
 zox_tag(MenuPalViewer);         // the viewer
 zox_tag(PalsWindow);            // either
-zox_tag(PalViewSlot);           // the viewer's slot: the pal in it's (DataLink) the one it shows
 zox_tag(PalViewerButton);       // opens the viewer
+zox_tag(PalViewerFrame);        // its frame, active while the viewer's open
 zox_tag(PalPortrayed);          // window -> the pal its portrait's of
 // its parts, fixed: what they show changes (refresh.c), so what's selected stays and a resize keeps
-zoxc_uint(PalCell);             // an icon of its grid, its place in the collection
 zox_tag(PalsCountText);
 zox_tag(PalPortrait);           // the frame its model's in
 zox_tag(PalNameText);
@@ -23,9 +22,8 @@ void zox_components_pals_ui(ecs* world) {
     zoxd_tag(MenuPalViewer);
     zoxd_tag(PalsWindow);
     zoxd_tag(PalViewerButton);
-    zoxd_tag(PalViewSlot);
+    zoxd_tag(PalViewerFrame);
     zoxd_nf_link(PalPortrayed);
-    zoxd_uint(PalCell);
     zoxd_tag(PalsCountText);
     zoxd_tag(PalPortrait);
     zoxd_tag(PalNameText);

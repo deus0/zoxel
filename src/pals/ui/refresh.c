@@ -5,29 +5,48 @@
 typedef struct {
     entity owner, pal;
     entity_array_d* pals;
-    entity_array_d* shelf;      // those in the grid (pal_shelved)
 } pals_shown;
 
 static void pals_text(ecs* world, entity e, const char* text) {
     set_entity_text(world, e, text);
 }
 
-static void pals_cell_refresh(ecs* world, entity e, const pals_shown* shown) {
-    const uint index = zox_getv(e, PalCell);
-    const entity pal = index < shown->shelf->size ? shown->shelf->data[index] : 0;
-    if (zox_get_link(world, e, DataLink) != pal) {
-        zox_set_link(world, e, DataLink, pal);
-        zox_add(e, DataDirty);
+// the viewer's button, lit while it's open: one popping out's shut (UIClosing)
+static void pals_viewer_button_refresh(ecs* world, entity frame, entity owner) {
+    const entity viewer = ui_open_child_by_id(world, zox_get_link(world, owner, CanvasLink), zox_id(MenuPalViewer));
+    const byte open = zox_valid(viewer) && !zox_has(viewer, UIClosing);
+    if (zox_getv(frame, ActiveState) != open) {
+        zox_setv(frame, ActiveState, open);
+        zox_add(frame, ActiveStateDirty);
+    }
+}
+
+// the box grown as it's open: a cell for each new slot
+static void pals_grid_refresh(ecs* world, entity window, entity owner) {
+    const entity box = pal_box(world, owner), grid = get_window_grid(world, window);
+    if (!box || !zox_valid(grid)) {
+        return;
+    }
+    const uint cells = zox_get_children_count(world, grid), count = zox_get_children_count_by_id(world, box, zox_id(Slot));
+    for (uint i = cells; i < count; i++) {
+        const entity slot = pal_box_slot(world, box, i);
+        if (slot) {
+            spawn_datagrid_slot_cell(world, grid, prefab_frame, prefab_icon, 5 * ui_scale, int2_zero, 0, 0, slot, i, 0, 0, 0,
+                (ClickEvent) { pal_box_click });
+        }
+    }
+    if (cells < count) {
+        zox_add(window, LayoutSizeDirty);
     }
 }
 
 static void pals_part_refresh(ecs* world, entity e, const pals_shown* shown) {
     char text[128], name[64];
     const entity pal = shown->pal;
-    if (zox_has(e, PalCell)) {
-        pals_cell_refresh(world, e, shown);
+    if (zox_has(e, PalViewerFrame)) {
+        pals_viewer_button_refresh(world, e, shown->owner);
     } else if (zox_has(e, PalsCountText)) {
-        snprintf(text, sizeof(text), shown->pals->size == 1 ? "%u pal, %u/%u out" : "%u pals, %u/%u out", (uint) shown->pals->size, pals_out(world, shown->owner),
+        snprintf(text, sizeof(text), shown->pals->size == 1 ? "%u pal\n%u/%u out" : "%u pals\n%u/%u out", (uint) shown->pals->size, pals_out(world, shown->owner),
             (uint) pal_limit_of(world, shown->owner));
         pals_text(world, e, text);
     } else if (zox_has(e, PalNameText)) {
@@ -37,7 +56,7 @@ static void pals_part_refresh(ecs* world, entity e, const pals_shown* shown) {
         if (pal) {
             pal_facts_text(world, pal, text, sizeof(text));
         }
-        pals_text(world, e, pal ? text : shown->pals->size ? "Put one in\nthe slot below" : "Hurt a creature\nand throw a\nzoxball at it");
+        pals_text(world, e, pal ? text : shown->pals->size ? "Put one in\nthe slot" : "Hurt a creature\nand throw a\nzoxball at it");
     } else if (zox_has(e, PalHealthBar) || zox_has(e, PalHealthText)) {
         const entity health = pal ? pal_health(world, pal) : 0;
         const float value = zox_valid(health) ? zox_getv(health, StatValue) : 0, most = zox_valid(health) ? zox_getv(health, StatValueMax) : 0;
@@ -68,13 +87,10 @@ void pals_window_refresh(ecs* world, entity window) {
             dressing = 1;
         }
     }
-    entity_array_d* shelf = create_entity_array_d(initial_dynamic_array_size);
-    for (size_t i = 0; i < pals->size && zox_has(window, MenuPals); i++) {
-        if (pal_shelved(world, pals->data[i])) {
-            entity_array_d_add(shelf, pals->data[i]);
-        }
+    if (zox_has(window, MenuPals)) {
+        pals_grid_refresh(world, window, owner);
     }
-    const pals_shown shown = { owner, pal, pals, shelf };
+    const pals_shown shown = { owner, pal, pals };
     entity_array_d* parts = create_entity_array_d(initial_dynamic_array_size);
     pals_tree_collect(world, window, parts);
     for (size_t i = 0; i < parts->size; i++) {
@@ -96,7 +112,6 @@ void pals_window_refresh(ecs* world, entity window) {
         }
     }
     dispose_entity_array_d(parts);
-    dispose_entity_array_d(shelf);
     dispose_entity_array_d(pals);
 }
 

@@ -127,12 +127,14 @@ A kept npc (`NpcKept`, npcs/fun/kept.c) isn't streamed out with its chunk. Its h
 
 ## On screen
 
-- the Pals window (taskbar, ui/window.c): an icon each in a grid that scrolls. On its footer how many there are and are
-  out, and the viewer's button. Its windows have an element style of their own (`MenuPals`)
-- a pal's icon is in one place, the window, the viewer, the mouse or the action bar (`pal_shelved`): clicked it
-  leaves for the mouse, clicked with one on the mouse that's put back
+- a player's pals are in slots, as items in an inventory: their box (`PalBox`, fun/box.c), the action bar, the viewer's or
+  the mouse, one place at a time. Put in a slot it stays there, its place saved with it (`PalPlace`, as `PalSlot` for the
+  bar); newly caught it's the first empty one's. The box grows a row as it fills. Only pals go in its slots (`SlotType`)
+- the Pals window (taskbar, ui/window.c): the box's slots in the grid every slot window has, its columns fit its width and it
+  scrolls. On its footer how many there are and are out, and the viewer's button, lit while that's open (`LitFrame`).
+  Its windows have an element style of their own (`MenuPals`)
 - the viewer (ui/viewer.c, the window's button): a slot (`PalViewSlot`) a pal's put in to see it: its model turning, its level,
-  skills and health. Shut, it's back in the window
+  skills and health. The slot's beside what's said of it. Shut, it's back in its slot of the box
 - each that's out has a panel under its player's stats (ui/party.c): its icon, name and health; not on 3D huds
 - one loaded and not out yet has no body to show, nor an icon if it's of parts: the window open, it's dressed (`pal_dress`, sys/dress.c), a few frames out of
   sight, then put away again
@@ -159,6 +161,7 @@ perf_pals, release, software rendering, a frame of 16.2ms without any (2026-12-2
 Genetics, breeding, affection, mutations, evolution and personalities: each would be more components on the same
 character, saved in the same journal.
 
-Tests: `capture_chance`, `zoxball_catch`, `pal_rules` (whose they are, the limit, allies, fainting) here; `npc_kept`
-(npcs: streaming); in the game `zoxball_throw` (each stage's pictures), `pals_journey` (caught, summoned, follows, fights,
+Tests: `capture_chance`, `zoxball_catch`, `pal_rules` (whose they are, the limit, allies, fainting, the box) here, each
+under 3 seconds; `npc_kept`
+(npcs: streaming); manual, in the game, `zoxball_throw` (each stage's pictures), `pals_journey` (caught, summoned, follows, fights,
 stored, left and continued twice), `pals_window`, `pal_bar` (thrown from the bar, beamed in, thrown at a foe), and `perf_pals`; `maths_ballistics` (maths).

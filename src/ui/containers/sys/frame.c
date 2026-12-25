@@ -1,7 +1,7 @@
 // a slot's frame is coloured by what's in it, so an item, a skill and a pal are told apart: each kind of data's module gives
 //  it an element style (spawn_data_frame_style); empty, or data with none, it's the plain Frame's
 //  - hue: the kind's strong colour. Idle it's a dark well with a quiet edge of it; a picked slot takes it whole, its edge
-//    lighter (SelectedFillColor, ActiveColor: actions/ui/sys/lit.c)
+//    lighter (SelectedFillColor, ActiveColor: widgets/sys/lit.c)
 entity spawn_data_frame_style(ecs* world, entity kind, entity data_kind, color hue) {
     const color dark = { hue.r / 5, hue.g / 5, hue.b / 5, 150 }, edge = { hue.r, hue.g, hue.b, 110 };
     const color light = color_mix(hue, color_white, 0.5f);

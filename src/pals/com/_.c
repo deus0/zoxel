@@ -39,6 +39,9 @@ zoxc_uint(PalBall);              // the kind of ball it was caught with, by its 
 zox_tag(PalSummoned);           // out in the world by its owner, or on its way; without it, away (disabled)
 zoxc_byte(PalLimit);            // an owner's, how many can be out at once, the setting's without it
 zoxc_byte(PalSlot);             // its slot of its owner's action bar, from 1, 0 none (fun/slot.c)
+zoxc_uint(PalPlace);             // its slot of its owner's box, from 1, 0 none yet (fun/box.c)
+zox_tag(PalBox);                // a player's child, those slots
+zox_tag(PalViewSlot);           // the viewer's slot (ui/viewer.c): the pal in it's (DataLink) the one it shows
 zox_tag(PalIcon);
 zox_tag(PalIconOf);             // a texture -> the pal it's the icon of, gone with it (fun/icon.c)
 zoxc_double(PalUsedAt);         // last used from there
@@ -100,6 +103,9 @@ void zox_components_pals(ecs* world) {
     zoxd_tag(PalSummoned);
     zoxd_byte(PalLimit);
     zoxd_byte(PalSlot);
+    zoxd_uint(PalPlace);
+    zoxd_tag(PalBox);
+    zoxd_tag(PalViewSlot);
     zoxd_tag(PalIcon);
     zoxd_nf_link_owned(PalIconOf);
     zoxd_double(PalUsedAt);
@@ -121,6 +127,7 @@ void zox_components_pals(ecs* world) {
     zox_add(zox_id(PalBall), Saved);
     zox_add(zox_id(PalSummoned), Saved);
     zox_add(zox_id(PalSlot), Saved);
+    zox_add(zox_id(PalPlace), Saved);
     zoxd_tag(PalCaptive);
     zoxd_float3(PalSpot);
     zoxd_float3(PalFrom);

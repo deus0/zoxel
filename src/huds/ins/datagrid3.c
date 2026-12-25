@@ -25,6 +25,9 @@ static entity spawn_datagrid_slot_cell_sized(ecs* world, entity grid, entity pre
         }
     }
     datagrid_cell_setup(world, icon, text, dat, slot, icon_id);
+    if (active_states) {
+        zox_add(frame, LitFrame);
+    }
     if (active_states && index == selected) {
         zox_setv(frame, ActiveState, 1);
         zox_add(frame, ActiveStateDirty);

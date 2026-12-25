@@ -1,5 +1,6 @@
 // The pal viewer: a slot a pal's put in to see it, its model turning, its name, level, what it can do and its health.
-//  It's in the slot as in any other, not in the window too; shut, it's back
+//  It's in the slot as in any other, not in the window too; shut, it's back in its own. The slot's under the picture, on the
+//  right, beside what's said of it
 
 static entity pal_view_slot(ecs* world, entity viewer) {
     entity_array_d* parts = create_entity_array_d(initial_dynamic_array_size);
@@ -30,8 +31,9 @@ entity spawn_player_menu_pal_viewer(ecs* world, entity player) {
     }
     const int s = ui_scale, margin = 6 * s, gap = 2 * s, view = 112 * s, face = 96 * s;
     const byte font = 5 * s;
-    const int2 row = { view, (default_frame_size / 4) * s }, bar = { view, 11 * s };
-    const int2 size = { margin * 2 + view, margin * 2 + face + 46 * s + bar.y + row.y };
+    const int slot_size = (default_frame_size / 4) * s, info = 41 * s;     // what's said of it, beside its slot
+    const int2 bar = { view, 11 * s };
+    const int2 size = { margin * 2 + view, margin * 2 + face + 3 * s + info + gap + bar.y };
     // beside the pals window, on the screen
     const entity shelf = zox_get_child_by_id(world, canvas, zox_id(MenuPals));
     const int beside = zox_valid(shelf) ? (zox_getv(shelf, LayoutSize).x + size.x) / 2 + gap : 0;
@@ -41,19 +43,20 @@ entity spawn_player_menu_pal_viewer(ecs* world, entity player) {
     const entity body = window.z;
     zox_add(window.x, MenuPalViewer);
     zox_add(window.x, PalsWindow);
-    const int left = -view / 2, foot = -size.y / 2 + margin + row.y / 2;
+    const int left = -view / 2, foot = -size.y / 2 + margin + bar.y / 2;
     int y = size.y / 2 - margin;
     const entity portrait = spawn_styled_panel(world, body, (int2) { 0, y - face / 2 }, int2_single(face), zox_id(PanelInset), 4);
     zox_add(portrait, PalPortrait);
     y -= face + 3 * s;
+    const int2 beside_info = { (view - slot_size) / 2, y - info / 2 };
     zox_add(spawn_pals_text(world, body, (int2) { left, y }, 6 * s, " "), PalNameText);
     y -= 9 * s;
     zox_add(spawn_pals_text(world, body, (int2) { left, y }, font, " "), PalFactsText);
-    const entity2 health = spawn_ui_bar(world, prefab_bar2, body, (int2) { 0, foot + row.y / 2 + gap + bar.y / 2 }, bar,
+    const entity2 health = spawn_ui_bar(world, prefab_bar2, body, (int2) { 0, foot }, bar,
         float2_half, font, (byte2) { 2, 2 }, back_bar_color, front_bar_color);
     zox_add(health.x, PalHealthBar);
     zox_add(health.y, PalHealthText);
-    const entity slot = spawn_pal_place(world, body, (int2) { 0, foot }, int2_single(row.y), int2_single((default_icon_size / 4) * s), font, 0);
+    const entity slot = spawn_pal_place(world, body, beside_info, int2_single(slot_size), int2_single((default_icon_size / 4) * s), font, 0);
     zox_add(slot, PalViewSlot);
     zox_set_unique_name(slot, "pal_view_slot");
     scale_to_fit_add(world, body, size);

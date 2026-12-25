@@ -54,11 +54,12 @@ void data_ui_set(ecs* world, entity e, entity data) {
 }
 
 // the mouse is about to pick up what's in from: where it goes back to if it's never put down
-//  - swapped for what was held, it goes to where that came from, empty still
+//  - swapped for what was held, it goes to where that came from, empty still, if it can go in there
 void data_ui_hold_from(ecs* world, entity mouse, entity from) {
     const entity slot = data_ui_slot(world, from);
     const byte shown = !zox_valid(slot);
-    if (!shown && zox_valid(zox_get_link(world, mouse, DataLink)) && zox_valid(zox_get_link(world, mouse, DataHeldFrom))) {
+    if (!shown && zox_valid(zox_get_link(world, mouse, DataLink)) && can_place_in_slot(world, zox_get_link(world, mouse, DataHeldFrom), zox_get_link(world, from, DataLink)))
+    {
         return;
     }
     zox_set_tag(mouse, DataHeldShown, shown);
