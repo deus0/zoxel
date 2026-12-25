@@ -17,9 +17,10 @@ bash bsh/tst.sh vulkan_clear --vulkan    # the vulkan build (tst/bin/tst_vulkan)
 bash bsh/tst.sh all --vulkan-suite       # the tests on both backends (zox_tst_set_vulkan) on the vulkan build
 ```
 
-Three runs go at once on a machine at most, whatever the worktree: `bsh/tst.sh` waits for a slot by itself
-(`bsh/tests/slot.sh`, `zox_tst_slots=<n>`). The whole suite and `perf_` tests take them all, so nothing runs beside a
-measurement. One run at a time in a worktree, its builds share a folder.
+As many runs go at once as the machine has room for, whatever the worktree: `bsh/tst.sh` waits by itself, first come first
+served, while the processor's over 75% busy or under 2GB of memory is free, a build's or a played game's use counted
+(`bsh/tests/slot.sh`). One can always run. At most half the processor's threads, `zox_tst_slots=<n>` sets another most.
+The whole suite and `perf_` tests wait for the others and run alone, so nothing runs beside a measurement. One run at a time in a worktree, its builds share a folder.
 
 - `zox_tst_dir=<dir>`: tst.sh writes logs and test files there instead of `tst/`, and builds to `tst/bin/tst_<dir>/`
   instead of `bin/zoxel_*_dev/` (`zox_tst_out=<name>` names that build), i.e. to keep two runs in one checkout from

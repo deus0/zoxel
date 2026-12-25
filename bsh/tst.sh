@@ -2,7 +2,7 @@
 # Runs automated tests headless, exit code 0 = all passed
 #   bash bsh/tst.sh all [--nobuild] [extra game args]     (make tests; parallel across nproc workers by default)
 #   zox_tst_jobs=<n> overrides the worker count; --shard i/n runs only that shard
-#   three runs at once on a machine at most, whatever the worktree, others wait (bsh/tests/slot.sh, zox_tst_slots=<n>)
+#   as many runs at once as the machine has room for, whatever the worktree, others wait (bsh/tests/slot.sh)
 #   bash bsh/tst.sh <name> [--nobuild] [extra game args]  (make test name=<name>)
 #   bash bsh/tst.sh help   (which command for what)
 #   bash bsh/tst.sh list
