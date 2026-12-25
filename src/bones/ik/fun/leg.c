@@ -19,7 +19,6 @@ static inline float ik_leg_length(ecs* world, const ik_leg* leg) {
     return float3_distance(zox_getv(leg->thigh, Position3D), calf) + float3_distance(calf, zox_getv(leg->foot, Position3D));
 }
 
-
 // where a bone's put this frame, from its and its parents' local turns and places as they are now (the hierarchy hasn't
 //  placed them yet): its body's bob and lean this frame are in it, last frame's left a foot off by what the body bobbed
 static inline void skeleton_now_bone(ecs* world, const skeleton_now* now, entity skeleton, entity bone, float3* point, float4* rotation) {

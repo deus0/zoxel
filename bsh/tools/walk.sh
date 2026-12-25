@@ -11,7 +11,7 @@ dir="${zox_tst_dir:-tst}"
 rm -f "${dir}"/walk_views/*.gif
 # the game's size by default (the tests' window is small for looking at)
 [[ " $* " == *" --1080p "* ]] || set -- "$@" --1080p
-output=$(zox_tst_settings="${settings}" bash bsh/tst.sh walk_views "$@" 2>&1)
+output=$(zox_tst_course=1 zox_tst_settings="${settings}" bash bsh/tst.sh walk_views "$@" 2>&1)
 code=$?
 echo "${output}" | grep -a "\] walk_views: \|PASSED\|FAIL\|exit \[\|build failed" | grep -av "^ *|"
 gif="${dir}/walk_views/walk.gif"

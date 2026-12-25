@@ -56,12 +56,6 @@ static inline float walk_steps(float leg, float stride_angle, float speed, float
     return clampf(speed / stride, swing_steps_min, most);
 }
 
-// an angle of the walk's cycle in 0 .. 2 pi
-static inline float walk_phase_wrap(float phase) {
-    phase = fmodf(phase, 2 * (float) M_PI);
-    return phase < 0 ? phase + 2 * (float) M_PI : phase;
-}
-
 // and as it sets off (blend, its SwingBlend, still under 1) up to twice that: its feet begin under it, half a stride
 //  from where they'd be left behind; and quicker the more its feet hold it down (dropped, its FeetDrop of its leg: a body
 //  turned back on its way leaves one far behind)
@@ -90,7 +84,7 @@ static float walk_start_phase(ecs* world, entity skeleton, const entity* bones, 
         }
         const float step = zox_getv(bones[j], FootStep);
         if (step > 0) {
-            return walk_phase_wrap(walk_lift_phase(signs[j]) + step * (float) M_PI);
+            return float_wrap(walk_lift_phase(signs[j]) + step * (float) M_PI, 2 * (float) M_PI);
         }
         const float3 place = float3_add(at, float4_rotate_float3(rotation, zox_getv(bones[j], BonePosition)));
         const float off = float3_dot(float3_sub(place, zox_getv(bones[j], FootPlant)), way);
@@ -262,8 +256,9 @@ void arm_control_system(iter* it) {
         }
         // at its pace from the first step (its size eases in, SwingBlend): its feet are on the ground
         const float steps = walk_steps(leg, stride_angle, speed, crouch->value, run->value);
-        phase->value = walk_phase_wrap(phase->value + (float) M_PI * delta *
-            (state->value ? walk_steps_now(steps, blend->value, leg > 0 ? feet_drop->value / leg : 0, delta) : swing_idle_speed + (swing_steps_min - swing_idle_speed) * blend->value));
+        const float pace = state->value ? walk_steps_now(steps, blend->value, leg > 0 ? feet_drop->value / leg : 0, delta) :
+            float_lerp(swing_idle_speed, swing_steps_min, blend->value);
+        phase->value = float_wrap(phase->value + (float) M_PI * delta * pace, 2 * (float) M_PI);
         // its limbs on the swing (arm_swing.c), raised ones left be (SwingState 0: arm_raise.c, the ik); a landing
         //  crouches it a moment
         // crouching to jump: down to its takeoff, eased in

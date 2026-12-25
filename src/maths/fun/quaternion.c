@@ -347,3 +347,13 @@ static inline float4 rotation2_to_quaternion(float rotation) {
         cosf(half)
     };
 }
+
+// v turned about a unit axis, radians
+static inline float3 float3_turn_about(float3 v, float3 axis, float angle) {
+    return float4_rotate_float3(quaternion_from_axis_angle(axis, angle), v);
+}
+
+// the angle b is turned from a about a unit axis, -pi to pi, both flat on it
+static inline float float3_angle_about(float3 a, float3 b, float3 axis) {
+    return atan2f(float3_dot(float3_cross(a, b), axis), float3_dot(a, b));
+}

@@ -11,7 +11,7 @@ static const int zox_tst_shoved_kinds[zox_tst_shoved_bodies] = { 0, 4, zox_tst_l
 enum { zox_tst_shoved_push, zox_tst_shoved_throw, zox_tst_shoved_limp, zox_tst_shoved_far, zox_tst_shoved_stair, zox_tst_shoved_parts };
 static const char* zox_tst_shoved_names[zox_tst_shoved_parts] = { "shoved", "thrown up", "limp", "far and near", "on a step" };
 static const int zox_tst_shoved_frames[zox_tst_shoved_parts] = { 150, 150, 150, 210, 60 };
-static int zox_tst_shoved_settling = 0, zox_tst_shoved_at = 0, zox_tst_shoved_frame = 0;
+static int zox_tst_shoved_at = 0, zox_tst_shoved_frame = 0;
 typedef struct {
     float fastest;      // metres a second a foot moved against its body
     float least;        // the least its feet were held
@@ -86,29 +86,17 @@ static void zox_tst_shoved_look(ecs* world, int i, float dt) {
 
 static byte zox_tst_shoved_ready(ecs* world) {
     const float dt = 1.0f / 60;
-    zox_tst_step(dt);
-    zox_tst_waiting = "the bodies shoved about";
-    if (zox_tst_shoved_settling <= 40) {
-        for (int i = 0; i < zox_tst_shoved_bodies; i++) {
-            if (!zox_tst_shoved_settling) {
-                zox_tst_loco_spawn(world, zox_tst_shoved_kinds[i]);
-            } else if (zox_tst_shoved_settling == 2) {
-                bone_bodies_add(world, zox_tst_loco[zox_tst_shoved_kinds[i]].skeleton);
+    zox_tst_loco_begin(world, zox_tst_shoved_kinds, zox_tst_shoved_bodies, dt);
+    for (zox_tst_shoved_at = 0; zox_tst_shoved_at < zox_tst_shoved_parts; zox_tst_shoved_at++) {
+        for (zox_tst_shoved_frame = 0; zox_tst_shoved_frame < zox_tst_shoved_frames[zox_tst_shoved_at]; zox_tst_shoved_frame++) {
+            for (int i = 0; i < zox_tst_shoved_bodies; i++) {
+                zox_tst_shoved_look(world, i, dt);
+                zox_tst_shoved_move(world, &zox_tst_loco[zox_tst_shoved_kinds[i]], dt);
             }
+            zox_tst_loco_run(world, dt);
         }
-        zox_tst_shoved_settling++;
-        return 0;
     }
-    for (int i = 0; i < zox_tst_shoved_bodies; i++) {
-        zox_tst_shoved_look(world, i, dt);
-        zox_tst_shoved_move(world, &zox_tst_loco[zox_tst_shoved_kinds[i]], dt);
-    }
-    zox_tst_progress(zox_tst_shoved_at * 1000 + zox_tst_shoved_frame);
-    if (++zox_tst_shoved_frame >= zox_tst_shoved_frames[zox_tst_shoved_at]) {
-        zox_tst_shoved_frame = 0;
-        zox_tst_shoved_at++;
-    }
-    return zox_tst_shoved_at >= zox_tst_shoved_parts;
+    return 1;
 }
 
 static void zox_tst_shoved_check(ecs* world) {
@@ -136,7 +124,7 @@ static void zox_tst_shoved_check(ecs* world) {
 }
 
 void zox_tsts_locomotion_shoved(ecs* world) {
-    zox_tst_add("locomotion_shoved", zox_tst_shoved_ready, zox_tst_shoved_check, 90);
+    zox_tst_add("locomotion_shoved", zox_tst_shoved_ready, zox_tst_shoved_check, 10);
     zox_tst_set_manual("locomotion_shoved");
     zox_tst_set_setup("locomotion_shoved", NULL, 1);
 }

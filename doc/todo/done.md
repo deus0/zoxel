@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-25
+- 2026-12-25 [bones] the walk's tests run its systems, not the engine's frames: locomotion 40 seconds to 1; feet_planted on a bare skeleton, was a game test; walk_bob on a fixed clock (tst walk_bob locomotion locomotion_shoved feet_planted turn_about)
 - 2026-12-25 [bones] a near body's feet stay where they're put down as it walks, stepping by its speed and turn, any number of legs to 8; it leans as it speeds up and slows; its foot on the ground slid as far as it went ([bones.md](../modules/bones.md#planted-feet), tst locomotion locomotion_shoved perf_locomotion)
 - 2026-12-25 [tests] the portal tests in the suite run their systems directly at set times, not waiting on seconds or frames; the rule's in the docs
 - 2026-12-25 [tests] a module's manual test runs by name with only its module built (`--module`): it was said not to be registered

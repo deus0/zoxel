@@ -6,23 +6,24 @@
 #define zox_tst_pl_bodies 128
 #define zox_tst_pl_runs 10
 #define zox_tst_pl_frames 50
-static int zox_tst_pl_frame = 0;
 static entity zox_tst_pl_skeletons[zox_tst_pl_bodies];
 
 static byte zox_tst_pl_ready(ecs* world) {
-    zox_tst_step(1.0 / 60);
     for (int i = 0; i < zox_tst_pl_bodies; i++) {
-        if (!zox_tst_pl_frame) {
-            zox_tst_loco_spawn(world, 0);
-            zox_tst_pl_skeletons[i] = zox_tst_loco[0].skeleton;
-            zox_setv(zox_tst_loco[0].owner, Velocity3D, ((float3) { 0, 0, 1.3f }));
-            zox_setv(zox_tst_loco[0].skeleton, WalkState, 1);
-        } else if (zox_tst_pl_frame == 2) {
-            bone_bodies_add(world, zox_tst_pl_skeletons[i]);
-            zox_add(zox_tst_pl_skeletons[i], PlantFeet);    // (a commit before it plants near bodies' feet: the same work)
-        }
+        zox_tst_loco_spawn(world, 0);
+        zox_tst_pl_skeletons[i] = zox_tst_loco[0].skeleton;
+        zox_setv(zox_tst_loco[0].owner, Velocity3D, ((float3) { 0, 0, 1.3f }));
+        zox_setv(zox_tst_loco[0].skeleton, WalkState, 1);
     }
-    return ++zox_tst_pl_frame > 60;
+    zox_tst_loco_run(world, 1.0 / 60);
+    for (int i = 0; i < zox_tst_pl_bodies; i++) {
+        bone_bodies_add(world, zox_tst_pl_skeletons[i]);
+    }
+    for (int f = 0; f < zox_tst_loco_settle; f++) {
+        zox_tst_loco_run(world, 1.0 / 60);
+    }
+    zox_delta_time = 1.0 / 60;      // the systems timed run at it
+    return 1;
 }
 
 static void zox_tst_pl_time(ecs* world, const char* name, entity system) {
@@ -48,7 +49,7 @@ static void zox_tst_pl_check(ecs* world) {
 }
 
 void zox_tsts_perf_locomotion(void) {
-    zox_tst_add("perf_locomotion", zox_tst_pl_ready, zox_tst_pl_check, 60);
+    zox_tst_add("perf_locomotion", zox_tst_pl_ready, zox_tst_pl_check, 10);
     zox_tst_set_setup("perf_locomotion", NULL, 1);
     zox_tst_set_perf("perf_locomotion");
 }

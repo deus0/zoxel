@@ -116,6 +116,11 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   the minimap crashed; a crash switching windows (tests coop_block_crack, coop_map_markers, navigator_inventory pass)
 
 ## Engine bugs
+- A near body whose spine snaps over in a frame (SpineLean, 23 degrees) has its hips lag it 4 frames, 5cm at most, its planted
+  feet carried with them: its chest's place is the full lean's at once (ik/sys/spine.c), its turn catches up (sys/bodies.c).
+  tst feet_planted logs it (2026-12-25)
+- The walk (sys/arm_control.c) takes y as up: its speed, fall and lean are wrong for a body standing on a wall, its feet
+  (ik/sys/feet.c) go by its own up
 - A ray that goes into a chunk that isn't loaded keeps the last chunk's octree and reads it again from its other side, so it hits
   ground that isn't there: aimed up from a floor, a solid block in the air at the top of the loaded chunks. All 1024 rays
   aimed up did (update_chunk_for_raycast returns 0 and raycast_voxel_node, vrays/sys/chunk3_raycast.c, goes on). Found 2026-12-23 by

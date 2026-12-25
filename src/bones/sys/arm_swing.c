@@ -80,10 +80,6 @@ static inline void walk_bend(ecs* world, entity bone, float degrees, float t) {
     rotation->value = quaternion_normalize2(quaternion_slerp(rotation->value, target, t));
 }
 
-// a leg's walk this frame, degrees (x: less ahead, more back): its thigh's turn, its knee's bend, its spread out
-//  - its sign (walk_leg_sign: a right leg's 1, a left's -1) swings it against the others
-// lifted: the knee's lift as it swings ahead (posing the leg); without it, the leg as it carries the body (its bob:
-//  the lifted swinging leg counted as the longer one for a moment each step, two bumps a step, shaky walking)
 // which of its body's legs swing together, 1 or -1: a right against a left, and against the one ahead or behind it on
 //  its own side (four legs trot, six step three and three); places the legs' at rest, the body's space
 #define walk_legs_max 8
@@ -96,6 +92,10 @@ static inline float walk_leg_sign(const float3* places, byte count, byte leg) {
     return (right ? 1 : -1) * (ahead & 1 ? -1 : 1);
 }
 
+// a leg's walk this frame, degrees (x: less ahead, more back): its thigh's turn, its knee's bend, its spread out
+//  - its sign (walk_leg_sign: a right leg's 1, a left's -1) swings it against the others
+// lifted: the knee's lift as it swings ahead (posing the leg); without it, the leg as it carries the body (its bob:
+//  the lifted swinging leg counted as the longer one for a moment each step, two bumps a step, shaky walking)
 static inline void walk_leg_angles(float swing_angle, float sign, const walk_motion* m, byte lifted, float* thigh,
     float* knee, float* spread)
 {

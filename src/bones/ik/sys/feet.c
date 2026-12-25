@@ -9,8 +9,8 @@
 //      walking only with another down, the hips come down over it instead (FeetDrop)
 //  - standing, or shifting slowly, too far from its place (feet_step_distance of the leg's length;
 //    feet_settle_distance with the body still) or turned from its body (feet_step_turn, feet_settle_turn) it steps
-//    there: an arc over feet_step_time, quicker the further; one foot at a time (a body of many legs, those that swing together), the farther first, the others off
-//    their places at all (feet_pair_distance) queued to step after it (FootStep under 0): a step is every foot, never
+//    there: an arc over feet_step_time, quicker the further; one foot at a time (a body of many legs, those that
+//    swing together), the farther first, the others off their places at all (feet_pair_distance) queued to step after it (FootStep under 0): a step is every foot, never
 //    one left behind
 //  - stopping, a step begun is finished by time, then the feet settle: nothing let go
 //  - a step goes on from where the foot is now, to where it lands now: a body turning or pushed mid step bends its way
@@ -56,15 +56,6 @@ typedef struct {
     float turned;       // and turned from its body, radians
 } foot_now;
 
-// b from a about up, radians, both flat
-static inline float feet_angle(float3 a, float3 b, float3 up) {
-    return atan2f(float3_dot(float3_cross(a, b), up), float3_dot(a, b));
-}
-
-static inline float3 feet_turn(float3 v, float3 up, float angle) {
-    return float4_rotate_float3(quaternion_from_axis_angle(up, angle), v);
-}
-
 // how far a leg reaches across the ground from a height
 static inline float feet_reach(float length, float height) {
     return sqrtf(fmaxf(0, length * length - height * height));
@@ -96,7 +87,7 @@ static float3 foot_step_on(ecs* world, foot_now* foot, float3 land, float3 ahead
     const float eased_was = float_smoothstep(was);
     const float t = p >= 1 ? 1 : (float_smoothstep(p) - eased_was) / fmaxf(1e-4f, 1 - eased_was);
     foot->at = float3_add(foot->at, float3_scale(float3_sub(land, foot->at), t));
-    facing->value = feet_turn(facing->value, up, feet_angle(facing->value, ahead, up) * t);
+    facing->value = float3_turn_about(facing->value, up, float3_angle_about(facing->value, ahead, up) * t);
     // (FootLift: the ground under where it lands)
     const float from = float3_dot(float3_sub(zox_getv(thigh, FootStepFrom), foot->place), up);
     const float to = zox_getv(thigh, FootLift);
@@ -164,7 +155,7 @@ static inline float foot_walk_reach(const foot_now* foot, const feet_body* body)
 //  foot's down to stand on, or it's running
 static float foot_walk_share(ecs* world, const foot_now* foot, const feet_body* body, float sign, float3 hip, byte held) {
     const float pi = (float) M_PI;
-    const float left = walk_phase_wrap(walk_lift_phase(sign) + pi - body->phase);     // of the cycle, till it lands
+    const float left = float_wrap(walk_lift_phase(sign) + pi - body->phase, 2 * (float) M_PI);     // of the cycle, till it lands
     const entity thigh = foot->leg.thigh;
     if (zox_getv(thigh, FootStep) > 0) {
         // (over by what's left of the cycle, not by how far it should have gone this frame: just short of its end, then
@@ -185,15 +176,99 @@ static float foot_walk_share(ecs* world, const foot_now* foot, const feet_body* 
 
 // where a foot stepping lands walking: its place then, and as far on as its body goes in half the time it stands
 static float3 foot_walk_land(const foot_now* foot, const feet_body* body, float sign, float3 at) {
-    float left = walk_phase_wrap(walk_lift_phase(sign) + (float) M_PI - body->phase);
+    float left = float_wrap(walk_lift_phase(sign) + (float) M_PI - body->phase, 2 * (float) M_PI);
     if (left > (float) M_PI * feet_early) {
         left -= 2 * (float) M_PI;   // just past it: where it would have landed then
     }
     const float time = left / ((float) M_PI * body->pace);
     const float3 out = float3_sub(foot->place, at);
-    const float3 turned = feet_turn(out, body->up, body->spin * clampf(time, 0, feet_step_time));
+    const float3 turned = float3_turn_about(out, body->up, body->spin * clampf(time, 0, feet_step_time));
     const float3 place = float3_add(at, float3_add(turned, float3_scale(body->velocity, time)));
     return float3_add(place, float3_scale(body->velocity, fminf(0.5f / body->steps, foot_walk_reach(foot, body) / fmaxf(body->speed, 0.01f))));
+}
+
+// standing or shifting: how much of the step left this foot goes this frame, by time, quicker the further it is off or
+//  round; where it lands, and how far its body turns on till then
+static float foot_shift_share(const foot_now* foot, const feet_body* body, float step, float3 at, float delta, float3* land, float* turning) {
+    const float off = (foot->off - feet_step_distance) / feet_step_distance;
+    const float far_off = clampf(fmaxf(off, fabsf(foot->turned) / feet_turn_most), 0, 1);
+    const float left = (1 - step) * feet_step_time * (1 - feet_step_hurry * far_off);
+    // where its place will be as it lands, its body moving and turning on
+    const float then = fmaxf(0, left - delta);
+    *turning = body->spin * then;
+    const float3 place = float3_add(at, float3_turn_about(float3_sub(foot->place, at), body->up, *turning));
+    *land = float3_add(place, float3_scale(body->velocity, then));
+    return left <= delta ? 1 : delta / left;
+}
+
+// a skeleton's legs, each foot's place at rest under its body and the leg's (places), its stride; how many
+static byte feet_gather(ecs* world, const BoneLinks* bones, const skeleton_now* now, float3 at, float scale, foot_now* feet, float3* places, feet_body* body) {
+    byte count = 0;
+    for (int j = 0; j < bones->length && count < feet_legs_max; j++) {
+        const entity thigh = bones->value[j];
+        foot_now* foot = &feet[count];
+        if (!zox_valid(thigh) || !zox_has(thigh, ThighBone) || !zox_has(thigh, FootFacing) || !ik_leg_find(world, thigh, &foot->leg)) {
+            continue;
+        }
+        byte again = 0;     // (an index of a bone gone is its parent's: parts/sys/bones.c)
+        for (byte k = 0; k < count; k++) {
+            again |= feet[k].leg.thigh == thigh;
+        }
+        foot->length = ik_leg_length(world, &foot->leg);
+        if (again || foot->length < 0.0001f) {
+            continue;
+        }
+        const float3 rest = float3_scale(zox_getv(foot->leg.foot, BonePosition), scale);
+        foot->place = float3_add(at, float4_rotate_float3(now->now_rotation, rest));
+        places[count] = zox_getv(thigh, BonePosition);
+        if (zox_getv(thigh, SwingAngle)) {
+            body->stride = zox_getv(thigh, SwingAngle) * degrees_to_radians;
+        }
+        count++;
+    }
+    return count;
+}
+
+// a foot held again where its leg has it; over the ground it comes down as the end of a step, all of one if it's far
+//  from its place; if it steps
+static byte foot_hold(ecs* world, const foot_now* foot, const feet_body* body) {
+    const entity thigh = foot->leg.thigh;
+    const float3 plant = zox_getv(thigh, FootPlant);
+    zox_getm(thigh, IKWeight)->value = 1;
+    zox_getm(thigh, IKTarget)->value = plant;
+    const float3 off = float3_sub(plant, foot->place);
+    const float from = float3_dot(off, body->up);
+    const float ground = zox_getv(thigh, FootLift);
+    if (from - ground <= feet_lifted * foot->length) {
+        return 0;
+    }
+    const float lift = (feet_step_lift + feet_run_lift * body->run) * foot->length;
+    const byte aside = float3_length(physics3_flatten(off, body->up)) > feet_step_distance * 0.5f * foot->length;
+    foot_step_begin(world, thigh);
+    zox_getm(thigh, FootStep)->value = aside ? 0.0001f : foot_step_down(from, ground, lift);
+    return 1;
+}
+
+// a foot where it is now, across the ground, and the way it points; let go (not planting) it's where its leg has it, and
+//  held from there again; if it steps, begun here
+static byte foot_plant_now(ecs* world, foot_now* foot, const feet_body* body, const skeleton_now* now, byte planting) {
+    const entity thigh = foot->leg.thigh;
+    FootFacing* facing = zox_getm(thigh, FootFacing);
+    byte stepping = 0;
+    if (!planting || zox_getv(thigh, IKWeight) < 1) {
+        zox_getm(thigh, FootPlant)->value = skeleton_now_point(now, zox_getv(foot->leg.foot, Position3D));
+        facing->value = body->front;
+        zox_getm(thigh, FootStep)->value = 0;
+        stepping = planting && foot_hold(world, foot, body);
+    }
+    const float3 flat = physics3_flatten(facing->value, body->up);
+    const float turned = float3_length(flat) < 0.01f ? 0 : float3_angle_about(body->front, flat, body->up);
+    foot->turned = clampf(turned, -feet_turn_most, feet_turn_most);
+    facing->value = float3_turn_about(body->front, body->up, foot->turned);
+    const float3 from = zox_getv(thigh, FootStep) > 0 ? zox_getv(thigh, IKTarget) : zox_getv(thigh, FootPlant);
+    foot->at = float3_add(foot->place, physics3_flatten(float3_sub(from, foot->place), body->up));
+    foot->off = float3_distance(foot->at, foot->place) / foot->length;
+    return stepping;
 }
 
 void feet_plant_system(iter* it) {
@@ -237,7 +312,7 @@ void feet_plant_system(iter* it) {
         body.velocity = physics3_flatten(moving, body.up);
         body.speed = float3_length(body.velocity);
         const float3 was_ahead = float4_rotate_float3(quaternion_inverse(now.last_inverse), (float3) { 0, 0, 1 });
-        body.spin = clampf(feet_angle(physics3_flatten(was_ahead, body.up), body.front, body.up) / delta, -feet_turn_ahead, feet_turn_ahead);
+        body.spin = clampf(float3_angle_about(physics3_flatten(was_ahead, body.up), body.front, body.up) / delta, -feet_turn_ahead, feet_turn_ahead);
         // in the air by its fall or jump, not Grounded (it flickers on seams: the feet let go and replanted), nor at a
         //  jump's top
         const entity head = zox_get_link(world, e, HeadBoneLink);
@@ -250,35 +325,13 @@ void feet_plant_system(iter* it) {
         const float3 at = zox_getv(owner, Position3D);
         foot_now feet[feet_legs_max];
         float3 places[feet_legs_max];
-        byte count = 0;
-        byte stepping = 0;
-        for (int j = 0; j < bones->length && count < feet_legs_max; j++) {
-            const entity thigh = bones->value[j];
-            foot_now* foot = &feet[count];
-            if (!zox_valid(thigh) || !zox_has(thigh, ThighBone) || !zox_has(thigh, FootFacing) || !ik_leg_find(world, thigh, &foot->leg)) {
-                continue;
-            }
-            byte again = 0;     // (an index of a bone gone is its parent's: parts/sys/bones.c)
-            for (byte k = 0; k < count; k++) {
-                again |= feet[k].leg.thigh == thigh;
-            }
-            if (again) {
-                continue;
-            }
-            foot->length = ik_leg_length(world, &foot->leg);
-            if (foot->length < 0.0001f) {
-                continue;
-            }
-            foot->place = float3_add(at, float4_rotate_float3(now.now_rotation, float3_scale(zox_getv(foot->leg.foot, BonePosition), scale)));
-            places[count] = zox_getv(thigh, BonePosition);
-            if (zox_getv(thigh, SwingAngle)) {
-                body.stride = zox_getv(thigh, SwingAngle) * degrees_to_radians;
-            }
-            stepping |= zox_getv(thigh, FootStep) > 0;
-            count++;
-        }
+        const byte count = feet_gather(world, bones, &now, at, scale, feet, places, &body);
         if (!count) {
             continue;
+        }
+        byte stepping = 0;
+        for (byte j = 0; j < count; j++) {
+            stepping |= zox_getv(feet[j].leg.thigh, FootStep) > 0;
         }
         body.steps = walk_steps(feet[0].length, body.stride, body.speed, body.crouch, body.run);
         body.pace = walk_steps_now(body.steps, blend->value, drop->value / feet[0].length, delta);
@@ -288,37 +341,9 @@ void feet_plant_system(iter* it) {
         float heights[feet_legs_max];
         for (byte j = 0; j < count; j++) {
             foot_now* foot = &feet[j];
-            const entity thigh = foot->leg.thigh;
-            FootFacing* facing = zox_getm(thigh, FootFacing);
-            FootPlant* plant = zox_getm(thigh, FootPlant);
-            const byte afresh = zox_getv(thigh, IKWeight) < 1;
-            if (!planting || afresh) {
-                // where its leg has it, to be planted there
-                plant->value = skeleton_now_point(&now, zox_getv(foot->leg.foot, Position3D));
-                facing->value = body.front;
-                zox_getm(thigh, FootStep)->value = 0;
-                if (planting) {
-                    zox_getm(thigh, IKWeight)->value = 1;
-                    zox_getm(thigh, IKTarget)->value = plant->value;
-                    const float from = float3_dot(float3_sub(plant->value, foot->place), body.up);
-                    const float ground = zox_getv(thigh, FootLift);
-                    if (from - ground > feet_lifted * foot->length) {
-                        foot_step_begin(world, thigh);
-                        const float aside = float3_length(physics3_flatten(float3_sub(plant->value, foot->place), body.up));
-                        zox_getm(thigh, FootStep)->value = aside > feet_step_distance * 0.5f * foot->length ? 0.0001f : foot_step_down(from, ground, (feet_step_lift + feet_run_lift * body.run) * foot->length);
-                        stepping = 1;
-                    }
-                }
-            }
-            float3 flat = physics3_flatten(facing->value, body.up);
-            const float turned = float3_length(flat) < 0.01f ? 0 : feet_angle(body.front, flat, body.up);
-            foot->turned = clampf(turned, -feet_turn_most, feet_turn_most);
-            facing->value = feet_turn(body.front, body.up, foot->turned);
-            const float3 from = zox_getv(thigh, FootStep) > 0 ? zox_getv(thigh, IKTarget) : plant->value;
-            foot->at = float3_add(foot->place, physics3_flatten(float3_sub(from, foot->place), body.up));
-            foot->off = float3_distance(foot->at, foot->place) / foot->length;
+            stepping |= foot_plant_now(world, foot, &body, &now, planting);
             float4 hip_rotation;
-            skeleton_now_bone(world, &now, e, thigh, &hips[j], &hip_rotation);
+            skeleton_now_bone(world, &now, e, foot->leg.thigh, &hips[j], &hip_rotation);
             const float height = float3_dot(float3_sub(hips[j], foot->place), body.up);
             heights[j] = height;
             foot->reach = feet_reach(foot->length, height);
@@ -358,19 +383,11 @@ void feet_plant_system(iter* it) {
                 if (step->value <= 0) {
                     foot_step_begin(world, thigh);
                 }
-                // by time, quicker the further it is off or round
-                const float far_off = clampf(fmaxf((foot->off - feet_step_distance) / feet_step_distance, fabsf(foot->turned) / feet_turn_most), 0, 1);
-                const float time = feet_step_time * (1 - feet_step_hurry * far_off);
-                const float left = (1 - step->value) * time;
-                share = left <= delta ? 1 : delta / left;
-                // where its place will be as it lands, its body moving and turning on
-                const float then = fmaxf(0, left - delta);
-                turning = body.spin * then;
-                land = float3_add(float3_add(at, feet_turn(float3_sub(foot->place, at), body.up, turning)), float3_scale(body.velocity, then));
+                share = foot_shift_share(foot, &body, step->value, at, delta, &land, &turning);
             }
             float3 target;
             if (share > 0) {
-                target = foot_step_on(world, foot, land, feet_turn(body.front, body.up, turning), body.up, share, feet_step_lift + feet_run_lift * body.run);
+                target = foot_step_on(world, foot, land, float3_turn_about(body.front, body.up, turning), body.up, share, feet_step_lift + feet_run_lift * body.run);
             } else {
                 target = float3_add(foot->at, float3_scale(body.up, zox_getv(thigh, FootLift)));    // on the ground under it (a step)
                 zox_getm(thigh, FootPlant)->value = target;

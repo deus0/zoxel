@@ -39,6 +39,12 @@ static inline float float_smoothstep(float t) {
     return t * t * (3 - 2 * t);
 }
 
+// v in 0 .. size, round again past either end (an angle in a turn)
+static inline float float_wrap(float v, float size) {
+    v = fmodf(v, size);
+    return v < 0 ? v + size : v;
+}
+
 static inline float frand_range(float a, float b) {
     return a + ((float)zox_rand() / (float)RAND_MAX) * (b - a);
 }

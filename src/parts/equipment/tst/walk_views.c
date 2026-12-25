@@ -9,7 +9,7 @@
 //      steps a second
 //  - then crouched (CrouchState), walking slower: walk_views/crouch.gif; the feet on the same ground, the head lower
 //  - a near body (bone_bodies_add), as one in play: its bones bodies, its feet planted
-//  - last a course, to look at: it walks, stops, turns as it walks, runs, stops and turns on the spot: walk_views/course.gif
+//  - with zox_tst_course set (bsh/tools/walk.sh sets it) last a course, to look at, 10 seconds more: it walks, stops, turns as it walks, runs, stops and turns on the spot: walk_views/course.gif
 #define zox_tst_walk_views_settle 0.6       // seconds walking before the gif
 #define zox_tst_walk_views_seconds 2.5      // the gif
 #define zox_tst_walk_views_speed 1.4f       // metres a second, the player's walk (controllers3 max_velocity3D, a module above)
@@ -185,6 +185,9 @@ byte zox_tst_walk_views_ready(ecs* world) {
     zox_tst_walk_views_measure(world, skeleton, &zox_tst_walk_views_crouch);
     if (t > zox_tst_walk_views_settle + zox_tst_walk_views_seconds) {
         zox_tst_walk_views_crouch.frames = zox_gif_stop();
+        if (!getenv("zox_tst_course")) {
+            return 1;
+        }
         const char* env = getenv("zox_tst_gif_fps");
         zox_gif_record(zox_tst_path("walk_views/course.gif"), env && env[0] ? atof(env) : 20);
         zox_tst_walk_views_stage = 5;

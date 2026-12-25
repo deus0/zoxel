@@ -92,7 +92,11 @@ bone bodies) and XR's; one further off has the walk's swing alone.
 - Tst `locomotion` (manual): five skeletons of plain bones (a person, short, long, crouched, four legs) through one
   course (walk, slow, run, stop, turns, sideways, back, turns on the spot) at 60, 30, 15 and 12 frames a second.
   `locomotion_shoved` (manual): shoved, thrown up, limp and up again, near to far and back, a foot on a step.
-  `perf_locomotion`: what each system of it costs a body.
+  `perf_locomotion`: what each system of it costs a body. `feet_planted` (manual): one standing, leant and shifted.
+- They share walk_body.c: only the systems that walk a body, run in order at a fixed step, thousands of frames in a second
+  (a whole engine's frame is 13ms). Checked by breaking the walk nine ways (2026-12-25): `locomotion` alone caught feet
+  sliding, hips held up and no lean, `feet_planted` both feet stepping at once, `locomotion_shoved` feet held in the air
+  or limp. Change one of them, break it again.
 - A walking person of bare bones costs about 1.1 microseconds a frame for its timing and swing, 1.0 for its planted feet and
   1.2 for its legs (release, 2026-12-25; before it 1.1, nothing and 0.1). Not in it: the ground looked up under each
   planted foot (`collision_feet`), done for every near body now, not XR's alone.
@@ -169,7 +173,7 @@ bone bodies) and XR's; one further off has the walk's swing alone.
 | Command | Shows |
 |---|---|
 | `bash bsh/tools/punch.sh` | the punch from 4 angles: `tst/punch_views/punch.gif` (its speed), `punch_slow.gif` (2s), `tst/punch_views.png` |
-| `bash bsh/tools/walk.sh` | the walk: `tst/walk_views/walk.gif`, `crouch.gif`, `tst/walk_views.png` |
+| `bash bsh/tools/walk.sh` | the walk: `tst/walk_views/walk.gif`, `crouch.gif`, `course.gif` (stops, turns, a run), `tst/walk_views.png` |
 | `bash bsh/tools/poses.sh` | `body_poses`: held poses from 4 views, holes painted magenta (`--weights`: painted by bone) |
 | `bash bsh/tools/ik_poses.sh` | the ik rig's poses (reaching, leaning, crouching) |
 | `bash bsh/tools/body.sh` | `body_views`: the whole character, still |

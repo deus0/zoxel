@@ -25,7 +25,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 
 | Test | Seconds | Result | Measured | On |
 | --- | ---: | --- | --- | --- |
-| `locomotion` | 42.39 | Pass | 2026-12-25 | windows |
+| `walk_views` | 42.67 | Pass | 2026-12-25 | windows |
 | `player_game_saves` | 38.10 | Pass | 2026-12-25 | windows |
 | `journal_failed` | 37.71 | Pass | 2026-12-25 | windows |
 | `water_border_lod` | 31.14 | Pass | 2026-12-05 | linux |
@@ -38,7 +38,6 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `network_voxels` | 25.21 | Pass | 2026-12-05 | linux |
 | `split_screen` | 24.38 | Pass | 2026-12-05 | linux |
 | `lod_refine_borders` | 24.25 | Pass | 2026-12-05 | linux |
-| `walk_views` | 24.11 | Pass | 2026-12-25 | windows |
 | `underwater` | 23.74 | Pass | 2026-12-05 | linux |
 | `town_maps_empty` | 23.72 | Pass | 2026-12-05 | linux |
 | `sky_clouds` | 23.68 | Pass | 2026-12-05 | linux |
@@ -67,6 +66,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `slime_tentacle` | 20.52 | Pass | 2026-12-05 | linux |
 | `swim` | 20.51 | Pass | 2026-12-05 | linux |
 | `map_pixel` | 20.48 | Pass | 2026-12-05 | linux |
+| `walk_bob` | 20.43 | Pass | 2026-12-25 | windows |
 | `held_item` | 20.20 | Pass | 2026-12-05 | linux |
 | `statbars_hide` | 20.14 | Pass | 2026-12-05 | linux |
 | `doors` | 20.09 | Pass | 2026-12-05 | linux |
@@ -87,6 +87,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `vox_instances_stress` | 18.85 | Pass | 2026-12-05 | linux |
 | `coop_block_crack` | 18.81 | Pass | 2026-12-05 | linux |
 | `glow_views` | 18.80 | Pass | 2026-12-05 | linux |
+| `body_poses` | 18.68 | Pass | 2026-12-25 | windows |
 | `npc_attacks` | 18.52 | Pass | 2026-12-05 | linux |
 | `region_population` | 18.51 | Pass | 2026-12-05 | linux |
 | `coop_respawn` | 18.49 | Pass | 2026-12-05 | linux |
@@ -94,6 +95,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `walk_view` | 18.39 | Pass | 2026-12-25 | windows |
 | `door_sky` | 18.33 | Pass | 2026-12-05 | linux |
 | `exit_game` | 18.28 | Pass | 2026-12-05 | linux |
+| `ik_poses` | 18.28 | Pass | 2026-12-25 | windows |
 | `coop_billboards` | 18.23 | Pass | 2026-12-05 | linux |
 | `coop_continue` | 18.17 | Pass | 2026-12-05 | linux |
 | `guard_pitch` | 18.05 | Pass | 2026-12-05 | linux |
@@ -125,7 +127,6 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `water_block` | 15.68 | Pass | 2026-12-05 | linux |
 | `aura_poison` | 15.44 | Pass | 2026-12-05 | linux |
 | `lod_refine_overlap` | 15.39 | Pass | 2026-12-05 | linux |
-| `walk_bob` | 15.38 | Pass | 2026-12-25 | windows |
 | `bed_wake_pad` | 15.36 | Pass | 2026-12-05 | linux |
 | `npc_skill_switch` | 15.36 | Pass | 2026-12-05 | linux |
 | `monster_sight` | 15.30 | Pass | 2026-12-05 | linux |
@@ -138,14 +139,12 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `xr_actions` | 14.98 | Pass | 2026-12-05 | linux |
 | `jump_tap` | 14.79 | Pass | 2026-12-25 | windows |
 | `door_save` | 14.61 | Pass | 2026-12-05 | linux |
-| `body_poses` | 14.53 | Pass | 2026-12-25 | windows |
 | `xr_continue` | 14.48 | Pass | 2026-12-05 | linux |
 | `auto_jump` | 14.25 | Pass | 2026-12-05 | linux |
-| `ik_poses` | 14.25 | Pass | 2026-12-25 | windows |
 | `icon_bake` | 14.19 | Pass | 2026-12-05 | linux |
-| `feet_planted` | 14.15 | Pass | 2026-12-25 | windows |
 | `block_health` | 13.83 | Pass | 2026-12-05 | linux |
 | `chest_weights` | 13.81 | Pass | 2026-12-05 | linux |
+| `body_stairs` | 13.76 | Pass | 2026-12-25 | windows |
 | `villager_guard` | 13.69 | Pass | 2026-12-05 | linux |
 | `water_flow` | 13.55 | Pass | 2026-12-05 | linux |
 | `coop_saves` | 13.10 | Pass | 2026-12-05 | linux |
@@ -172,10 +171,10 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `ui_scale` | 11.46 | Pass | 2026-12-05 | linux |
 | `terrain_ledges_30fps` | 11.45 | Pass | 2026-12-05 | linux |
 | `bite_hitch` | 11.41 | Pass | 2026-12-05 | linux |
-| `locomotion_shoved` | 11.32 | Pass | 2026-12-25 | windows |
 | `mirror_hat` | 11.07 | Pass | 2026-12-05 | linux |
 | `quest_tracking` | 11.06 | Pass | 2026-12-05 | linux |
 | `text_order` | 11.06 | Pass | 2026-12-05 | linux |
+| `body_sim` | 11.01 | Pass | 2026-12-25 | windows |
 | `npc_clothes` | 10.99 | Pass | 2026-12-05 | linux |
 | `gravity_flip` | 10.93 | Pass | 2026-12-05 | linux |
 | `xr_reach` | 10.87 | Pass | 2026-12-05 | linux |
@@ -190,16 +189,18 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `stream_npcs` | 9.92 | Pass | 2026-12-05 | linux |
 | `gravity_cube` | 9.88 | Pass | 2026-12-05 | linux |
 | `instance_views` | 9.67 | Pass | 2026-12-05 | linux |
+| `crouch` | 9.66 | Pass | 2026-12-25 | windows |
 | `physics3_rotation` | 9.50 | Pass | 2026-12-05 | linux |
 | `pause_menu` | 9.46 | Pass | 2026-12-05 | linux |
 | `npc_quests` | 9.36 | Pass | 2026-12-05 | linux |
 | `physics2_rotation` | 9.04 | Pass | 2026-12-05 | linux |
 | `physics2_motion` | 9.00 | Pass | 2026-12-05 | linux |
+| `bone_rebuild` | 8.97 | Pass | 2026-12-25 | windows |
 | `terrain_collisions_x` | 8.95 | Pass | 2026-12-05 | linux |
 | `water_border_flow` | 8.94 | Pass | 2026-12-05 | linux |
 | `ground_removed` | 8.91 | Pass | 2026-12-05 | linux |
 | `oil_flow` | 8.85 | Pass | 2026-12-05 | linux |
-| `body_stairs` | 8.74 | Pass | 2026-12-25 | windows |
+| `head_camera` | 8.85 | Pass | 2026-12-25 | windows |
 | `physics3_motion` | 8.43 | Pass | 2026-12-05 | linux |
 | `aura_particles` | 8.35 | Pass | 2026-12-05 | linux |
 | `block_vox_lights` | 7.91 | Pass | 2026-12-05 | linux |
@@ -213,7 +214,6 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `dig_light` | 7.32 | Pass | 2026-12-05 | linux |
 | `hdr_viewport_bloom` | 6.98 | Pass | 2026-12-05 | linux |
 | `ui_layout` | 6.93 | Pass | 2026-12-05 | linux |
-| `crouch` | 6.87 | Pass | 2026-12-25 | windows |
 | `water_light` | 6.82 | Pass | 2026-12-05 | linux |
 | `block_sides` | 6.81 | Pass | 2026-12-05 | linux |
 | `gpu_mesh_views` | 6.80 | Pass | 2026-12-05 | linux |
@@ -225,10 +225,9 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `body_death` | 6.67 | Pass | 2026-12-25 | windows |
 | `gpu_restore` | 6.42 | Pass | 2026-12-05 | linux |
 | `tooltip_blink` | 6.39 | Pass | 2026-12-05 | linux |
-| `head_camera` | 6.29 | Pass | 2026-12-25 | windows |
+| `xr_body` | 6.37 | Pass | 2026-12-25 | windows |
 | `glow_light` | 6.28 | Pass | 2026-12-05 | linux |
 | `model_shapes` | 6.27 | Pass | 2026-12-05 | linux |
-| `body_sim` | 6.25 | Pass | 2026-12-25 | windows |
 | `skeleton_render` | 6.24 | Pass | 2026-12-05 | linux |
 | `lamp_light` | 6.22 | Pass | 2026-12-05 | linux |
 | `particle_glow` | 5.87 | Pass | 2026-12-05 | linux |
@@ -245,10 +244,9 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `water_tile` | 5.71 | Pass | 2026-12-05 | linux |
 | `body_drops` | 5.69 | Pass | 2026-12-05 | linux |
 | `editor_realm` | 5.67 | Pass | 2026-12-05 | linux |
-| `bone_rebuild` | 5.58 | Pass | 2026-12-25 | windows |
 | `terrain_collisions_30fps` | 5.30 | Pass | 2026-12-05 | linux |
-| `skeleton_run_stop` | 5.27 | Pass | 2026-12-25 | windows |
 | `poly_views` | 5.26 | Pass | 2026-12-05 | linux |
+| `xr_lean` | 5.11 | Pass | 2026-12-25 | windows |
 | `gravity_cube_model` | 4.81 | Pass | 2026-12-05 | linux |
 | `mouse_click` | 4.81 | Pass | 2026-12-05 | linux |
 | `options_disabled` | 4.79 | Pass | 2026-12-05 | linux |
@@ -260,11 +258,11 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `save_journal_reopen` | 4.33 | Pass | 2026-12-25 | windows |
 | `scroll_wheel` | 4.25 | Pass | 2026-12-05 | linux |
 | `save_tree_schema` | 4.21 | Pass | 2026-12-25 | windows |
+| `footsteps` | 4.21 | Pass | 2026-12-25 | windows |
 | `physics3_perf` | 4.18 | Pass | 2026-12-05 | linux |
 | `dialogue_choices` | 4.09 | Pass | 2026-12-25 | windows |
 | `portal_save` | 3.93 | Pass | 2026-12-25 | windows |
 | `save_journal_stress` | 3.92 | Pass | 2026-12-25 | windows |
-| `xr_body` | 3.88 | Pass | 2026-12-25 | windows |
 | `files_move` | 3.74 | Pass | 2026-12-05 | linux |
 | `tight_gap` | 3.74 | Pass | 2026-12-25 | windows |
 | `save_identify_batch` | 3.72 | Pass | 2026-12-25 | windows |
@@ -298,7 +296,7 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `save_journal_group` | 3.19 | Pass | 2026-12-25 | windows |
 | `options_toggle` | 3.18 | Pass | 2026-12-05 | linux |
 | `save_journal_pipeline` | 3.18 | Pass | 2026-12-25 | windows |
-| `xr_lean` | 3.17 | Pass | 2026-12-25 | windows |
+| `feet_removed` | 3.17 | Pass | 2026-12-25 | windows |
 | `sky_blend` | 3.13 | Pass | 2026-12-05 | linux |
 | `tooltips` | 3.12 | Pass | 2026-12-05 | linux |
 | `save_journal_concurrent` | 3.12 | Pass | 2026-12-25 | windows |
@@ -312,7 +310,8 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `physics2_motion_30fps` | 2.66 | Pass | 2026-12-05 | linux |
 | `hdr_target` | 2.65 | Pass | 2026-12-05 | linux |
 | `window_resize_layout` | 2.61 | Pass | 2026-12-05 | linux |
-| `footsteps` | 2.47 | Pass | 2026-12-25 | windows |
+| `locomotion` | 2.59 | Pass | 2026-12-25 | windows |
+| `skeleton_run_stop` | 2.32 | Pass | 2026-12-25 | windows |
 | `music_timing` | 2.13 | Pass | 2026-12-05 | linux |
 | `terrain_collisions_10fps` | 2.13 | Pass | 2026-12-05 | linux |
 | `terrain_ledges_10fps` | 2.13 | Pass | 2026-12-05 | linux |
@@ -330,6 +329,9 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `stream_seams` | 2.07 | Pass | 2026-12-05 | linux |
 | `stream_seams_atomic` | 2.07 | Pass | 2026-12-05 | linux |
 | `taskbar_lifecycle` | 2.07 | Pass | 2026-12-05 | linux |
+| `locomotion_shoved` | 1.95 | Pass | 2026-12-25 | windows |
+| `turn_about` | 1.92 | Pass | 2026-12-25 | windows |
+| `feet_planted` | 1.72 | Pass | 2026-12-25 | windows |
 | `boot_menu` | 1.61 | Pass | 2026-12-05 | linux |
 | `physics3_motion_10fps` | 1.61 | Pass | 2026-12-05 | linux |
 | `physics3_rolling_gravity_10fps` | 1.61 | Pass | 2026-12-05 | linux |
@@ -375,7 +377,6 @@ Sorted by duration, longest first. A test run by itself updates its own row (bsh
 | `font_glyphs_fill` | 1.55 | Pass | 2026-12-05 | linux |
 | `gpu_mesh_materials` | 1.55 | Pass | 2026-12-05 | linux |
 | `skeleton_arms_step` | 1.36 | Pass | 2026-12-25 | windows |
-| `feet_removed` | 1.35 | Pass | 2026-12-25 | windows |
 | `walk_motion` | 1.34 | Pass | 2026-12-25 | windows |
 | `move_feel` | 1.34 | Pass | 2026-12-25 | windows |
 | `skeleton_guard_steady` | 1.32 | Pass | 2026-12-25 | windows |

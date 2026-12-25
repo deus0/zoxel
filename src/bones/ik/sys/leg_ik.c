@@ -61,8 +61,8 @@ void leg_ik_system(iter* it) {
         const float3 ahead = float4_rotate_float3(now.now_rotation, (float3) { 0, 0, 1 });
         const float3 up = float4_rotate_float3(now.now_rotation, float3_up);
         const float3 facing = zox_has(e, FootFacing) ? zox_getv(e, FootFacing) : ahead;
-        const float turned = float3_length(facing) > 0.01f ? feet_angle(ahead, facing, up) : 0;
-        const float3 pole = feet_turn(ahead, up, turned * 0.5f);    // the knee ahead
+        const float turned = float3_length(facing) > 0.01f ? float3_angle_about(ahead, facing, up) : 0;
+        const float3 pole = float3_turn_about(ahead, up, turned * 0.5f);    // the knee ahead
         float3 knee_point, foot_point;
         ik_two_bone(thigh_point, a, b, target->value, pole, &knee_point, &foot_point);
         const float4 thigh_ik = quaternion_from_to(upper_rest,

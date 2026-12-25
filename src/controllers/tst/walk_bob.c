@@ -18,6 +18,7 @@ float zox_tst_bob_ran = 0;          // the least RunBlend measured running
 int zox_tst_bob_turns = 0, zox_tst_bob_samples = 0;
 
 byte zox_tst_walk_bob_ready(ecs* world) {
+    zox_tst_step(1.0 / 60);     // the same on any machine: a busy one's slower frames bobbed the view more
     if (!zox_tst_player_spawn_ready(world)) {
         return 0;
     }
