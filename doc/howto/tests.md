@@ -43,9 +43,10 @@ there on its own.
   overwriting it. `cloud_cleanup`, `spawn_queue`, `model_process_cleanup` and the memory-build text lifecycle cover these
   paths without a game flow.
 
-## Movement is measured on a fixed clock
+## Movement and anything timed is measured on a fixed clock
 
-A test that measures anything moving (a distance, speed, bob, lean, turn, steps, an animation's pose) runs at a fixed time
+A test that measures anything moving (a distance, speed, bob, lean, turn, steps, an animation's pose) or timed (how long
+something lasts, waits or takes to come back) runs at a fixed time
 step, never the machine's clock (2026-12-25). On a busy machine frames are longer, so the same code measures differently.
 
 - **The engine's frames**: `zox_tst_step(1.0 / 60)` first in its ready function. Every frame is that long, run as fast as it can.
