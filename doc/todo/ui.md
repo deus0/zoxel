@@ -24,6 +24,12 @@ UI, map, inputs, editor: features to do, by module. The near queue is in [next.m
 - A selected icon's frame outline updated; a selected text option's glyph colours
 - A label under the stats panel: the selected block or npc (queued: selected-label)
 - A generated mouse cursor texture (an arrow)
+- Simpler ui code (2026-12-25), found moving the pals window to the shared slot grid:
+  - two flags for a changed size: only `Dirty` lays a window's insides out again (`window_layout_event`), `LayoutSizeDirty`
+    just makes its mesh again. The second alone on a window and its grid keeps its old columns, nothing says why. One flag,
+    or a function that sets a window's size and what it needs
+  - a slot grid's size counts a gap between its rows (`calculate_grid_size`), `grid_system` places them without one: a
+    strip's left empty under them (the inventory's too; the pals window passes no gap). Both should read the same spacing
 - Windows: a maximize button on the map's header, a resize grabber at the corner
 
 ## Widgets
