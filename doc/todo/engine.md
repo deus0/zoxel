@@ -74,7 +74,7 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   ccache every build (~20s: a temp path or time in them?)
 
 ## Engine
-- Dynamic modules: hot swap games in the editor (a shared library it loads; flecs can't unregister components, a swap
+- Dynamic modules ([plan](../plans/dynamic_modules.md)): hot swap games in the editor (a shared library it loads; flecs can't unregister components, a swap
 	may restart the world), add and remove modules with an editor ui
 
 ## Platforms
