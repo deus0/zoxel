@@ -198,6 +198,19 @@ if [[ "${name}" == "all" && -z $shard ]]; then
     exec bash bsh/tests/all.sh "$@" "${suite_args[@]}"
 fi
 
+# runs a test (or a lint), how long it took last time first; passed, its time's kept in doc/stats/tests.md, not CI's (its
+#   report writes the whole doc) nor one slowed or sped by how it's run
+run_timed() {
+    local run="$1" tst="$2" began="${EPOCHREALTIME}" code=0 last
+    last=$(bash "${root}/bsh/tests/times.sh" "${tst}")
+    [[ -n ${last} ]] && echo "> takes about ${last%% *}s (${last#* })"
+    "${run}" "${tst}" || code=$?
+    if [[ ${code} == "0" && -z ${CI:-} && ${gdb}${stress}${release} == "000" ]]; then
+        bash "${root}/bsh/tests/times.sh" "${tst}" "$(awk -v a="${began}" -v b="${EPOCHREALTIME}" 'BEGIN { printf "%.2f", b - a }')"
+    fi
+    return ${code}
+}
+
 # windows host (git bash): no mesa or egl to render in software, so tests run hidden on the real gpu (--gpu), and
 #   the game is an .exe; no systemd or pgrep there, so the memory cap and its guards are off
 bin_ext="bin"
@@ -303,7 +316,7 @@ run_lint() {
 
 if [[ -n $module_name ]] || (( xr_suite || vulkan_suite )); then lints=(); fi
 if [[ -z $module_name && "${name}" == lint_* ]]; then
-    run_lint "${name}"
+    run_timed run_lint "${name}"
     exit $?
 fi
 
@@ -539,14 +552,11 @@ run_game() {
     # only the folders of games no longer running (named by the game's pid) and older than 4 hours: inside a
     #   sandbox with its own pid namespace every other test's pid looks dead here, so a parallel test's young
     #   folder must survive (its saves failed, end_game_cleanup's rounds came out different)
-    local saves age now
-    now=$(date +%s)
-    for saves in /tmp/zoxel_nosaves_*; do
-        [[ -d "${saves}" ]] || continue
-        pid_alive "${saves##*_}" && continue
-        age=$(( now - $(stat -c %Y "${saves}" 2> /dev/null || echo "${now}") ))
-        (( age > 14400 )) && rm -rf "${saves}"
-    done
+    #   their age first: asking windows for a pid takes 0.1s, hundreds of folders took a minute and a half a test
+    local saves
+    while IFS= read -r saves; do
+        pid_alive "${saves##*_}" || rm -rf "${saves}"
+    done < <(find /tmp -maxdepth 1 -type d -name 'zoxel_nosaves_*' -mmin +240 2> /dev/null)
     if [[ ${onmali} == "1" ]]; then
         echo "!! software mode opened /dev/mali, killed (use --gpu for real gpu runs)" >> "${log}"
         return 127
@@ -860,7 +870,7 @@ if [[ "${name}" != "all" ]]; then
         fi
     fi
     if [[ ${repeat} == "1" ]]; then
-        run_tst "${name}"
+        run_timed run_tst "${name}"
         exit $?
     fi
     tsts=("${name}")
@@ -982,9 +992,9 @@ for ((r = 1; r <= repeat; r++)); do
         ok=0
         code=0
         if [[ "${tst}" == lint_* ]]; then
-            run_lint "${tst}" && ok=1 || code=$?
+            run_timed run_lint "${tst}" && ok=1 || code=$?
         else
-            run_tst "${tst}" && ok=1 || code=$?
+            run_timed run_tst "${tst}" && ok=1 || code=$?
         fi
         if [[ ${ok} == "1" ]]; then
             passed+=("${tst}")

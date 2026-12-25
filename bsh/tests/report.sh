@@ -58,11 +58,12 @@ today=$(date +%F)
     echo
     echo "### Per-test timings"
     echo
-    echo "Sorted by duration, longest first."
+    echo "Sorted by duration, longest first. A test run by itself updates its own row (bsh/tests/times.sh)."
     echo
-    echo "| Test | Seconds | Result |"
-    echo "| --- | ---: | --- |"
-    LC_ALL=C sort -t$'\t' -k2,2rn "${results}" | awk -F'\t' '{ printf "| `%s` | %s | %s |\n", $1, $2, $3 == "PASSED" ? "Pass" : "Fail" }'
+    echo "| Test | Seconds | Result | Measured | On |"
+    echo "| --- | ---: | --- | --- | --- |"
+    LC_ALL=C sort -t$'\t' -k2,2rn "${results}" | awk -F'\t' -v day="${today}" \
+        '{ printf "| `%s` | %s | %s | %s | linux |\n", $1, $2, $3 == "PASSED" ? "Pass" : "Fail", day }'
 } > "${out}"
 
 echo "${out}: ${passed}/${total} passed, ${failed} failed, ${minutes} minutes"
