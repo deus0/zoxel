@@ -9,6 +9,7 @@
 #include "home.c"
 #include "sight.c"
 #include "skill_choice.c"
+#include "route.c"
 enum { npc_healthy, npc_hurt, npc_coward, npc_calm, npc_follower, npc_idle, npc_count };
 static entity zox_tst_npcs[npc_count], zox_tst_npc_attacker;
 static int zox_tst_npc_frame;
@@ -96,6 +97,8 @@ static void zox_tst_npc_behaviours_check(ecs* world) {
 }
 
 void zox_tsts_ai() {
+    zox_tst_add("npc_route", zox_tst_route_ready, zox_tst_route_check, 10);
+    zox_tst_set_setup("npc_route", NULL, 1);
     zox_tst_add("npc_behaviours", zox_tst_npc_behaviours_ready, zox_tst_npc_behaviours_check, 10);
     zox_tst_set_setup("npc_behaviours", NULL, 1);
     zox_tst_add("play_dead_aggro", zox_tst_play_dead_aggro_ready, zox_tst_play_dead_aggro_check, 10);

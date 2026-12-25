@@ -8,6 +8,7 @@ byte is_debug_attack = 0;
 #include "wander_system.c"
 #include "flee_system.c"
 #include "follow_system.c"
+#include "route.c"
 #include "behaviour_system.c"
 #include "rotate_towards_system.c"
 #include "move_forward_system.c"
@@ -140,6 +141,14 @@ void zox_systems_npcs(ecs *world) {
         [out] jumps.JumpState,
         [in] ?timing.ClockDelta,
         [none] ai.Jumper
+    );
+    zox_system(
+        route_system,
+        zoxp_update,
+        [in] transforms3.Position3D,
+        [in] ai.MoveToBuffer,
+        [none] ai.Npc,
+        [none] (ai.FollowTarget, *)
     );
     zox_system(
         follow_system,

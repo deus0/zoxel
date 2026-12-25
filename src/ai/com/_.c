@@ -10,6 +10,7 @@ zoxc_float(MoveToBuffer);
 zoxc_float3(TargetPosition);
 zoxc_double(AttackAt);           // its next swing not before, backing off from its threat till near it
 zox_tag(FollowTarget);     // npc -> the entity it follows
+zox_tag(RouteNext);        // waypoint -> the next: an npc following one goes on to it (sys/route.c)
 
 // its settings, each its own tag (a setting's observer finds it by it, not its name)
 zox_tag(SettingNoHumans);
@@ -29,4 +30,5 @@ void zox_components_npcs(ecs* world) {
     zoxd_float3(TargetPosition);
     zoxd_double(AttackAt);
     zoxd_nf_link(FollowTarget);
+    zoxd_nf_link(RouteNext);
 }
