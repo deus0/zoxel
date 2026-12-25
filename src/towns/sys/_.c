@@ -104,4 +104,13 @@ void zox_systems_towns(ecs* world) {
         [in] rendering.TextureSize,
         [none] maps.MapView
     );
+    zox_filter(portal_houses, [in] blocks.BlockPosition2, [none] towns.PortalHouse);
+    zox_system_ctx_1(
+        map_portal_marker_system,
+        zoxp_spawn,
+        portal_houses,
+        [in] layouts.LayoutSize,
+        [in] rendering.TextureSize,
+        [none] maps.MapView
+    );
 }

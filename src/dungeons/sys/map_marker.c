@@ -7,6 +7,6 @@ void zox_styles_dungeons(ecs* world) {
 
 void map_dungeon_marker_system(iter* it) {
     zox_sys_on_begin();
-    map_place_markers(it, zox_id(MapDungeonMarker), map_dungeon_pixels);
+    map_place_markers(it, zox_id(MapDungeonMarker), map_dungeon_pixels, 1);
     zox_sys_on_end();
 } zoxd_system(map_dungeon_marker_system);

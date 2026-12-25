@@ -1,6 +1,6 @@
 # Map
 One map from the streets round you to space, by zooming (2026-12-23). Built so far: the window and minimap of the land
-loaded round you, with markers for people, towns and dungeons (a skull).
+loaded round you, with markers for people, towns, their portals (a doorway) and dungeons (a skull).
 
 | Zoomed to | You see |
 |---|---|

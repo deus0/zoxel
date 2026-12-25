@@ -245,6 +245,16 @@ entity spawn_texture_graph_skull(ecs* world) {
     return graph;
 }
 
+// a doorway, taller than wide, open in its middle
+entity spawn_texture_graph_doorway(ecs* world) {
+    const entity door = spawn_shape2_box(world, (float2) { 0.14f, 0 }, (float2) { 0.72f, 1 });
+    const entity way = spawn_shape2_box(world, (float2) { 0.42f, 0.28f }, (float2) { 0.16f, 0.44f });
+    const entity graph = texture_graph_outlined(world, "texture_doorway", door, way);
+    zox_set_parent_non_fragment(world, door, graph);
+    zox_set_parent_non_fragment(world, way, graph);
+    return graph;
+}
+
 entity spawn_texture_graph_water(ecs* world) {
     const entity graph = texture_graph(world, "texture_water");
     texture_graph_color(world, graph, "fill", color_white);

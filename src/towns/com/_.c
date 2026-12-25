@@ -27,6 +27,7 @@ zox_tag(TownLeft);      // event: a character walked out of its town (in_town_sy
 // the town a character is in (with InTown)
 zox_tag(TownLink);
 zox_tag(MapTownMarker); // a town on a map (sys/map_marker.c), its style's kind too
+zox_tag(MapPortalMarker);   // a portal house on one
 #include "types.c"
 
 void zox_components_towns(ecs* world) {
@@ -57,4 +58,5 @@ void zox_components_towns(ecs* world) {
     zoxd_nf_tag(TownLeft);
     zoxd_nf_link(TownLink);
     zoxd_tag(MapTownMarker);
+    zoxd_tag(MapPortalMarker);
 }

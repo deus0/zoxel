@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-25
+- 2026-12-25 [maps] towns' portal houses marked on the map with a doorway, while they're on it (tst map_portal_marker)
 - 2026-12-25 [bones] the right arm was held out all the time a skill was picked: it hangs and swings with the walk, raised as it's used and 2 seconds after (tst arm_guard)
 - 2026-12-25 [models] coins, cookies and potions half as big in the hand, by fewer voxels, not a scale
 - 2026-12-25 [cameras] F2 went on from third person to top down, and back in first person the camera wasn't on the head: first and third now, the action and the opening mode the game's; walking back in third person turned it round and round (tst player_camera, camera_mode_presses)

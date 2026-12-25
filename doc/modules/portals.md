@@ -85,6 +85,7 @@ A city or a town has a portal to another far off, in a building of its own (2026
   streamer of its own (`PortalScout`), no land, and the two are linked (`sys/portals.c`). Nearer still the portal has the
   land there loaded, as any does
 - its wall dug away it closes, and is shut each time after. So is one whose region over there had no room for any
+- on the map a doorway marks each house, while it's on it (`map_portal_marker_system`): past the edge only its town's square shows
 - seen as a map: `bash bsh/tool.sh portals` ([tools](../engine/tools.md#portals-which-towns-lead-where))
 
 ## The way through
@@ -193,6 +194,7 @@ A view costs what a camera does, so views are what's capped. The first lines' te
   floor and a ceiling, 60 metres a second, a blocked way out, a shut portal, beside one, and standing on the line
 - `town_portal_pairs`, `town_portal_house`, `town_portal_places` (towns): which towns are paired and from both ends, the
   building round its portal each way, room for it in towns of every size that has one
+- `map_portal_marker` (towns): a portal house on a map marked with a doorway, one off it not
 - `portal_town` (the game): the first city's portal, walked through to the other town and back
 - `portal_stream`: which of a pair loads the ground round it as a camera comes and goes
 - `portal_skill` (skills): room for a portal, along its surface or none, on a ceiling, two casters' pairs apart, its

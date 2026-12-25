@@ -1,9 +1,9 @@
 // a kind of place (towns, dungeons: their modules' systems) closest to a map's player, a marker each (ins/place_marker.c),
-//  on the map's edge when off it; the closest one solid, the others fainter
+//  on the map's edge when off it, or none then (`edge` 0); the closest one solid, the others fainter
 #define map_places_shown 3
 
 // a system's query's places marked on each map view, each marker of this kind (its style's too), pixels times the ui's scale
-void map_place_markers(iter* it, entity kind, int pixels) {
+void map_place_markers(iter* it, entity kind, int pixels, byte edge) {
     zox_sys_query();
     zox_sys_world();
     zox_sys_begin();
@@ -37,6 +37,10 @@ void map_place_markers(iter* it, entity kind, int pixels) {
                 zox_sys_e_2();
                 zox_sys_i_2(BlockPosition2, position);
                 const float2 place = int2_to_float2(position->value);
+                const float2 on = map_view_pixel(world, e, place, from);
+                if (!edge && (fabsf(on.x) > view_size->value.x / 2.0f || fabsf(on.y) > view_size->value.y / 2.0f)) {
+                    continue;
+                }
                 const float dx = place.x - from.x, dy = place.y - from.y, distance = dx * dx + dy * dy;
                 int k = count;
                 while (k > 0 && distances[k - 1] > distance) {
