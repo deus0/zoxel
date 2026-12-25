@@ -113,3 +113,54 @@ static inline float2 float2_rotate(float2 v, float angle) {
         v.x * s + v.y * c
     };
 }
+
+static inline float float2_dot(const float2 a, const float2 b) {
+    return a.x * b.x + a.y * b.y;
+}
+
+static inline float float2_length(const float2 a) {
+    return sqrtf(a.x * a.x + a.y * a.y);
+}
+
+// the closest point to p on the line from a to b
+static inline float2 float2_closest_on_line(const float2 p, const float2 a, const float2 b) {
+    const float2 along = float2_sub(b, a);
+    const float squared = float2_dot(along, along);
+    const float t = squared > 0 ? fmaxf(0, fminf(1, float2_dot(float2_sub(p, a), along) / squared)) : 0;
+    return float2_add(a, float2_multiply_float(along, t));
+}
+
+// in the triangle a b c, either way round, its edges too
+static inline byte float2_in_triangle(const float2 p, const float2 a, const float2 b, const float2 c) {
+    const float ab = (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
+    const float bc = (c.x - b.x) * (p.y - b.y) - (c.y - b.y) * (p.x - b.x);
+    const float ca = (a.x - c.x) * (p.y - c.y) - (a.y - c.y) * (p.x - c.x);
+    const float area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
+    return fabsf(area) > 1e-9f && ((ab >= 0 && bc >= 0 && ca >= 0) || (ab <= 0 && bc <= 0 && ca <= 0));
+}
+
+// the closest point to p in the area a few points stretch over (their convex hull), each a disc of a radius; p itself
+//  inside it, or with no points. For a handful: it tries every pair and triangle of them
+static inline float2 float2_closest_in_hull(const float2 p, const float2* points, const byte count, const float radius) {
+    if (!count) {
+        return p;
+    }
+    float2 closest = points[0];
+    float nearest = float2_distance(p, closest);
+    for (byte i = 0; i < count; i++) {
+        for (byte j = i + 1; j < count; j++) {
+            for (byte k = j + 1; k < count; k++) {
+                if (float2_in_triangle(p, points[i], points[j], points[k])) {
+                    return p;
+                }
+            }
+            const float2 on = float2_closest_on_line(p, points[i], points[j]);
+            const float distance = float2_distance(p, on);
+            if (distance < nearest) {
+                nearest = distance;
+                closest = on;
+            }
+        }
+    }
+    return nearest <= radius ? p : float2_add(closest, float2_multiply_float(float2_sub(p, closest), radius / nearest));
+}
