@@ -47,6 +47,7 @@ void zox_tst_xr_sim_setup() {
     zox_xr_active = 1;
     zox_huds3D = 1;
     xr_depth_defaults(local_world);
+    mesh_fade_time = 0;     // land drawn whole at once: two pictures alike as it fades in ended xr_sim_eyes early (2026-12-26)
     xr_navigating = 1;      // the tests' flows by the stick and A (the navigator, the rays' fallback); xr_menu_hands by rays
 }
 
