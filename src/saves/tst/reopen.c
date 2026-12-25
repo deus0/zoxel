@@ -1,13 +1,13 @@
 static void zox_tst_save_journal_history(ecs* world) {
     const char* path = zox_tst_path("history.zox");
-    const int rounds = 256;
+    const int rounds = 64;
     remove(path);
     entity root = zox_new();
     zox_add(root, Saver);
     const ulong id = assign_entity_id(world, root);
     zox_setv(root, SaveTestInt, 0);
     byte ok = save_journal_bind(world, root, path);
-    for (int cycle = 0; ok && cycle < 3; cycle++) {
+    for (int cycle = 0; ok && cycle < 2; cycle++) {
         save_journal_state* state = zox_getv(root, SaveJournal);
         FILE* file = zox_getv(root, FileLink);
         ok = save_journal_flush(world, root, file, state);

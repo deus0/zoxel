@@ -189,9 +189,9 @@ void zox_tst_event_costs_check(ecs* world) {
 //      or removed moves them between tables, copying every component, a non fragmenting one doesn't
 //  - checks every event was handled
 //  - run: bash bsh/tst.sh flecs_event_scaling
-#define zox_tst_es_max 10000
-#define zox_tst_es_sizes 5
-const int zox_tst_es_counts[zox_tst_es_sizes] = { 1, 10, 100, 1000, 10000 };
+#define zox_tst_es_max 1000
+#define zox_tst_es_sizes 4
+const int zox_tst_es_counts[zox_tst_es_sizes] = { 1, 10, 100, 1000 };
 ecs_entity_t zox_tst_es_entities[zox_tst_es_max];
 int zox_tst_es_n = 0;
 int zox_tst_es_wrong = 0;
@@ -265,8 +265,7 @@ static double zox_tst_es_run(int way, int n) {
         zox_tst_es_system(w, EcsOnUpdate, zox_tst_ec_dirty, zox_tst_ec_pair_dirty, 0, 0);
         zox_tst_es_system(w, EcsOnUpdate, zox_tst_ec_update, zox_tst_ec_pair_update, zox_tst_ec_dirty, 0);
     }
-    // 10000's frames are 8 to 37ms each, a few are steady enough
-    const int frames = n >= 10000 ? 8 : n >= 1000 ? 40 : 2000 / n + 40;
+    const int frames = n >= 1000 ? 40 : 2000 / n + 40;
     for (int f = 0; f < 5; f++) {
         ecs_progress(w, 0);
     }

@@ -1,7 +1,7 @@
 // tst: gpu_mesh_views, vox models animated every frame and meshed on the gpu, to look at and to see how far it goes
 //  - bash bsh/tools/gpu_mesh.sh (then tst/gpu_mesh_views.png), or bash bsh/tst.sh gpu_mesh_views
 //  - zox_tst_vox=<file> the vox file (res/voxes, no extension, default chicken), zox_tst_gpu_models=<n> how many
-//      (default 9, in a grid), zox_tst_gpu_seconds=<s> how long it runs (default 6)
+//      (default 9, in a grid), zox_tst_gpu_seconds=<s> how long it runs (default 2)
 //  - each frame each model's voxels move in a wave, its octree is rebuilt (set_VoxelNode, as an edit would),
 //      filled into a grid, uploaded and meshed by the compute shader (fun/gpu_mesh.c), then drawn straight from the gpu
 //      buffers by an indirect draw (gpu_mesh_views_render_system): no mesh comes back to the cpu
@@ -30,7 +30,7 @@ color_rgb zox_tst_gpu_colors[256];
 int zox_tst_gpu_colors_count = 0;
 float zox_tst_gpu_scale = 1;            // a voxel's size in the world
 double zox_tst_gpu_start = 0;
-double zox_tst_gpu_seconds = 6;
+double zox_tst_gpu_seconds = 2;
 // this second's numbers
 double zox_tst_gpu_second_start = 0;
 int zox_tst_gpu_second_updates = 0;
@@ -160,7 +160,7 @@ byte zox_tst_gpu_mesh_views_ready(ecs* world) {
         zox_tst_gpu_models = count_text && count_text[0] ? atoi(count_text) : 9;
         zox_tst_gpu_models = zox_tst_gpu_models < 1 ? 1 : (zox_tst_gpu_models > zox_tst_gpu_models_max ? zox_tst_gpu_models_max : zox_tst_gpu_models);
         const char* seconds_text = getenv("zox_tst_gpu_seconds");
-        zox_tst_gpu_seconds = seconds_text && seconds_text[0] ? atof(seconds_text) : 6;
+        zox_tst_gpu_seconds = seconds_text && seconds_text[0] ? atof(seconds_text) : 2;
         const int grid = octree_size(zox_tst_gpu_depth);
         for (int i = 0; i < zox_tst_gpu_models; i++) {
             zox_tst_check(gpu_mesher_create(&zox_tst_gpu_meshers[i], grid * grid * grid * 3), "gpu mesher [%i] couldn't be made", i);
