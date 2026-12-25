@@ -22,6 +22,13 @@ check() {
 }
 mkdir -p tst
 rm -f tst/lint_build_status
+# every script a forge's workflow runs is there (moved into bsh/devops, codeberg's builds all failed from 2026-12-20)
+workflows=0
+while IFS=: read -r file script; do
+    [[ -e "${script}" ]] || { echo "!! [${file}] names a missing [${script}]"; workflows=1; }
+done < <(grep -oE "bsh/[A-Za-z0-9_/-]+\.sh" -r .forgejo .github | sort -u)
+(( workflows )) || echo "+ [workflows] name scripts that exist"
+echo "workflows ${workflows}" >> tst/lint_build_status
 # make run's first step: every flecs patch applies, or is seen as applied (a patch's text edited, even a comment in it,
 #   no longer matches the flecs.c it was applied to)
 if [[ -f inc/flecs/flecs.c ]]; then

@@ -1,19 +1,22 @@
-# codeberg's nightly (forgejo actions, doc/devops.md): builds windows x64 vulkan, linux x64 vulkan and windows x64
-#  (opengl) here, copies the other builds from github's nightly (.github/workflows/build.yml), then replaces
-#  codeberg's nightly release
-#   once a day, after github's: skipped if master didn't change, or start it by hand (actions, build, run workflow)
+# codeberg's nightly (forgejo actions, doc/engine/devops.md): tests the engine and builds windows x64 vulkan, linux x64
+#  vulkan and windows x64 (opengl) here, then replaces codeberg's nightly release
+#   needs nothing of github: each hour a small check looks for a commit not tried yet, tests and builds it once; or start it
+#    by hand (actions, build, run workflow). The builds not made here yet are copied from github's nightly, and if it can't be
+#    reached the release keeps the ones it has
+#   the builds don't wait for the tests until those are steady here (doc/todo/engine.md, Devops)
 #   codeberg's runners are small (4 cpus, 8G, ~10 minutes each by fair use), so only three builds run here
 #   needs the CODEBERG_TOKEN secret: a codeberg token with write:repository, in the repo's settings, actions, secrets
 name: build
 
 on:
   schedule:
-    - cron: '17 6 * * *'
+    - cron: '17 * * * *'
   workflow_dispatch:
 
 jobs:
   check:
     runs-on: codeberg-tiny
+    timeout-minutes: 5
     outputs:
       changed: ${{ steps.check.outputs.changed }}
     steps:
@@ -21,10 +24,95 @@ jobs:
         run: |
           changed=true
           if [[ "${{ github.event_name }}" == "schedule" ]]; then
-            nightly="$(git ls-remote "${{ github.server_url }}/${{ github.repository }}.git" refs/tags/nightly | cut -f1)"
-            [[ "${nightly}" == "${{ github.sha }}" ]] && changed=false
+            sha="${{ github.sha }}"
+            repo="${{ github.server_url }}/${{ github.repository }}.git"
+            tasks="${{ github.server_url }}/api/v1/repos/${{ github.repository }}/actions/tasks?limit=50"
+            nightly="$(timeout 30 git ls-remote "${repo}" refs/tags/nightly | cut -f1)"
+            # built here already, passed or not: a build that fails isn't tried again each hour
+            tried="$(curl -sf -m 30 "${tasks}" | jq --arg sha "${sha}" '[.workflow_runs[] | select(.head_sha == $sha
+              and .name == "linux_x64_vulkan" and .status != "skipped")] | length' || true)"
+            echo "at ${sha}, nightly ${nightly}, tried ${tried:-unknown}"
+            [[ "${tried}" == 0 ]] || changed=false     # unknown: the next hour asks again
+            [[ "${nightly}" == "${sha}" ]] && changed=false
           fi
           echo "changed=${changed}" >> "$GITHUB_OUTPUT"
+
+  # the full test program, built once for the shards (tst.sh list builds it and runs no test)
+  test_build:
+    name: tests build
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: codeberg-medium
+    container: ghcr.io/catthehacker/ubuntu:act-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y $(bash bsh/deps.sh --tests)
+      - name: cache libs
+        uses: https://data.forgejo.org/actions/cache@v4
+        with:
+          path: |
+            ext
+            lib
+          key: libs-tests-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
+      - name: cache flecs
+        uses: https://data.forgejo.org/actions/cache@v4
+        with:
+          path: inc/flecs
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+      - name: flecs
+        run: bash bsh/devops/flecs.sh
+      - name: build
+        run: bash bsh/tst.sh list
+      # its folder links to the libs; a tar keeps the program's x bit
+      - name: pack
+        run: tar czf test_build.tar.gz bin lib/linux_x64
+      - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: test-build
+          path: test_build.tar.gz
+          retention-days: 1
+
+  # the engine's tests, in software, as github's, in shards that each fit a runner's ~10 minutes
+  test:
+    name: engine tests ${{ matrix.shard }}/4
+    needs: [check, test_build]
+    if: needs.check.outputs.changed == 'true'
+    runs-on: codeberg-medium
+    container: ghcr.io/catthehacker/ubuntu:act-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v4
+      - name: packages
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          apt-get update
+          apt-get install -y $(bash bsh/deps.sh --tests)
+      - uses: https://code.forgejo.org/forgejo/download-artifact@v4
+        with:
+          name: test-build
+      - name: unpack the test build
+        run: tar xzf test_build.tar.gz
+      - name: tests
+        run: bash bsh/tst.sh all --engine-suite --nobuild --shard ${{ matrix.shard }}/4 --skip lint_builds
+      - if: failure()
+        uses: https://code.forgejo.org/forgejo/upload-artifact@v4
+        with:
+          name: tst-logs-${{ matrix.shard }}
+          path: |
+            tst/**/*_failed_*.log
+          if-no-files-found: ignore
+          retention-days: 14
 
   # ubuntu 24.04 as github's (and docker.sh), catthehacker's image as it has node for the actions
   build:
@@ -40,13 +128,13 @@ jobs:
           # vulkan first, the flagship, then windows' opengl fallback
           - target: windows_x64_vulkan
             deps: --windows --vulkan
-            build: bash bsh/windows.sh --release --vulkan
+            build: bash bsh/devops/windows.sh --release --vulkan
           - target: linux_x64_vulkan
             deps: --vulkan
             build: bash bsh/build.sh --release --package --x64 --docker --vulkan
           - target: windows_x64
             deps: --windows
-            build: bash bsh/windows.sh --release --opengl
+            build: bash bsh/devops/windows.sh --release --opengl
     steps:
       - uses: https://data.forgejo.org/actions/checkout@v4
       - name: packages
@@ -62,14 +150,14 @@ jobs:
           path: |
             ext
             lib
-          key: libs-${{ matrix.target }}-${{ hashFiles('bsh/libs-download.sh', 'bsh/libs-compile.sh', 'bsh/deps.sh') }}
+          key: libs-${{ matrix.target }}-${{ hashFiles('bsh/devops/libs-download.sh', 'bsh/devops/libs-compile.sh', 'bsh/deps.sh') }}
       - name: cache flecs
         uses: https://data.forgejo.org/actions/cache@v4
         with:
           path: inc/flecs
-          key: flecs-${{ hashFiles('bsh/flecs.sh', 'bsh/flecs_fix.sh', 'bsh/flecs_patches/*') }}
+          key: flecs-${{ hashFiles('bsh/devops/flecs.sh', 'bsh/devops/flecs_fix.sh', 'bsh/flecs_patches/*') }}
       - name: flecs
-        run: bash bsh/flecs.sh
+        run: bash bsh/devops/flecs.sh
       - name: build
         run: ${{ matrix.build }}
       # forgejo's fork: github's upload-artifact v4 refuses to run off github
@@ -96,20 +184,28 @@ jobs:
       - uses: https://code.forgejo.org/forgejo/download-artifact@v4
         with:
           path: built
-      # the rest from github's nightly, all but what was built here
+      # the rest from github's nightly, all but what was built here; all of them or none, then those the release has stay
       - name: copy github's
         run: |
           set -euo pipefail
-          mkdir -p zips
+          mkdir -p zips copied
           find built -type f -name '*.zip' -exec mv {} zips/ \;
-          github_sha="$(git ls-remote "https://github.com/${GITHUB_REPO}.git" refs/tags/nightly | cut -f1)"
-          echo "${github_sha}" > github_sha
-          curl -sfL "https://api.github.com/repos/${GITHUB_REPO}/releases/tags/nightly" | \
-            jq -r '.assets[] | [.name, .browser_download_url] | @tsv' | while IFS=$'\t' read -r name url; do
+          copy() {
+            github_sha="$(timeout 30 git ls-remote "https://github.com/${GITHUB_REPO}.git" refs/tags/nightly | cut -f1)" || return 1
+            curl -sfL -m 60 -o nightly.json "https://api.github.com/repos/${GITHUB_REPO}/releases/tags/nightly" || return 1
+            jq -r '.assets[] | [.name, .browser_download_url] | @tsv' nightly.json > assets.tsv || return 1
+            while IFS=$'\t' read -r name url; do
               [[ "${name}" == zoxel_linux_x64_vulkan_* || "${name}" == zoxel_windows_x64_* ]] && continue
               echo "copying ${name}"
-              curl -sfL -o "zips/${name}" "${url}"
-            done
+              curl -sfL -m 600 -o "copied/${name}" "${url}" || return 1
+            done < assets.tsv
+            echo "${github_sha}" > github_sha
+          }
+          if copy; then
+            find copied -type f -exec mv {} zips/ \;
+          else
+            echo "github can't be reached, the release keeps the builds it has"
+          fi
           ls -l zips
       # as github's: uploads first, then the old files go, then the tag moves; a failed upload leaves the last builds
       #  there. forgejo's api has no clobber, so the old files go by id
@@ -127,7 +223,9 @@ jobs:
               curl -sf -X POST -H "${auth}" -H "Content-Type: application/json" -d @- "${api}/releases")"
           fi
           id="$(jq -r .id <<< "${release}")"
-          old="$(jq -r '.assets[].id' <<< "${release}")"
+          # not copied from github this time: only the builds made here are replaced
+          old="$(jq -r --argjson copied "$([[ -f github_sha ]] && echo true || echo false)" '.assets[] |
+            select($copied or (.name | test("^zoxel_(linux_x64_vulkan|windows_x64)_"))) | .id' <<< "${release}")"
           for file in zips/*; do
             echo "uploading ${file##*/}"
             curl -sf -X POST -H "${auth}" -F "attachment=@${file}" \
@@ -141,6 +239,6 @@ jobs:
           git push --force "https://${repo%%/*}:${CODEBERG_TOKEN}@${server#https://}/${repo}.git" \
             "${sha}:refs/tags/nightly"
           notes="daily build of master, $(date -u +%Y-%m-%d), at ${sha}
-          windows x64 (vulkan and opengl) and linux x64 vulkan built here, the rest copied from github's nightly, at $(cat github_sha)"
+          windows x64 (vulkan and opengl) and linux x64 vulkan built here, the rest copied from github's nightly, at $(cat github_sha 2>/dev/null || echo 'an earlier one')"
           jq -n --arg notes "${notes}" '{name: "zoxel-nightly", body: $notes, prerelease: true}' | \
             curl -sf -X PATCH -H "${auth}" -H "Content-Type: application/json" -d @- "${api}/releases/${id}" > /dev/null

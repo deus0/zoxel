@@ -544,7 +544,9 @@ run_game() {
             kill_run_game
             break
         fi
-        sleep 0.5
+        # half a second, or as it ends: slept whole, a test of 0.02s took 0.6
+        sleep 0.5 > /dev/null 2>&1 &
+        wait -n "${pid}" $! 2> /dev/null
     done
     wait "${pid}"
     local code=$?

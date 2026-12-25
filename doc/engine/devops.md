@@ -97,7 +97,8 @@ from the other.
 - one can take a push the other refuses: look at both hosts' lines in its output, not only the last. Drifted apart,
   each is brought up on its own, never forced (onboarding, "When they've drifted")
 - each has its own CI, secrets and nightly release (below)
-- not independent yet: Codeberg's nightly copies the builds it can't make from GitHub's, and has no tests of its own (Todo)
+- Codeberg tests and builds each new commit whatever GitHub does (2026-12-25). Still from GitHub: the builds it does not make yet, kept as
+  they are when it is gone, and the sources of flecs and SDL when its caches are empty ([todo](../todo/engine.md#devops))
 
 ## CI
 - github actions, .github/workflows/build.yml, ubuntu:24.04 containers (same as docker.sh)
@@ -150,8 +151,10 @@ from the other.
 	- icons: a game's window icon is gam/<game>/res/textures/game.bmp (zoxel's the shared res/textures/game.bmp), 64x64 on black.
 	  After changing it `bash bsh/android/icons.sh <game>` (needs imagemagick) makes its android launcher icons
 	  (gam/<game>/android/res/mipmap-*, over sdl's) and its windows program's (gam/<game>/icon.ico, linked in by build.sh)
-- codeberg: forgejo actions, .forgejo/workflows/build.yml, daily at 06:17 utc (after github's), skipped if master
-  didn't change, or start it by hand (actions, build, run workflow)
+- codeberg: forgejo actions, .forgejo/workflows/build.yml, on its own (2026-12-25): a small check each hour starts it when master has
+  a commit not tried there yet, one try a commit, or start it by hand (actions, build, run workflow)
+	- the engine's tests: one build of the full test program, then 4 shards on a runner each. The builds don't wait for them until
+	  they're steady there
 	- builds windows x64 vulkan, linux x64 vulkan and windows x64 opengl there, copies the rest from github's nightly release, then swaps
 	  codeberg's nightly release's files as github's does (the tag moved by a git push), the notes say both commits
 	- turn on actions: the repo's settings, units, overview, enable actions
@@ -161,39 +164,10 @@ from the other.
 	  builds run there
 	- ubuntu 24.04 as catthehacker/ubuntu:act-24.04 (the actions need node), forgejo's upload/download-artifact
 	  forks (github's v4 refuses to run off github)
-	- no tests there yet: they don't fit its runners until they're faster ([plans/tests.md](../plans/tests.md)). The goal is a whole
+	- measured there (2026-12-19): a build is 4 minutes with its caches, 5 to 8 without
+	- what's next there:
+	  [todo](../todo/engine.md#devops). The goal is a whole
 	  run under 10 minutes (2026-12-25): long tests are [manual](tests.md#manual-tests), out of CI
 	- itch: .forgejo/workflows/itch.yml, started by hand only, pushes codeberg's own nightly release to itch.io
 	  (its own BUTLER_API_KEY secret), a backup for when github's can't; not scheduled, so the two don't push over each
 	  other's builds
-
-## Todo
-- nightly without a rebuild: the latest master run where every job passed, its artifacts released (it builds
-  everything again now)
-- the pages repo mirrored on GitHub (deus0.github.io, GitHub pages), a backup if one forge dies:
-	- each copy updates from its own forge's releases (play/ from its nightly, tests/ from its results), so neither
-	  needs the other; Codeberg's tests/ comes from GitHub's results until Codeberg runs its own tests
-	- one source for the page itself (index.html), pushed to both as zoxel is
-	- the readme's badges point at one of them, switched if it goes
-- Codeberg stays independent of GitHub (bans happen): its nightly still releases its own builds when GitHub can't be
-  reached, then runs its own tests once they fit its runners
-- speed up codeberg's builds (.forgejo/workflows/build.yml), to fit its runners' ~10 minutes and build more there
-	- time each step of a run, see where it goes (apt, libs compile, flecs, the build)
-	- a prebuilt image with deps.sh's packages, no apt-get each run
-	- check its cache works there (ext, lib, inc/flecs), else SDL is compiled every run
-	- then build the rest there too: linux x64 opengl, android (gradle and the ndk are slow), linux arm needs an arm
-	  runner (a self hosted one?)
-- we should put zoxel.bin in a sub folder with the right lib files
-- Fix x86 on arm builds
-	- add ext/mesa compile to libs-compile.sh
-		- builds libEGL.so and libGLESv2.so
-	- link lib/mesa to linux-x64 in build.sh
-    	- don't package Mesa runtime libraries
-- Fix android on arm builds
-- Remove the mandatory arguments on ./bsh/android/build.sh
-- Make sure to tag docker libs properly as release
-
-## Android
--x Terrain Material doesnt restore on minimize + restore
--x Post Processing Broken
--x Screen Rotation event not working

@@ -41,8 +41,34 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
 ## Devops
 - Github actions: more targets in .github/workflows/build.yml (see doc/engine/devops.md): web, and a versioned
   release when a v* tag is pushed
-- Codeberg: all the builds there (.forgejo/workflows/build.yml builds linux x64 vulkan and windows, copies the rest
-  from github), see doc/engine/devops.md Todo
+- nightly without a rebuild: the latest master run where every job passed, its artifacts released (it builds
+  everything again now)
+- the pages repo mirrored on GitHub (deus0.github.io, GitHub pages), a backup if one forge dies:
+	- each copy updates from its own forge's releases (play/ from its nightly, tests/ from its results), so neither
+	  needs the other; Codeberg's tests/ comes from GitHub's results until Codeberg runs its own tests
+	- one source for the page itself (index.html), pushed to both as zoxel is
+	- the readme's badges point at one of them, switched if it goes
+- Codeberg on its own, github's copies gone (.forgejo/workflows/build.yml), one step at a time, each job there kept within
+  its runners' ~10 minutes and proved steady before the next:
+	- first its runs faster: see that its caches are kept (ext, lib, inc/flecs, else SDL is compiled every run), time each step
+	  (apt, libs, flecs, the build), a prebuilt image with deps.sh's packages, no apt-get each run
+	- the quick builds it copies today: web (2 to 3 minutes on github), linux x64 opengl (3)
+	- android phone vulkan (4 to 6 minutes on github, 80 seconds of it packages and the sdk, cached), then its opengl and the
+	  Quest's two; a job its nightly doesn't wait for until it's steady
+	- the engine's tests there (4 shards, 2026-12-25) steady over a few runs, then its builds wait for them as github's, and its
+	  results make its own tests release
+	- linux arm needs an arm runner (a self hosted one?), copied till then
+	- each one built there is no longer copied, with the last the copy step goes
+	- flecs, SDL and the image from somewhere besides github when it can't be reached (bsh/devops/flecs.sh, libs-download.sh)
+- we should put zoxel.bin in a sub folder with the right lib files
+- Fix x86 on arm builds
+	- add ext/mesa compile to libs-compile.sh
+		- builds libEGL.so and libGLESv2.so
+	- link lib/mesa to linux-x64 in build.sh
+    	- don't package Mesa runtime libraries
+- Fix android on arm builds
+- Remove the mandatory arguments on ./bsh/android/build.sh
+- Make sure to tag docker libs properly as release
 - Fresh checkouts (worktrees) build fast (2026-12-21, zoxai's doc/BENCH.md "A fresh worktree's first build": 301s
   to 35s once ext/ and lib/ were linked, SDL3 had been built from source each time): headers.sh runs twice in a
   build after a scripted task's own call (10s each: skip it when nothing changed), and 1-3 generated units miss

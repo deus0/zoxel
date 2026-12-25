@@ -100,7 +100,7 @@ src/
     <module>/       one folder per subsystem: npcs, terrain, chunks, ui, skills, combat...
 gam/                the games (zoxel, zixel, zedit, zeland...) built on the engine
 bsh/                build, package and test scripts
-doc/                docs index (_.md), engine/, modules/, features/, design/, plans/, and todo/
+doc/                docs index (_.md), engine/, modules/, features/, design/, plans/, and todo/, where every todo goes (no lists in the other docs)
 res/                resources (textures, models, sounds)
 ```
 

@@ -6,6 +6,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 
 ## 2026-12-25
 - 2026-12-25 [bones] a player seen from falls too: a first person view goes over with its head, a headset's stays still over its own body ([bones.md](../modules/bones.md#balance), tst fall_view xr_fall)
+- 2026-12-25 [ci] codeberg tests the engine and builds each new commit on its own, no wait for github's nightly, whose builds it still copies when it can
+- 2026-12-25 [tests] a burn, an aura's poison and an npc's pick of skill have tests on bare characters (skill_burn, aura_poison, npc_skill_choice), those through a whole level are manual
 - 2026-12-25 [bones] planted legs went past their joints (ankles bent 76 degrees of 57): they keep to them now, a foot rolling up over its toes; tst leg_joints, body_joints failed since the feet were planted
 - 2026-12-25 [portals] a headset's player goes through portals, by the stick and by leaning in: the view took the blocks behind one for a wall and stopped there, and didn't turn with its body (tst xr_portal_walk)
 - 2026-12-25 [portals] portals are seen through in XR, each eye its own picture, and See Through Portals works there ([portals](../modules/portals.md#in-a-headset)) (tst xr_portals, xr_perf_portals)
@@ -15,6 +17,14 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [bones] a near body's feet stay where they're put down as it walks, stepping by its speed and turn, any number of legs to 8; it leans as it speeds up and slows; its foot on the ground slid as far as it went ([bones.md](../modules/bones.md#planted-feet), tst locomotion locomotion_shoved perf_locomotion)
 - 2026-12-25 [rendering] portals and signs still flickered in towns, gone whole behind their wall as you moved: far from the world's middle a matrix's z and w round apart, hundreds of steps of depth. Every 3D shader takes depth from w now ([maths](../modules/maths.md)) (tst portal_layered, ui3_layered)
 - 2026-12-25 [portals] a See Through Portals toggle (Video), on by default: off, portals are only their colour and no view past them is drawn, nearly all they cost (tst portal_dispose)
+- 2026-12-25 [ci] codeberg builds after each of github's nightlies, not once a day: a small check each hour starts it, one try a commit
+- 2026-12-25 [ci] codeberg's builds name the scripts where they are now (bsh/devops), all failed from 2026-12-20; lint_builds checks every script the workflows name
+- 2026-12-25 [tests] split_join, a second player joining, the split and leaving on the menus alone in 0.8s. split_screen_game passes (its gamepad was plugged in before the main menu was up, so the first player got it) and is manual, it takes a minute or two
+- 2026-12-25 [saves] a continued game quit before its world loads keeps its bed (it was lost, and a failed save there crashed): the character is linked to its player as it loads. Found by small save tests with no world (character_saves, character_save_fails, character_journal_broken, 0.3s each); player_save_lost is manual
+- 2026-12-25 [tests] a test ends as its game does, not up to half a second after (bsh/tst.sh slept): maths' 21 in 2.1s from 12.9, saves' 24 in 6.9 from 18.6
+- 2026-12-25 [tests] six long whole game tests are manual, near 5 minutes off CI: bash bsh/tests/game_flows.sh runs them before a push
+- 2026-12-25 [pickups] an npc drops one of its items as it dies, the rarer the less likely, by its seed; a player still drops everything (tst npc_one_drop)
+- 2026-12-25 [dialogues] Escape leaves a dialogue, the game not paused: no key was heard talking, it has an input map of its own now, MapDialogue (tst input_bindings)
 - 2026-12-25 [tests] the portal tests in the suite run their systems directly at set times, not waiting on seconds or frames; the rule's in the docs
 - 2026-12-25 [tests] a module's manual test runs by name with only its module built (`--module`): it was said not to be registered
 - 2026-12-25 [docs] zox goes to its git hosts independently, spelled out in devops.md
@@ -4214,5 +4224,8 @@ Disabling Lods means:
 -x First navigator selection missing in gamepad navigation mode
 -x Chunks or parts of them sometimes missing their render
 -x Move vox generation into the models module
+-x Android: Terrain Material doesnt restore on minimize + restore
+-x Android: Post Processing Broken
+-x Android: Screen Rotation event not working
 - place_hit flaky (its ray grazing a bed's edge at the hit): the place swing keeps the press's plan (ItemPlaceAim),
   checked again at the hit (2026-12-18)

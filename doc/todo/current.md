@@ -124,7 +124,8 @@ In work ones are in [doing.md](doing.md): far regions unloading then continents,
 ## 3. Test fixes
 8. [ ] [tests] shorter tests. From CI 2026-12-23: 53 minutes in all one after the other, 33 of them the 87 tests over 10s
       (750 module tests 15.2 minutes, 196 game tests 34.3). Every test over 10s is reviewed for a smaller fixture or shorter
-      waits (queued 2026-12-24, 31 tasks), then the ones over 5s. The end goal, later: the module tests under 10 minutes, so
+      waits (queued 2026-12-24, 31 tasks), then the ones over 5s (queued 2026-12-25, 33 reports: shorten, manual, tool
+      or keep). The end goal, later: the module tests under 10 minutes, so
       Codeberg can run them too (it only builds today)
 5. [ ] [tests] render tests' windows: each the smallest its checks need (zox_tst_set_args "--window WxH", app arg
       --window), screenshots 0.73 GB in tst/ (block_vox_graphs, font_glyphs_fill, hdr_bloom, hdr_target, xr_eyes, the
