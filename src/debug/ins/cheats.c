@@ -43,7 +43,7 @@ void zox_dbg_toggle_fly_mode(ecs* world, ClickEventData data) {
         return;
     }
     zox_log("Toggling Fly Mode: %s", zox_get_name(character));
-    zox_setv(character, FlyMode, !zox_getv(character, FlyMode));
+    zox_setv(character, FlyMode, !(zox_has(character, FlyMode) && zox_getv(character, FlyMode)));
 }
 
 void zox_dbg_add_no_clip(ecs* world, ClickEventData data) {

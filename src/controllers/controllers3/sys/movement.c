@@ -147,7 +147,7 @@ void player3d_move_system(iter* it) {
         }
         // a headset walks without inertia: the stick sets the ground velocity, at speed the frame it's pushed,
         //  stopped the frame it's let go (accelerating up and friction coasting down felt like lag, and sickens)
-        if (zox_xr_active && !zox_getv(character, FlyMode)) {
+        if (zox_xr_active && !(zox_has(character, FlyMode) && zox_getv(character, FlyMode))) {
             player3_move_xr(world, character, move, left_stick);
             continue;
         }

@@ -187,7 +187,7 @@ void xr_hand_raycast(ecs* world, entity device, byte hand, byte tracked) {
 // the left controller does its character's LT uses (block_activate_system, dialogue_begin_system: TriggerActionB,
 //  CharacterLink) on its own ray, the character's own skipped (RaycastHanded)
 static void xr_hand_left_uses(ecs* world, entity device, entity character) {
-    zox_setv(device, TriggerActionB, character ? zox_getv(character, TriggerActionB) : 0);
+    zox_setv(device, TriggerActionB, character && zox_has(character, TriggerActionB) ? zox_getv(character, TriggerActionB) : 0);
     if (!character) {
         return;
     }

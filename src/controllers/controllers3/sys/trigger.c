@@ -88,14 +88,14 @@ void player3d_trigger_system(iter* it) {
                 }
             }
         }
-        if (is_triggered_e && !zox_getv(character, TriggerActionE)) {
+        // not every character does each (zeland's bear uses nothing)
+        if (is_triggered_e && zox_has(character, TriggerActionE) && !zox_getv(character, TriggerActionE)) {
             zox_setv(character, TriggerActionE, 1);
         }
         // used to be here, whats trigger e? idk
-        if (is_triggered_a && !zox_getv(character, TriggerActionA)) {
+        if (is_triggered_a && zox_has(character, TriggerActionA) && !zox_getv(character, TriggerActionA)) {
             zox_setv(character, TriggerActionA, 1);
         }
-        // not every character uses things (zeland's bear)
         if (is_triggered_b && zox_has(character, TriggerActionB) && !zox_getv(character, TriggerActionB)) {
             zox_setv(character, TriggerActionB, 1);
         }
