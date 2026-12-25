@@ -17,6 +17,7 @@ box tests, turned and not, are maths' (`src/maths/bounds`).
 | Body | On | Where |
 |---|---|---|
 | a sphere | spheres | `sphere_collide_system`, tells both (`OverlapEvent`), pushes nothing apart |
+| a box, turned (`Loose3D`) | other loose ones, whoever stands | `src/physics/physics3/loose3`, its touching corners by maths' `obb_touching` ([physics](physics.md#loose-bodies)) |
 | a box, turned | blocks, doors | `src/colliders/colliders3/chunks3`, a door by `collider_moving_box`; `src/terrains/voxel/collisions` gathers the ground and physics3 answers |
 | a capsule | smooth terrain | `src/colliders/colliders3/fun`; `src/terrains/poly/collisions` gathers the ground and physics3 answers |
 | a box, not turned | tiles | `src/colliders/colliders2/chunks2`; `src/terrains/tiles` gathers the ground and physics2 answers |

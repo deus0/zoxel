@@ -130,3 +130,102 @@ static inline byte obb_axes_contact(const obb_axes* to, const float3 d, float3* 
     *depth = best;
     return 1;
 }
+
+// how far a point's off it (under 0: in it), the nearest place on its surface and the way out there (unit)
+static inline float obb_surface(const obb* b, const float3 point, float3* surface, float3* normal) {
+    const float3 d = float3_sub(point, b->centre);
+    const float on[3] = { float3_dot(d, b->axes[0]), float3_dot(d, b->axes[1]), float3_dot(d, b->axes[2]) };
+    const float half[3] = { b->half.x, b->half.y, b->half.z };
+    float3 out = float3_zero;
+    float shallowest = -1e9f;
+    byte face = 0;
+    for (byte i = 0; i < 3; i++) {
+        const float past = fabsf(on[i]) - half[i];
+        if (past > 0) {
+            out = float3_add(out, float3_scale(b->axes[i], on[i] > 0 ? past : -past));
+        }
+        if (past > shallowest) {
+            shallowest = past;
+            face = i;
+        }
+    }
+    const float distance = float3_length(out);
+    if (distance > 1e-6f) {
+        *normal = float3_scale(out, 1 / distance);
+        *surface = float3_sub(point, out);
+        return distance;
+    }
+    *normal = float3_scale(b->axes[face], on[face] < 0 ? -1 : 1);
+    *surface = float3_sub(point, float3_scale(*normal, shallowest));
+    return shallowest;
+}
+
+// where a line from its middle comes out of it: the place on its surface and that face's way out
+static inline float3 obb_way_out(const obb* b, const float3 way, float3* normal) {
+    const float half[3] = { b->half.x, b->half.y, b->half.z };
+    float nearest = 1e9f;
+    *normal = b->axes[1];
+    for (byte i = 0; i < 3; i++) {
+        const float along = float3_dot(way, b->axes[i]);
+        if (fabsf(along) > 1e-6f && half[i] / fabsf(along) < nearest) {
+            nearest = half[i] / fabsf(along);
+            *normal = float3_scale(b->axes[i], along < 0 ? -1 : 1);
+        }
+    }
+    return nearest < 1e9f ? float3_add(b->centre, float3_scale(way, nearest)) : b->centre;
+}
+
+// its face most along a way: its corners in order round it, returns how much along
+static inline float obb_face(const obb* b, const float3 way, float3 corners[4], float3* normal) {
+    const float half[3] = { b->half.x, b->half.y, b->half.z };
+    byte face = 0;
+    for (byte i = 1; i < 3; i++) {
+        face = fabsf(float3_dot(b->axes[i], way)) > fabsf(float3_dot(b->axes[face], way)) + 1e-4f ? i : face;
+    }
+    const byte u = (face + 1) % 3, v = (face + 2) % 3;
+    *normal = float3_scale(b->axes[face], float3_dot(b->axes[face], way) < 0 ? -1 : 1);
+    const float3 middle = float3_add(b->centre, float3_scale(*normal, half[face]));
+    for (byte i = 0; i < 4; i++) {
+        const float along_u = i == 1 || i == 2 ? half[u] : -half[u], along_v = i > 1 ? half[v] : -half[v];
+        corners[i] = float3_add(middle, float3_add(float3_scale(b->axes[u], along_u), float3_scale(b->axes[v], along_v)));
+    }
+    return float3_dot(*normal, way);
+}
+
+// where two boxes touch (obb_contact's normal, a's way out of b): up to 8 points, each how deep, those within `margin` of it
+//  - the face of one most along the normal, the other's face to it cut to its edges
+static inline int obb_touching(const obb* a, const obb* b, const float3 normal, const float margin, float3 points[8], float depths[8]) {
+    float3 flat[4], cut[16], next[16], out, other;
+    const byte on_a = obb_face(a, float3_scale(normal, -1), flat, &out) > obb_face(b, normal, flat, &out) + 1e-3f;
+    const float3 way = on_a ? float3_scale(normal, -1) : normal;
+    obb_face(on_a ? a : b, way, flat, &out);
+    obb_face(on_a ? b : a, float3_scale(out, -1), cut, &other);
+    int count = 4;
+    for (byte edge = 0; edge < 4 && count; edge++) {
+        // in past this edge of the face: the way from the edge before it
+        const float3 in = float3_sub(flat[(edge + 2) % 4], flat[(edge + 1) % 4]);
+        const float most = float3_dot(in, flat[edge]);
+        int kept = 0;
+        for (int i = 0; i < count; i++) {
+            const float3 p = cut[i], q = cut[(i + 1) % count];
+            const float dp = float3_dot(in, p) - most, dq = float3_dot(in, q) - most;
+            if (dp >= 0) {
+                next[kept++] = p;
+            }
+            if ((dp >= 0) != (dq >= 0)) {
+                next[kept++] = float3_add(p, float3_scale(float3_sub(q, p), dp / (dp - dq)));
+            }
+        }
+        count = kept;
+        memcpy(cut, next, sizeof(float3) * count);
+    }
+    int found = 0;
+    for (int i = 0; i < count && found < 8; i++) {
+        const float depth = float3_dot(float3_sub(flat[0], cut[i]), out);
+        if (depth > -margin) {
+            points[found] = cut[i];
+            depths[found++] = depth;
+        }
+    }
+    return found;
+}

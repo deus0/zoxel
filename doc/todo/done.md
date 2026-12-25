@@ -8,6 +8,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [xr] what each eye draws is tested on plain shapes, no land: xr_quad, xr_corners, xr_distances, each edge within 0.75 pixels of where it's worked out, in place of xr_sim_eyes
 - 2026-12-26 [ci] codeberg builds web, and android phone vulkan on the side, and keeps its packages between runs
 - 2026-12-26 [games] a game's load stays dark a second before it begins, not three: the eyes shut and its label shown take 0.85
+- 2026-12-26 [physics] loose bodies: crates stack, slide by their mass, are pushed by whoever walks into them and push back ([physics.md](../modules/physics.md#loose-bodies), tst loose_bodies loose_grips maths_obb_touching)
 - 2026-12-26 [tests] `--record` makes a video of any test that draws, `out/tests/<name>_<time>.mp4`, 60 frames a second, the last 10 kept; started and stopped by the runner. ffmpeg makes it, asked for before it's installed. `zox_tst_set_fixture`: a test makes its own scene, no menu or game under it ([tests](../engine/tests.md))
 
 ## 2026-12-25

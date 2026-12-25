@@ -128,6 +128,22 @@ Everything is in `zoxp_physics`, in this order:
 - **2D facing** (`controller2_move_system`): from above a character turns to where it walks by an `Alpha2D`. With a
   `Gravity2D` (a platformer's) it stays upright and its picture flips, `FlipX`: draw it facing right.
 
+## Loose bodies
+
+`src/physics/physics3/loose3`: a crate, anything pushed, stacked, held or dragged. `Loose3D` on a body with a `Mass`,
+`Bounds3D` and the usual motion; whoever stands (`Balanced`) pushes it and is pushed back by it.
+
+- One system works out every contact and hold together, once a frame, and hands the answer over as forces: nothing sets a
+  speed or a place.
+- A contact counts before it touches (its gap goes into it), else a body at a run was inside a crate for a frame.
+- It passes over them, in turns from either end, till nothing changes by a millimetre a second, 40 times at most. One
+  order each time crept a stack sideways.
+- One lying still, not stirred by a body or a hold, rests (`loose_lie`).
+- `Grips3D` on a standing body: each a damped spring from a point on a loose one to a place, no stronger than it's told. What
+  it pulls with pulls the body back. Pulling its hardest at what doesn't come, its legs are held too (`stopped`).
+- The ground's friction holds a crate by its weight: heavy enough, a body can't shift it.
+- Its cost: 0.5 microseconds a frame with none, 52 lying still, 545 pushed (release, 2026-12-26, `perf_loose`).
+
 ## Terrain collision
 
 `terrain_collision_system` (`src/terrains/voxel/collisions/sys/intersect2.c`), for boxes (`Bounds3D`, half extents,
@@ -290,6 +306,7 @@ A terrain chunk has a `GravityOctree` beside its voxels, as its `LightOctree`: w
 | `physics3_rotation` | spin, tilted spin, spin up, damped spin, unit length, tiny spin, rolling without slipping |
 | `physics3_gravity` | falling and terminal velocity with gravity along each axis both ways and off any axis |
 | `physics3_rolling_gravity` | rolling on walls and ceilings: up from gravity, the radius along it, no slip |
+| `loose_bodies` `loose_grips` (manual) | loose boxes dropped, stacked, pushed by a body and too heavy to be; held, dragged, let go moving |
 | `terrain_collisions` | landing, 60 and 400 m/s falls, walls at 80-90 m/s, a ceiling at 40 m/s, seams, walking off an edge, buried spawns, jump height, a step a block tall stays a wall, sliding along a wall, a hole narrower than the body stays shut, one wider lets it through (`_up` `_x` `_z`: gravity turned) |
 | `terrain_ledges` | a body as big as a character (pushed as the controls push, jumping as a character) gets up a step into a gap 2 blocks tall, in its middle and off it, and into a flat gap off its middle (`_x`: gravity turned) |
 | `*_10fps` `*_30fps` | the same at another frame rate, 10fps is the biggest dt the engine allows |
@@ -320,6 +337,7 @@ khadas board: about 150ns a 2D body a frame, 470ns a 3D body (2026-11-12).
 
 - Rolling is exact at constant speed. A rolling body slowing under friction slips a little within a frame.
 - Spin about a changing axis (alpha not along omega) is very close, not exact.
-- Bodies against each other: only sphere overlap events (colliders, O(n²)), no response.
+- Bodies against each other: loose ones answer each other and whoever stands ([Loose bodies](#loose-bodies)), characters
+  don't each other: only sphere overlap events (colliders, O(n²)).
 - Npcs' turning toward a target (ai rotate_towards) and the third person camera's offset still take up as +y.
 - Tumbling: collisions never make spin, so a cube can't tip, rock or roll over its edges (in doc/todo/next.md, Physics).
