@@ -218,7 +218,7 @@ Short tunes for moments: `spawn_jingle(world, jingle_level_up)`. Level up, quest
 - Zelda's lift, Metroid's mystery: a quick rising arpeggio landing on an open chord, a bell and choir over
   a low root, echoes of the bright notes.
 - Each note is a sound with a `SoundDelay`, `sound_read_system` starts it on its exact sample.
-- `tst jingles` checks they rise and land on a chord, and writes `tst/jingles.wav`.
+- `tst jingles` checks they rise and land on a chord.
 
 ## Music
 
@@ -289,7 +289,7 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
 - It plays while a foe fights the player's character (combat's `InBattle`), over a town's or the overworld's song, at once and
   from its start (`strike_music`). `BattleOver`, 3 seconds after the last foe is gone, fades back to where the other was.
 - A new style: a row, then `tst music_styles` for its `.volume` (styles are as loud as each other) and `music_compose`.
-- To listen: `zox_tst_listen=1 bash bsh/tst.sh music_styles` writes the songs of each style's first realm beside its log.
+- To listen: `bash bsh/tool.sh listen music_styles` ([tools](../engine/tools.md#listen-the-sounds-of-tests)).
 
 ## Volumes
 
@@ -307,17 +307,17 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
 |---|---|
 | `sound_mixer` | panning, turning around, distance, voices finishing, the limiter |
 | `sound_balance` | every effect and voice over the realm's song, through a small speaker filter |
-| `sound_instruments` | every instrument generates, writes `tst/instruments/*.wav` |
+| `sound_instruments` | every instrument generates |
 | `instrument_notes` | every note of the effects, hits and jingles from its instrument's base sound: the pitch and loudness of the old one |
 | `smash_takes` | smashes of one note use more than one take, each take's samples differ, none silent or clipped; logs what a smash costs and the takes hold |
 | `sound_graph_organ` | the organ's base sound by its graph is its function's, sample by sample, its notes too |
 | `sound_graph_nodes` | each sound node by samples worked out by hand: a saw and a pulse's cycle, the same noise twice, an envelope, filters around their cutoff, a moving pitch's cycles |
 | `sound_pause` | a tone paused and let go: silent, held at its sample, then the rest of it with no click |
-| `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants, writes `tst/voices.wav` |
-| `music_compose` | 20 seeds in each style: form, key, chords, performance, writes `tst/song.wav` |
+| `voice_sounds` | syllables, voices from seeds, pitch, vowels, consonants |
+| `music_compose` | 20 seeds in each style: form, key, chords, performance |
 | `music_styles` | 40 realms use every style, towns' songs are their own and calmer; styles as loud as each other |
 | `music_battle` | 40 realms use every battle style, no two the same; drums from the first note, never quiet, twice as busy as the overworld, a third louder |
-| `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song, writes `tst/menu_theme.wav` |
+| `music_theme` | 20 menu themes: the call in each, keys, modes, forms and answers vary, as loud as the realm's song |
 | `music_instruments` | a realm spawns its instruments, every note of 160 songs, 20 battles and 20 menu themes from their base sounds: the pitch and loudness of the old one |
 | `music_timing` | notes play on their starts, chords together, looping |
 | `music_plays` | the menu theme on a holder of its own (`spawn_menu_music_on`) steps through its notes, spawning sounds |
@@ -331,5 +331,5 @@ its own seed (`realm_song_seed`), which picks the rest from the style: key, mode
 SDL_AUDIO_DRIVER=disk bash bsh/tst.sh resume_no_punch --sounds
 # the mix is written to bin/zoxel_*_dev/sdlaudio.raw (stereo float32, 44100hz)
 bash bsh/tool.sh wav_check --game bin/zoxel_linux_x64_vulkan_sdl_dev/zoxel-dev.bin 60   # a new game, recorded and checked
-bash bsh/tool.sh wav_check tst/song.wav     # clipping, holes, clicks and cut ends of any wav
+bash bsh/tool.sh wav_check out/listen/music_compose/song.wav     # clipping, holes, clicks and cut ends of any wav
 ```

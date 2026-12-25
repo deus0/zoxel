@@ -2,7 +2,7 @@
 //  - 16 smashes of one note use more than one take, and are read from it (SoundNote), with no samples of their own
 //  - each take's note differs from the others', none is silent or clipped
 //  - logs what a smash costs by its function and from a take, and what the takes hold
-//  - writes tst/instruments/<name>_function_N.wav and <name>_take_N.wav, to listen to
+//  - to listen to (listen.c): <name>_function_N.wav and <name>_take_N.wav
 //  - run: bash bsh/tst.sh smash_takes
 #define zox_tst_smashes 16
 #define zox_tst_smash_takes_max 8
@@ -41,8 +41,8 @@ byte zox_tst_smash_takes_ready(ecs* world) {
 
 static inline void zox_tst_smash_write(const char* name, const char* kind, int i, const float* samples, uint length) {
     char path[128];
-    snprintf(path, sizeof(path), "instruments/%s_%s_%i.wav", name, kind, i + 1);
-    save_wav(zox_tst_path(path), samples, length);
+    snprintf(path, sizeof(path), "%s_%s_%i.wav", name, kind, i + 1);
+    zox_tst_listen_wav(path, samples, length);
 }
 
 void zox_tst_smash_takes_check(ecs* world) {

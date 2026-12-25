@@ -3,7 +3,7 @@
 //  - bass, glass, pad and wind: every sample the function's; lead: its vibrato fades in along another curve, so each
 //    half second's pitch and level are compared
 //  - no graph written by its run
-//  - writes <name>_graph.wav and <name>_c.wav, 3 seconds of its base's note, to listen to (bash bsh/tool.sh wav_check)
+//  - to listen to (listen.c): <name>_graph.wav and <name>_c.wav, 3 seconds of its base's note
 //  - tst: perf_sound_graphs, a base sound's cost by its function and by its graph, and what the graph holds as it runs
 //  - run: bash bsh/tst.sh sound_graph_synths
 #define zox_tst_synths_seconds 3
@@ -76,11 +76,11 @@ void zox_tst_sound_graph_synths_check(ecs* world) {
         char file[64];
         generate_instrument_samples(type, frequency, zox_tst_synths_seconds, 0.5f, 0, old, length);
         snprintf(file, sizeof(file), "%s_c.wav", name + strlen("synth_"));
-        save_wav(zox_tst_path(file), old, length);
+        zox_tst_listen_wav(file, old, length);
         zox_tst_note_played(world, instrument_base_entity(world, zox_tst_synth_entities[i]), type, frequency,
             zox_tst_synths_seconds, 0.5f, old, length);
         snprintf(file, sizeof(file), "%s_graph.wav", name + strlen("synth_"));
-        save_wav(zox_tst_path(file), old, length);
+        zox_tst_listen_wav(file, old, length);
         free(old);
     }
 }

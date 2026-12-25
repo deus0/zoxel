@@ -79,9 +79,8 @@ ring), and `sound_effect_door_close`, a shut (a heavy wooden thump and its latch
   - stone and sand are brighter than dirt
   - nudges stay within 2 semitones
   - grunts stay in range
-  - writes `tst/instruments/grunt_N.wav`
 - `sound_balance`: every material is at least 2x the music under it, on small speakers.
-- `sound_instruments`: writes `tst/instruments/knock.wav`, `thud.wav` and so on, to listen to.
+- To listen: `bash bsh/tool.sh listen hit_sounds sound_instruments` ([tools](../engine/tools.md#listen-the-sounds-of-tests)).
 - `hit_sound_links` (in game): every realm block and npc links a sound, slimes squelch, ghosts breathe (ethereal), stone knocks, dirt thuds.
 
 ## Footsteps

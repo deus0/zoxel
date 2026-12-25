@@ -51,6 +51,6 @@ From src/dialogues/com:
 | Name | What it checks |
 |---|---|
 | voice_letters | the letters a voice reads: which characters count as letters, which positions are vowels |
-| voice_sounds | npcs babble dialogue in their own voices: syllables, voices from seeds, pitch by autocorrelation; writes tst/voices.wav to listen to |
+| voice_sounds | npcs babble dialogue in their own voices: syllables, voices from seeds, pitch by autocorrelation|
 | dialogue_resize | a resized dialogue window keeps its speech inside it: the text's box fits its body and the line wraps again |
 | dialogue_choices | manual: a gamepad on Next moves to a line's first choice as they show, and back to Next after |

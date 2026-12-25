@@ -484,7 +484,7 @@ and one after a change compare.
 ## view_smash: smashable blocks being broken
 
 ```bash
-bash bsh/tool.sh view_smash --seed 7 --out out/smash    # tst/smash and seed 1 unless told
+bash bsh/tool.sh view_smash --seed 7 --out out/seven    # out/smash and seed 1 unless told
 ```
 
 A realm's first three smashable blocks (`BlockSmash`) on a floor over its player: whole, chips flying, three depths of
@@ -494,13 +494,24 @@ cracks, the break, falling, lying, as `<seed>_<picture>.png`. Use it after a cha
 ## view_music: a realm's songs in the music editor
 
 ```bash
-bash bsh/tool.sh view_music 7 --out out/music    # tst/music and seed 1 unless told
+bash bsh/tool.sh view_music 7 --out out/seven    # out/music and seed 1 unless told
 ```
 
 The [music editor](../editor/music.md) on a realm's overworld song at its start, then part way through playing, then on its
 towns' zoomed out beside the inspector: `<seed>_1_start.png`, `_2_playing`, `_3_town`. It prints both songs: style, tempo,
 mode, notes, length and instruments. Use it after a change to the editor or to the [styles](../modules/audio.md#styles).
 About a minute, the game's `--view-music`, drawn in software.
+
+## listen: the sounds of tests
+
+```bash
+bash bsh/tool.sh listen                             # the tests with sounds: songs, battles, voices, instruments, jingles
+bash bsh/tool.sh listen music_styles music_battle   # out/listen/<test>/*.wav
+```
+
+The test runs as ever and also writes what it made, for you to hear. Without the tool no test writes a sound. In a test:
+`zox_tst_listen_wav`, and `zox_tst_listening` around work that's only for it
+([listen.c](../../src/sounds/tst/listen.c)).
 
 ## poly_terrain: a poly terrain's heights as an image
 

@@ -3,7 +3,7 @@
 //  - it starts on a drum, is never quiet for longer than a beat, over its loop too, and plays twice as many notes a
 //      second as the realm's overworld song; its tunes in its key, drums aside
 //  - every battle style is a little louder than a ballad, by one song of each
-//  - zox_tst_listen=1 writes the battle songs of each style's first realms, tst/battle_<style>_<seed>.wav
+//  - to listen to (sounds/tst/listen.c): the battle songs of each style's first realms, battle_<style>_<seed>.wav
 //  - run: bash bsh/tst.sh music_battle
 #define zox_tst_battle_realms 40
 #define zox_tst_battle_listened 1   // songs a style, made into sound: most of its time
@@ -29,7 +29,6 @@ static void zox_tst_music_battle_check(ecs* world) {
     static SongMotif tunes[zox_tst_battle_realms][song_max_motifs];
     int used[song_battle_styles_count] = { 0 };
     float loudness[song_battle_styles_count] = { 0 };
-    const char* listen = getenv("zox_tst_listen");
     const float ballad = zox_tst_style_loudness(0);
     for (int i = 0; i < zox_tst_battle_realms; i++) {
         const lint seed = i + 1;
@@ -62,10 +61,10 @@ static void zox_tst_music_battle_check(ecs* world) {
             zox_log("[tst] realm [%i]: [%s] of [%.0fs], [%.0f] beats a minute, [%u] notes, [%.1f] a second to [%.1f], lead [%s]",
                 i + 1, name, song.seconds, 30 / song.step_seconds, song.events_count, notes, others,
                 instruments[song.theme_lead].name);
-            if (listen && listen[0] == '1') {
+            if (zox_tst_listening()) {
                 char path[64];
                 snprintf(path, sizeof(path), "battle_%s_%i.wav", name, i + 1);
-                zox_tst_write_song(mix, length, zox_tst_path(path));
+                zox_tst_write_song(mix, length, path);
             }
             free(mix);
         }

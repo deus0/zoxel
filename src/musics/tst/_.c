@@ -199,7 +199,7 @@ void zox_tst_music_timing_check(ecs* world) {
 //  - the same seed composes the same song, different seeds differ, and they vary in mode and form
 //  - its performance: timed notes in order, in the key and in note_frequencies, chords (3 notes together),
 //      varied lengths, some seeds swing, grace notes
-//  - renders a song to tst/song.wav, to listen to
+//  - to listen to (sounds/tst/listen.c): song.wav
 //  - run: bash bsh/tst.sh music_compose
 #define zox_tst_notes_max 512
 #define zox_tst_notes_samples (32 * 1024 * 1024)   // 128MB at most, notes are ~1s each
@@ -245,8 +245,8 @@ float* zox_tst_mix_song(const Song* song, float gain, uint* out_length) {
     return mix;
 }
 
-// writes a mixed song (zox_tst_mix_song) to a .wav to listen to, normalized (in place)
-void zox_tst_write_song(float* mix, uint length, const char* path) {
+// a mixed song (zox_tst_mix_song) to listen to (sounds/tst/listen.c), normalized in place
+void zox_tst_write_song(float* mix, uint length, const char* name) {
     float peak = 0;
     for (uint j = 0; j < length; j++) {
         peak = fmaxf(peak, fabsf(mix[j]));
@@ -256,14 +256,17 @@ void zox_tst_write_song(float* mix, uint length, const char* path) {
             mix[j] *= 0.9f / peak;
         }
     }
-    save_wav(path, mix, length);
+    zox_tst_listen_wav(name, mix, length);
 }
 
-// renders a song into a .wav to listen to, normalized
-void zox_tst_render_song(const Song* song, const char* path) {
+// renders one to listen to, nothing unless asked: a song takes seconds
+void zox_tst_render_song(const Song* song, const char* name) {
+    if (!zox_tst_listening()) {
+        return;
+    }
     uint length;
     float* mix = zox_tst_mix_song(song, 1, &length);
-    zox_tst_write_song(mix, length, path);
+    zox_tst_write_song(mix, length, name);
     free(mix);
 }
 
@@ -402,7 +405,7 @@ void zox_tst_music_compose_check(ecs* world) {
     compose_song(666, instrument_soft_piano, 0, 0, &song);
     zox_log("[tst] song [666]: [%i] sections, [%u] steps of [%.2fs], [%u] notes over [%.0fs], mode [%i], tonic [%i], swing [%i]",
         song.sections_count, song.steps_count, song.step_seconds, song.events_count, song.seconds, song.mode, song.tonic, song.swing);
-    zox_tst_render_song(&song, zox_tst_path("song.wav"));
+    zox_tst_render_song(&song, "song.wav");
 }
 
 // tst: sound_balance, sound effects stand out over the music, at the game's volumes, on small speakers
@@ -410,7 +413,7 @@ void zox_tst_music_compose_check(ecs* world) {
 //  - drops every effect (sound_effects in sounds/fun/effects.c) at its middle values every few seconds
 //  - each must be louder than the music under it (rms over its length, by sound_balance_ratio, under _max),
 //      heard through a small speaker (a high pass at sound_balance_speaker_hz, laptops barely play below)
-//  - writes tst/sound_balance.wav, the song with the effects, to listen to
+//  - to listen to (sounds/tst/listen.c): sound_balance.wav, the song with the effects
 //  - run: bash bsh/tst.sh sound_balance
 #define sound_balance_ratio 2.0f            // about 6db over the music
 #define sound_balance_ratio_max 8.0f        // and not painfully over it
@@ -572,7 +575,7 @@ void zox_tst_sound_balance_check(ecs* world) {
         zox_tst_check(ratio >= sound_balance_ratio && ratio <= sound_balance_ratio_max,
             "a [%.0fhz] voice is [%.2f]x the music, on small speakers", voice.pitch, ratio);
     }
-    save_wav(zox_tst_path("sound_balance.wav"), mix, length);
+    zox_tst_listen_wav("sound_balance.wav", mix, length);
     free(heard_sfx);
     free(sfx);
     free(heard_music);

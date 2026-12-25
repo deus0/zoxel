@@ -4,7 +4,7 @@
 //  - voices from seeds: deep ones and high ones, the same seed the same voice
 //  - a deep voice sounds lower than a tiny one, near its pitch (autocorrelation)
 //  - vowels sound different: an i is brighter than a u, an s hisses brighter than an m hums
-//  - writes tst/voices.wav, a line said by a few voices, to listen to
+//  - to listen to (sounds/tst/listen.c): voices.wav, a line said by a few voices
 //  - run: bash bsh/tst.sh voice_sounds
 #define zox_tst_voice_max 8192
 
@@ -109,7 +109,10 @@ void zox_tst_voice_sounds_check(ecs* world) {
         finite &= isfinite(samples[j]);
     }
     zox_tst_check(finite && peak <= 0.91f && peak > 0.5f, "a syllable peaks at [%.3f]", peak);
-    // listen: a line said by a few voices
+    if (!zox_tst_listening()) {
+        return;
+    }
+    // a line said by a few voices
     const char* line = "Hello there! Have you seen my lost cat? Hmm...";
     const uint gap = (uint) (0.14f * sound_sample_rate);
     const uint total = 6 * 3 * sound_sample_rate;
@@ -128,6 +131,6 @@ void zox_tst_voice_sounds_check(ecs* world) {
         }
         at += sound_sample_rate / 2;
     }
-    save_wav(zox_tst_path("voices.wav"), mix, at);
+    zox_tst_listen_wav("voices.wav", mix, at);
     free(mix);
 }

@@ -152,8 +152,8 @@ void zox_tsts_my_module() {
   stays until changed (`tst keyboard_events`). Before, SDL overwrote the monolithic keyboard state each frame and tests pushed velocity.
 - **Listening**: tests run silent. A test can turn sounds on (`nosounds = 0`) to check sounds spawn, nothing
   plays. To hear one: `--sounds`, to record one: `SDL_AUDIO_DRIVER=disk` (see [audio.md](../modules/audio.md)).
-- **Files to look at**: write a `.wav` or a screenshot with `zox_tst_path("song.wav")`: it goes in its module's and
-  test's folder, `tst/<module>/<test>/song.wav` (a game test's module is its folder in gam/<game>/tst/, as
+- **Files to look at**: write a screenshot with `zox_tst_path("look.png")`: it goes in its module's and
+  test's folder, `tst/<module>/<test>/look.png` (a game test's module is its folder in gam/<game>/tst/, as
   `tst/models/editor_playtest/`: `zox_tst_folder`); a name with a folder goes in its module's
   (`zox_tst_path("walk_views/walk.gif")`: `tst/parts/walk_views/walk.gif`), making the folders; its logs beside them, `tst/<folder>/<test>/<test>.log` (failed ones `<test>_failed_<time>.log`);
   never a hardcoded path: the game runs from `bin/<build>/`, tst.sh passes the folder. A screenshot's format is its

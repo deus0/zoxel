@@ -1,3 +1,5 @@
+#include "listen.c"
+
 // tst: sound_formats, sounds are mono 44100 hz, the format every play path uses
 //  - every loaded sound file is mono: its samples are its length in seconds * 44100
 //      (stereo wavs are downmixed, they were kept interleaved and played as stereo, while
@@ -50,7 +52,7 @@ void zox_tst_sound_formats_check(ecs* world) {
 //      - every sample is a number, the note is audible and doesn't clip (samples cut at full scale)
 //      - it starts and ends near silence (no clicks)
 //      - the pitched instruments sound at their pitch (autocorrelation), the music box an octave up
-//  - writes a short phrase per instrument to tst/instruments/<name>.wav, to listen to
+//  - to listen to (listen.c): a short phrase per instrument, <name>.wav
 //  - run: bash bsh/tst.sh sound_instruments
 #define zox_tst_instrument_seconds 0.5f
 #define zox_tst_instrument_frequency 220.0f
@@ -111,7 +113,7 @@ static inline float zox_tst_instrument_octave(byte instrument) {
     }
 }
 
-// a slow a minor arpeggio of the instrument, to tst/instruments/<name>.wav
+// a slow a minor arpeggio of the instrument, <name>.wav
 static inline void zox_tst_write_instrument_phrase(byte instrument) {
     static const float notes[] = { 220.0f, 261.63f, 329.63f, 440.0f };
     const float note_seconds = 0.9f;
@@ -127,8 +129,8 @@ static inline void zox_tst_write_instrument_phrase(byte instrument) {
         }
     }
     char name[128];
-    snprintf(name, sizeof(name), "instruments/%s.wav", instruments[instrument].name);
-    save_wav(zox_tst_path(name), phrase, length);
+    snprintf(name, sizeof(name), "%s.wav", instruments[instrument].name);
+    zox_tst_listen_wav(name, phrase, length);
     free(note);
     free(phrase);
 }
@@ -169,7 +171,9 @@ void zox_tst_sound_instruments_check(ecs* world) {
             zox_tst_check(fabsf(pitch - expected) / expected < 0.04f, "[%s] sounds at [%.1f] hz, expected [%.1f]", name, pitch, expected);
         }
         zox_log("[tst] [%s] peak [%.2f] clipped [%i]", name, peak, clipped);
-        zox_tst_write_instrument_phrase(instrument);
+        if (zox_tst_listening()) {
+            zox_tst_write_instrument_phrase(instrument);
+        }
     }
     free(samples);
 }
@@ -341,7 +345,7 @@ void zox_tst_sound_mixer_check(ecs* world) {
 // tst: jingles, short tunes for moments (level up, quest taken, handed in), sounds/bop/jingles.c
 //  - each: notes in order, in note_frequencies, under 4 seconds, some echoes
 //  - it rises (its first notes climb, the lift), and lands on a chord (3 or more notes together)
-//  - writes tst/jingles.wav, every jingle in turn, to listen to
+//  - to listen to (listen.c): jingles.wav, every jingle in turn
 //  - run: bash bsh/tst.sh jingles
 
 // mixes a jingle into mix at start (samples), as the mixer would play its delayed notes, returns its end
@@ -398,14 +402,16 @@ void zox_tst_jingles_check(ecs* world) {
         }
         zox_tst_check(chord >= 3, "[%s] doesn't land on a chord (most together [%i])", jingle->name, chord);
     }
-    // listen
+    if (!zox_tst_listening()) {
+        return;
+    }
     const uint length = (uint) (jingle_end * 4.5f * sound_sample_rate);
     float* mix = calloc(length, sizeof(float));
     uint at = 0;
     for (int t = 0; t < jingle_end; t++) {
         at = zox_tst_render_jingle(t, 0.5f, mix, at, length) + sound_sample_rate / 2;
     }
-    save_wav(zox_tst_path("jingles.wav"), mix, at < length ? at : length);
+    zox_tst_listen_wav("jingles.wav", mix, at < length ? at : length);
     free(mix);
 }
 

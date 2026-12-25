@@ -3,7 +3,7 @@
 //      composed again, and the calmer a town the fewer notes a second it plays, a city's fewer than the overworld's
 //  - no two of 200 realms share a theme
 //  - every style as loud as the first (a ballad), by slices of a song of each (within 0.06 of the whole)
-//  - zox_tst_listen=1 writes the songs of each style's first realm and 3 of its towns, tst/realm_<seed>_<style>.wav
+//  - to listen to (sounds/tst/listen.c): the songs of each style's first realm and 3 of its towns, realm_<seed>_<style>.wav
 //      and .._town_calm_<1 to 3>.wav
 //  - run: bash bsh/tst.sh music_styles
 #define zox_tst_styles_realms 40
@@ -104,16 +104,15 @@ static void zox_tst_music_styles_check(ecs* world) {
         zox_tst_check(used[style] > 0, "no realm plays a [%s]", song_styles[style].name);
         zox_tst_check(ratio > 0.8f && ratio < 1.25f, "a [%s] is [%.2fx] as loud as a ballad", song_styles[style].name, ratio);
     }
-    const char* listen = getenv("zox_tst_listen");
     memset(used, 0, sizeof(used));
-    for (lint seed = 1; listen && listen[0] == '1' && seed <= zox_tst_styles_realms; seed++) {
+    for (lint seed = 1; zox_tst_listening() && seed <= zox_tst_styles_realms; seed++) {
         for (byte calm = 0, first = !used[realm_song_style(seed)]++; first && calm <= song_calm_max; calm++) {
             const lint place = calm ? position_seed2(seed, (int2) { calm * 100, 40 }) : seed;
             zox_tst_style_song(seed, realm_song_seed(place, 0), calm, &song);
             char name[64];
             snprintf(name, sizeof(name), "realm_%i_%s%s%.0i.wav", (int) seed, song_styles[song.style].name,
                 calm ? "_town_calm_" : "", calm);
-            zox_tst_render_song(&song, zox_tst_path(name));
+            zox_tst_render_song(&song, name);
         }
     }
 }

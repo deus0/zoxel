@@ -4,7 +4,7 @@
 //  - stone and sand brighter than dirt, slime and flesh duller than stone
 //  - nudged by a seed (2 semitones at most), the same seed the same, another seed differs
 //  - a grunt: in range (the distortion keeps it under its volume), loud enough, its own length
-//  - writes tst/instruments/grunt_1 to 6.wav, to listen to (the materials are written by sound_instruments)
+//  - to listen to (listen.c): grunt_1 to 6.wav (the materials are written by sound_instruments)
 //  - run: bash bsh/tst.sh hit_sounds
 byte zox_tst_hit_sounds_ready(ecs* world) {
     (void) world;
@@ -89,8 +89,8 @@ void zox_tst_hit_sounds_check(ecs* world) {
             peak = fmaxf(peak, fabsf(samples[j]));
         }
         char name[64];
-        snprintf(name, sizeof(name), "instruments/grunt_%u.wav", seed);
-        save_wav(zox_tst_path(name), samples, length);
+        snprintf(name, sizeof(name), "grunt_%u.wav", seed);
+        zox_tst_listen_wav(name, samples, length);
         const float seconds = length / (float) sound_sample_rate;
         zox_log("[tst] grunt [%u] pitch [%.0f] [%.2fs] peak [%.2f] rms [%.3f]", seed, voice.pitch, seconds, peak, zox_tst_hit_rms(samples, length));
         zox_tst_check(length && !broken, "grunt [%u] broken [%i] of [%u]", seed, broken, length);
