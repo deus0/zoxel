@@ -1,15 +1,20 @@
 // A pal out follows its owner: to its place by them (pal_place), a walk near, a run behind, still once it's there
 //  - ai moves it (rotate_towards, move_forward: its hops up steps too); this aims it, and only out of a fight
 //  - what it can't walk round (a wall, a drop, water) or fell too far behind for, it skips: gone from there and out again
-//    by its owner (pal_blink), a fight left if its owner did
+//    by its owner (pal_blink), a fight left if its owner did; no room by them, it's called in
 //  - an owner who dies calls them all in
 #define pal_stuck_speed 0.25f   // moving slower than this with somewhere to be, it's stuck
 
 static void pal_blink(ecs* world, entity e, entity character, float3 at) {
+    float3 spot;
+    if (!pal_clear_spot(world, character, e, &spot)) {
+        pal_dismiss(world, e);
+        return;
+    }
     zoxball_sparks(world, at, zoxball_kind_color, 8, 1.2f, 0.3f);
     pal_hold(world, e);
     pal_leave_combat(world, e);
-    pal_bring_out(world, e, zoxball_hand(world, character), pal_clear_spot(world, character, e));
+    pal_bring_out(world, e, zoxball_hand(world, character), spot);
 }
 
 void pal_follow_system(iter* it) {

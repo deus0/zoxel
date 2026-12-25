@@ -10,7 +10,7 @@ static const char* pals_none_came(ecs* world, entity owner) {
     entity_array_d* pals = pals_collect(world, owner);
     const char* why = pals->size ? pal_summon_refusal(world, owner, pals->data[0]) : "You have no pals yet";
     dispose_entity_array_d(pals);
-    return why ? why : "Not yet";
+    return why ? why : "No room for it here";
 }
 
 void pals_call_system(iter* it) {

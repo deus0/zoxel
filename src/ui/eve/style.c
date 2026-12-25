@@ -19,7 +19,7 @@ static void restyle_text(ecs* world, entity text, entity style) {
     }
 }
 
-static void restyle_element(ecs* world, entity e, entity style) {
+void restyle_element(ecs* world, entity e, entity style) {
     if (zox_has(e, FillColor)) {
         zox_setv(e, FillColor, zox_getv(style, FillColor));
         zox_setv(e, OutlineColor, zox_getv(style, OutlineColor));

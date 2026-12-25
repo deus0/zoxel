@@ -14,6 +14,10 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [maps] towns' portal houses marked on the map with a doorway, while they're on it (tst map_portal_marker)
 - 2026-12-25 [dialogues] a gamepad was stuck at a line with choices: it stayed on Next, hidden then; it's put on the first choice, as in a window just opened (tst dialogue_choices)
 - 2026-12-25 [saves] on Windows a grown journal is compacted: its file, still open and locked, couldn't be replaced, so it only ever grew (tst save_tree_compact)
+- 2026-12-25 [uis] something held on the mouse as the game menus closed stayed held: it goes back to where it was picked up (tst data_held_return)
+- 2026-12-25 [uis] a slot's frame is coloured by what's in it, an item, a skill or a pal ([uis.md](../modules/uis.md#styles))
+- 2026-12-25 [pals] a panel for each pal that's out, under the player's stats; the pals' windows have a colour of their own and a footer, the viewer's arrows are gone (tst pals_window)
+- 2026-12-25 [pals] a pal out, taken off the action bar, is called back in; one left behind with no room by its owner goes in its ball (tst pals_window)
 - 2026-12-25 [pals] a pal's icon was missing at times, its body still being made as it was asked for: asked again till it has one; a villager's is its whole body; the taskbar's pals icon and the portal's are see through behind
 - 2026-12-25 [characters] some jumps went much too high: the push was worked out by one frame's length and given over the next's, so a hitch there multiplied it (tst jump_uneven)
 - 2026-12-25 [saves] loot taken from a chest had no ID, so its character couldn't save from then on and came back where it took it: it's identified as it's taken, a link that still can't be named is left out of the last save, not the whole of it lost (tst chest_taken)

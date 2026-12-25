@@ -1,12 +1,13 @@
 // a pal's icon, wherever it is (the action bar, the windows), overlaid as a skill's (skills/ui/sys/overlay.c): whole while
-//  it's out, as a skill that's on; resting, shrinking as it's nearly ready, as a cooldown; stored, none
+//  it's out, as a skill that's on; resting, shrinking as it's nearly ready, as a cooldown; stored, none; the party's
+//  are all out, theirs are left plain
 void pal_overlay_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         const entity data = zox_get_link(world, e, DataLink), overlay = zox_get_child_by_id(world, e, zox_id(IconOverlay));
-        const byte owned = zox_has(e, IconOverlayOwn), pal = zox_valid(data) && zox_has(data, PalOrder);
+        const byte owned = zox_has(e, IconOverlayOwn), pal = zox_valid(data) && zox_has(data, PalOrder) && !zox_has(e, PalPartyIcon);
         if (!zox_valid(overlay) || (!pal && !owned)) {
             continue;
         }

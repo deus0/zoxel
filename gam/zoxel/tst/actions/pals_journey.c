@@ -112,18 +112,23 @@ static void zox_tst_pj_place(ecs* world, entity e, float x, float z) {
     zox_setv(e, Velocity3D, float3_zero);
 }
 
+// the first solid block of the realm
+static byte zox_tst_pj_block(ecs* world, entity character) {
+    const BlockLinks* blocks = zox_get(zox_get_link(world, character, RealmLink), BlockLinks);
+    for (int i = 0; i < blocks->length; i++) {
+        const entity b = blocks->value[i];
+        if (zox_valid(b) && !zox_has(b, BlockVox) && !zox_has(b, BlockFiller) && zox_has(b, BlockCollider) && zox_getv(b, BlockCollider) == zox_block_solid) {
+            return i + 1;
+        }
+    }
+    return 0;
+}
+
 static void zox_tst_pj_floor(ecs* world, entity character) {
     const float scale = zox_getv(local_terrain, BlockScale);
     const float3 at = zox_getv(character, Position3D);
     zox_tst_pj_feet = real_position_to_block_position((float3) { at.x, at.y - zox_getv(character, Bounds3D).y + scale * 0.5f, at.z }, scale);
-    const BlockLinks* blocks = zox_get(zox_get_link(world, character, RealmLink), BlockLinks);
-    byte kind = 0;
-    for (int i = 0; i < blocks->length && !kind; i++) {
-        const entity b = blocks->value[i];
-        if (zox_valid(b) && !zox_has(b, BlockVox) && !zox_has(b, BlockFiller) && zox_has(b, BlockCollider) && zox_getv(b, BlockCollider) == zox_block_solid) {
-            kind = i + 1;
-        }
-    }
+    const byte kind = zox_tst_pj_block(world, character);
     for (int x = -8; x <= 14; x++) for (int z = -8; z <= 8; z++) for (int y = -1; y < 8; y++) {
         const int3 f = zox_tst_pj_feet;
         terrain_queue_voxel(world, local_terrain, (int3) { f.x + x, f.y + y, f.z + z }, y < 0 ? kind : 0, 0);

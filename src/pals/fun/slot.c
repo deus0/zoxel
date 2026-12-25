@@ -27,6 +27,32 @@ byte pal_slot_of(ecs* world, entity character, entity pal) {
     return 0;
 }
 
+static byte pal_on_mouse(ecs* world, entity pal) {
+    byte held = 0;
+    zox_each_linked(world, DataLink, pal, holder) {
+        held |= zox_has(holder, DataMouse);
+    }
+    return held;
+}
+
+// one that's out, its icon taken off the bar and put down elsewhere, is called back in; on the mouse still, it's waited for
+void pals_slots_return(ecs* world, entity owner) {
+    const entity character = zox_get_link(world, owner, CharacterLink);
+    if (!pal_bar_slot(world, character, 0)) {
+        return;
+    }
+    entity_array_d* pals = pals_collect(world, owner);
+    for (size_t i = 0; i < pals->size; i++) {
+        const entity pal = pals->data[i];
+        if (zox_has(pal, PalSummoned) && zox_has(pal, PalSlot) && zox_getv(pal, PalSlot) && !pal_on_mouse(world, pal) &&
+            !pal_slot_of(world, character, pal))
+        {
+            pal_dismiss(world, pal);
+        }
+    }
+    dispose_entity_array_d(pals);
+}
+
 // which slots an owner's pals are in, kept on them as they change (sys/journal.c) and before their character goes; one put
 //  away is written then, its journal passed by while it's disabled
 void pals_slots_keep(ecs* world, entity owner) {
@@ -37,6 +63,9 @@ void pals_slots_keep(ecs* world, entity owner) {
     entity_array_d* pals = pals_collect(world, owner);
     for (size_t i = 0; i < pals->size; i++) {
         const entity pal = pals->data[i];
+        if (pal_on_mouse(world, pal)) {
+            continue;       // where it was, till it's put down
+        }
         const byte slot = pal_slot_of(world, character, pal);
         if (slot != (zox_has(pal, PalSlot) ? zox_getv(pal, PalSlot) : 0)) {
             zox_setv(pal, PalSlot, slot);

@@ -12,6 +12,10 @@ zox_tag(PalNameText);
 zox_tag(PalFactsText);
 zox_tag(PalHealthBar);
 zox_tag(PalHealthText);
+zox_tag(PalFrame);              // the style of a frame with a pal in it
+zox_tag(PalPartyPanel);         // one that's out, under the player's stats (party.c), linked to it
+zox_tag(PalPartyOf);
+zox_tag(PalPartyIcon);
 zox_tag(ActionPals);            // the key: all of them in, or out
 
 void zox_components_pals_ui(ecs* world) {
@@ -28,5 +32,9 @@ void zox_components_pals_ui(ecs* world) {
     zoxd_tag(PalFactsText);
     zoxd_tag(PalHealthBar);
     zoxd_tag(PalHealthText);
+    zoxd_tag(PalFrame);
+    zoxd_tag(PalPartyPanel);
+    zoxd_nf_link(PalPartyOf);
+    zoxd_tag(PalPartyIcon);
     zoxd_tag(ActionPals);
 }

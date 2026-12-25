@@ -1,5 +1,5 @@
 // The pals window: those not in the action bar or the viewer, an icon each in a grid that scrolls, overlaid as it's out or
-//  resting (overlay.c); under it how many there are and are out, and a button that opens the viewer (viewer.c)
+//  resting (overlay.c); on its footer how many there are and are out, and a button that opens the viewer (viewer.c)
 #define pals_columns 4
 #define pals_spare_cells 8      // more than it has as it's opened, for those caught meanwhile
 
@@ -47,6 +47,9 @@ void pals_icon_click(ecs* world, ClickEventData event) {
         return;
     }
     if (zox_valid(mouse)) {
+        if (zox_valid(pal)) {
+            data_ui_hold_from(world, mouse, event.clicked);
+        }
         data_ui_set(world, event.clicked, zox_valid(carried) ? carried : 0);
         data_ui_set(world, mouse, zox_valid(pal) ? pal : 0);
     }
@@ -79,28 +82,27 @@ entity spawn_player_menu_pals(ecs* world, entity player) {
     if (!zox_valid(canvas)) {
         return 0;
     }
-    const int s = ui_scale, margin = 6 * s, gap = 2 * s;
+    const int s = ui_scale, margin = 6 * s, gap = 2 * s, row = 16 * s;
     const byte font = 5 * s;
-    const int2 row = { 0, 16 * s };
     entity_array_d* pals = pals_collect(world, player);
     const uint count = pals->size + pals_spare_cells;
     dispose_entity_array_d(pals);
     const int2 frame = int2_single((default_frame_size / 4) * s), icon_size = int2_single((default_icon_size / 4) * s);
     const byte2 padding = byte2_single(2 * s), margins = byte2_single(2 * s);
-    const int inner = 158 * s, shown = inner - row.y - gap;      // the grid's height, over the count
+    const int shown = 140 * s, foot = row + gap * 2;     // the grid's height, the footer's
     const byte fit = shown / (frame.y + padding.y);
     const uint needed = (count + pals_columns - 1) / pals_columns;
     const byte2 cells = { pals_columns, needed > 255 ? 255 : needed < fit ? fit : (byte) needed };
     const int2 grid_size = { calculate_grid_size(cells, frame.x, padding, margins).x + window_grid_bar_width * s, shown };
-    const int2 size = { margin * 2 + grid_size.x, margin * 2 + inner };
-    const int top = size.y / 2 - margin;
-    const entity3 window = spawn_window(world, prefab_window, prefab_body, "Pals", canvas, int2_zero, size, float2_half,
-        8 * s, (byte2) { 6 * s, 3 * s }, &on_closed_taskbar_window);
+    const int2 size = { margin * 2 + grid_size.x, margin * 2 + shown };
+    entity footer = 0;
+    const entity3 window = spawn_window_styled(world, zox_id(MenuPals), zox_id(MenuPals), prefab_window, prefab_body, "Pals",
+        canvas, int2_zero, size, float2_half, 8 * s, (byte2) { 6 * s, 3 * s }, &on_closed_taskbar_window, foot, &footer);
     const entity body = window.z;
     zox_add(window.x, MenuPals);
     zox_add(window.x, PalsWindow);
     const entity area = spawn_uic(world, prefab_element_frame, body, float2_half,
-        (int2) { 0, top - grid_size.y / 2 }, grid_size, grid_size, (color) { 0, 0, 0, 0 }, (color) { 0, 0, 0, 0 });
+        int2_zero, grid_size, grid_size, (color) { 0, 0, 0, 0 }, (color) { 0, 0, 0, 0 });
     zox_set_unique_name(area, "pals_grid");
     const entity2 page = spawn_grid_page(world, area, grid_size);
     zox_setv(page.y, GridSize, cells);
@@ -112,13 +114,14 @@ entity spawn_player_menu_pals(ecs* world, entity player) {
     }
     zox_add(page.y, ListPositionDirty);
     zox_add(page.y, ListPositionUpdate);
-    // how many, and the viewer's button
-    const int foot = -size.y / 2 + margin + row.y / 2, count_width = grid_size.x - row.y - gap;
-    const entity2 pages = spawn_styled_panel_button(world, body, "Pals", (int2) { (count_width - grid_size.x) / 2, foot },
-        (int2) { count_width, row.y }, zox_alignment_left, 4 * s, zox_id(PanelInset));
-    zox_add(pages.y, PalsCountText);
-    const entity view = spawn_frame(world, prefab_frame, prefab_icon, 0, body, (int2) { (grid_size.x - row.y) / 2, foot },
-        int2_single(row.y), int2_single(11 * s), font, 0).y;
+    // its footer: how many, and the viewer's button, each at its side as the window's resized
+    const entity said = spawn_text(world, prefab_text, footer, (int2) { margin, 0 }, (float2) { 0, 0.5f }, font, zox_alignment_left,
+        byte2_zero, "Pals", style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
+    zox_add(said, PalsCountText);
+    const entity3 look = spawn_frame(world, prefab_frame, prefab_icon, 0, footer, (int2) { -margin - row / 2, 0 }, int2_single(row),
+        int2_single(11 * s), font, 0);
+    zox_setv(look.x, Anchor, ((float2) { 1, 0.5f }));
+    const entity view = look.y;
     zox_set_unique_name(view, "pals_viewer_button");
     zox_add(view, NavigationElement);
     zox_add(view, PalViewerButton);

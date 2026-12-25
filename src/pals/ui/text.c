@@ -36,3 +36,12 @@ static void pal_facts_text(ecs* world, entity pal, char* out, uint size) {
     }
     dispose_entity_array_d(skills);
 }
+
+static entity spawn_pals_text(ecs* world, entity parent, int2 at, byte font, const char* text) {
+    const entity e = spawn_text(world, prefab_text, parent, at, float2_half, font, zox_alignment_top_left, byte2_zero, text,
+        style_font(world, zox_id(Button)), style_font_outline(world, zox_id(Button)));
+    zox_add(e, TextFit);
+    zox_setv(e, TextFitFontSize, font);
+    zox_setv(e, TextFitWidth, 0);
+    return e;
+}

@@ -297,6 +297,9 @@ The ui style (`ui_style`, src/ui/fun/style.c) groups the ui's colours, decoupled
   engine's defaults; they're disabled, so no element system matches them.
 - Spawns read them, `style_fill(world, zox_id(Button))`, `style_font(..)`, and link the element to its style
   (`link_element_style`, `ElementStyleLink`).
+- A slot's frame takes the style of what's in it, so an item, a skill and a pal are told apart (`ItemFrame`,
+  `SkillFrame`, `PalFrame`: `spawn_data_frame_style`, containers/sys/frame.c); empty, the plain `Frame`'s.
+- A window in a style of its own: `spawn_window_styled`.
 - The ui style links its canvases (`UiStyleLinks`, spawn_canvas). `Dirty` on it restyles them: every linked element
   takes its style's colours and its texts its fonts (eve/style.c, tst `window_restyle`).
 - A game sets them: zoxel picks each from its theme (gam/zoxel/sys/colors.c), its own at boot, its realm's as it's

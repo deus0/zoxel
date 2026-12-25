@@ -100,6 +100,43 @@ static void zox_tst_data_transfer_check(ecs* world) {
         "a direct-data icon without a slot allowed pickup");
 }
 
+// tst: data_held_return, what's held on the mouse goes back to where it was picked up
+//  - swapped for another on the way, that goes where the first came from; its place taken since, to a free one beside it;
+//    all full, it's held still; picked up from no slot, it's only put down
+static void zox_tst_data_held_check(ecs* world) {
+    const entity mouse = zox_new(), bag = zox_new(), first = zox_new(), second = zox_new(), third = zox_new();
+    entity slots[2];
+    for (int i = 0; i < 2; i++) {
+        slots[i] = zox_new();
+        zox_add(slots[i], Slot);
+        zox_set_parent(world, slots[i], bag);
+    }
+    zox_add(mouse, DataMouse);
+    zox_set_link(world, slots[0], DataLink, first);
+    zox_set_link(world, slots[1], DataLink, second);
+    zox_tst_check(data_ui_return_held(world, mouse), "nothing held, something still is");
+    data_ui_transfer(world, mouse, slots[0]);
+    zox_tst_check(zox_get_link(world, mouse, DataLink) == first, "the first isn't held");
+    zox_tst_check(data_ui_return_held(world, mouse) && zox_get_link(world, slots[0], DataLink) == first &&
+        !zox_get_link(world, mouse, DataLink), "the first didn't go back");
+    data_ui_transfer(world, mouse, slots[0]);
+    data_ui_transfer(world, mouse, slots[1]);
+    zox_tst_check(zox_get_link(world, mouse, DataLink) == second, "the second isn't held");
+    zox_tst_check(data_ui_return_held(world, mouse) && zox_get_link(world, slots[0], DataLink) == second &&
+        zox_get_link(world, slots[1], DataLink) == first, "swapped, the second didn't go where the first was");
+    data_ui_transfer(world, mouse, slots[0]);
+    data_ui_set(world, slots[0], third);
+    zox_tst_check(!data_ui_return_held(world, mouse) && zox_get_link(world, mouse, DataLink) == second, "all full, it's gone");
+    data_ui_set(world, slots[1], 0);
+    zox_tst_check(data_ui_return_held(world, mouse) && zox_get_link(world, slots[1], DataLink) == second,
+        "its place taken, it didn't go to the free one");
+    const entity shown = zox_new();
+    zox_set_link(world, shown, DataLink, first);
+    data_ui_transfer(world, mouse, shown);
+    zox_tst_check(data_ui_return_held(world, mouse) && !zox_get_link(world, mouse, DataLink), "from no slot, it's held still");
+}
+
 void zox_tsts_ui_transfer() {
+    zox_tst_add("data_held_return", zox_tst_data_transfer_ready, zox_tst_data_held_check, 10);
     zox_tst_add("data_transfer", zox_tst_data_transfer_ready, zox_tst_data_transfer_check, 10);
 }

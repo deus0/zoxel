@@ -70,7 +70,7 @@ skills and items stay on it, so nothing else records them. Stored, summoned and 
   `pals_call` calls all of them in, or out as many as can be
 - how many at once: the Active Pals setting (2, up to 6), an owner's `PalLimit` over it
 - `pal_follow_system` aims it at its place behind its owner, the npcs' own movement walks it there. Stuck, or
-  `pal_lost_distance` off, it's fetched
+  `pal_lost_distance` off, it's fetched; no room by its owner, it's called in, and none's summoned there
 - in its ball it gets back 2% of its health a second
 
 ## In the action bar
@@ -92,13 +92,17 @@ A slot's link to a pal isn't saved: the pal has a journal of its own, loaded aft
 saves). The pal keeps which slot it's in (`PalSlot`, fun/slot.c), saved
 as it changes, and is put back there.
 
+One that's out, its icon taken off the bar and put down anywhere else, is called back in (`pals_slots_return`); moved to
+another slot, or on the mouse still, it stays out.
+
 Its icon, in the bar or a window, is overlaid as a skill's (ui/overlay.c): whole while it's out, as a skill that's on;
 resting, shrinking as it's nearly ready; stored, not.
 
 Its icon (fun/icon.c) is a [model icon](nodes.md#model-icons), its ball's colour glowing behind it: a slime whole, a
-villager waving, a hand on its hip, framed from the head down past the knees (parts/fun/pose.c turns its limbs' voxels
+villager waving, a hand on its hip, all of it in the middle (parts/fun/pose.c turns its limbs' voxels
 at their joints into a model of the icon's own). It's made as the pal's put away, or once it's dressed, and is its
-`TextureLink` from when it's drawn.
+`TextureLink` from when it's drawn. While its body's still being made it's asked for again, a few times a second
+(`PalIconWanted`); one in the bar with no body yet is dressed for it.
 
 ## Fighting
 
@@ -123,11 +127,13 @@ A kept npc (`NpcKept`, npcs/fun/kept.c) isn't streamed out with its chunk. Its h
 
 ## On screen
 
-- the Pals window (taskbar, ui/window.c): an icon each in a grid that scrolls. Under it how many there are and are out
+- the Pals window (taskbar, ui/window.c): an icon each in a grid that scrolls. On its footer how many there are and are
+  out, and the viewer's button. Its windows have an element style of their own (`MenuPals`)
 - a pal's icon is in one place, the window, the viewer, the mouse or the action bar (`pal_shelved`): clicked it
   leaves for the mouse, clicked with one on the mouse that's put back
 - the viewer (ui/viewer.c, the window's button): a slot (`PalViewSlot`) a pal's put in to see it: its model turning, its level,
-  skills and health. Its arrows swap it for the next in the window; shut, it's back in the window
+  skills and health. Shut, it's back in the window
+- each that's out has a panel under its player's stats (ui/party.c): its icon, name and health; not on 3D huds
 - one loaded and not out yet has no body to show, nor an icon if it's of parts: the window open, it's dressed (`pal_dress`, sys/dress.c), a few frames out of
   sight, then put away again
 - F, or up on the pad: all in if any's out, else out as many as can be

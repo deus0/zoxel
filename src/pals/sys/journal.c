@@ -65,6 +65,7 @@ static void pals_journal_slots(ecs* world) {
     entity_array_d* players = zox_each_collect(world, zox_id(PalsLoaded));
     for (size_t i = 0; i < players->size; i++) {
         if (!zox_has(players->data[i], PalsUnload) && zox_sys_turn(players->data[i], pals_slots_frames)) {
+            pals_slots_return(world, players->data[i]);
             pals_slots_keep(world, players->data[i]);
         }
     }

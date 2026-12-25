@@ -60,6 +60,7 @@ void data_ui_right_click_event(iter* it) {
             if (!half) {
                 continue;
             }
+            data_ui_hold_from(world, mouse_ui, e);
             set_mouse_data(world, mouse_ui, half);
             // the new stack is spawned this frame (deferred), it has no texture link yet: the same item as the
             //  stack it came from, so its texture

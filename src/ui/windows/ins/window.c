@@ -3,8 +3,11 @@
 //  - 3D huds (zox_huds3D): a canvas3 ahead of the player (ui_window3_pose), still a child of the 2D canvas (found,
 //      toggled and closed as a 2D window is); its header, body and footer, and whatever the caller spawns in them,
 //      are their 2D prefabs' 3D twins (ui_prefab_for), so a window's spawn code is the same for both
-entity3 spawn_window_footer(
+// styled as kind, its body and footer (a style of its own, i.e. MenuPals)
+entity3 spawn_window_styled(
     ecs* world,
+    entity kind,
+    entity footer_kind,
     entity prefab,
     entity prefab_body,
     const char* header,
@@ -19,8 +22,8 @@ entity3 spawn_window_footer(
     entity* footer)
 {
     entity3 output;
-    color fill = style_fill(world, zox_id(Window));
-    color outline = style_outline(world, zox_id(Window));
+    color fill = style_fill(world, kind);
+    color outline = style_outline(world, kind);
     const byte is3D = zox_huds3D;
     entity e;
     if (is3D) {
@@ -89,17 +92,17 @@ entity3 spawn_window_footer(
             outline);
         zox_set_unique_name(body, "body");
         zox_add(body, WindowBody);  // a grid's too (prefab_grid): window_layout fits it
-        link_element_style(world, body, zox_id(Window));
+        link_element_style(world, body, kind);
         output.z = body;
     }
     // its footer, under its body
     if (footer_height) {
         const int2 footer_size = { body_size.x, footer_height };
         const entity e2 = spawn_uic(world, prefab_element_frame, e, (float2) { 0.5f, 0 }, (int2) { 0, footer_height / 2 },
-            footer_size, footer_size, style_fill(world, zox_id(WindowFooter)), style_outline(world, zox_id(WindowFooter)));
+            footer_size, footer_size, style_fill(world, footer_kind), style_outline(world, footer_kind));
         zox_set_unique_name(e2, "footer");
         zox_add(e2, WindowFooter);
-        link_element_style(world, e2, zox_id(WindowFooter));
+        link_element_style(world, e2, footer_kind);
         if (footer) {
             *footer = e2;
         }
@@ -143,6 +146,13 @@ entity3 spawn_window_footer(
     // every window pops in (ui_pop_in), and out when closed (ui_pop_out, toggles, close buttons)
     ui_pop_in(world, e);
     return output;
+}
+
+entity3 spawn_window_footer(ecs* world, entity prefab, entity prefab_body, const char* header, entity parent, int2 position,
+    int2 body_size, float2 anchor, byte header_font_size, byte2 header_padding, void* on_closed, int footer_height, entity* footer)
+{
+    return spawn_window_styled(world, zox_id(Window), zox_id(WindowFooter), prefab, prefab_body, header, parent, position,
+        body_size, anchor, header_font_size, header_padding, on_closed, footer_height, footer);
 }
 
 // a window without a footer

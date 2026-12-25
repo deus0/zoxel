@@ -2,6 +2,7 @@
 #include "label.c"
 #include "state.c"
 #include "click.c"
+#include "frame.c"
 
 void zox_systems_ui_containers(ecs* world) {
     zox_on_add(
@@ -10,6 +11,7 @@ void zox_systems_ui_containers(ecs* world) {
         [none] slots.SlotUser,
         [none] ui_containers.DataUI,
     );
+    zox_on_add(data_frame_event, [none] slots.DataUpdate, [none] widgets.Icon, [none] ui_containers.DataUI);
     zox_system(
         data_icon_system,
         zoxp_update,

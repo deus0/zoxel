@@ -4,7 +4,9 @@
 //  - an icon clicked leaves the window for the mouse; in the bar it isn't in the window, taken off it can be put back
 //  - out, its icon in the bar's overlaid whole as a skill that's on; resting, in part; stored or the slot empty, not
 //  - the viewer, by the window's button, shows the one put in its slot: its name, level, health and model; there it's not in
-//    the window; its arrows swap it for the next there; shut, it's back in the window
+//    the window; shut, it's back in the window
+//  - each that's out has a panel under the player's stats; one that's out, taken off the bar and put down, comes back in
+//  - left behind with no room by its player (walled in), it's in its ball, and none can be called out there
 //  - the key calls as many out as can be, and all in; shut, nothing of it's left
 //  - saves pals_window_none, _slime, _person, _out, _alone .bmp
 //  - run: bash bsh/tst.sh pals_window [--window 1280x720] (its two windows side by side)
@@ -13,6 +15,8 @@ entity zox_tst_pu_window = 0, zox_tst_pu_viewer = 0, zox_tst_pu_pals[zox_tst_pu_
 int zox_tst_pu_stage = 0, zox_tst_pu_frames = 0;
 double zox_tst_pu_time = 0;
 byte zox_tst_pu_shots = 0;
+double zox_tst_pu_taken = 0, zox_tst_pu_walled = 0;
+byte zox_tst_pu_far = 0;
 
 static void zox_tst_pu_next(void) {
     zox_tst_pu_stage++;
@@ -55,6 +59,12 @@ static void zox_tst_pu_says(ecs* world, entity tag, uint n, const char* words) {
     char* text = zox_valid(e) ? convert_zext_to_text(zox_get(e, TextData)->value, zox_get(e, TextData)->length) : NULL;
     zox_tst_check(text && strstr(text, words), "the window's [%s] [%i] says [%s], not [%s]", zox_get_name(tag), (int) n, text ? text : "nothing", words);
     free(text);
+}
+
+// the panels of those out, under the player's stats
+static uint zox_tst_pu_panels(ecs* world, entity player) {
+    entity panels[zox_children_capacity];
+    return zox_get_children_by_id(world, zox_get_link(world, player, CanvasLink), panels, zox_children_capacity, zox_id(PalPartyPanel));
 }
 
 // how much of an icon's overlaid, 0 none
@@ -245,7 +255,7 @@ byte zox_tst_pals_window_ready(ecs* world) {
             const entity taker = get_player_data_mouse(world, player);
             zox_tst_check(data_ui_transfer(world, pal_bar_slot(world, character, 6), taker), "it can't be taken off the bar");
             pals_icon_click(world, (ClickEventData) { player, zox_tst_pu_cell(world, zox_tst_pu_count) });
-            pals_after_click(world, (ClickEventData) { player, zox_tst_pu_part(world, zox_id(PalViewSlot), 0) });      // empty: the first
+            data_ui_set(world, zox_tst_pu_part(world, zox_id(PalViewSlot), 0), pals[0]);
             zox_tst_pu_keyboard(world, 0);
             zox_tst_pu_next();
             return 0;
@@ -254,12 +264,6 @@ byte zox_tst_pals_window_ready(ecs* world) {
             if (zox_tst_pu_frames == 30) {
                 zox_tst_check(!pal_slot_of(world, character, pals[1]) && zox_get_link(world, zox_tst_pu_cell(world, 0), DataLink) == pals[1], "put back, it isn't in the window");
                 zox_tst_check(!zox_valid(zox_get_link(world, get_player_data_mouse(world, player), DataLink)), "put back, it's on the mouse");
-                const entity slot = zox_tst_pu_part(world, zox_id(PalViewSlot), 0);
-                zox_tst_check(zox_get_link(world, slot, DataLink) == pals[0], "the arrow doesn't put the first in");
-                pals_before_click(world, (ClickEventData) { player, slot });
-                zox_tst_check(zox_get_link(world, slot, DataLink) == pals[7], "the arrow doesn't go round to the last");
-                pals_after_click(world, (ClickEventData) { player, slot });
-                zox_tst_check(zox_get_link(world, slot, DataLink) == pals[0], "the arrow doesn't go back to the first");
             }
             if (zox_tst_pu_frames == 31) {
                 zox_tst_pu_keyboard(world, 1);
@@ -272,11 +276,65 @@ byte zox_tst_pals_window_ready(ecs* world) {
             zox_tst_check(zox_tst_pu_overlaid(world, zox_tst_pu_part(world, zox_id(PalViewSlot), 0)) > 1, "out, it isn't overlaid in the viewer");
             zox_delete(zox_tst_pu_viewer);
             zox_tst_pu_viewer = 0;
+            zox_tst_check(zox_tst_pu_panels(world, player) == 2, "[%u] panels for the two out", zox_tst_pu_panels(world, player));
             pal_dismiss(world, pals[0]);
+            data_ui_set(world, pal_bar_slot(world, character, 6), pals[1]);
+            zox_tst_pu_next();
+            return 0;
+        case 8: {
+            zox_tst_waiting = "the one taken off the bar to come back in";
+            const entity held = get_player_data_mouse(world, player), from = pal_bar_slot(world, character, 6);
+            if (!zox_tst_pu_taken && zox_has(pals[1], PalSlot) && zox_getv(pals[1], PalSlot) == 7) {
+                zox_tst_check(data_ui_transfer(world, from, held), "out, it can't be taken off the bar");
+                zox_tst_pu_taken = zox_current_time;
+            }
+            if (!zox_tst_pu_taken || zox_current_time - zox_tst_pu_taken < 1.5) {
+                return 0;
+            }
+            if (zox_valid(zox_get_link(world, held, DataLink))) {
+                zox_tst_check(zox_has(pals[1], PalSummoned), "on the mouse still, it's called in");
+                data_ui_set(world, held, 0);        // put down
+                return 0;
+            }
+            if (!zox_is_disabled(pals[1])) {
+                return 0;
+            }
+            zox_tst_check(!zox_tst_pu_panels(world, player), "[%u] panels, none's out", zox_tst_pu_panels(world, player));
+            zox_tst_check(!pal_summon(world, player, pals[1]), "it doesn't come out again");
+            zox_tst_pu_next();
+            return 0;
+        }
+        case 9: {
+            zox_tst_waiting = "one left behind to go in, its player walled in";
+            zox_tst_pj_place(world, character, 0.5f, 0.5f);
+            if (!zox_tst_pu_walled && zox_tst_pj_landed(world, pals[1])) {
+                const int3 f = zox_tst_pj_feet;
+                const int r = zox_getv(local_terrain, BlockScale) < 0.75f ? 2 : 1;
+                for (int x = -r; x <= r; x++) for (int z = -r; z <= r; z++) for (int y = 0; y < 6; y++) {
+                    if (abs(x) == r || abs(z) == r) {
+                        terrain_queue_voxel(world, local_terrain, (int3) { f.x + x, f.y + y, f.z + z }, zox_tst_pj_block(world, character), 0);
+                    }
+                }
+                zox_tst_pu_walled = zox_current_time;
+            }
+            if (!zox_tst_pu_walled || zox_current_time - zox_tst_pu_walled < 1.5) {
+                return 0;
+            }
+            if (!zox_tst_pu_far) {
+                zox_tst_pu_far = 1;
+                zox_tst_check(zox_has(pals[1], PalSummoned), "it went in before it was left");
+                zox_tst_pj_place(world, pals[1], pal_lost_distance * 3, 0.5f);
+                return 0;
+            }
+            if (!zox_is_disabled(pals[1])) {
+                return 0;
+            }
+            zox_tst_check(pal_summon(world, player, pals[1]), "walled in, one comes out");
             zox_setv(pals[3], PalRestUntil, zox_current_time + pal_faint_rest / 2);
             zox_tst_pu_next();
             return 0;
-        case 8:
+        }
+        case 10:
             if (zox_tst_pu_frames < 60) {
                 return 0;
             }
@@ -298,5 +356,5 @@ byte zox_tst_pals_window_ready(ecs* world) {
 
 void zox_tst_pals_window_check(ecs* world) {
     (void) world;
-    zox_tst_check(zox_tst_pu_stage == 9, "it stopped at stage [%i]", zox_tst_pu_stage);
+    zox_tst_check(zox_tst_pu_stage == 11, "it stopped at stage [%i]", zox_tst_pu_stage);
 }

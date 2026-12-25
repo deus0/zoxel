@@ -26,8 +26,8 @@ float3 pal_place(ecs* world, entity character, entity pal) {
     return float3_add(zox_getv(character, Position3D), by);
 }
 
-// a clear place to come out at: ahead of its owner, else beside, else on them
-static float3 pal_clear_spot(ecs* world, entity character, entity pal) {
+// a clear place to come out at: ahead of its owner, else beside or behind; whether there's any
+static byte pal_clear_spot(ecs* world, entity character, entity pal, float3* spot) {
     const entity terrain = zox_get_link(world, character, TerrainLink);
     const float3 at = zox_getv(character, Position3D);
     const float half = zox_has(pal, Bounds3D) ? zox_getv(pal, Bounds3D).y : 0.3f;
@@ -41,9 +41,10 @@ static float3 pal_clear_spot(ecs* world, entity character, entity pal) {
         if (zox_valid(terrain) && voxel_ground_ray(world, terrain, at, float3_add(to, float3_scale(way, 0.3f)), &point, &normal)) {
             continue;       // a wall's in the way
         }
-        return pal_ground(world, terrain, to, half);
+        *spot = pal_ground(world, terrain, to, half);
+        return 1;
     }
-    return at;
+    return 0;
 }
 
 // why a pal can't come out, a player's to read, NULL if it can; its ball in the air aside
@@ -117,7 +118,11 @@ const char* pal_summon(ecs* world, entity owner, entity pal) {
         return why;
     }
     const entity character = pal_owner_character(world, owner);
-    pal_come_out(world, character, pal, zoxball_hand(world, character), pal_clear_spot(world, character, pal));
+    float3 spot;
+    if (!pal_clear_spot(world, character, pal, &spot)) {
+        return "No room for it here";
+    }
+    pal_come_out(world, character, pal, zoxball_hand(world, character), spot);
     return NULL;
 }
 

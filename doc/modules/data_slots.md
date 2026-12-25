@@ -13,6 +13,8 @@ Actions, Skills, Equipment or Parts. A future prefab-policy generalization is no
   (`huds/ins/datagrid3.c`). The data is an entity, not necessarily an item.
 - The player's `DataMouse` icon holds the data being moved (`ui/containers/fun/_.c`). It may be on the player's own
   canvas or the shared pause canvas.
+- What's held as its player leaves their game menus goes back to where it was picked up (`DataHeldFrom`,
+  `data_ui_return_held`, huds/eve/held.c), or a free slot beside it; from no slot (a pal's window), it's only put down
 - `can_place_in_slot` currently compares `SlotType` when the slot has one; empty data is accepted and an invalid slot
   is rejected (`slots/fun/_.c`).
 - UI's fallback observer handles icons without a custom callback (`ui/containers/sys/click.c`). Feature callbacks are
