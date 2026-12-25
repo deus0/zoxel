@@ -16,7 +16,8 @@ Failing and flaky tests. Each: what fails, solo or only under load, what's known
 Current nightly/release blockers; keep intermittent entries here until a full github run passes.
 - npc_attacks (2026-12-22, seed 666): the npc picks Shoot, then 40 seconds pass with the player's health unchanged and it stalls.
   Another run of that seed passed when a late shot landed, so its shots mostly miss. 4 of 8 runs four at once (2026-12-25)
-- body_joints (2026-12-25): fails every run, 13 to 64 frames a joint is past its limits. The same before balance
+- walk_views (2026-12-25): fails every run since planted legs keep to their joints (fc4d6a931), crouched its feet are 3cm off the
+  ground. Before it they weren't
 - body_stairs (2026-12-25, four at once): in about half its runs the skeleton jumps up 15 to 20 blocks a second. The same before
   balance; twice in 26 runs it also climbed only 3.8 of 4 blocks, not seen in 26 before it
 - xr_door (2026-12-25, four at once): about 1 run in 16 never starts playing, still loading at its limit. The same before balance

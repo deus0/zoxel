@@ -52,6 +52,7 @@ typedef struct {
     float3 tipping;         // metres a second it tips
     float3 reach;           // where its feet are asked to step to catch it, from their places
     float3 lean;            // its upper body's as it tips (1 is 45 degrees)
+    float3 facing;          // the way it faced as it fell, it gets up facing it
     float brace;            // 0 .. 1: its arms out for balance, to where it goes over
     float time;             // seconds in its state
     byte state;

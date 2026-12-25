@@ -435,7 +435,7 @@ static float3 xr_spine_solve(float3 line, float3 neck, float crouch_max, float b
 //  physics (the view's lead), the feet stepping after; what's left the view takes (xr_body_view_off); a tracking jump
 //  (lost, recentred) isn't a step
 // the ghost's body while the body's down (doc/design/ghosts.md): the realm's ghost kind (npcs/fun/ghost.c), spawned as
-//  it goes down, gone once it's up (xr_ghost_body_system); placed with its neck on the view's, facing the body's heading
+//  it goes down (not only knocked over), gone once it's up (xr_ghost_body_system); placed with its neck on the view's, facing the body's heading
 //  (xr_ghost_body_place, DisableMovement: it doesn't float or walk itself). Only it is placed: the view is the player's
 static void xr_ghost_body_place(ecs* world, entity character, entity head) {
     if (!zox_valid(xr_ghost_body)) {
@@ -455,7 +455,9 @@ void xr_ghost_body_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
     const entity character = xr_body_character(world);
-    const byte down = it->count && zox_xr_active && zox_valid(character) && xr_stick_started &&
+    // (knocked off its feet it's up again in a moment: only its body goes over)
+    const byte fallen = zox_valid(character) && zox_has(character, MovementLocks) && zox_getv(character, MovementLocks) & movement_lock_fallen;
+    const byte down = it->count && zox_xr_active && zox_valid(character) && xr_stick_started && !fallen &&
         !xr_body_is_upright(world, character);
     if (!down) {
         if (zox_valid(xr_ghost_body)) {

@@ -293,6 +293,7 @@ extern char zox_screenshot_request[256];
 #include "walk_bob.c"
 #include "auto_jump.c"
 #include "walk_view.c"
+#include "fall_view.c"
 #include "view_hits.c"
 #include "camera_walk.c"
 #include "jump_tap.c"
@@ -521,6 +522,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tsts_crouch(world);
     zox_tsts_walk_bob(world);
     zox_tsts_walk_view(world);
+    zox_tsts_fall_view(world);
     zox_tsts_view_hits(world);
     zox_tsts_camera_walk(world);
     zox_tsts_jump_tap(world);

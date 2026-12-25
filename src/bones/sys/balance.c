@@ -14,7 +14,8 @@
 //  - no step can reach it (balance_step_most past its hull): it falls. Its movement locked, no balance, its box tipped over by
 //    gravity, its arms out ahead of it (falling); on the ground limp (down); still a moment, it gets up at its own pace, knees
 //    bent (rising), and tries again if something's in its way
-//  - never falls: one seen from (a first person view, a headset: it would throw the view about), or without legs
+//  - never falls: one without legs. One seen from does: a first person view goes over with its head, a headset's stays the
+//    player's (xr/fun/body.c)
 //  - its movement held by something else (dead, asleep, talking, caught): its balance is let go, that has its body
 //  - steady it costs a look at its velocity; first in zoxp_update, before the walk poses it
 #define balance_own_push 45.0f          // metres a second squared: the most its own legs change its speed (a run's start)
@@ -33,7 +34,6 @@
 #define balance_jump 0.5f               // metres in a frame past its speed's: it was put there
 #define balance_step_time 0.15f         // seconds ahead a step catches it
 #define balance_step_most 1.0f          // of its leg's length: the furthest a step reaches past what it stands on
-#define balance_viewed_most 0.4f        // one that never falls: as far as its steps get back from
 #define balance_reach_most 0.75f        // and from its place
 #define balance_lean_most 0.5f          // its chest's lean as it tips (1 is 45 degrees)
 #define balance_dip 0.45f               // of a crouch, its knees bent as it stumbles
@@ -48,6 +48,8 @@
 #define balance_rise_spin 3.0f          // radians a second, getting up
 #define balance_rise_time 2.5f          // seconds: it can't, it lies down again
 #define balance_up_tilt 0.985f          // up again: 10 degrees off
+#define balance_up_turn 0.03f           // radians off the way it faced
+#define balance_rise_turn 8.0f          // of it turned back a second
 #define balance_points_max (walk_legs_max + 1)
 
 // what its balance is worked out from, across the ground: x along its right, y along its front
@@ -158,8 +160,8 @@ static void balance_jumped(ecs* world, entity owner, body_balance* b, float dt) 
         return;
     }
     const float4 turn = balance_turned(world, owner, b);
-    float3* ways[] = { &b->shove, &b->tip, &b->tipping, &b->reach, &b->lean };
-    for (byte i = 0; i < 5; i++) {
+    float3* ways[] = { &b->shove, &b->tip, &b->tipping, &b->reach, &b->lean, &b->facing };
+    for (byte i = 0; i < 6; i++) {
         *ways[i] = float4_rotate_float3(turn, *ways[i]);
     }
 }
@@ -185,11 +187,6 @@ static float3 balance_shoved(ecs* world, entity owner, const body_balance* b, co
     return float3_length(shove) > least ? shove : float3_zero;
 }
 
-static inline byte balance_viewed(ecs* world, entity skeleton) {
-    const entity head = zox_get_link(world, skeleton, HeadBoneLink);
-    return zox_valid(head) && (zox_has(head, HeadHeld) || zox_valid(zox_get_child_by_id(world, head, zox_id(Camera))));
-}
-
 static inline void balance_state_set(body_balance* b, byte state) {
     b->state = state;
     b->time = 0;
@@ -213,7 +210,7 @@ static float2 balance_carry(ecs* world, entity owner, const balance_support* s, 
 }
 
 // over its feet or stepping to be: its tip this frame; if it's past catching
-static byte balance_tip(ecs* world, entity owner, body_balance* b, balance_support* s, byte walking, byte viewed, float dt) {
+static byte balance_tip(ecs* world, entity owner, body_balance* b, balance_support* s, byte walking, float dt) {
     const float rate = sqrtf(s->gravity / s->height);
     float2 tip = balance_flat(s, b->tip), tipping = balance_flat(s, b->tipping);
     const float2 shove = balance_flat(s, b->shove);
@@ -238,7 +235,7 @@ static byte balance_tip(ecs* world, entity owner, body_balance* b, balance_suppo
     const float2 held = float2_closest_in_hull(lands, s->feet, points, s->foot);
     float2 past = float2_sub(lands, held);
     float missed = float2_length(past);
-    const float most = s->legs ? s->leg * (viewed ? balance_viewed_most : balance_step_most) : 0;
+    const float most = s->legs ? s->leg * balance_step_most : 0;
     const byte lost = missed > most + 1e-5f;
     if (lost) {
         // as far as it's held, if it's kept up
@@ -286,13 +283,25 @@ static void balance_fall(ecs* world, entity owner, const body_balance* b, const 
     alpha->value = float3_scale(float3_sub(spin, float3_scale(zox_getv(owner, Omega3D), step.keep)), 1 / step.g);
 }
 
-static void balance_rise(ecs* world, entity owner, const balance_support* s, float dt) {
+// how far it would face off the way it did before it fell, stood up from here
+static float balance_turned_off(ecs* world, entity owner, const body_balance* b, const balance_support* s) {
+    const float4 rotation = zox_getv(owner, Rotation3D);
+    const float4 stood = quaternion_rotate(quaternion_from_to(float4_rotate_float3(rotation, float3_up), s->up), rotation);
+    return float3_length(b->facing) > 0 ? float3_angle_about(float4_rotate_float3(stood, float3_forward), b->facing, s->up) : 0;
+}
+
+// up onto its feet, turning back to the way it faced (it rolled as it lay: a first person view came up looking elsewhere)
+static void balance_rise(ecs* world, entity owner, const body_balance* b, const balance_support* s, float dt) {
     if (!zox_has(owner, Alpha3D) || !zox_has(owner, Omega3D)) {
         return;
     }
     const physics_step step = physics_step_new(zox_has(owner, Frictioned) ? omega_dissipation3 : 0, dt);
     Alpha3D* alpha = zox_getm(owner, Alpha3D);
     alpha->value = float3_add(alpha->value, physics3_balance(zox_getv(owner, Rotation3D), zox_getv(owner, Omega3D), s->up, step, dt, balance_rise_spin));
+    const float turn = clampf(balance_turned_off(world, owner, b, s) * balance_rise_turn, -balance_rise_spin, balance_rise_spin);
+    float3 spin = physics3_world_to_body(zox_getv(owner, Rotation3D), float3_scale(s->up, turn));
+    spin.y -= zox_getv(owner, Omega3D).y * step.keep;
+    alpha->value = float3_add(alpha->value, float3_scale(spin, 1 / step.g));
 }
 
 // a character's own move adds this to its velocity this frame: not a shove, however quick it is off the mark. After
@@ -352,14 +361,14 @@ static void balance_fallen(ecs* world, entity owner, entity skeleton, body_balan
             // up off its knees and hands
             dip->value = 1;
             b->brace = float_lerp(b->brace, 0.5f, 1 - expf(-balance_calm_rate * dt));
-            if (tilt > balance_up_tilt) {
+            if (tilt > balance_up_tilt && (fabsf(balance_turned_off(world, owner, b, s)) < balance_up_turn || b->time > balance_rise_time)) {
                 movement_unlock(world, owner, movement_lock_fallen);
                 balance_state_set(b, balance_steady);
             } else if (b->time > balance_rise_time) {
                 zox_add(skeleton, Limp);
                 balance_state_set(b, balance_down);
             } else {
-                balance_rise(world, owner, s, dt);
+                balance_rise(world, owner, b, s, dt);
             }
     }
 }
@@ -443,12 +452,12 @@ void balance_system(iter* it) {
             b->reach = float3_zero;
             continue;
         }
-        const byte viewed = balance_viewed(world, e);
-        const byte lost = balance_tip(world, owner, b, &s, walk->value, viewed, dt);
+        const byte lost = balance_tip(world, owner, b, &s, walk->value, dt);
         dip->value = fmaxf(dip->value, balance_dip * b->brace);
-        if (lost && s.legs && !viewed) {
+        if (lost && s.legs) {
             movement_lock(world, owner, movement_lock_fallen);
             b->reach = float3_zero;
+            b->facing = s.front;
             balance_state_set(b, balance_falling);
         } else if (float3_length(b->shove) < 0.05f && float3_length(b->tip) < 0.02f * s.leg && float3_length(b->tipping) < 0.05f) {
             balance_still(b);

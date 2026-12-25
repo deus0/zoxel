@@ -3,7 +3,7 @@
 //  - pinned as it gets up: it lies down and tries again, and is up once it's let go
 //  - killed as it lies: its balance lets it go (its fallen lock gone, dead's kept, still limp)
 //  - gone far as it falls (bone_bodies_remove): free to move, not limp
-//  - one seen from (a camera on its head) never falls, however hard it's shoved, and ends steady
+//  - one seen from (a camera on its head) falls as any other, and gets up
 //  - put 5 metres off and turned round as it stumbles (a portal's way): it tips no further than one that wasn't, the same
 //    way by its own front
 //  - run: bash bsh/tst.sh balance_held
@@ -95,7 +95,10 @@ static void zox_tst_balance_held_view(ecs* world) {
     zox_setv(camera, LocalRotation3D, quaternion_identity);
     zox_set_parent_non_fragment(world, camera, b->head);
     zox_tst_balance_held_seen_fell = zox_tst_balance_held_shove(world, b, balance_falling);
-    zox_tst_balance_held_seen = zox_tst_balance_of(world, b)->state == balance_steady;
+    for (int f = 0; f < 240; f++) {
+        zox_tst_balance_run(world, 1, zox_tst_balance_held_dt);
+    }
+    zox_tst_balance_held_seen = zox_tst_balance_of(world, b)->state == balance_steady && zox_tst_balance_up(world, b) > 0.98f;
     zox_tst_balance_end(world, 1);
 }
 
@@ -153,8 +156,8 @@ static void zox_tst_balance_held_check(ecs* world) {
     zox_tst_check(!zox_tst_balance_held_put_fell, "hit and put somewhere else it fell");
     zox_tst_check(tips[0] > 0.02f && tips[1] < tips[0] * 1.3f, "put somewhere else it tipped [%.3f], not [%.3f]", tips[1], tips[0]);
     zox_tst_check(ahead[0] > 0.01f && fabsf(ahead[1] - ahead[0]) < ahead[0] * 0.3f, "turned round it tips [%.3f] ahead, not [%.3f]", ahead[1], ahead[0]);
-    zox_tst_check(!zox_tst_balance_held_seen_fell, "one seen from fell");
-    zox_tst_check(zox_tst_balance_held_seen, "one seen from isn't steady after");
+    zox_tst_check(zox_tst_balance_held_seen_fell, "one seen from didn't fall");
+    zox_tst_check(zox_tst_balance_held_seen, "one seen from didn't get up");
 }
 
 void zox_tsts_balance_held(void) {

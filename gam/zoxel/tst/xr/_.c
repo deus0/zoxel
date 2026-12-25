@@ -5,6 +5,7 @@
 #include "stick_world.c"
 #include "frustum_world.c"
 #include "play_dead.c"
+#include "fall.c"
 #include "navigator.c"
 #include "action_select.c"
 #include "actions.c"
@@ -33,6 +34,7 @@ void zox_tsts_zoxel_xr(ecs* world) {
     zox_tst_set_args("xr_perf_portals", "--novsync --window 1440x720");
     zox_tst_set_perf("xr_perf_portals");
     zox_tsts_xr_play_dead(world);
+    zox_tsts_xr_fall(world);
     zox_tsts_xr_navigator(world);
     zox_tsts_xr_action_select(world);
     zox_tsts_xr_actions(world);

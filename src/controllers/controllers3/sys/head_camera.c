@@ -40,7 +40,28 @@ float3 head_camera_offset(ecs* world, entity skeleton, entity head_bone) {
 // a first person camera takes a part of its body's walk bob (WalkBob), the rest taken off it: the whole of it, a
 //  sharp low at every footfall, was too strong; the body keeps it all, its feet on the ground (tst walk_bob)
 //  - not XR's: its eyes are the headset's
+//  - its body off its feet (Balance), its eyes stay over the ground it lies on: its face down on it they were under it, nothing
+//    to see
 const float head_camera_bob = 0.3f;
+
+#define head_camera_ground 0.12f    // metres its eyes stay over the ground, its body down
+
+// how far its eyes (the head's space) have to come up off the ground its body lies on, in the head's space
+static float3 head_camera_lift(ecs* world, entity skeleton, entity head, float3 eyes) {
+    const entity character = zox_get_parent(world, skeleton);
+    if (!zox_valid(character) || !zox_has(character, Bounds3D) || !zox_has(skeleton, Balance) ||
+        zox_get(skeleton, Balance)->value.state < balance_falling) {
+        return float3_zero;
+    }
+    const float3 up = character_up(world, character);
+    const float scale = zox_has(skeleton, Scale1) ? zox_getv(skeleton, Scale1) : 1;
+    const float4 rotation = zox_getv(head, Rotation3D);
+    const float3 at = float3_add(zox_getv(head, Position3D), float4_rotate_float3(rotation, float3_scale(eyes, scale)));
+    const obb box = obb_new(zox_getv(character, Position3D), zox_getv(character, Rotation3D), zox_getv(character, Bounds3D));
+    const float ground = float3_dot(box.centre, up) - obb_reach(&box, up);
+    const float lift = fmaxf(0, ground + head_camera_ground - float3_dot(at, up));
+    return float3_scale(float4_rotate_float3(quaternion_inverse(rotation), up), lift / scale);
+}
 
 void head_camera_bob_system(iter* it) {
     zox_sys_on_begin();
@@ -58,6 +79,7 @@ void head_camera_bob_system(iter* it) {
         }
         float3 eyes = head_camera_offset(world, e, head);
         eyes.y += bob->value * (1 - head_camera_bob);
+        eyes = float3_add(eyes, head_camera_lift(world, e, head, eyes));
         zox_getm(camera, LocalPosition3D)->value = eyes;
     }
     zox_sys_on_end();

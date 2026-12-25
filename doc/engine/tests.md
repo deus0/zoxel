@@ -250,6 +250,8 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `balance_steady` | five bare bodies walked, run, stopped and turned, one looking at a point, at 60, 30 and 15 frames a second | never off balance by their own move, the head level, its look on its target through a hit | `bash bsh/tst.sh balance_steady` |
 | `balance_held` | a bare body into a wall, pinned as it gets up, killed and gone far as it lies, seen from, put somewhere else as it stumbles | it stops or stumbles, tries again, is let go, never falls seen from | `bash bsh/tst.sh balance_held` |
 | `balance_fall` | a villager on a brick floor, hit, then shoved hard | it stumbles, then falls, lies on the floor and gets up with its movement back | `bash bsh/tst.sh balance_fall` |
+| `fall_view` | the level's first person player shoved off its feet | its view goes over and back up with it, no snap, never in the ground, as it was after | `bash bsh/tst.sh fall_view` |
+| `xr_fall` | a headset's player shoved off its feet, on the simulator | only its body goes over: the view never turns, sinks or jumps, no ghost | `bash bsh/tst.sh xr_fall` |
 | `zoxball_throw` | a zoxball thrown at a creature, each stage's picture | it's held, flies, shakes and catches | `bash bsh/tst.sh zoxball_throw` |
 | `pals_journey` | pals caught, summoned, followed by, fought with, stored, their game left and continued twice | they're the same after, in their slots | `bash bsh/tst.sh pals_journey` |
 | `pals_window` | the pals window and viewer, clicked through | a pal's in one slot, stays where it's put, the viewer's button lit while it's open | `bash bsh/tst.sh pals_window` |

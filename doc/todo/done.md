@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-25
+- 2026-12-25 [bones] a player seen from falls too: a first person view goes over with its head, a headset's stays still over its own body ([bones.md](../modules/bones.md#balance), tst fall_view xr_fall)
 - 2026-12-25 [bones] planted legs went past their joints (ankles bent 76 degrees of 57): they keep to them now, a foot rolling up over its toes; tst leg_joints, body_joints failed since the feet were planted
 - 2026-12-25 [portals] a headset's player goes through portals, by the stick and by leaning in: the view took the blocks behind one for a wall and stopped there, and didn't turn with its body (tst xr_portal_walk)
 - 2026-12-25 [portals] portals are seen through in XR, each eye its own picture, and See Through Portals works there ([portals](../modules/portals.md#in-a-headset)) (tst xr_portals, xr_perf_portals)
