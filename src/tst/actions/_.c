@@ -52,6 +52,11 @@ void zox_tsts_zoxel_actions(ecs* world) {
     zox_tst_add("pal_bar", zox_tst_pal_bar_ready, zox_tst_pal_bar_check, 180);
     zox_tst_set_setup("pals_window", zox_tst_level_setup, 0);
     zox_tst_set_setup("pal_bar", zox_tst_level_setup, 0);
+    // whole games played: by hand, as pals are worked on; their logic's in the module's own (pals/tst)
+    zox_tst_set_manual("zoxball_throw");
+    zox_tst_set_manual("pals_journey");
+    zox_tst_set_manual("pals_window");
+    zox_tst_set_manual("pal_bar");
     zox_tst_add("perf_pals", zox_tst_perf_pals_ready, zox_tst_perf_pals_check, 180);
     zox_tst_set_setup("perf_pals", zox_tst_level_setup, 0);
     zox_tst_set_args("perf_pals", "--novsync");
