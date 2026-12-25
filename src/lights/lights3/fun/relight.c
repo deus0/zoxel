@@ -136,3 +136,20 @@ void chunk_relight_from_neighbors(ecs* world, entity chunk) {
         spin_unlock(&light_queue->lock);
     }
 }
+
+// every chunk lit again as when it was made (sys/generated.c): Lighting turned back on, ones loaded without it have none
+void chunks_relight(ecs* world) {
+    entity_array_d* chunks = zox_each_collect(world, zox_id(LightOctree));
+    for (size_t i = 0; i < chunks->size; i++) {
+        const entity e = chunks->data[i];
+        if (zox_has(e, Generating)) {
+            continue;   // its light's to come
+        }
+        chunk_lights_clear(world, e);
+        zox_add(e, GenerateEmitterLight);
+        if (zox_has(e, SunnyChunk)) {
+            zox_add(e, GenerateSunlight);
+        }
+    }
+    dispose_entity_array_d(chunks);
+}

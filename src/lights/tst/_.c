@@ -11,6 +11,7 @@
 #include "dark_last_step.c"
 #include "chunk_cull.c"
 #include "seal.c"
+#include "settings_live.c"
 // tst: smooth_lights, a face's vertices are lit by the air around them (lights3/sys/build_smooth.c)
 //  - a vertex is the face's light, its two edges' and its corner's averaged (smooth_vertex_light)
 //  - a corner behind two solid edges doesn't leak its light round them, it counts as darklight
@@ -659,6 +660,10 @@ void zox_tsts_lights() {
     zox_tst_add("light_seal", zox_tst_light_seal_ready, zox_tst_light_seal_check, 10);
     zox_tst_set_setup("light_seal", NULL, 1);
     zox_tst_add("dark_last_step", zox_tst_dark_last_step_ready, zox_tst_dark_last_step_check, 10);
+    zox_tst_add("settings_live", zox_tst_settings_live_ready, zox_tst_settings_live_check, 60);
+    zox_tst_set_args("settings_live", "--window 128x128");
+    zox_tst_set_setup("settings_live", zox_tst_settings_live_setup, 1);
+    zox_tst_set_app("settings_live");
     zox_tst_add("water_light", zox_tst_water_light_ready, zox_tst_water_light_check, 60);
     zox_tst_add("light_pass", zox_tst_light_pass_ready, zox_tst_light_pass_check, 60);
     zox_tst_add("chunk_uvs", zox_tst_chunk_uvs_ready, zox_tst_chunk_uvs_check, 60);

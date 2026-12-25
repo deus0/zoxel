@@ -44,11 +44,13 @@ void streaming_settings_on_dirty(iter* it) {
                 if (terrain_lod_near > terrain_lod_far) {
                     terrain_lod_far = terrain_lod_near;
                 }
+                streaming_restream(world);
             } else if (zox_has(e, SettingFarRD)) {
                 terrain_lod_far = value;
                 if (terrain_lod_far < terrain_lod_near) {
                     terrain_lod_near = terrain_lod_far;
                 }
+                streaming_restream(world);
             } else if (zox_has(e, SettingVerticalRD)) {
                 render_distance_y = value;
             } else if (zox_has(e, SettingNoFrustums)) {

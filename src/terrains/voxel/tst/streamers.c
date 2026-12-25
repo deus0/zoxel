@@ -329,6 +329,7 @@ void zox_tst_no_lods_check(ecs* world) {
 }
 
 #include "region_lods.c"
+#include "render_distance.c"
 
 void zox_tsts_streamers(ecs* world) {
     zox_tst_add("two_streamers", zox_tst_two_streamers_ready, zox_tst_two_streamers_check, 120);
@@ -343,4 +344,6 @@ void zox_tsts_streamers(ecs* world) {
     zox_tst_set_setup("region_unload", NULL, 1);
     zox_tst_add("no_lods", zox_tst_no_lods_ready, zox_tst_no_lods_check, 90);
     zox_tst_set_setup("no_lods", NULL, 1);
+    zox_tst_add("render_distance", zox_tst_render_distance_ready, NULL, 60);
+    zox_tst_set_setup("render_distance", NULL, 1);
 }

@@ -24,10 +24,15 @@ void lights_settings_observer_callback(iter* it) {
             if (zox_has(e, SettingLighting)) {
                 zox_lighting = value;
                 set_light_systems(world, zox_lighting);
+                if (zox_lighting) {
+                    chunks_relight(world);
+                }
+                voxel_meshes_refresh(world, zox_id(ChunkMesh));
             } else if (zox_has(e, SettingSmoothLighting)) {
                 zox_smooth_lighting = value;
             } else if (zox_has(e, SettingAO)) {
                 zox_ambient_occlusion = value;
+                voxel_meshes_refresh(world, zox_id(VoxLodMesh));
             }
         }
     }

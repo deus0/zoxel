@@ -114,7 +114,7 @@ void zox_tsts_terrain(ecs* world) {
     // a gpu context alone: the renderer fixture in terrains' own build
     static const char* app_tests[] = {
         "place_mesh", "place_mesh_top", "water_block", "water_flow", "oil_flow", "water_splash", "dig_light",
-        "sealed_dark", "sealed_dark_top", "generated_dark", "block_frames", "water_tile", "no_lods",
+        "sealed_dark", "sealed_dark_top", "generated_dark", "block_frames", "water_tile", "no_lods", "render_distance",
         "terrain_delete", "chunk_mesh_faces", "liquid_smoke", "liquids_smoke", "terrain_gpu_mesh",
         "terrain_meshing_depth5", "terrain_meshing_view", "terrain_smoke",
     };

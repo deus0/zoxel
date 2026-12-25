@@ -33,6 +33,16 @@ and [terminal](../../src/settings/eve/arg.c) write the value before adding two t
 - `Refresh` schedules `Update` for the save system. Repeated refreshes can keep `Update` present,
   so observing its addition would miss later slider values. See [core update logic](../../src/_/sys/update.c).
 
+### In a world already there
+
+A setting shows in the world as it's changed, nothing to restart:
+
+- Near RD, Far RD and No Lods stream again round each player, standing still or not (`streaming_restream`).
+- Lighting lights every chunk again when it's turned on (`chunks_relight`), and builds the land's meshes again either way.
+  Ambient Occlusion and Greedy Meshing build models' meshes again (`voxel_meshes_refresh`).
+- These wait: GPU Meshing (a chunk mesh takes it as it spawns), Block Res (blocks made after) and Vertical RD (land made after,
+  [bugs.md](../todo/bugs.md)).
+
 ## Save and load
 
 - **Save:** `setting_save_system` runs on settings with `Update` (after `Refresh`), and writes them
@@ -60,6 +70,9 @@ a temporary root when none is set. The test runner already passes `--nosaves` by
 | settings_drag | one changed every frame reaches the game every frame |
 | settings_load | a file loaded sets the game's values, bad lines skipped |
 | settings_persist | integration/game test: a file loads at boot, changed values save exactly, then reload; the old one-decimal writer fails it |
+| settings_live | Lighting off and on in a world: its meshes unlit, then lit as before; AO and greedy meshing build models again |
+| render_distance | Far RD and Near RD change what a still streamer has loaded, and its detail |
+| pause_settings | Settings on the pause menu, below Resume and above Leave, opens the options and comes back |
 | settings_restart | two app processes: the first saves known values and exits, the second verifies boot loading and exits; passes native and Android |
 | options_toggle, xr_options | the menus that change them |
 | options_tabs | the menu's tabs: visible settings appear on their intended tabs in order |

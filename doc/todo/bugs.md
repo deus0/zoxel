@@ -146,6 +146,13 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   from 1.27, and without drag, it stops. `physics3_move_capsule`; the voxel sweep already works its start back through the drag
 
 ## Game bugs
+- [lights] an edit can leave a voxel a step too bright (2026-12-26): a roof put over a floor in lights' chunk fixture, about 2 in 5 runs the
+  voxel at 10 0 10 keeps 239 where light made afresh gives 223. Always the same voxel, so an order of the darken and flood
+  passes on workers (src/lights/lights3); tst settings_live lights it afresh first
+- [lights] Smooth Lights off (a debug setting) stops new chunks showing: `build_smooth_lights_system` returns before their colours are
+  marked done, so their meshes never upload (2026-12-26, read not run)
+- [terrain] Vertical RD changed in a world moves the sea, the sand and the snow of land made after: their heights are multiples of
+  `render_distance_y` (2026-12-26). It should wait for the next world, or the heights be the realm's own
 - [ui] started with post processing off then switched on: the start menu label loses its panel, only its letters show. It shares
   layer 0 with the game picture (src/huds/ins/start.c, ins/texture.c spawn_game_render_texture), it needs one above
 - [realms] a realm generated again (the editor, tests) makes its stats and instruments a second time beside the old ones (skills and items not checked),

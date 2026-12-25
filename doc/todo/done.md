@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [settings] Near RD, Far RD, Lighting, Ambient Occlusion and Greedy Meshing change the world already there, before only land and models made after took them ([settings.md](../modules/settings.md#in-a-world-already-there), settings_live, render_distance)
 - 2026-12-26 [blocks] torches stand on the ground or lean from a wall with block light and flame particles, villages have them on their streets where towns have lamps ([torches.md](../features/torches.md), block_fire, street_lights)
 - 2026-12-26 [ui] Settings on the pause menu, below Resume and above Leave, for every player: the options open over it and closing them comes back (pause_settings)
 - 2026-12-26 [tests] the test level's realm makes one of each block and no instruments, not 900 textures and models
