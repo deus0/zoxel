@@ -83,7 +83,7 @@ byte zox_tst_sea_level_ready(ecs* world) {
         }
     }
     zox_tst_progress((int) (zox_current_time - zox_tst_sea_begin));
-    // until the chunk at the sea's level there shows a water mesh, then a while for its neighbours and lights
+    // until the chunk at the sea's level there shows a water mesh, then for its neighbours
     zox_tst_waiting = "the land under the camera to stream in and show its water";
     // the chunk with the water's top (the spot is a block over it, a chunk up with the sea at a chunk's edge)
     const float3 surface = float3_add(zox_tst_sea_spot, (float3) { 0, -2 * scale, 0 });
@@ -113,7 +113,11 @@ byte zox_tst_sea_level_ready(ecs* world) {
         }
         zox_tst_sea_streamed = zox_current_time;
     }
-    if (zox_current_time - zox_tst_sea_streamed < 4) {
+    // the land round it all in, and drawn a moment (a mesh fades in)
+    if (zox_get(terrain, TerrainSpawnQueue)->count || zox_tst_chunks_busy(world, terrain)) {
+        zox_tst_sea_streamed = zox_current_time;
+    }
+    if (zox_current_time - zox_tst_sea_streamed < 1) {
         return 0;
     }
     // a look at it: tst/sea.bmp, and another half a second later (sea_later.bmp) to see it move

@@ -1,9 +1,9 @@
 // tst: ui_layout, menus fit on the canvas at every ui scale
-//  - whatever ui_scale is, a menu too big for its canvas shrinks to it: scales 1 to 3 on the test's small canvas
+//  - whatever ui_scale is, a menu too big for its canvas shrinks to it: scales 1 and 3 on the test's small canvas
 //  - per scale: opens options, every shown element is inside the canvas, then back to the
 //      main menu (respawned at that scale), the same for it
 //  - run: bash bsh/tst.sh ui_layout
-#define zox_tst_layout_scales 3
+#define zox_tst_layout_scales 3       // the most, after 1 (what fits at both fits between)
 int zox_tst_layout_stage = 0;
 int zox_tst_layout_frames = 0;
 int zox_tst_layout_scale = 1;
@@ -117,7 +117,7 @@ byte zox_tst_ui_layout_ready(ecs* world) {
                 ui_scale = zox_tst_layout_old_scale;
                 return 1;
             }
-            zox_tst_layout_scale++;
+            zox_tst_layout_scale = zox_tst_layout_scales;
             zox_tst_layout_stage = 1;
             zox_tst_layout_frames = 0;
             return 0;

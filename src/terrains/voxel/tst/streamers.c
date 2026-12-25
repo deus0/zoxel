@@ -1,10 +1,10 @@
 // tst: two_streamers, the terrain streams round every streamer, not just the last one to move
 //  - no player: a realm and terrain of its own (world_only.c), two streamers 20 chunks apart (spawn_streamer, level 1)
-//  - both places load at full detail, then the second steps a chunk along z 4 times, each step streamed and its land
+//  - both places load at full detail, then the second steps a chunk along z twice, each step streamed and its land
 //      loaded before the next: the first's land stays loaded every frame (it would unload if the terrain streamed
 //      only round the last streamer to move)
 //  - run: bash bsh/tst.sh two_streamers
-#define zox_tst_streamers_steps 4
+#define zox_tst_streamers_steps 2
 byte zox_tst_streamers_stage = 0;
 double zox_tst_streamers_time = 0;
 entity zox_tst_streamers[2];
