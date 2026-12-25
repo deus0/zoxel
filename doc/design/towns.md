@@ -21,6 +21,7 @@
 
 - each town has a theme and a level, and its own industries and local specialty (what it makes, sells and eats)
 - clothing cultures: a town's people dress in its own styles
+- villages are poorer than towns and cities: torches on their streets, not lamps
 
 ## Guards
 

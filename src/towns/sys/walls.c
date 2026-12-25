@@ -1,5 +1,6 @@
 // Town walls, gates, roads, street lamps and highways from the town map, homes from fun/home.c
 //  - a street lamp: its base on the ground, two fillers over it (items/fun/multi_block.c), its head lights the street
+//  - a village's: a torch stood on the ground
 //  - highways paved on the ground, or at the sea's top over water (a bridge)
 // NOTE: Uses Height Map + Town Map to spawn Town Walls in chunks: a terrain chunk's generate step (GenerateTowns, its
 //  work as it starts generating: the observer below), after its vegetation (its query's !GenerateVegetation)
@@ -100,6 +101,7 @@ void town_walls_system(iter* it) {
         const entity filler = zox_get_child_by_id(world, realm, zox_id(BlockFiller));
         const entity lamp = zox_get_child_by_id(world, realm, zox_id(BlockLamp));
         byte lamp_id = datas && zox_valid(lamp) ? zox_getv(lamp, BlockIndex) : 0;
+        const byte torch_id = datas ? town_block_index(world, realm, zox_id(BlockTorch)) : 0;
         byte length = octree_size(build_depth);
         int3 chunk_block_position = chunk_position_to_block_position(cposition->value, terrain_depth);
         byte hmultiplier = octree_size(terrain_depth - build_depth);
@@ -190,6 +192,11 @@ void town_walls_system(iter* it) {
                         if (town_set_block(voctree, build_depth, &position, height + 1 + h, chunk_y, hmultiplier, length, h ? blocks.filler : lamp_id)) {
                             set_block_data(datas, position, h ? block_offset_encode((int3) { 0, -h, 0 }) : 1);
                         }
+                    }
+                } else if (town_value == zox_town_type_torch) {
+                    if (torch_id && hmultiplier == 1 &&
+                        town_set_block(voctree, build_depth, &position, height + 1, chunk_y, hmultiplier, length, torch_id)) {
+                        set_block_data(datas, position, 1);
                     }
                 } else if (town_value == zox_town_type_wall || town_value == zox_town_type_wall_edge || town_value == zox_town_type_wall_spike) {
                     // walls, their edges a block higher, spikes two

@@ -154,7 +154,21 @@ static entity zox_tst_world_spawn(ecs* world) {
         zox_add(signs[i], BlockFacing);
         zox_setv(signs[i], BlockCollider, zox_block_air);
     }
+    zox_add(signs[1], BlockMounted);
     zox_link(world, signs[0], BlockSideLink, signs[1]);
+    // a torch and the one leant from a side, as the game's (gam/zoxel/blocks/ins/torch.c), a table's model for theirs
+    entity torches[2];
+    for (byte i = 0; i < 2; i++) {
+        torches[i] = zox_tst_world_model(world, biome, i ? zox_id(BlockTorchMounted) : zox_id(BlockTorch), block_graph_table,
+            int3_single(1), 0, (color) { 110, 75, 45, 255 });
+        zox_add(torches[i], BlockFacing);
+        zox_setv(torches[i], BlockCollider, zox_block_air);
+        zox_setv(torches[i], BlockLight, 210);
+        zox_setv(torches[i], BlockFire, ((float3) { 0, 0.25f, i ? -0.25f : 0 }));
+        zox_setv(torches[i], BlockFireColor, ((color) { 255, 150, 40, 255 }));
+    }
+    zox_add(torches[1], BlockMounted);
+    zox_link(world, torches[0], BlockSideLink, torches[1]);
     // tall grass and a road, a biome's own in the game (gam/zoxel/blocks/sys/families.c)
     const entity grass = zox_tst_world_model(world, biome, zox_id(BlockGrass), block_graph_flowers, int3_single(1), 0, color_green);
     zox_setv(grass, BlockCollider, zox_block_air);

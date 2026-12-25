@@ -1,4 +1,5 @@
 zox_tag(Town);
+zox_tag(Village);        // a town that's a small poor one: torches light its streets, not lamps
 zox_tag(TownWallsDisabled);
 zoxc_packed_quadtree(TownMap);
 zox_tag(GenerateTowns);         // a region's towns to place (sys/spawn.c), a tunk's to draw (sys/maps.c), a terrain
@@ -32,6 +33,7 @@ zox_tag(MapPortalMarker);   // a portal house on one
 
 void zox_components_towns(ecs* world) {
     zoxd_tag(Town);
+    zoxd_tag(Village);
     zoxd_tag(TownWallsDisabled);
     zoxd_quadtree(TownMap);
     zoxd_tag_event(GenerateTowns);

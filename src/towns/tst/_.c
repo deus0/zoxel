@@ -1,6 +1,7 @@
 #include "sea.c"
 #include "sea_faces.c"
 #include "town_maps.c"
+#include "street_lights.c"
 #include "town_build.c"
 #include "home_ground.c"
 #include "town_furniture.c"
@@ -29,6 +30,8 @@ void zox_tsts_towns(ecs* world) {
     zox_tst_set_setup("lakes", NULL, 1);
     zox_tst_set_game("lakes");
     zox_tsts_town_maps(world);
+    zox_tst_add("street_lights", zox_tst_street_lights_ready, zox_tst_street_lights_check, 60);
+    zox_tst_set_setup("street_lights", NULL, 1);
     zox_tsts_map_town_markers(world);
     zox_tst_add("map_portal_marker", zox_tst_map_portal_marker_ready, zox_tst_map_portal_marker_check, 10);
     zox_tst_set_setup("map_portal_marker", NULL, 1);

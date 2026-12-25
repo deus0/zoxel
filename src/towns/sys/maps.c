@@ -240,11 +240,12 @@ void town_map_system(iter* it) {
             town_map_roads(&rt, roads->value, roads->length, town_road_half + 0.5f, zox_town_type_zone, zox_town_type_road,
                 town_homes, town_homes_count, map, heights, zox_disable_vegetation ? NULL : vegetation);
             const StreetLamps* lamps = zox_get(town, StreetLamps);
+            const byte lamp_type = zox_has(town, Village) ? zox_town_type_torch : zox_town_type_lamp;
             for (int l = 0; l < lamps->length && rt.depth_difference == 1; l++) {
                 const int2 p = int2_sub(lamps->value[l], rt.global_start);
                 if (p.x >= 0 && p.y >= 0 && p.x < rt.length && p.y < rt.length &&
                     map[int2_array_index(p, map_size)] == zox_town_type_zone) {
-                    map[int2_array_index(p, map_size)] = zox_town_type_lamp;
+                    map[int2_array_index(p, map_size)] = lamp_type;
                 }
             }
         }

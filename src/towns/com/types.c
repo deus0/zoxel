@@ -9,3 +9,4 @@
 #define zox_town_type_road 5      // its roads and square (fun/town.c)
 #define zox_town_type_lamp 6      // a street lamp beside its roads (fun/town.c)
 #define zox_town_type_highway 9   // a highway between towns (fun/highways.c)
+#define zox_town_type_torch 10    // a village's street lamp, a torch

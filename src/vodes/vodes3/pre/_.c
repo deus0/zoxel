@@ -53,6 +53,21 @@ entity spawn_prefab_block_crack_textured(ecs* world, entity prefab) {
     return e;
 }
 
+// a burning block's flames (eve/fire.c): their colour on it, its streamer lets them out where it is
+entity spawn_prefab_block_fire(ecs* world) {
+    zox_prefab();
+    zox_prefab_name("block_fire");
+    zox_add(e, VodeFire);
+    zox_add(e, DisableParentTransform);     // its own place, its vode has no turn to go by
+    zox_setv(e, Position3D, float3_zero);
+    zox_setv(e, Rotation3D, quaternion_identity);
+    zox_setv(e, Color, color_white);
+    const entity flames = add_prefab_particle3_streamer(world, e, 24, 0.5f, float3_single(0.05f), 1.6f);
+    zox_setv(flames, Brightness, 2);    // flames glow, past white they bloom
+    zox_link(world, flames, ParticlePrefabLink, prefab_particle3_cube);
+    return e;
+}
+
 // a smashable block's gaps: a vox of its own model shown in its vode's place, its cracks voxels gone (models:
 //  fun/gaps.c), lit as its vode is; hidden till it's meshed (smash_show_system)
 entity spawn_prefab_smash_gaps(ecs* world, entity prefab) {
@@ -91,6 +106,7 @@ entity prefab_block_crack;
 entity prefab_block_crack_textured;
 entity prefab_smash_gaps;
 entity prefab_smash_piece;
+entity prefab_block_fire;
 
 void zox_prefabs_vodes3(ecs* world) {
     prefab_block_health = spawn_prefab_block_health(world);
@@ -98,4 +114,5 @@ void zox_prefabs_vodes3(ecs* world) {
     prefab_block_crack_textured = spawn_prefab_block_crack_textured(world, prefab_cube_textured);
     prefab_smash_gaps = spawn_prefab_smash_gaps(world, prefab_block_crack);
     prefab_smash_piece = spawn_prefab_smash_piece(world, prefab_vox);
+    prefab_block_fire = spawn_prefab_block_fire(world);
 }

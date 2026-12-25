@@ -1,4 +1,5 @@
 #include "block_health.c"
+#include "fire.c"
 
 // we should just add dirty hook to the settings entities
 
@@ -19,6 +20,8 @@ static void app_initialize_vodes_event(iter* it) {
 
 void zox_events_vodes3(ecs* world) {
     zox_on_add(app_initialize_vodes_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(block_fire_spawned_event, [in] blocks.VoxelLocalPosition, [none] vodes3.BlockSpawned,
+        (blocks.BlockLink, *), (chunks3.ChunkLink, *));
     zox_on_add(
         block_health_event,
         [in] stats.StatValue,

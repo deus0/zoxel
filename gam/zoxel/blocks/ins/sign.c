@@ -66,6 +66,7 @@ entity spawn_zoxel_block_sign(ecs* world, entity realm, lint realm_seed) {
     const entity mounted = spawn_sign_block(world, realm, seed, "sign mounted",
         spawn_block_graph_sign_mounted(world, realm),
         zox_id(BlockSignMounted), (float3) { 0, 0, -6.0f / 16 });
+    zox_add(mounted, BlockMounted);
     zox_link(world, e, BlockSideLink, mounted);
     return e;
 }

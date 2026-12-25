@@ -99,6 +99,9 @@ void region_towns_system(iter* it) {
             byte wall_height = seed_range(town_seed + seed_shift * 2, wall_height_range.x, wall_height_range.y);
             byte wall_thickness = seed_range(town_seed + seed_shift * 3, wall_thickness_range.x, wall_thickness_range.y);
             const entity town = spawn_town(world, prefab_town, e, town_seed, town_position, town_size, wall_height, wall_thickness);
+            if (!main) {
+                zox_add(town, Village);
+            }
             int2 other;
             if (portal_due && town_portals_pair(world, terrain, th.seed, zox_getv(e, RegionPosition), &other)) {
                 zox_setv(town, PortalRegion, other);

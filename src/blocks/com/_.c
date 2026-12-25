@@ -26,6 +26,9 @@ zox_tag(BlockCauldron);         // a cauldron stood on the one under it, 1 x 1 x
 zox_tag(BlockWeaponRack);       // a weapon rack stood on the one under it, 1 x 1 x 1
 zox_tag(BlockSign);            // a sign stood on the ground on its stick, 1 x 1 x 1, words on its board (vodes/signs)
 zox_tag(BlockSignMounted);     // one hung flat on a block's side, what a BlockSign is placed as there (BlockSideLink)
+zox_tag(BlockTorch);           // a torch stood on the ground, 1 x 1 x 1, it gives off light and flames (BlockFire)
+zox_tag(BlockTorchMounted);    // one leant from a block's side, what a BlockTorch is placed as there (BlockSideLink)
+zox_tag(BlockMounted);         // held by a block's side, not the ground: no item of its own, it stays as that goes
 zox_tag(BlockStairs);        // stairs, 1 x 1 x 1, walked up (its collider zox_block_stairs)
 zox_tag(BlockWindow);        // a window, 1 x 1 x 1, a frame round see through glass, light passes it (BlockLightPass)
 zox_tag(BlockFiller);
@@ -60,6 +63,8 @@ zoxc_byte(BlockWaterLevel); // water's depth in eighths of a block (src/terrains
                             //  a flowing block's top is drawn at its level (chunks3 build_textured.c)
 zoxc_byte(BlockLight);      // light a block gives off, 0 none (glow stone), it floods out of its sides
 zoxc_byte3(BlockLightOffset); // where from, blocks from its base (a street lamp's head), turned with it; none: its base
+zoxc_float3(BlockFire);     // flames rise from here, blocks from its middle, turned with it (vodes3/eve/fire.c)
+zoxc_color(BlockFireColor); // theirs
 zox_tag(BlockTableDirty);   // a realm's block indices changed, its saved chunks remap (chunks3/io/sys/block_table.c)
 zoxc_byte(BlockModel);
 zoxc_byte(BlockCollider); // zox_block_air | zox_block_solid | zox_block_open (solid unless switched on) | zox_block_stairs
@@ -131,6 +136,9 @@ void zox_components_blocks(ecs *world) {
     zoxd_tag(BlockWeaponRack);
     zoxd_tag(BlockSign);
     zoxd_tag(BlockSignMounted);
+    zoxd_tag(BlockTorch);
+    zoxd_tag(BlockTorchMounted);
+    zoxd_tag(BlockMounted);
     zoxd_tag(BlockStairs);
     zoxd_tag(BlockWindow);
     zoxd_tag(BlockFiller);
@@ -163,6 +171,8 @@ void zox_components_blocks(ecs *world) {
     zoxd_byte(BlockWaterLevel);
     zoxd_byte(BlockLight);
     zoxd_byte3(BlockLightOffset);
+    zoxd_float3(BlockFire);
+    zoxd_color(BlockFireColor);
     zoxd_tag(BlockTableDirty);
     zoxd_byte(BlockModel);
     zoxd_byte(BlockCollider);

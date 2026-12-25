@@ -18,6 +18,7 @@ static const MapsKey maps_town_keys[] = {
     { zox_town_type_home, "home", { 170, 120, 80, 255 } },
     { zox_town_type_road, "road", { 150, 140, 170, 255 } },
     { zox_town_type_lamp, "lamp", { 255, 230, 90, 255 } },
+    { zox_town_type_torch, "torch", { 255, 180, 60, 255 } },
     { zox_town_type_highway, "highway", { 240, 150, 50, 255 } },
 };
 static const MapsKey maps_vegetation_keys[] = {

@@ -9,3 +9,4 @@
 #include "block_break.c"
 #include "block_break_manual.c"
 #include "fade_out.c"
+#include "block_fire.c"

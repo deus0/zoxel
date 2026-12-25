@@ -192,9 +192,9 @@ byte multi_block_place(ecs* world, entity terrain, entity realm, int3 base, byte
 }
 
 // a block that stands on the one under it: a bed's or door's part, or a model you walk through (grass, flowers,
-//  debris, a sign on its stick), it goes when that does; not one hung on a side: it stays, as a table does
+//  debris, a sign on its stick), it goes when that does; not one held by a side: it stays, as a table does
 static inline byte block_needs_ground(ecs* world, entity block) {
-    return zox_valid(block) && !zox_has(block, BlockSignMounted) &&
+    return zox_valid(block) && !zox_has(block, BlockMounted) &&
         (zox_has(block, BlockFiller) || block_is_multi(block_size_of(world, block)) ||
         (zox_has(block, BlockVox) && zox_has(block, BlockCollider) && zox_getv(block, BlockCollider) == zox_block_air));
 }
