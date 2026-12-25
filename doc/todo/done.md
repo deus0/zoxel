@@ -10,6 +10,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [ui] Settings on the pause menu, below Resume and above Leave, for every player: the options open over it and closing them comes back (pause_settings)
 - 2026-12-26 [tests] the test level's realm makes one of each block and no instruments, not 900 textures and models
 - 2026-12-26 [bug] a body combining read its parts with no lock, a part written on another core crashed it (body_death on Codeberg, combine_locks)
+- 2026-12-26 [menu] zoxel's main menu has a realm of its own: a square of four dungeon halls seen by the eyes of someone walking round it, nothing saved, gone when a game loads; a headset stands still as they pass ([games.md](../design/games.md#zoxels-main-menu), tst menu_halls menu_realm xr_menu_realm)
+- 2026-12-26 [ai] an npc can walk a route, waypoints each linked to the next (`RouteNext`, tst npc_route)
+- 2026-12-26 [dungeons] dungeons have a floor, a wall and a ceiling block, dark and hard to break; a game gives its own or has walls alone ([dungeons.md](../modules/dungeons.md#boxes-and-voxels-fungeometryc), tst dungeon_room_blocks zoxel_dungeon_blocks)
 - 2026-12-26 [bug] a tilemap with no textures (zeland, no blocks) is done, it was tried again each frame with an error (tilemap_none)
 - 2026-12-26 [bug] a right click crashed zeland: its bear has no TriggerActionB, the mouse's path now asks as the touch button does (right_click)
 - 2026-12-26 [games] zoxel is sub modules, as the engine is: colors, blocks, items, characters, story, world, each with its own header, build and tests (`--module zoxel/blocks`)

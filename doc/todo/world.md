@@ -55,6 +55,7 @@ alone. Its prototype is on the `terrain-shapes` branch.
   language), over the names module's seeded ones
 - More natural grass and mushroom placement
 - Dungeon zones: a zone like mountains and towns, where a dungeon core spawns and slowly builds its dungeon
+	- its blocks later: a mossy look, patterns grown from a texture (wfc)
 	- its layout (rooms, corridors, a shaft) is generated and carved into chunks ([dungeons.md](../modules/dungeons.md)):
 	  monster rooms and treasure chests placed, chests open (lid, items window, loot); next, chest contents saved,
 	  other room shapes and levels, stairs, light, doors, traps and the core's growth

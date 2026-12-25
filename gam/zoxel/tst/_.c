@@ -45,6 +45,11 @@ void zox_tst_boot_menu_check(ecs* world) {
     zox_tst_check(!scene_models, "a non-gameplay test kept [%i] start scene vox models", scene_models);
 }
 
+// the start cube is there with no menu realm
+void zox_tst_start_scene_setup() {
+    zoxel_menu_realm = 0;
+}
+
 void zox_tst_start_scene_check(ecs* world) {
     entity models[4];
     const int scene_models = zox_get_children_by_id(world, main_app, models, 4, zox_id(VoxMesh));
@@ -61,7 +66,7 @@ void zox_tsts_zoxel(ecs* world) {
     zox_tst_add("boot_menu", zox_tst_boot_menu_ready, zox_tst_boot_menu_check, 60);
     zox_tst_set_setup("boot_menu", NULL, 1);
     zox_tst_add("start_scene", zox_tst_boot_menu_ready, zox_tst_start_scene_check, 60);
-    zox_tst_set_setup("start_scene", NULL, 1);
+    zox_tst_set_setup("start_scene", zox_tst_start_scene_setup, 1);
     zox_tst_set_game("start_scene");
     zox_tst_set_app("boot_menu");
     // these play the whole game, 10 to 40 seconds each, to check what the engine does: kept as game tests, out of every run

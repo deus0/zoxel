@@ -80,6 +80,7 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
   (manual) in a level
 - `shoot_burn` (manual) — a shot burns who it hits in a level; the burn alone is `skill_burn` ([skills](skills.md))
 - `npc_aura_poison` (manual) — the game's death aura poisons who's in it, in a level; an aura alone is `aura_poison` (skills)
+- `npc_route` (src/ai/tst) — an npc on a route (`RouteNext`, src/ai/sys/route.c) goes on to its waypoint's next near it, round again at the end
 - `npc_sight` (src/ai/tst) — who an npc sees and fights: ahead, behind, too far, past a wall, the next chunk, a pal, a villager's
   pick (ai/sys/sight.c), bare npcs; `monster_sight` (manual) slimes and a player in a level
 - `slime_pounce` — a slime's melee is a pounce (skills/sys/pounce.c)

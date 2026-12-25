@@ -1,0 +1,30 @@
+// the menu realm's blocks, in MenuBlocks' order (their BlockIndex), its walker's kind, and its halls, no chunks yet: a chunk3
+//  parent, no terrain, so nothing streams
+void menu_blocks_spawn_system(iter* it) {
+    zox_sys_on_begin();
+    zox_sys_world();
+    zox_sys_begin();
+    zox_sys_out(GenerateCounter);
+    zox_sys_in(Seed);
+    for (int i = 0; i < it->count; i++) {
+        zox_sys_e();
+        zox_sys_o(GenerateCounter, counter);
+        zox_sys_i(Seed, seed);
+        const entity tilemap = zox_get_link(world, e, Tilemap);
+        if (!zox_valid(tilemap)) {
+            continue;       // blocks/sys/spawn.c makes it
+        }
+        generate_step_end(world, e, zox_id(GenerateMenuBlocks), counter);
+        spawn_zoxel_block_dungeon_wall(world, e, seed->value);
+        spawn_zoxel_block_dungeon_floor(world, e, seed->value);
+        spawn_zoxel_block_dungeon_ceiling(world, e, seed->value);
+        spawn_zoxel_block_glow_stone(world, e, seed->value);
+        zox_add(e, BlocksDirty);
+        const entity walker = spawn_character3_meta(world, prefab_character3_npc, e, seed->value, "menu walker", 1);
+        zox_set_link(world, walker, ModelLink, string_hashmap_get(files_hashmap_voxes, new_string_data("mrpenguin")));
+        zox_link(world, e, CharacterLinks, walker);
+        const entity halls = spawn_chunk3_parent_textured(world, prefab_chunk3_parent, e, e, tilemap, menu_chunk_depth, menu_block_scale);
+        zox_link(world, e, TerrainLink, halls);
+    }
+    zox_sys_on_end();
+} zoxd_system(menu_blocks_spawn_system);

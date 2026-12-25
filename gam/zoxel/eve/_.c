@@ -3,13 +3,13 @@
 
 // we should just add dirty hook to the settings entities
 
-// the start screen's cube: up in the menus, gone in a game (at the world's origin, Block Res 6 noise: 790k triangles
-//  drawn every frame of a game, twice in VR, a third of a town's)
+// the start screen's cube, with no menu realm (menu/set): up in the menus, gone in a game (at the world's origin,
+//  Block Res 6 noise: 790k triangles drawn every frame of a game, twice in VR, a third of a town's)
 entity zoxel_start_cube = 0;
 entity zoxel_app = 0;
 
 static void zoxel_start_cube_spawn(ecs* world) {
-    if (zox_valid(zoxel_start_cube) || !zox_valid(zoxel_app)) {
+    if (zoxel_menu_realm || zox_valid(zoxel_start_cube) || !zox_valid(zoxel_app)) {
         return;
     }
     zoxel_start_cube = spawn_test_vox_at(world, float3_zero, quaternion_identity, zoxel_start_cube_scales);
@@ -19,9 +19,13 @@ static void zoxel_start_cube_spawn(ecs* world) {
 void app_initialize_zoxel(ecs* world, entity app) {
 #ifdef zox_tests
     if (zox_tst_testing && (!zox_tst_selected || !zox_tst_selected->game)) {
+        zoxel_menu_realm = 0;   // an engine test sees its own things alone
         return;
     }
 #endif
+    if (zoxel_menu_realm) {
+        main_menu_vignette = menu_realm_vignette;
+    }
     zoxel_app = app;
     zoxel_start_cube_spawn(world);
 }
