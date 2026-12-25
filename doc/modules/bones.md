@@ -85,6 +85,9 @@ bone bodies) and XR's; one further off has the walk's swing alone.
   goes over it. Swung by the walk alone the foot on the ground slid as far as the body went.
 - Walking, a leg steps by the walk's phase: it lifts, swings and lands half a stride ahead of its hip by the body's
   velocity. Standing or slow, it steps when it's too far from under its hip, or turned from it; one side at a time.
+- Its joints hold it as they hold the rest of the body (`bone_joint_limit`), whatever poses it: the knee turns about its
+  hinge alone, and a foot its ankle can't keep flat rolls over its toes or heel, its sole's lower end left on the ground
+  (`ik_foot_roll_ankle`). Only a held head and an arm's reach (XR's hands) go past their limits. Tst `leg_joints`.
 - Feet too far apart to stand up over lower the hips by what the legs lack (`FeetDrop`), in the same frame, so a planted
   foot isn't pulled off the ground; the more it's lowered the quicker the next step.
 - In the air, limp, or past its speed in XR the feet are let go to the swing, blended with its whole pose. Back, they're

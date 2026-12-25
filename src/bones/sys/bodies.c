@@ -5,7 +5,7 @@
 //  - its pose is its target, what the animation wrote this frame (swings, the spine, ik), kept within its joint's
 //    limits (joint_limit: a hinge's bend, a ball's twist and swing, from its part, parts/sys/bones.c); its spin turns
 //    it toward it, capped by its muscles (pose matching, bone_body_step): pushed off it, it turns back; a reach (ik,
-//    a held head) or a tracked body (XR's) is joined to it (bone_reaching)
+//    a held head) or a tracked body (XR's) is joined to it (bone_reach)
 //  - where it was: as the hierarchy left it (its Rotation3D off its parent's)
 //  - its Mass its part's voxels (body_weigh, once its body's are combined), the skeleton's their sum; its inertia from
 //    its box (physics3_box_inertia)
@@ -29,18 +29,24 @@ static void bone_voxels_count(const BoneNode* node, const CombineBones* table, b
     }
 }
 
-// posed by tracking or a reach, past any limit: a held head (XR's view), an arm or leg its ik moves (IKWeight on its
-//  chain's root, a shoulder or hip, up to 3 above its hand or foot); the joints' limits are for the body's own turns
-static byte bone_reaching(ecs* world, entity bone) {
+// what poses it by tracking or a reach: itself a held head (XR's view), or its arm's or leg's root its ik moves (IKWeight
+//  on a shoulder or thigh, up to 3 above its hand or foot), 0 its body alone
+static entity bone_reach(ecs* world, entity bone) {
     if (zox_has(bone, HeadHeld)) {
-        return 1;
+        return bone;
     }
     for (byte i = 0; i < 4 && zox_valid(bone); i++, bone = zox_get_parent(world, bone)) {
         if (zox_has(bone, IKWeight) && zox_getv(bone, IKWeight) > 0) {
-            return 1;
+            return bone;
         }
     }
     return 0;
+}
+
+// its joint's limits hold it, whatever poses it: all but a held head and an arm's reach (a tracked hand's), a leg's too
+//  (its feet planted: ik/sys/leg_ik.c bends it within them)
+static inline byte bone_limited(ecs* world, entity bone, entity reach) {
+    return zox_has(bone, JointAxis) && (!reach || zox_has(reach, ThighBone));
 }
 
 // a skeleton's bones weighed by their parts' voxels (each a voxel of water), its Mass their sum: 0 until its body's
@@ -220,7 +226,8 @@ static void bone_body_step(ecs* world, entity bone, float dt, float rate, byte t
     }
     zox_getm(bone, Alpha3D)->value = float3_zero;
     LocalRotation3D* local = zox_getm(bone, LocalRotation3D);
-    if (zox_has(bone, JointAxis) && !bone_reaching(world, bone)) {
+    const entity reach = bone_reach(world, bone);
+    if (bone_limited(world, bone, reach)) {
         local->value = joint_limit(local->value, zox_getv(bone, JointAxis), zox_getv(bone, JointLimits), zox_getv(bone, JointCone));
     }
     const float4 pose = local->value;
@@ -230,7 +237,7 @@ static void bone_body_step(ecs* world, entity bone, float dt, float rate, byte t
     Omega3D* omega = zox_getm(bone, Omega3D);
     const float3 gap = physics3_rotation_turn(quaternion_rotate(quaternion_inverse(was), pose));
     const float3 wanted = float3_scale(gap, float_min(rate, 1 / dt));
-    if (tracked || bone_reaching(world, bone)) {
+    if (tracked || reach) {
         omega->value = wanted;
     } else {
         const float3 change = float3_sub(wanted, omega->value);
@@ -253,7 +260,7 @@ static void bone_body_step(ecs* world, entity bone, float dt, float rate, byte t
             omega->value = float3_sub(omega->value, float3_scale(way, along - most));
         }
     }
-    if (zox_has(bone, JointAxis) && !bone_reaching(world, bone)) {
+    if (bone_limited(world, bone, reach)) {
         local->value = joint_limit(local->value, zox_getv(bone, JointAxis), zox_getv(bone, JointLimits), zox_getv(bone, JointCone));
     }
 }
