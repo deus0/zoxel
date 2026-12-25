@@ -44,8 +44,8 @@ void items_realm_spawn_system(iter* it) {
                     zox_get_name(block));
                 continue;
             }
-            // fillers (a bed's other half), flowing water and a hung sign (its sign's) aren't items
-            if (zox_has(block, BlockFiller) || zox_has(block, BlockWaterFlowing) || zox_has(block, BlockSignMounted)) {
+            // fillers (a bed's other half), flowing water and one held by a side (a hung sign, a leant torch) aren't items
+            if (zox_has(block, BlockFiller) || zox_has(block, BlockWaterFlowing) || zox_has(block, BlockMounted)) {
                 continue;
             }
             entity item = spawn_block_item(

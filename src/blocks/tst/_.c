@@ -3,6 +3,7 @@
 //  - a block with its own graph adds its case here
 //  - run: bash bsh/tst.sh zoxel_block_graphs
 entity zox_tst_clay_pot_graph = 0;      // a realm's own in the game, one for the test
+entity zox_tst_torch_graphs[2];          // stood, leant from a side
 const zox_tst_block_vox_case zox_tst_zoxel_blocks[] = {
     { "pot plant", &block_graph_pot_plant, { 150, 90, 60, 255 }, 1, 0, 0, { 0 }, 5 },
     { "bookshelf", &block_graph_bookshelf, { 120, 80, 45, 255 }, 2, 0, 0, { 0 }, 5 },
@@ -17,6 +18,8 @@ const zox_tst_block_vox_case zox_tst_zoxel_blocks[] = {
     { "cauldron", &block_graph_cauldron, { 70, 70, 75, 255 }, 11, 0, 0, { 0 }, 5 },
     { "weapon rack", &block_graph_weapon_rack, { 120, 80, 45, 255 }, 12, 0, 0, { 0 }, 5 },
     { "clay pot", &zox_tst_clay_pot_graph, { 150, 90, 60, 255 }, 15, 0, 0, { 0 }, 5 },
+    { "torch", &zox_tst_torch_graphs[0], { 120, 80, 45, 255 }, 16, 0, 0, { 0 }, 5 },
+    { "torch mounted", &zox_tst_torch_graphs[1], { 120, 80, 45, 255 }, 17, 0, 0, { 0 }, 5 },
     { "ice", &block_graph_ice, { 200, 220, 235, 255 }, 13, 0.1f, 0, { 0 }, 5 },
     { "mossy stone", &block_graph_mossy_stone, { 110, 110, 120, 255 }, 14, 0.15f, 80, { 70, 120, 50, 255 }, 5 },
 };
@@ -26,6 +29,8 @@ entity zox_tst_zoxel_block_voxes[zox_tst_zoxel_blocks_count][2];   // a case's v
 byte zox_tst_zoxel_block_graphs_ready(ecs* world) {
     if (!zox_tst_zoxel_block_voxes[0][0]) {
         zox_tst_clay_pot_graph = spawn_block_graph_clay_pot(world, 0);
+        zox_tst_torch_graphs[0] = spawn_block_graph_torch(world, 0);
+        zox_tst_torch_graphs[1] = spawn_block_graph_torch_mounted(world, 0);
         for (int i = 0; i < zox_tst_zoxel_blocks_count; i++) {
             for (int j = 0; j < 2; j++) {
                 zox_tst_zoxel_block_voxes[i][j] = zox_tst_block_vox_spawn(world, &zox_tst_zoxel_blocks[i],

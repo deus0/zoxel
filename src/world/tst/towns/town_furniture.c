@@ -3,6 +3,7 @@
 //    block data leads back down) and a bed in its back corner (its base, a filler beside it), a table at its head with
 //    a table lamp or, in some homes, a pot plant on it (each its base, facing); the realm's window passes light
 //  - each street lamp column drawn at full detail: the lamp on the ground, two fillers over it leading back down
+//    and a village's torches stand on it
 //  - run: bash bsh/tst.sh town_furniture
 
 // a voxel's block data in a loaded chunk at full detail, -1 if it isn't loaded or not at full detail
@@ -45,6 +46,7 @@ void zox_tst_town_furniture_check(ecs* world) {
     const int bed_id = zox_tst_block_id(world, realm, zox_id(BlockBed));
     const int lamp_id = zox_tst_block_id(world, realm, zox_id(BlockLamp));
     const int filler_id = zox_tst_block_id(world, realm, zox_id(BlockFiller));
+    const int torch_id = zox_tst_block_id(world, realm, zox_id(BlockTorch));
     const int table_id = zox_tst_block_id(world, realm, zox_id(BlockTable));
     const int table_lamp_id = zox_tst_block_id(world, realm, zox_id(BlockTableLamp));
     const int pot_plant_id = zox_tst_block_id(world, realm, zox_id(BlockPotPlant));
@@ -87,7 +89,7 @@ void zox_tst_town_furniture_check(ecs* world) {
         }
     }
     // street lamps and highways in its drawn tunks at full detail
-    int lamps = 0, lamps_ok = 0, highway_columns = 0;
+    int lamps = 0, lamps_ok = 0, torches = 0, torches_ok = 0, highway_columns = 0;
     iter it2 = zox_children(world, local_terrain);
     while (zox_children_next(it2)) {
         for (int i = 0; i < it2.count; i++) {
@@ -110,6 +112,13 @@ void zox_tst_town_furniture_check(ecs* world) {
                     const byte2 column = { position.x, position.y };
                     const byte value = getv_TownMap(town_map, lod, column);
                     highway_columns += value == zox_town_type_highway;
+                    if (value == zox_town_type_torch) {
+                        const int2 t = region_tunk_global(&rt, position);
+                        int voxel = 0;
+                        const int data = zox_tst_furniture_data(world, terrain, (int3) { t.x, getv_HeightMap(height_map, lod, column) + 1, t.y }, &voxel);
+                        torches += data >= 0;
+                        torches_ok += data > 0 && voxel == torch_id;
+                    }
                     if (value != zox_town_type_lamp) {
                         continue;
                     }
@@ -126,14 +135,15 @@ void zox_tst_town_furniture_check(ecs* world) {
             }
         }
     }
-    zox_log("[tst] [metric] town_furniture towns [%i] homes [%i] doors [%i] beds [%i] tables [%i] lamps [%i] ok [%i] highway columns [%i]",
-        towns_count, homes, doors, beds, tables, lamps, lamps_ok, highway_columns);
+    zox_log("[tst] [metric] town_furniture towns [%i] homes [%i] doors [%i] beds [%i] tables [%i] lamps [%i] ok [%i] torches [%i] ok [%i] highway columns [%i]",
+        towns_count, homes, doors, beds, tables, lamps, lamps_ok, torches, torches_ok, highway_columns);
     zox_tst_check(tables == homes, "[%i] of [%i] homes have no table with a lamp or plant at their bed's foot", homes - tables, homes);
     zox_tst_check(homes > 0, "no homes drawn at full detail near the player");
     zox_tst_check(doors == homes, "[%i] of [%i] homes have no door in their doorway", homes - doors, homes);
     zox_tst_check(beds == homes, "[%i] of [%i] homes have no bed", homes - beds, homes);
-    zox_tst_check(lamps > 0, "no street lamps drawn at full detail");
+    zox_tst_check(lamps + torches > 0, "no street lamps or torches drawn at full detail");
     zox_tst_check(lamps_ok == lamps, "[%i] of [%i] street lamps aren't a lamp with two fillers", lamps - lamps_ok, lamps);
+    zox_tst_check(torches_ok == torches, "[%i] of [%i] village torches aren't on their ground", torches - torches_ok, torches);
 }
 
 // tst: highways, the highways round the player (fun/highways.c) reach its region's towns and go round them
