@@ -13,6 +13,7 @@
 #include "talk_punch.c"
 #include "menu_buttons.c"
 #include "taskbar.c"
+#include "perf_portals.c"
 #ifdef zox_tests
 #include "continue.c"     // load_games' saves (huds tests, zox_tests only)
 #endif
@@ -27,6 +28,10 @@ void zox_tsts_zoxel_xr(ecs* world) {
     zox_tst_add("xr_frustum_world", zox_tst_xr_frustum_world_ready, zox_tst_xr_frustum_world_check, 120);
     zox_tst_set_setup("xr_frustum_world", zox_tst_xr_sim_setup, 1);
     zox_tst_set_game("xr_frustum_world");
+    zox_tst_add("xr_perf_portals", zox_tst_xr_perf_portals_ready, zox_tst_xr_perf_portals_check, 400);
+    zox_tst_set_setup("xr_perf_portals", zox_tst_xr_sim_setup, 1);
+    zox_tst_set_args("xr_perf_portals", "--novsync --window 1440x720");
+    zox_tst_set_perf("xr_perf_portals");
     zox_tsts_xr_play_dead(world);
     zox_tsts_xr_navigator(world);
     zox_tsts_xr_action_select(world);
