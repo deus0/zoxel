@@ -1,7 +1,12 @@
 entity spawn_main_menu(ecs*, entity, const char*);
+byte pause_options_close(ecs*, entity);
 
+// the options menu closed: back to the menu it was opened from, the pause menu while the game is paused
 void button_event_menu_main(ecs *world, ClickEventData event) {
     entity player = event.clicker;
+    if (pause_options_close(world, player)) {
+        return;
+    }
     entity canvas = zox_get_link(world, player, CanvasLink);
     if (!zox_valid(canvas)) {
         return;

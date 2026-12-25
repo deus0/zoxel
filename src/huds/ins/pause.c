@@ -1,6 +1,7 @@
 const char *menu_options_header_label = "Ponder";
 const char *menu_paused_header_label = "Still";
 const char* pause_label_confirm = "Wander";
+const char* pause_label_options = "Settings";
 const char* pause_label_exit = "Leave";
 
 // the pause menu, on a canvas (the shared one over the whole window: one for every player, huds/fun/pause_canvas.c)
@@ -11,10 +12,14 @@ entity spawn_menu_paused(ecs *world, entity canvas) {
     byte list_font_size = zox_huds_element_font_size * ui_scale;
     byte2 list_padding = byte2_single(zox_huds_list_padding * ui_scale);
     int elements_count = 0;
-    SpawnListElement elements[2];
+    SpawnListElement elements[3];
     elements[elements_count++] = (SpawnListElement) {
         .text = pause_label_confirm,
         .on_click = { &button_event_return_to_game },
+    };
+    elements[elements_count++] = (SpawnListElement) {
+        .text = pause_label_options,
+        .on_click = { &button_event_pause_options },
     };
     elements[elements_count++] = (SpawnListElement) {
         .text = pause_label_exit,

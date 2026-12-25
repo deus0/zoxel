@@ -52,6 +52,10 @@ void player_state_pause_ui(ecs* world, entity player, byte state) {
         if (zox_valid(pause_menu)) {
             zox_delete(pause_menu);
         }
+        const entity options = zox_get_child_by_id(world, canvas, zox_id(MenuOptions));
+        if (zox_valid(options)) {
+            zox_delete(options);
+        }
         entity taskbar = zox_get_child_by_id(
             world,
             canvas,

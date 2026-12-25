@@ -128,3 +128,36 @@ void game_state_pause_menu(ecs* world, entity game, byte state) {
         despawn_shared_canvas(world);
     }
 }
+
+extern entity spawn_menu_options(ecs*, entity, entity, int2, float2);
+
+// the options menu opened from the pause menu, where that was, 0 none
+entity get_pause_options(ecs* world) {
+    const entity canvas = pause_menu_canvas(world);
+    const entity e = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(MenuOptions)) : 0;
+    return zox_valid(e) ? e : 0;
+}
+
+// the pause menu's Settings: the options menu in its place, the game still paused
+void button_event_pause_options(ecs* world, ClickEventData event) {
+    const entity menu = get_pause_menu(world);
+    if (!zox_valid(menu)) {
+        return;
+    }
+    close_ui_related_tooltip(world, menu);
+    zox_delete(menu);
+    spawn_menu_options(world, event.clicker, pause_menu_canvas(world), int2_zero, float2_half);
+}
+
+// its options closed, the pause menu again: 0 if the game isn't paused
+byte pause_options_close(ecs* world, entity player) {
+    const entity game = zox_get_link(world, player, GameLink);
+    const entity options = get_pause_options(world);
+    if (!zox_valid(game) || zox_getv(game, GameState) != zox_game_state_paused || !options) {
+        return 0;
+    }
+    close_ui_related_tooltip(world, options);
+    zox_delete(options);
+    delayed_spawn_menu_paused(world, game);
+    return 1;
+}

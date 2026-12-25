@@ -217,7 +217,8 @@ extern entity spawn_menu_options(ecs*, entity, entity, int2, float2);
 
 // a player's options menu opened again, its values and sizes the settings' now
 void reopen_menu_options(ecs* world, entity player) {
-    const entity canvas = zox_get_link(world, player, CanvasLink);
+    const entity paused = get_pause_options(world);
+    const entity canvas = paused ? zox_get_parent(world, paused) : zox_get_link(world, player, CanvasLink);
     const entity menu = zox_valid(canvas) ? zox_get_child_by_id(world, canvas, zox_id(MenuOptions)) : 0;
     if (!zox_valid(menu)) {
         return;
@@ -244,7 +245,8 @@ void ui_scale_released_event(iter* it) {
         while (zox_valid(canvas) && !zox_has(canvas, Canvas)) {
             canvas = zox_get_parent(world, canvas);
         }
-        const entity player = zox_valid(canvas) ? zox_get_link(world, canvas, PlayerLink) : 0;
+        // the shared canvas is no player's: the first's
+        const entity player = !zox_valid(canvas) ? 0 : canvas == shared_canvas ? zox_players[0] : zox_get_link(world, canvas, PlayerLink);
         if (zox_valid(player)) {
             reopen_menu_options(world, player);
         }
