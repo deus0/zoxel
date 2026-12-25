@@ -2,6 +2,7 @@
 #include "traverse.c"
 #include "views.c"
 #include "split.c"
+#include "layered.c"
 #include "stream.c"
 #include "dispose.c"
 
@@ -18,6 +19,11 @@ void zox_tsts_portals(ecs* world) {
     zox_tst_set_setup("portal_views", zox_tst_portal_views_setup, 1);
     zox_tst_set_args("portal_views", "--window 640x480");
     zox_tst_set_app("portal_views");
+    zox_tst_add("portal_layered", zox_tst_portal_layered_ready, zox_tst_portal_layered_check, 60);
+    zox_tst_set_setup("portal_layered", zox_tst_portal_views_setup, 1);
+    zox_tst_set_args("portal_layered", "--window 640x480");
+    zox_tst_set_app("portal_layered");
+    zox_tst_set_manual("portal_layered");
     zox_tst_add("portal_dispose", zox_tst_portal_dispose_ready, zox_tst_portal_dispose_check, 60);
     zox_tst_set_setup("portal_dispose", zox_tst_portal_views_setup, 1);
     zox_tst_set_args("portal_dispose", "--window 640x480");

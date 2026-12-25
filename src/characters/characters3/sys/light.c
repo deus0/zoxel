@@ -10,6 +10,16 @@ static inline float character_light_of(ecs* world, entity chunk, float3 position
     return light >= 0 ? light : chunk_light_at(world, chunk, position, channel);
 }
 
+// is where its light's read in the wall it's going through (its ColliderHole's depth, along its z, a portal's way in or
+//  out): there's no light in there. However high: that's over a small one's portal, in the blocks above it
+static inline byte character_light_in_wall(const ColliderHole* hole, float3 position) {
+    if (!hole) {
+        return 0;
+    }
+    const float3 head = float3_add(position, (float3) { 0, character_light_head, 0 });
+    return fabsf(float3_dot(float3_sub(head, hole->value.centre), hole->value.axes[2])) <= hole->value.half.z;
+}
+
 void character_light_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -17,12 +27,16 @@ void character_light_system(iter* it) {
     zox_sys_in(Position3D);
     zox_sys_out(Brightness);
     zox_sys_out(BlockBrightness);
+    zox_sys_in(ColliderHole);
     const float ease = float_min(1, (float) zox_delta_time * character_light_ease);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_i(Position3D, position);
         zox_sys_o(Brightness, brightness);
         zox_sys_o(BlockBrightness, block_brightness);
+        if (character_light_in_wall(ColliderHole_ ? &ColliderHole_[i] : NULL, position->value)) {
+            continue;   // it keeps the light it had till it's out
+        }
         const entity chunk = zox_get_link(world, e, ChunkLink);
         const float sky = character_light_of(world, chunk, position->value, zox_light_sky);
         if (sky < 0) {

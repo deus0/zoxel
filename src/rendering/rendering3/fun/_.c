@@ -1,6 +1,7 @@
 #include "split.c"
 #include "bind_mesh.c"
 #include "clones.c"
+#include "layered.c"
 #include "element3.c"
 #include "gpu.c"
 #include "outlines.c"

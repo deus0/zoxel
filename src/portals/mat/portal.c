@@ -6,6 +6,7 @@ typedef struct {
     gint tint;
     gint open;
     gint time;
+    gint outline_plane;
 } MaterialPortal;
 zoxc_custom(MaterialPortal);
 
@@ -17,7 +18,8 @@ MaterialPortal create_MaterialPortal(guint material) {
         .size = zox_gpu_get_material_property(material, "size"),
         .tint = zox_gpu_get_material_property(material, "tint"),
         .open = zox_gpu_get_material_property(material, "open"),
-        .time = zox_gpu_get_material_property(material, "time")
+        .time = zox_gpu_get_material_property(material, "time"),
+        .outline_plane = zox_gpu_get_material_property(material, "outline_plane")
     };
 }
 

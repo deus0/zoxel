@@ -1,5 +1,6 @@
 // tst: character_light, the real system reads hand-set sky and block light at a character's head, easing to it
 //  - separate head and middle values, a head above the chunk falling back to the middle, dark then lit again
+//  - its head in the wall it's going through, over its way in (ColliderHole), dark in there: it keeps the light it had
 //  - a bare character and chunk, no realm, player, terrain generation or wall-clock waits
 //  - run: bash bsh/tst.sh character_light
 byte zox_tst_character_light_ready(ecs* world) {
@@ -45,6 +46,10 @@ void zox_tst_character_light_check(ecs* world) {
     set_LightOctree(zox_getm(chunk, BlockLightOctree), depth, head, 51);
     zox_run(world, zox_id(character_light_system));
     const float again = zox_getv(character, Brightness);
+    set_LightOctree(zox_getm(chunk, LightOctree), depth, head, 0);
+    zox_setv(character, ColliderHole, obb_new(at, quaternion_identity, (float3) { 0.5f, 0.3f, 0.5f }));
+    zox_run(world, zox_id(character_light_system));
+    const float in_wall = zox_getv(character, Brightness);
     zox_delta_time = previous_dt;
     zox_log("[tst] character_light sampled [%.2f] block [%.2f] fallback [%.2f], lit [%.2f] dark [%.2f] again [%.2f]",
         sampled, block_sampled, fallback, lit, dark, again);
@@ -55,6 +60,7 @@ void zox_tst_character_light_check(ecs* world) {
         "the system didn't read both channels [%.3f] [%.3f]", lit, block_lit);
     zox_tst_check(dark == 0 && block_dark == 0, "the character stayed lit in darkness [%.3f] [%.3f]", dark, block_dark);
     zox_tst_check(again > 0.99f, "the character didn't light again [%.3f]", again);
+    zox_tst_check(in_wall == again, "going through a wall it took the light in there [%.3f]", in_wall);
 }
 
 void zox_tsts_character_light(ecs* world) {

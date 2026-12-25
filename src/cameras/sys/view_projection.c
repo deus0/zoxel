@@ -57,6 +57,12 @@ void frustum_to_planes_d3(
 //  there's next to nothing between the two
 #define camera_clip_least 0.05f
 
+// the projection a camera draws with: its near plane laid on its CameraClip, if that's far enough from its eye
+static inline float4x4 camera_clipped_projection(float4x4 projection, float4x4 transform, float4 clip) {
+    const float4 local = float4x4_plane_to_local(transform, clip);
+    return local.w < -camera_clip_least ? float4x4_clip_near(projection, local) : projection;
+}
+
 // Calculates our camera to world matrix
 //  - a CameraClip tilts only the matrix it draws with: the frustum its culling uses stays the whole view's
 void view_projection_matrix_system(iter* it) {
@@ -90,10 +96,8 @@ void view_projection_matrix_system(iter* it) {
             corners->value,
             planes->value);
         if (CameraClip_) {
-            const float4 clip = float4x4_plane_to_local(transform->value, CameraClip_[i].value);
-            if (clip.w < -camera_clip_least) {
-                vp_matrix->value = float4x4_multiply(view_matrix, float4x4_clip_near(projection->value, clip));
-            }
+            vp_matrix->value = float4x4_multiply(view_matrix,
+                camera_clipped_projection(projection->value, transform->value, CameraClip_[i].value));
         }
     }
     zox_sys_on_end();

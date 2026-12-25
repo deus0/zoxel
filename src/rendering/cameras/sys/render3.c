@@ -72,7 +72,7 @@ static void camera_render3(iter* it, byte early, byte early_order) {
         // only its viewport, cameras sharing the screen keep what the others drew
         zox_gpu_clear_rect(viewport_position, viewport_size);
         // outlines: a render camera's mask, cleared, drawn to by outlined models (doc/features/outlines.md)
-        render_outlines = fbo && !early && zox_camera_outlines && zox_gpu_outlines_supported();
+        render_outlines = fbo && zox_camera_outlines && zox_gpu_outlines_supported();
         if (render_outlines) {
             zox_gpu_clear_outline_mask();
         }

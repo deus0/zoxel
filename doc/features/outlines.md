@@ -23,6 +23,9 @@ the Camera Outlines setting (unsupported, greyed: gles2, web (webgl in software,
   pixels, x0.6 to 1 by the gap, x0.8 to 1.2 by the light's side; alpha 0.5 to 1 by the gap; colour a 0.12 shade of
   the model's own pixel, near black as the blocks' (to match the blocks' style, 2026-11-26). Near and far come from the
   camera's projection matrix (rendering/cameras/post_processing/fun/outlines.c), the depth and mask on texture units 1 and 2.
+- **In a portal** (2026-12-25): its picture is a view's own render texture, shown by no pass, so portal.frag draws the
+  lines as it reads it. rgba and portal.frag share `zox_outline` (view.glsl). A view's near plane lies on the way out, so
+  its depth is metres by a plane, not by near and far alone (`float4x4_depth_plane`, maths/fun/clip.c).
 - **Game view rgb**: it used rgba because the rgb shader's `vec3` output left alpha undefined, the blended view drew
   black on gl; the rgb shader writes alpha 1 now and the game view is rgb (`zox_game_render_texture_alpha`).
 - **Found on the way**: basic3_render_system (skybox) had no `!core.Disabled`, a Disabled skybox still drew; tst

@@ -2,7 +2,7 @@
 //  - a pair before a camera, a view drawn past each: more textures, frame and render buffers than before
 //  - its portals destroyed, their terrain gone (a realm unloaded), their camera gone, the pair shut (its views go after
 //    portal_view_keep): no view is left, and none of what they had
-//  - run: bash bsh/tst.sh portal_dispose (--vulkan)
+//  - run: bash bsh/tst.sh portal_dispose --module portals (--vulkan): in the whole game the menu fades over its pictures
 enum { zox_tst_pds_portals, zox_tst_pds_terrain, zox_tst_pds_camera, zox_tst_pds_shut, zox_tst_pds_ways };
 static const char* zox_tst_pds_labels[zox_tst_pds_ways] = { "destroyed", "terrain gone", "camera gone", "shut" };
 typedef struct { int textures, fbos, rbos, buffers; } zox_tst_pds_counts;

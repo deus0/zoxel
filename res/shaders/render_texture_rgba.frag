@@ -9,63 +9,17 @@ uniform float lids;     // the eyes closing, 0 open to 1 shut
 uniform float noise;    // the grain over the whole picture, 0 to 1 (setting "Noise")
 out vec4 frag_color;
 #ifdef zox_outlines
-// outlines (doc/features/outlines.md), the same as render_texture_rgb.frag's: the render camera's depth, and its mask (outlined models' id and own depth)
+// outlines (doc/features/outlines.md, view.glsl's zox_outline): the render camera's depth, and its mask (outlined
+//  models' id and own depth)
 uniform sampler2D depth_texture;
 precision highp usampler2D;
 uniform usampler2D mask_texture;
 uniform vec4 outline_data;      // on, the camera's near and far, a line's width in pixels times its depth (a block
                                 //  texture's texel, as blocks' baked outlines)
-const float OUTLINE_GAP_MIN = 0.0625;   // 4 model voxels: smaller steps in depth draw no line
-const float OUTLINE_GAP_FULL = 0.375;   // 24: a full line, steps between are fainter and thinner
-const vec2 OUTLINE_LIGHT_AWAY = vec2(0.7071, -0.7071);   // the light from the top left: thicker to the bottom right
-
-float outline_linear(float depth) {
-    float n = outline_data.y;
-    float f = outline_data.z;
-    float z = depth * 2.0 - 1.0;
-    return 2.0 * n * f / (f + n - z * (f - n));
-}
-
-// a model's linear depth at a pixel, 0 where none drew: the nearer of the depth buffer's and the mask's (a see
-//  through shell writes no depth, only its mask). Outlined models draw after terrain, nothing solid hides them after
-float outline_model(vec2 at, float scene) {
-    uvec2 mask = texelFetch(mask_texture, ivec2(at * vec2(textureSize(mask_texture, 0))), 0).xy;
-    if (mask.x == 0u) {
-        return 0.0;
-    }
-    return outline_linear(min(scene, uintBitsToFloat(mask.y)));
-}
-
-// the line from any outlined model nearer than this pixel, in 8 directions: its width by its depth, the gap and
-//  the light's side, near black (a dark shade of the model's colour), as the blocks' baked outlines
+// near and far as a plane for zox_outline's depth
 vec3 outline(vec3 color) {
-    vec2 texel = 1.0 / vec2(textureSize(depth_texture, 0));
-    float scene = texture(depth_texture, uv).r;
-    float model = outline_model(uv, scene);
-    float here = model > 0.0 ? model : outline_linear(scene);
-    float best = 0.0;
-    vec3 line = vec3(0.0);
-    for (int i = 0; i < 8; i++) {
-        float angle = float(i) * 0.7853982;
-        vec2 direction = vec2(cos(angle), sin(angle));
-        float side = 1.0 + 0.2 * dot(direction, OUTLINE_LIGHT_AWAY);
-        for (int r = 1; r <= 8; r++) {
-            vec2 at = uv + direction * float(r) * texel;
-            float there = outline_model(at, texture(depth_texture, at).r);
-            float gap = here - there;
-            if (there <= 0.0 || gap < OUTLINE_GAP_MIN) {
-                continue;
-            }
-            float g = smoothstep(OUTLINE_GAP_MIN, OUTLINE_GAP_FULL, gap);
-            float width = clamp(outline_data.w / there, 1.0, 5.0) * (0.6 + 0.4 * g) * side;
-            float coverage = (0.5 + 0.5 * g) * (1.0 - smoothstep(width - 0.5, width + 0.5, float(r)));
-            if (coverage > best) {
-                best = coverage;
-                line = texture(zexture, at).rgb * 0.12;
-            }
-        }
-    }
-    return mix(color, line, best);
+    float n = outline_data.y, f = outline_data.z;
+    return zox_outline(zexture, depth_texture, mask_texture, uv, color, vec4(0.0, 0.0, f + n, -2.0 * f * n) / (f - n), outline_data.w);
 }
 #endif
 

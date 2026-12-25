@@ -28,6 +28,7 @@ void zox_systems_characters3(ecs *world) {
         [in] transforms3.Position3D,
         [out] rendering.Brightness,
         [out] rendering.BlockBrightness,
+        [in] ?colliders.ColliderHole,
         [none] Character3
     );
     zox_system_1(

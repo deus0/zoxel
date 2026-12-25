@@ -6,7 +6,7 @@
 //  - two facing each other: each is in the other, over and over, a view for every one until portal_view_depth. The same
 //    camera a portal further, its depth one less, sees the same
 //  - a camera's views: only of the portals in its view, open, near enough; gone with their textures once they aren't wanted
-//  - run: bash bsh/tst.sh portal_views (--vulkan)
+//  - run: bash bsh/tst.sh portal_views --module portals (--vulkan): in the whole game the menu fades over its pictures
 typedef struct {
     const char* label;
     float3 in, in_normal, out, out_normal;

@@ -6,6 +6,13 @@ static inline float4 float4x4_plane_to_local(float4x4 m, float4 p) {
     return (float4) { float4_dot(m.x, p), float4_dot(m.y, p), float4_dot(m.z, p), float4_dot(m.w, p) };
 }
 
+// how far ahead of the eye a pixel is, from its depth, whatever plane the projection's near one is laid on: with its place
+//  on the screen x y and its depth z (all -1 to 1), w / (z - (x * plane x + y * plane y + plane z))
+static inline float4 float4x4_depth_plane(float4x4 projection) {
+    const float x = projection.x.z / projection.x.x, y = projection.y.z / projection.y.y;
+    return (float4) { x, y, x * projection.z.x + y * projection.z.y - projection.z.z, projection.w.z };
+}
+
 // a gl projection with its near plane laid on any plane (in view space, facing away from the eye, the eye behind it):
 //  what's on the eye's side is clipped, everything lands where it did on the screen, depth still orders what's left
 //  (Lengyel's oblique near plane). Its far plane tilts too, never into what the old one kept

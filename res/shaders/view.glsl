@@ -149,4 +149,59 @@ vec4 zox_ui_masked(vec4 m, float mask, vec4 fill, vec4 outline) {
     float b = mask - 1.0;
     return c + vec4(outline.rgb * b, b) * (1.0 - c.a);
 }
+
+#ifdef zox_outlines
+// outlines (doc/features/outlines.md) over a picture, from its camera's depth and its mask (outlined models' id and own
+//  depth): render_texture_rgba.frag and portal.frag; render_texture_rgb.frag has its own, for both eyes' layers
+//  - plane: what turns depth into metres ahead of the eye (float4x4_depth_plane)
+const float ZOX_OUTLINE_GAP_MIN = 0.0625;   // 4 model voxels: smaller steps in depth draw no line
+const float ZOX_OUTLINE_GAP_FULL = 0.375;   // 24: a full line, steps between are fainter and thinner
+const vec2 ZOX_OUTLINE_LIGHT_AWAY = vec2(0.7071, -0.7071);  // the light from the top left: thicker to the bottom right
+
+float zox_outline_linear(vec2 at, highp float depth, highp vec4 plane) {
+    return plane.w / (depth * 2.0 - 1.0 - dot(vec3(at * 2.0 - 1.0, 1.0), plane.xyz));
+}
+
+// a model's linear depth at a pixel, 0 where none drew: the nearer of the depth buffer's and the mask's (a see
+//  through shell writes no depth, only its mask). Outlined models draw after terrain, nothing solid hides them after
+float zox_outline_model(highp usampler2D masks, vec2 at, highp float scene, highp vec4 plane) {
+    highp uvec2 mask = texelFetch(masks, ivec2(at * vec2(textureSize(masks, 0))), 0).xy;
+    if (mask.x == 0u) {
+        return 0.0;
+    }
+    return zox_outline_linear(at, min(scene, uintBitsToFloat(mask.y)), plane);
+}
+
+// the line from any outlined model nearer than this pixel, in 8 directions: its width by its depth (width: pixels at a
+//  metre), the gap and the light's side, near black (a dark shade of the model's colour), as the blocks' baked outlines
+vec3 zox_outline(sampler2D picture, sampler2D depths, highp usampler2D masks, vec2 uv, vec3 color, highp vec4 plane, float width) {
+    vec2 texel = 1.0 / vec2(textureSize(depths, 0));
+    highp float scene = texture(depths, uv).r;
+    float model = zox_outline_model(masks, uv, scene, plane);
+    float here = model > 0.0 ? model : zox_outline_linear(uv, scene, plane);
+    float best = 0.0;
+    vec3 line = vec3(0.0);
+    for (int i = 0; i < 8; i++) {
+        float angle = float(i) * 0.7853982;
+        vec2 direction = vec2(cos(angle), sin(angle));
+        float side = 1.0 + 0.2 * dot(direction, ZOX_OUTLINE_LIGHT_AWAY);
+        for (int r = 1; r <= 8; r++) {
+            vec2 at = uv + direction * float(r) * texel;
+            float there = zox_outline_model(masks, at, texture(depths, at).r, plane);
+            float gap = here - there;
+            if (there <= 0.0 || gap < ZOX_OUTLINE_GAP_MIN) {
+                continue;
+            }
+            float g = smoothstep(ZOX_OUTLINE_GAP_MIN, ZOX_OUTLINE_GAP_FULL, gap);
+            float wide = clamp(width / there, 1.0, 5.0) * (0.6 + 0.4 * g) * side;
+            float coverage = (0.5 + 0.5 * g) * (1.0 - smoothstep(wide - 0.5, wide + 0.5, float(r)));
+            if (coverage > best) {
+                best = coverage;
+                line = texture(picture, at).rgb * 0.12;
+            }
+        }
+    }
+    return mix(color, line, best);
+}
+#endif
 #endif

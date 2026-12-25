@@ -76,7 +76,8 @@ Two OpenGL ES software profiles sampled the Zoxel menu at 320×180 for 240 and 1
 Done (2026-11-28): `character_light_system` (characters3/sys/light.c) samples its chunk's light octree at its head
 (`chunk_light_at`, lights3/fun/sample.c, under the chunk's `LightLock`), its `Brightness` easing to it; the
 skeleton render draws each mesh with its character's `Brightness`, and the sky's light on top (bone.vert).
-tst `character_light`: bright in the open, dark under the ground, bright again.
+One going through a portal keeps its light while where it's read is in the wall (its `ColliderHole`'s depth), dark in there.
+tst `character_light`: bright in the open, dark under the ground, bright again, kept in a wall.
 
 ## Splitting light: open, measure first
 

@@ -2,7 +2,7 @@
 //  - a cube a metre a side, its middle 0.2 in front of the way in: 0.7 of it is still there, 0.3 has come out
 //  - a camera on each portal's line, looking along its surface from the side: whole first, then split. The two halves it
 //    draws add up to the whole, and none of either is behind its portal
-//  - run: bash bsh/tst.sh portal_split (--vulkan)
+//  - run: bash bsh/tst.sh portal_split --module portals (--vulkan): in the whole game the menu fades over its pictures
 #define zox_tst_psplit_front 0.2f
 const char* zox_tst_psplit_shots[] = { "portal_split_whole.bmp", "portal_split_in.bmp", "portal_split_out.bmp" };
 int zox_tst_psplit_stage = 0;

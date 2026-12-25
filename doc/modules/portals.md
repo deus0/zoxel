@@ -29,7 +29,7 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
 - Its `Rotation3D`: +z out of the surface, +y up it. `quaternion_from_normal_up(normal, up)` makes one for any surface:
   give it the world's up on a wall, the way its maker faces on a floor or a ceiling
 - `spawn_portal(world, prefab_portal, terrain, point, rotation, size, color, lifetime)`: `portal_surface_offset` off
-  the surface, so the two don't flicker. It goes with its terrain; `lifetime` in seconds, 0 for permanent
+  the surface, and drawn over it from any distance (`zox_gpu_layered_begin`, rendering3), so the two don't flicker. It goes with its terrain; `lifetime` in seconds, 0 for permanent
 
 ## Pairs
 
@@ -110,6 +110,8 @@ thrown things. Not one with `NoClip`. A portal is only for the bodies of its own
    more than going in did (`portal_lead`), so a body standing in a portal doesn't flicker between the two.
    A head swaying or turning round just out of one doesn't take its body back: it's moved out by as much (`portal_back_speed`)
 
+Its light ([day and night](../features/day_night.md)) is the one it had while its head is in the wall, dark in there.
+
 What has no `Bounds3D` goes through on its own: `portal_crossing` is the first open portal in a move's way, a projectile
 asks it (`projectile_portal`, src/skills/fun).
 
@@ -137,6 +139,7 @@ camera at the same place to the way out as the first is to the way in, with its 
 from anywhere.
 
 - It's clipped at the way out (`CameraClip`): the wall it's on, and what's behind, isn't in the way
+- Its outlines are the portal's to draw, from the view's depth and mask, as its picture has none ([outlines](../features/outlines.md))
 - Only for open portals in view, seen from the front, nearer than `portal_view_distance` (48m), a camera's nearest
   `portal_views_most` (4). Else a portal is its colour, turning slowly
 - A portal seen through a portal: a view has views of its own (its viewer the view, not the camera), `portal_view_depth`

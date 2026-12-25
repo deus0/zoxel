@@ -1,7 +1,7 @@
 // tst: maths_clip, planes through matrices, and a projection's near plane laid on one (src/maths/fun/clip.c)
 //  - a point is as far from a plane before a transform as after it
 //  - clipped near: a point on the eye's side of the plane is clipped, one past it isn't, each where it was on the screen,
-//    the farther of two still the farther
+//    the farther of two still the farther, and its depth still tells how far ahead it is
 //  - run: bash bsh/tst.sh maths_clip
 static float4 zox_tst_clip_project(float4x4 m, float3 v) {
     return (float4) { float3_dot((float3) { m.x.x, m.y.x, m.z.x }, v) + m.w.x, float3_dot((float3) { m.x.y, m.y.y, m.z.y }, v) + m.w.y,
@@ -11,7 +11,7 @@ static float4 zox_tst_clip_project(float4x4 m, float3 v) {
 void zox_tst_maths_clip_check(ecs* world) {
     (void) world;
     zox_tst_maths_seed = 77;
-    zox_tst_maths_worst local = { 0 }, screen = { 0 };
+    zox_tst_maths_worst local = { 0 }, screen = { 0 }, ahead_of = { 0 };
     // 90 degrees up, 16:9, 0.003 to 700: the game's own
     const float nearest = 0.003f, farthest = 700;
     float4x4 projection = { { 9 / 16.0f, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, -(farthest + nearest) / (farthest - nearest), -1 },
@@ -39,11 +39,17 @@ void zox_tst_maths_clip_check(ecs* world) {
             kept += past > 0;
             clipped += past < 0;
         }
+        if (past > 0.01f) {
+            const float4 depth = float4x4_depth_plane(oblique);
+            const float x = after.x / after.w, y = after.y / after.w, z = after.z / after.w;
+            zox_tst_maths_track(&ahead_of, fabsf(depth.w / (z - (x * depth.x + y * depth.y + depth.z)) / deep - 1), i);
+        }
         const float4 behind = zox_tst_clip_project(oblique, float3_scale(seen, 1.2f));
         disordered += past > 0 && behind.z / behind.w <= after.z / after.w;
     }
     zox_tst_maths_expect(local, 1e-3f, "float4x4_plane_to_local keeps a point's distance");
     zox_tst_maths_expect(screen, 1e-5f, "float4x4_clip_near leaves points where they were on the screen");
+    zox_tst_maths_expect(ahead_of, 1e-2f, "float4x4_depth_plane tells how far ahead a point is");
     zox_tst_check(kept > 100 && clipped > 100, "[%i] points past the plane and [%i] before it, too few to tell", kept, clipped);
     zox_tst_check(!wrong, "[%i] points clipped that shouldn't be, or not that should", wrong);
     zox_tst_check(!disordered, "[%i] points behind another were drawn before it", disordered);

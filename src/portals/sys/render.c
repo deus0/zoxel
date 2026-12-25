@@ -1,3 +1,14 @@
+// its view's outlines, drawn as its picture is: from the view's depth and mask, as a render texture's pass draws a
+//  camera's (post_outlines_bind). Returns whether it bound them
+static byte portal_outlines_bind(ecs* world, guint material, const MaterialPortal* attributes, entity view, const PortalPicture* picture) {
+    if (attributes->outline_plane < 0) {
+        return 0;   // a shader without them (gles2)
+    }
+    const float focal = picture->size.y / (2 * tanf(zox_getv(view, FieldOfView) * 0.5f * degreesToRadians));
+    zox_gpu_float4(attributes->outline_plane, picture->depth_plane);
+    return post_outlines_bind(material, zox_getv(view, RenderBufferLink), focal, zox_getv(view, ProjectionMatrix));
+}
+
 // draws portals: each shows the camera drawing now its own view past the other one, or without one (shut, too far, too
 //  many portals deep, in xr) its colour
 void portal_render3_system(iter* it) {
@@ -6,6 +17,8 @@ void portal_render3_system(iter* it) {
     PortalPicture* own = zox_valid(renderer_camera) && zox_has(renderer_camera, PortalPicture) ? zox_getm(renderer_camera, PortalPicture) : NULL;
     if (own) {
         own->matrix = render_camera_matrix;     // a view drawing: where its picture has what
+        own->depth_plane = float4x4_depth_plane(camera_clipped_projection(zox_getv(renderer_camera, ProjectionMatrix),
+            zox_getv(renderer_camera, TransformMatrix), zox_getv(renderer_camera, CameraClip)));
         own->drawn = own->texture != 0;
     }
     const entity portal_material = zox_get_link(world, prefab_portal, MaterialLink);
@@ -42,6 +55,7 @@ void portal_render3_system(iter* it) {
         if (!begun) {
             begun = 1;
             zox_gpu_material(material);
+            zox_gpu_layered_begin();
             zox_gpu_float(attributes->time, (float) fmod(zox_current_time, 2 * M_PI));
         }
         const entity other = zox_get_link(world, e, PortalLink);
@@ -50,11 +64,13 @@ void portal_render3_system(iter* it) {
         const byte open = picture && picture->drawn && picture->texture && zox_getv(view, PortalSeen) == zox_current_time;
         const float4x4 model = float4x4_transform_scale3(position->value, rotation->value, (float3) { size.x, size.y, 1 });
         zox_gpu_float4x4(attributes->mvp_matrix, float4x4_multiply(model, render_camera_matrix));
+        byte outlines = 0;
         if (open) {
             // a point on it comes out of the other mirrored across: its own model there (quad3_carry)
             const float4x4 there = float4x4_transform_scale3(zox_getv(other, Position3D), zox_getv(other, Rotation3D),
                 (float3) { -size.x, size.y, -1 });
             zox_gpu_float4x4(attributes->view_matrix, float4x4_multiply(there, picture->matrix));
+            outlines = portal_outlines_bind(world, material, attributes, view, picture);
             zox_gpu_bind_texture(picture->texture);
         }
         zox_gpu_float(attributes->open, open);
@@ -63,11 +79,16 @@ void portal_render3_system(iter* it) {
         zox_gpu_bind_buffer_element(mesh->value.x);
         opengl_enable_vertex_buffer(attributes->vertex_position, mesh->value.y);
         zox_gpu_render3(indicies->value);
+        if (outlines) {
+            zox_gpu_bind_texture_unit(1, 0);
+            zox_gpu_bind_texture_unit(2, 0);
+        }
         if (open) {
             zox_gpu_reset_texture();
         }
     }
     if (begun) {
+        zox_gpu_layered_end();
         zox_gpu_disable_attribute(attributes->vertex_position);
         zox_gpu_reset_mesh();
         zox_disable_material();

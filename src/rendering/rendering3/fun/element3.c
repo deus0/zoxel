@@ -12,6 +12,7 @@ const MaterialTextured3D* element3_draw_begin(ecs* world) {
     const MaterialTextured3D* attributes = zox_get(material_element3, MaterialTextured3D);
     zox_gpu_enable_blend_premultiplied();    // ui3D.frag's
     zox_gpu_enable_depth_test();
+    zox_gpu_layered_begin();    // over what they lie on: a sign's text
     zox_gpu_material(zox_getv(material_element3, MaterialGPULink));
     zox_gpu_float(attributes->brightness, element3_brightness);
     zox_gpu_float(attributes->alpha_cutoff, 0);
@@ -129,6 +130,7 @@ void element3_draw_pass(const MaterialTextured3D* attributes, byte depth_only) {
 }
 
 void element3_draw_end(const MaterialTextured3D* attributes) {
+    zox_gpu_layered_end();
     zox_gpu_set_depth_mask(1);
     zox_gpu_set_color_mask(1);
     zox_gpu_float(attributes->alpha_cutoff, 0);

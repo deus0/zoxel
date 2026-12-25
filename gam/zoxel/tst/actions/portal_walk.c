@@ -65,7 +65,8 @@ static int zox_tst_pw_drawn(ecs* world) {
 // its last use is over, another can begin
 static byte zox_tst_pw_skill_idle(ecs* world, entity skill) {
     return !zox_getv(skill, ActivateBegin) && !zox_getv(skill, Activate) &&
-        !(zox_has(skill, WarmupState) && zox_getv(skill, WarmupState)) && !(zox_has(skill, CooldownState) && zox_getv(skill, CooldownState));
+        !(zox_has(skill, WarmupAt) && zox_getv(skill, WarmupAt)) && !(zox_has(skill, WarmupState) && zox_getv(skill, WarmupState)) &&
+        !(zox_has(skill, CooldownAt) && zox_getv(skill, CooldownAt)) && !(zox_has(skill, CooldownState) && zox_getv(skill, CooldownState));
 }
 
 // a body put somewhere, still

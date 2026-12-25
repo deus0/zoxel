@@ -12,6 +12,7 @@ zox_tag(PortalViewer);      // view -> the camera it's shown to, gone with it
 zoxc_double(PortalSeen);    // when it was last wanted, the engine's time
 typedef struct {
     float4x4 matrix;        // the view projection its texture was last drawn with
+    float4 depth_plane;     // its depth to metres (float4x4_depth_plane), for its outlines
     int2 size;              // what its texture was made for: made again when any of these isn't what it has now
     guint texture, fbo;
     byte hdr;
