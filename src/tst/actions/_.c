@@ -68,4 +68,9 @@ void zox_tsts_zoxel_actions(ecs* world) {
     for (uint i = 0; i < sizeof(app_tests) / sizeof(*app_tests); i++) {
         zox_tst_set_app(app_tests[i]);
     }
+    // 15 to 60 seconds each: by hand, not in ci (doc/engine/tests.md, Manual tests)
+    zox_tst_set_manual("portal_walk");
+    zox_tst_set_manual("portal_far");
+    zox_tst_set_manual("portal_saves");
+    zox_tst_set_manual("portal_town");
 }

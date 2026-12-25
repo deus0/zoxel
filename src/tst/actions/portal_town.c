@@ -9,13 +9,11 @@
 //  - run: bash bsh/tst.sh portal_town, then look at the three
 #define zox_tst_ptown_none 100
 int zox_tst_ptown_stage = 0, zox_tst_ptown_frames = 0;
-double zox_tst_ptown_time = 0;
 int2 zox_tst_ptown_home, zox_tst_ptown_there;    // the two regions
 float3 zox_tst_ptown_first;                       // where it stood by the first
 
 static void zox_tst_ptown_next(void) {
     zox_tst_ptown_stage++;
-    zox_tst_ptown_time = zox_current_time;
 }
 
 static entity zox_tst_ptown_house(ecs* world, int2 region) {
@@ -45,7 +43,6 @@ byte zox_tst_portal_town_ready(ecs* world) {
         return 0;
     }
     zox_tst_progress(zox_tst_ptown_stage * 10000 + zox_tst_ptown_frames++);
-    const double t = zox_current_time - zox_tst_ptown_time;
     const entity character = zox_tst_player_character(world), terrain = local_terrain;
     const float high = zox_getv(character, Bounds3D).y;
     const float3 at = zox_getv(character, Position3D);
@@ -86,17 +83,13 @@ byte zox_tst_portal_town_ready(ecs* world) {
             const byte faced = zox_tst_pw_face(world, character, zox_getv(portal, Position3D));
             const entity other = zox_get_link(world, portal, PortalLink);
             const byte whole = zox_valid(other) && zox_tst_pfar_ground(world, terrain, zox_getv(other, Position3D));
-            if (t > 60) {
-                zox_tst_check(0, "its other end linked [%i], its ground there [%i]", zox_valid(other), whole);
-                return 1;
-            }
-            if (t < 3 || !whole || !faced || zox_tst_terrain_busy(world, terrain)) {
+            if (!whole || !faced || zox_tst_terrain_busy(world, terrain)) {
                 return 0;
             }
             zox_tst_check(zox_tst_ptown_scouts(world, house) == 1, "it has [%i] scouts, not one", zox_tst_ptown_scouts(world, house));
             zox_tst_check(int2_equals(zox_getv(zox_get_parent(world, other), PortalRegion), zox_tst_ptown_home), "its other end leads somewhere else");
-            zox_log("[tst] [metric] portal_town: region [%ix%i], [%.0f] metres off, open and its land there in [%.1fs]", zox_tst_ptown_there.x, zox_tst_ptown_there.y,
-                float3_distance(at, zox_getv(other, Position3D)), t);
+            zox_log("[tst] [metric] portal_town: region [%ix%i], [%.0f] metres off", zox_tst_ptown_there.x, zox_tst_ptown_there.y,
+                float3_distance(at, zox_getv(other, Position3D)));
             zox_tst_pw_shoot(zox_tst_ptown_stage == 1 ? "portal_town.bmp" : "portal_town_in.bmp");
             zox_tst_ptown_next();
             return 0;
@@ -105,8 +98,8 @@ byte zox_tst_portal_town_ready(ecs* world) {
         case 5: {
             zox_tst_waiting = "walking in";
             const entity other = zox_get_link(world, portal, PortalLink);
-            if (t < 0.5) {
-                return 0;   // its picture's taken
+            if (zox_screenshot_request[0]) {
+                return 0;   // its picture's still to be taken
             }
             if (zox_valid(other) && float3_distance(at, zox_getv(other, Position3D)) < 2) {
                 const quad3 out = portal_quad(world, other);
@@ -117,21 +110,15 @@ byte zox_tst_portal_town_ready(ecs* world) {
             }
             const float3 way = float3_normalize(float3_sub(zox_tst_ptown_before(world, house, 0, 0), zox_tst_ptown_before(world, house, 4, 0)));
             zox_setv(character, Velocity3D, ((float3) { way.x * 2, zox_getv(character, Velocity3D).y, way.z * 2 }));
-            if (t > 20) {
-                zox_tst_check(0, "it didn't go through, [%.2f %.2f %.2f] from it", at.x - zox_getv(portal, Position3D).x, at.y - zox_getv(portal, Position3D).y, at.z - zox_getv(portal, Position3D).z);
-                return 1;
-            }
             return 0;
         }
         case 4: {
             zox_tst_waiting = "standing in the other town, its land to come";
-            const byte linked = zox_valid(zox_get_link(world, portal, PortalLink));
-            if (t < 3 || ((!linked || zox_tst_terrain_busy(world, terrain)) && t < 60)) {
+            if (!zox_valid(zox_get_link(world, portal, PortalLink)) || zox_tst_terrain_busy(world, terrain) || zox_getv(character, Grounded) != ground_state_grounded) {
                 return 0;
             }
             const float floor = (zox_getv(house, HomeFloor) + 2) * zox_getv(terrain, BlockScale);
-            zox_tst_check(linked, "there, its way back is shut");
-            zox_tst_check(zox_getv(character, Grounded) == ground_state_grounded && fabsf(at.y - high - floor) < 0.1f, "it isn't standing on that house's floor, [%.2f] off", at.y - high - floor);
+            zox_tst_check(fabsf(at.y - high - floor) < 0.1f, "it isn't standing on that house's floor, [%.2f] off", at.y - high - floor);
             zox_tst_check(int2_equals(zox_getv(house, PortalRegion), zox_tst_ptown_home), "that house leads somewhere else");
             zox_tst_pw_shoot("portal_town_there.bmp");
             // at its portal, to walk back
@@ -144,10 +131,9 @@ byte zox_tst_portal_town_ready(ecs* world) {
             const float off = town_portals_reach;    // each way, past where a scout stays
             zox_setv(character, Position3D, float3_add(zox_tst_ptown_first, (float3) { off, 0, off }));
             zox_setv(character, Velocity3D, float3_zero);
-            if (zox_tst_ptown_scouts(world, zox_tst_ptown_house(world, zox_tst_ptown_home)) && t < 10) {
+            if (zox_tst_ptown_scouts(world, zox_tst_ptown_house(world, zox_tst_ptown_home))) {
                 return 0;
             }
-            zox_tst_check(!zox_tst_ptown_scouts(world, zox_tst_ptown_house(world, zox_tst_ptown_home)), "[%i] scouts are left with nobody by", zox_tst_ptown_scouts(world, zox_tst_ptown_house(world, zox_tst_ptown_home)));
             zox_tst_ptown_next();
             return 1;
         }

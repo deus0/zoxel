@@ -13,7 +13,6 @@
 #define zox_tst_pw_x 12     // the walls: across x, and z, blocks from its feet
 #define zox_tst_pw_z 8
 int zox_tst_pw_stage = 0, zox_tst_pw_frames = 0, zox_tst_pw_ends = 0;
-double zox_tst_pw_time = 0;
 int3 zox_tst_pw_feet;
 entity zox_tst_pw_skill = 0, zox_tst_pw_portals[2];
 float3 zox_tst_pw_look, zox_tst_pw_last;
@@ -26,7 +25,6 @@ int zox_tst_pw_fbos = 0, zox_tst_pw_rbos = 0;          // on the gpu before the 
 static void zox_tst_pw_next(void) {
     zox_tst_pw_stage++;
     zox_tst_pw_frames = 0;
-    zox_tst_pw_time = zox_current_time;
 }
 
 static float3 zox_tst_pw_at(float x, float y, float z, float scale) {
@@ -53,6 +51,27 @@ static int zox_tst_pw_views(ecs* world) {
         count += zox_valid(zox_get_link(world, e, PortalView));
     zox_each_end();
     return count;
+}
+
+// the views with a picture
+static int zox_tst_pw_drawn(ecs* world) {
+    int count = 0;
+    zox_each_begin(PortalPicture);
+        count += zox_valid(zox_get_link(world, e, PortalView)) && zox_get(e, PortalPicture)->drawn;
+    zox_each_end();
+    return count;
+}
+
+// its last use is over, another can begin
+static byte zox_tst_pw_skill_idle(ecs* world, entity skill) {
+    return !zox_getv(skill, ActivateBegin) && !zox_getv(skill, Activate) &&
+        !(zox_has(skill, WarmupState) && zox_getv(skill, WarmupState)) && !(zox_has(skill, CooldownState) && zox_getv(skill, CooldownState));
+}
+
+// a body put somewhere, still
+static void zox_tst_pw_put(ecs* world, entity e, float3 at) {
+    zox_setv(e, Position3D, at);
+    zox_setv(e, Velocity3D, float3_zero);
 }
 
 static entity zox_tst_pw_realm_skill(ecs* world, entity realm) {
@@ -88,6 +107,21 @@ static void zox_tst_pw_build(ecs* world, entity terrain, entity realm) {
     }
 }
 
+// are the floor and both walls there, the room between them clear, and nothing left to make
+static byte zox_tst_pw_built(ecs* world, entity terrain) {
+    const float scale = zox_getv(terrain, BlockScale);
+    const float3 from = zox_tst_pw_at(4, 1.5f, 1.5f, scale);
+    const float3 ends[3] = { zox_tst_pw_at(4, -1, 1.5f, scale), zox_tst_pw_at(zox_tst_pw_x + 1, 1.5f, 1.5f, scale), zox_tst_pw_at(4, 1.5f, zox_tst_pw_z + 1, scale) };
+    const float want[3] = { 1.5f * scale, (zox_tst_pw_x - 4) * scale, (zox_tst_pw_z - 1.5f) * scale };
+    for (byte i = 0; i < 3; i++) {
+        float3 point, normal;
+        if (!voxel_ground_ray(world, terrain, from, ends[i], &point, &normal) || fabsf(float3_distance(from, point) - want[i]) > 0.05f) {
+            return 0;
+        }
+    }
+    return !zox_tst_terrain_busy(world, terrain);
+}
+
 byte zox_tst_portal_walk_ready(ecs* world) {
     if (zox_tst_pw_stage < 100 && !zox_tst_player_spawn_ready(world)) {
         return 0;
@@ -98,9 +132,9 @@ byte zox_tst_portal_walk_ready(ecs* world) {
         if (zox_getv(local_game, GameState) != zox_game_none) {
             return 0;
         }
-        return zox_tst_pw_ends++ > 30;
+        zox_tst_waiting = "the portals' views and buffers to go";
+        return !zox_tst_pw_views(world) && zox_gpu_fbos_live <= zox_tst_pw_fbos && zox_gpu_rbos_live <= zox_tst_pw_rbos;
     }
-    const double t = zox_current_time - zox_tst_pw_time;
     const entity character = zox_tst_player_character(world), terrain = local_terrain;
     const entity camera = zox_get_link(world, character, CameraLink), realm = zox_get_link(world, character, RealmLink);
     const float scale = zox_getv(terrain, BlockScale);
@@ -132,10 +166,9 @@ byte zox_tst_portal_walk_ready(ecs* world) {
         }
         case 1:
             zox_tst_waiting = "the walls";
-            if (t < 2) {
-                zox_setv(character, Position3D, float3_add(zox_tst_pw_at(4, 0.1f, 0, scale), (float3) { 0, zox_getv(character, Bounds3D).y, 0 }));
-                zox_setv(character, Velocity3D, float3_zero);
-            } else if (t > 3) {
+            if (!zox_tst_pw_built(world, terrain)) {
+                zox_tst_pw_put(world, character, float3_add(zox_tst_pw_at(4, 0.1f, 0, scale), (float3) { 0, zox_getv(character, Bounds3D).y, 0 }));
+            } else if (zox_getv(character, Grounded) == ground_state_grounded) {
                 zox_tst_pw_next();
             }
             return 0;
@@ -147,7 +180,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 zox_tst_pw_rbos = zox_gpu_rbos_live;
             }
             const float3 target = zox_tst_pw_stage == 2 ? zox_tst_pw_at(zox_tst_pw_x, 1.8f, 2, scale) : zox_tst_pw_at(1, 1.8f, zox_tst_pw_z, scale);
-            if (zox_tst_pw_face(world, character, target) && t > 0.6) {
+            if (zox_tst_pw_face(world, character, target) && zox_tst_pw_skill_idle(world, zox_tst_pw_skill)) {
                 zox_setv(zox_tst_pw_skill, ActivateBegin, zox_dirty_trigger);
                 zox_tst_pw_next();
             }
@@ -158,12 +191,8 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             const byte slot = zox_tst_pw_stage == 5;
             zox_tst_waiting = "the portal to open";
             p[slot] = portal_cast_of(world, character, slot);
-            if (!zox_valid(p[slot]) && t < 3) {
-                return 0;
-            }
-            zox_tst_check(zox_valid(p[slot]), "portal [%i] didn't open", slot);
             if (!zox_valid(p[slot])) {
-                return 1;
+                return 0;
             }
             const float2 size = zox_getv(p[slot], Size2);
             const float3 body = zox_getv(character, Bounds3D);
@@ -178,9 +207,8 @@ byte zox_tst_portal_walk_ready(ecs* world) {
         case 6:
         case 7:
             zox_tst_waiting = "the view through a portal";
-            zox_tst_pw_face(world, character, zox_getv(p[zox_tst_pw_stage - 6], Position3D));
-            if (t > 1.5 && zox_tst_pw_frames < 100000) {
-                zox_tst_check(zox_tst_pw_views(world) > 0, "no view of the other side is drawn");
+            if (zox_tst_pw_face(world, character, zox_getv(p[zox_tst_pw_stage - 6], Position3D)) && zox_tst_pw_drawn(world) &&
+                zox_getv(p[zox_tst_pw_stage - 6], PortalOpened) == 1 && !zox_screenshot_request[0]) {
                 zox_tst_check(zox_gpu_fbos_live > zox_tst_pw_fbos && zox_gpu_rbos_live > zox_tst_pw_rbos, "a view has no buffers, nothing to give back");
                 zox_tst_pw_shoot(zox_tst_pw_stage == 6 ? "portal_blue.bmp" : "portal_red.bmp");
                 zox_tst_pw_next();
@@ -194,17 +222,17 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             }
             const float3 door = zox_getv(p[0], Position3D);
             const float3 at = { door.x - 0.6f, zox_getv(character, Position3D).y, door.z + 0.15f };     // not quite straight at it
-            if (t < 0.5) {
-                zox_setv(character, Position3D, at);
+            if (!zox_tst_pw_ends) {
+                zox_tst_pw_ends = 1;
+                zox_tst_pw_put(world, character, at);
             }
-            zox_tst_pw_face(world, character, (float3) { door.x, door.y - 0.4f, door.z });
-            if (t > 1) {
+            // its aim goes in too: the floor past the other, not the wall this one is on
+            const RaycastVoxelData* aim = raycast_of(world, character);
+            const quad3 out = portal_quad(world, p[1]);
+            zox_tst_waiting = "its aim to go through";
+            if (zox_tst_pw_face(world, character, (float3) { door.x, door.y - 0.4f, door.z }) && aim->result == rayhit_terrain && quad3_distance(&out, aim->hit) < 2) {
                 zox_tst_pw_last = zox_getv(character, Position3D);
-                // its aim goes in too: the floor past the other, not the wall this one is on
-                const RaycastVoxelData* aim = raycast_of(world, character);
-                const quad3 out = portal_quad(world, p[1]);
-                zox_tst_check(aim->result == rayhit_terrain && quad3_distance(&out, aim->hit) < 2, "through the portal it aims at [%i] [%.2f %.2f %.2f]",
-                    aim->result, aim->hit.x, aim->hit.y, aim->hit.z);
+                zox_tst_pw_ends = 0;
                 zox_tst_pw_next();
             }
             return 0;
@@ -223,6 +251,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 zox_tst_check(float3_dot(look, want) > 0.99f, "its view didn't turn with it [%.3f]", float3_dot(look, want));
                 zox_tst_check(float3_dot(v, quad3_normal(&out)) > 1, "it isn't moving out of it [%.2f]", float3_dot(v, quad3_normal(&out)));
                 zox_tst_pw_shoot("portal_out.bmp");
+                zox_tst_pw_ends = 0;
                 zox_tst_pw_next();
                 return 0;
             }
@@ -233,23 +262,22 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 zox_tst_pw_shoot("portal_in.bmp");
                 zox_tst_pw_ends = 1;
             }
-            if (t > 6) {
-                zox_tst_check(0, "it didn't go through, it's at [%.2f %.2f %.2f], the portal at [%.2f %.2f %.2f]", at.x, at.y, at.z, door.x, door.y, door.z);
-                return 1;
-            }
             return 0;
         }
         case 10: {
             // half in the blue one, the camera off its head and by the side, both walls in view
             zox_tst_waiting = "a body half through";
-            if (zox_screenshot_request[0] && zox_tst_pw_frames < 5) {
+            if (zox_screenshot_request[0]) {
                 return 0;
             }
             const quad3 in = portal_quad(world, p[0]);
-            if (t < 0.4) {
-                zox_setv(character, Position3D, ((float3) { in.position.x - 1.5f, in.position.y, in.position.z }));
+            if (!zox_tst_pw_ends) {
+                zox_tst_pw_ends = 1;
+                zox_tst_pw_put(world, character, (float3) { in.position.x - 1.5f, in.position.y, in.position.z });
                 zox_setv(character, Rotation3D, quaternion_from_axis_angle(float3_up, M_PI / 2));
-                zox_setv(character, Velocity3D, float3_zero);
+                return 0;
+            }
+            if (zox_getv(character, Grounded) != ground_state_grounded) {
                 return 0;
             }
             if (zox_get_parent(world, camera)) {
@@ -259,19 +287,15 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             const float3 eye = zox_tst_pw_at(1.5f, 5, -5, scale), target = zox_tst_pw_at(7, 1.5f, 5, scale);
             zox_setv(camera, Position3D, eye);
             zox_setv(camera, Rotation3D, camera_look_at(eye, target));
-            // moved by its place, not its speed: a slow frame would step it all the way through
+            // moved by its place, the same step each frame: at its speed a slow frame would step it all the way through
             float3 at = zox_getv(character, Position3D);
             const byte there = in.position.x - at.x < 0.04f;
-            at.x = in.position.x - float_max(0.03f, 1.5f - 0.8f * (float) (t - 0.4));
+            at.x = float_min(at.x + 0.02f, in.position.x - 0.03f);
             zox_setv(character, Position3D, at);
             zox_setv(character, Velocity3D, ((float3) { 0, zox_getv(character, Velocity3D).y, 0 }));
-            if (there && zox_tst_pw_frames > 20) {
-                zox_tst_check(zox_has(character, MeshSplit), "its body isn't on both sides");
+            if (there && zox_has(character, MeshSplit)) {
                 zox_tst_pw_shoot("portal_half.bmp");
                 zox_tst_pw_next();
-            } else if (t > 6) {
-                zox_tst_check(0, "it isn't half through, at [%.2f %.2f %.2f]", at.x, at.y, at.z);
-                return 1;
             }
             return 0;
         }
@@ -294,10 +318,9 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                     (float3) { in.position.x - 1.5f, in.position.y + 0.1f, in.position.z }, quaternion_from_axis_angle(float3_up, M_PI / 2), NULL);
                 return 0;
             }
-            if (t < 1.5) {
+            if (!zox_has(zox_tst_pw_npc, Npc) || !zox_valid(get_skeleton(world, zox_tst_pw_npc)) || zox_getv(zox_tst_pw_npc, Grounded) != ground_state_grounded) {
                 return 0;
             }
-            zox_tst_check(zox_has(zox_tst_pw_npc, Npc) && zox_valid(get_skeleton(world, zox_tst_pw_npc)), "it isn't a villager with a body");
             zox_setv(zox_tst_pw_npc, Position3D, ((float3) { in.position.x - 1.2f, zox_getv(zox_tst_pw_npc, Position3D).y, in.position.z }));
             zox_tst_pw_last = zox_getv(zox_tst_pw_npc, Position3D);
             zox_tst_pw_ends = 0;
@@ -305,7 +328,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             return 0;
         }
         case 13: {
-            // walked in, then left to stand a second
+            // walked in, then on till it's whole again
             zox_tst_waiting = "the villager to go through";
             const entity e = zox_tst_pw_npc;
             const quad3 in = portal_quad(world, p[0]), out = portal_quad(world, p[1]);
@@ -317,7 +340,6 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 zox_tst_check(quad3_distance(&out, at) < 1 && float3_dot(v, quad3_normal(&out)) > 1, "the villager didn't walk out of the other");
                 const float3 facing = float4_rotate_float3(zox_getv(e, Rotation3D), (float3) { 0, 0, 1 });
                 zox_tst_check(float3_dot(facing, quad3_normal(&out)) > 0.8f, "the villager doesn't face the way it goes [%.2f]", float3_dot(facing, quad3_normal(&out)));
-                zox_tst_pw_time = zox_current_time;
             }
             zox_tst_pw_last = at;
             if (!zox_tst_pw_through) {
@@ -327,25 +349,20 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                     zox_tst_pw_shoot("portal_npc.bmp");
                     zox_tst_pw_ends = 1;
                 }
-                if (t > 6) {
-                    zox_tst_check(0, "the villager didn't go through, it's at [%.2f %.2f %.2f]", at.x, at.y, at.z);
-                    return 1;
-                }
                 return 0;
             }
             if (quad3_distance(&out, at) < 1) {   // on till it is clear of it, however slow the frames
                 zox_tst_waiting = "the villager clear of the portal";
                 zox_setv(e, Velocity3D, ((float3) { 0, v.y, quad3_normal(&out).z * 1.5f }));
-                zox_tst_pw_time = zox_current_time;
                 return 0;
             }
-            if (t < 1) {
+            zox_tst_waiting = "the villager whole again";
+            if (zox_has(e, MeshSplit) || zox_has(e, ColliderHole) || zox_is_linked_any(world, e, PortalExit) || zox_getv(e, Grounded) != ground_state_grounded) {
                 return 0;
             }
             const float body = float3_distance(zox_getv(get_skeleton(world, e), Position3D), at);
             zox_tst_check(zox_tst_pw_through == 1, "the villager went through [%i] times", zox_tst_pw_through);
             zox_tst_check(zox_tst_pw_split > 0, "the villager was never on both sides");
-            zox_tst_check(!zox_has(e, MeshSplit) && !zox_has(e, ColliderHole) && !zox_is_linked_any(world, e, PortalExit), "out of it the villager isn't whole again");
             zox_tst_check(body < 1, "its skeleton is [%.2f] from it", body);
             zox_tst_check(fabsf(at.y - in.position.y) < 1, "the villager fell out of the world, at [%.2f]", at.y);
             zox_tst_pw_next();
@@ -358,12 +375,11 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 zox_delete(zox_tst_pw_npc);
                 zox_tst_pw_red = zox_getv(p[1], Position3D);
                 zox_set_parent(world, camera, zox_tst_pw_head);
+                zox_tst_pw_put(world, character, float3_add(zox_tst_pw_at(5, 0.1f, -5, scale), (float3) { 0, zox_getv(character, Bounds3D).y, 0 }));
+                return 0;
             }
-            if (t < 1) {
-                zox_setv(character, Position3D, float3_add(zox_tst_pw_at(5, 0.1f, -5, scale), (float3) { 0, zox_getv(character, Bounds3D).y, 0 }));
-                zox_setv(character, Velocity3D, float3_zero);
-            }
-            if (zox_tst_pw_face(world, character, zox_tst_pw_at(5, 0, 1, scale)) && t > 1.6) {
+            if (zox_tst_pw_face(world, character, zox_tst_pw_at(5, 0, 1, scale)) && zox_getv(character, Grounded) == ground_state_grounded &&
+                zox_tst_pw_skill_idle(world, zox_tst_pw_skill)) {
                 zox_setv(zox_tst_pw_skill, ActivateBegin, zox_dirty_trigger);
                 zox_tst_pw_next();
             }
@@ -374,14 +390,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             zox_tst_pw_face(world, character, zox_tst_pw_at(5, 0, 1, scale));
             const entity e = portal_cast_of(world, character, 0);
             const byte moved = zox_valid(e) && float4_rotate_float3(zox_getv(e, Rotation3D), (float3) { 0, 0, 1 }).y > 0.99f;
-            if (!moved && t < 3) {
-                return 0;
-            }
-            zox_tst_check(moved, "the third shot didn't put the first portal on the floor");
-            if (!moved) {
-                return 1;
-            }
-            if (t < 2) {
+            if (!moved || zox_getv(e, PortalOpened) != 1 || !zox_tst_pw_drawn(world)) {
                 return 0;
             }
             int count = 0;
@@ -404,12 +413,9 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             }
             const quad3 in = portal_quad(world, p[0]), out = portal_quad(world, p[1]);
             const float3 at = zox_getv(character, Position3D), v = zox_getv(character, Velocity3D);
-            if (zox_tst_pw_ends < 10) {
-                zox_tst_pw_ends++;
-                zox_tst_pw_last = (float3) { in.position.x, in.position.y + 4, in.position.z };
-                zox_setv(character, Position3D, zox_tst_pw_last);
-                zox_setv(character, Velocity3D, float3_zero);
-                zox_tst_pw_time = zox_current_time;
+            if (!zox_tst_pw_ends) {
+                zox_tst_pw_ends = 1;
+                zox_tst_pw_put(world, character, (float3) { in.position.x, in.position.y + 4, in.position.z });
                 return 0;
             }
             if (quad3_distance(&out, at) < 1.5f && float3_dot(v, quad3_normal(&out)) > 1) {
@@ -424,15 +430,11 @@ byte zox_tst_portal_walk_ready(ecs* world) {
                 return 0;
             }
             zox_tst_pw_fell = float_max(zox_tst_pw_fell, -v.y);
-            if (t > 5) {
-                zox_tst_check(0, "it didn't fall through, it's at [%.2f %.2f %.2f]", at.x, at.y, at.z);
-                return 1;
-            }
             return 0;
         }
         case 17: {
             zox_tst_waiting = "landing";
-            if (zox_screenshot_request[0] || t < 2) {
+            if (zox_screenshot_request[0] || zox_getv(character, Grounded) != ground_state_grounded) {
                 return 0;
             }
             const float3 at = zox_getv(character, Position3D);

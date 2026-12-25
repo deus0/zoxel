@@ -68,9 +68,8 @@ byte zox_tst_perf_portals_ready(ecs* world) {
         if (zox_tst_pp_frame == 1) {
             zox_tst_pw_feet = real_position_to_block_position((float3) { at.x, at.y - zox_getv(character, Bounds3D).y + scale * 0.5f, at.z }, scale);
             zox_tst_pw_build(world, terrain, zox_get_link(world, character, RealmLink));
-            zox_tst_pw_time = zox_current_time;
         }
-        if (zox_current_time - zox_tst_pw_time < 5) {
+        if (!zox_tst_pw_built(world, terrain)) {
             return 0;
         }
         zox_tst_pp_at = 0;

@@ -6,7 +6,6 @@
 //  - run: bash bsh/tst.sh portal_far
 #define zox_tst_pfar_chunks 20
 int zox_tst_pfar_stage = 0, zox_tst_pfar_frames = 0;
-double zox_tst_pfar_time = 0;
 entity zox_tst_pfar_portals[2];
 float3 zox_tst_pfar_home;
 byte zox_tst_pfar_wide = 0;     // more came than a portal streams
@@ -19,7 +18,6 @@ void zox_tst_portal_far_setup() {
 
 static void zox_tst_pfar_next(void) {
     zox_tst_pfar_stage++;
-    zox_tst_pfar_time = zox_current_time;
 }
 
 // is the ground under a place there
@@ -33,7 +31,6 @@ byte zox_tst_portal_far_ready(ecs* world) {
         return 0;
     }
     zox_tst_progress(zox_tst_pfar_stage * 10000 + zox_tst_pfar_frames++);
-    const double t = zox_current_time - zox_tst_pfar_time;
     const entity character = zox_tst_player_character(world), terrain = local_terrain;
     const float scale = zox_getv(terrain, BlockScale), high = zox_getv(character, Bounds3D).y;
     const float away = zox_tst_pfar_chunks * octree_size(zox_getv(terrain, NodeDepth)) * scale;
@@ -50,7 +47,7 @@ byte zox_tst_portal_far_ready(ecs* world) {
             zox_tst_pfar_home = float3_add(zox_tst_pw_at(9, 0.1f, 2, scale), (float3) { 0, high, 0 });
             zox_setv(character, Position3D, zox_tst_pfar_home);
             zox_setv(character, Velocity3D, float3_zero);
-            if (t < 3) {
+            if (!zox_tst_pw_built(world, terrain)) {
                 return 0;
             }
             const float3 door = zox_tst_pw_at(zox_tst_pw_x, 2.1f, 2, scale), other = { door.x + away, door.y, door.z };
@@ -61,10 +58,7 @@ byte zox_tst_portal_far_ready(ecs* world) {
             return 0;
         }
         case 2:
-            zox_tst_waiting = "a pair not open yet";
-            if (t < 1) {
-                return 0;
-            }
+            zox_run(world, zox_id(portal_stream_system));
             zox_tst_check(!zox_has(p[1], Streamer) && !zox_tst_pfar_ground(world, terrain, zox_getv(p[1], Position3D)), "the land past a shut portal is loaded");
             portals_link(world, p[0], p[1]);
             zox_tst_pfar_next();
@@ -79,28 +73,22 @@ byte zox_tst_portal_far_ready(ecs* world) {
             }
             if (at.x > zox_getv(p[0], Position3D).x + 5) {
                 const quad3 out = portal_quad(world, p[1]);
-                zox_log("[tst] portal_far: through after [%.2fs], [%.0f] metres away", t, at.x - zox_tst_pfar_home.x);
+                zox_log("[tst] portal_far: through, [%.0f] metres away", at.x - zox_tst_pfar_home.x);
                 zox_tst_check(ground, "it went through before the land there was loaded");
                 zox_tst_check(quad3_distance(&out, at) < 1.5f, "it came out [%.2f] from the far one", quad3_distance(&out, at));
                 zox_tst_pfar_next();
                 return 0;
             }
             zox_setv(character, Velocity3D, ((float3) { 2, zox_getv(character, Velocity3D).y, 0 }));
-            if (t > 20) {
-                zox_tst_check(0, "it didn't go through, the land there is loaded [%i], it's at [%.2f %.2f %.2f]", ground, at.x, at.y, at.z);
-                return 1;
-            }
             return 0;
         }
         case 4: {
             zox_tst_waiting = "standing there, the rest of the land to come";
             const byte rest = zox_tst_pfar_ground(world, terrain, (float3) { at.x + away / zox_tst_pfar_chunks * 2, at.y, at.z });
-            if (t < 2 || (!rest && t < 20)) {
+            if (!rest || zox_getv(character, Grounded) != ground_state_grounded) {
                 return 0;
             }
             zox_tst_check(!zox_tst_pfar_wide, "more than a chunk round the far portal was loaded for it");
-            zox_tst_check(rest, "the player there, only the portal's land is loaded");
-            zox_tst_check(zox_getv(character, Grounded) == ground_state_grounded, "it isn't standing on the ground there");
             zox_tst_check(fabsf(at.y - zox_tst_pfar_home.y) < 0.5f, "it's [%.2f] off the height it left", at.y - zox_tst_pfar_home.y);
             zox_tst_check(zox_tst_pfar_ground(world, terrain, zox_tst_pfar_home), "the land it left is gone, its way back open");
             zox_delete(p[0]);
@@ -112,11 +100,9 @@ byte zox_tst_portal_far_ready(ecs* world) {
         }
         case 5: {
             zox_tst_waiting = "the land it left to go";
-            const byte home = zox_tst_pfar_ground(world, terrain, zox_tst_pfar_home);
-            if (home && t < 15) {
+            if (zox_tst_pfar_ground(world, terrain, zox_tst_pfar_home)) {
                 return 0;
             }
-            zox_tst_check(!home, "the pair gone, the land it left is still loaded");
             zox_tst_check(zox_tst_pfar_ground(world, terrain, at), "the land it's on is gone");
             zox_tst_pfar_next();
             return 1;
