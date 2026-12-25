@@ -53,8 +53,6 @@ doc/howto/tests.md), then the bug fixed there; the game test stays a tool, or go
 - xr_body: "looking about the feet moved [0.048338]"; xr_lean: "the eyes went into the body [5] frames". The xr
   body in the void (zox_tst_void_setup with the xr sim's head), the head turned and leant by hand, feet and eyes
   checked, no menus or game
-- split_screen_game (ci, killed at 200s): two players from the menus into a game, "No Mouse Found on player"
-  (controllers/sys/game.c) logged. On a desktop it stops earlier: "the join ui shows [0] players, not 2" (2026-12-23). A second player's devices and canvas spawned alone, then its split view checked
 - block_crack_light (ci only, llvmpipe): "it never got its crack vox drawn and seen (stage [2])". A crack vox in an
   air chunk lit by hand (vodes3/fun/lights.c), its face lights read, no player or test level
 - block_break_player (ci, now and then; local under load once, 2026-12-12): "break [0] still has voxel [44] and GPU
@@ -127,6 +125,7 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   tst feet_planted logs it (2026-12-25)
 - The walk (sys/arm_control.c) takes y as up: its speed, fall and lean are wrong for a body standing on a wall, its feet
   (ik/sys/feet.c) go by its own up
+- The nodegraph window: a node's preview below the window's edge draws outside it, only the panels are clipped (2026-12-25, bash bsh/tool.sh view_graph)
 - A ray that goes into a chunk that isn't loaded keeps the last chunk's octree and reads it again from its other side, so it hits
   ground that isn't there: aimed up from a floor, a solid block in the air at the top of the loaded chunks. All 1024 rays
   aimed up did (update_chunk_for_raycast returns 0 and raycast_voxel_node, vrays/sys/chunk3_raycast.c, goes on). Found 2026-12-23 by

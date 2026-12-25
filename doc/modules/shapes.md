@@ -72,6 +72,6 @@ materials. The shirt's custom shell and inset stay local to its blueprint.
 ## Validation
 
 Run `bash bsh/tst.sh all --module shapes` for isolated geometry and ownership tests. The game
-tests `realm_shapes` and `chicken_head_views` exercise generation order and the linked head
+tests `realm_shapes` (a bare realm), `realm_models` (generation order) and `chicken_head_views` exercise the linked head
 blueprint. `model_shape_node`, `clothes`, and `texture_nodes` cover dynamic shape outputs, equipment
 masks, and texture graph consumers.
