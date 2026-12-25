@@ -1,6 +1,7 @@
 // tst: monster_sight, slimes attack the players they see (ai/sys/sight.c)
 //  - two slimes 5 away: one facing the player, one facing away (out of its view cone, past its sense)
 //  - the one facing goes into battle with the player as its attacker, unhit; the other stays at peace
+//  - manual: the rules alone are ai's npc_sight
 //  - run: bash bsh/tst.sh monster_sight
 // tst: slime_pounce, a slime's melee is a pounce (skills/sys/pounce.c)
 //  - a slime beside the player in battle (1 away, closer than its tentacle) squashes down (its Scale3 under 0.8 high), leaps and hurts the player
@@ -17,6 +18,7 @@
 //  - run: bash bsh/tst.sh slime_tentacle_wall
 // tst: villager_guard, villagers fight monsters that come to their town (ai/sys/sight.c)
 //  - a villager facing a slime 3 away (the slime facing away, idle): the villager goes into battle, the slime its attacker
+//  - manual: the rules alone are ai's npc_sight
 //  - run: bash bsh/tst.sh villager_guard
 entity zox_tst_monsters[2];
 entity zox_tst_guard = 0;
@@ -446,10 +448,12 @@ void zox_tsts_monsters(ecs* world) {
     zox_tst_add("slime_tentacle_wall", zox_tst_slime_tentacle_wall_ready, zox_tst_slime_tentacle_wall_check, 120);
     zox_tst_set_setup("slime_tentacle_wall", zox_tst_level_setup, 0);
     zox_tst_add("villager_guard", zox_tst_villager_guard_ready, zox_tst_villager_guard_check, 120);
+    zox_tst_set_manual("villager_guard");
     zox_tst_set_setup("villager_guard", zox_tst_level_setup, 0);
     zox_tst_add("slime_tentacle", zox_tst_slime_tentacle_ready, zox_tst_slime_tentacle_check, 120);
     zox_tst_set_setup("slime_tentacle", zox_tst_level_setup, 0);
     zox_tst_add("monster_sight", zox_tst_monster_sight_ready, zox_tst_monster_sight_check, 120);
+    zox_tst_set_manual("monster_sight");
     zox_tst_set_setup("monster_sight", zox_tst_level_setup, 0);
     zox_tst_add("slime_pounce", zox_tst_slime_pounce_ready, zox_tst_slime_pounce_check, 120);
     zox_tst_set_setup("slime_pounce", zox_tst_level_setup, 0);

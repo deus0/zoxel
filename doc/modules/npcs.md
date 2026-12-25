@@ -80,11 +80,12 @@ In `src/npcs/tst`, registered in `tst/_.c` and the test files.
   (manual) in a level
 - `shoot_burn` (manual) — a shot burns who it hits in a level; the burn alone is `skill_burn` ([skills](skills.md))
 - `npc_aura_poison` (manual) — the game's death aura poisons who's in it, in a level; an aura alone is `aura_poison` (skills)
-- `monster_sight` — slimes attack the players they see (ai/sys/sight.c)
+- `npc_sight` (src/ai/tst) — who an npc sees and fights: ahead, behind, too far, past a wall, the next chunk, a pal, a villager's
+  pick (ai/sys/sight.c), bare npcs; `monster_sight` (manual) slimes and a player in a level
 - `slime_pounce` — a slime's melee is a pounce (skills/sys/pounce.c)
 - `slime_tentacle` — a slime whips its tentacle (skills/sys/tentacle.c)
 - `slime_tentacle_wall` — a slime's tentacle stops at a wall (it hit through them)
-- `villager_guard` — villagers fight monsters that come to their town (ai/sys/sight.c)
+- `villager_guard` (manual) — a villager fights a slime in a level; the rule alone is `npc_sight`
 - `dungeon_monsters` — a dungeon's monster rooms spawn their monsters as a chunk holding their floor spawns its npcs
 - `town_villagers` — every town has villagers: each chunk inside a town spawns one at least, its first a villager
 - `town_villagers_xr` — the same ready and check as `town_villagers`
