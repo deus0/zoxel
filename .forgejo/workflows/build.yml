@@ -226,8 +226,8 @@ jobs:
           bash bsh/android/shaderc.sh
 
   # the phone's and the quest's vulkan apks, on the side: the nightly doesn't wait for them nor release them yet (it copies
-  #  github's) until they're
-  #  steady here and the repo's signing key is in codeberg's secrets; unsigned, so it doesn't install over a signed one
+  #  github's) until they're steady here; signed only with the repo's key in codeberg's secrets, an unsigned one doesn't
+  #  install over a signed one
   android:
     name: android_arm_${{ matrix.variant }}_vulkan
     needs: [check, android_shaderc]
@@ -286,8 +286,20 @@ jobs:
         run: bash bsh/devops/libs-download.sh --sdl3
       - name: sdk, ndk, gradle
         run: bash bsh/android/prepare.sh
+      # signed once the repo's key is in the secrets (as github's: ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD), else unsigned
       - name: build
-        run: bash bsh/android/build.sh zoxel --release --unsigned --vulkan ${{ matrix.variant == 'xr' && '--xr' || '' }}
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          sign=--unsigned
+          if [[ -n "${KEYSTORE}" && -n "${KEYSTORE_PASSWORD}" ]]; then
+            sign=--signed
+            mkdir -p ~/.config/zox_keys
+            echo "${KEYSTORE}" | base64 -d > ~/.config/zox_keys/zoxel.keystore
+            printf '%s\n' "${KEYSTORE_PASSWORD}" > ~/.config/zox_keys/zoxel.password
+          fi
+          bash bsh/android/build.sh zoxel --release ${sign} --vulkan ${{ matrix.variant == 'xr' && '--xr' || '' }}
       - uses: https://code.forgejo.org/forgejo/upload-artifact@v4
         with:
           name: android_arm_${{ matrix.variant }}_vulkan

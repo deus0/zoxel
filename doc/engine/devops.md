@@ -132,7 +132,8 @@ from the other.
 	  release once all four of its builds are there; zoxel's nightly never waits for them. A new game is a name in
 	  build.yml's `small_games` list, and an entry in the site's games.js (codeberg.org/deus/pages)
 	- every release is made by bsh/devops/nightly.sh
-	- their apks are signed with zoxel's key (`zox_key=zoxel`, bsh/android/build.sh), the one CI has
+	- each game's apk is signed with its own key once its secrets are set (`bash bsh/android/keys.sh zeland --github`:
+	  ANDROID_KEYSTORE_ZELAND, ANDROID_KEYSTORE_PASSWORD_ZELAND), zoxel's till then
 	- pull requests from forks run the same; one from this repo's own branch is skipped, its pushes already run
 - weekly on Monday at 03:17 utc: tests and builds master, then `itch` pushes the nightly's builds to itch.io with
   `bash bsh/devops/itch.sh zoxel all` and the BUTLER_API_KEY secret (skipped without it)

@@ -527,20 +527,30 @@ jobs:
         run: bash bsh/devops/libs-download.sh --sdl3
       - name: sdk, ndk, gradle
         run: bash bsh/android/prepare.sh
-      # signs with the repo's keystore if its secrets are set (doc/devops.md), else android.sh makes a new key
+      # signs with the game's own keystore if its secrets are set (ANDROID_KEYSTORE_ZELAND ..), else the repo's, zoxel's
+      #  (doc/engine/devops.md), else build.sh makes a new key
       - name: keystore
         env:
+          GAME: ${{ matrix.game || 'zoxel' }}
+          GAME_KEYSTORE: ${{ secrets[format('ANDROID_KEYSTORE_{0}', matrix.game)] }}
+          GAME_KEYSTORE_PASSWORD: ${{ secrets[format('ANDROID_KEYSTORE_PASSWORD_{0}', matrix.game)] }}
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          key=zoxel
+          if [[ -n "${GAME_KEYSTORE}" && -n "${GAME_KEYSTORE_PASSWORD}" ]]; then
+            key="${GAME}"
+            KEYSTORE="${GAME_KEYSTORE}"
+            KEYSTORE_PASSWORD="${GAME_KEYSTORE_PASSWORD}"
+          fi
+          echo "zox_key=${key}" >> "${GITHUB_ENV}"
           [[ -z "${KEYSTORE}" ]] && { echo "no keystore secret, using a new key"; exit 0; }
+          echo "signing with ${key}'s key"
           mkdir -p ~/.config/zox_keys
-          echo "${KEYSTORE}" | base64 -d > ~/.config/zox_keys/zoxel.keystore
-          printf '%s\n' "${KEYSTORE_PASSWORD}" > ~/.config/zox_keys/zoxel.password
+          echo "${KEYSTORE}" | base64 -d > ~/.config/zox_keys/${key}.keystore
+          printf '%s\n' "${KEYSTORE_PASSWORD}" > ~/.config/zox_keys/${key}.password
       # one backend and variant a job; vulkan builds the ndk's shaderc too (XR_KHR_vulkan_enable2 on xr)
       - name: build
-        env:
-          zox_key: zoxel    # every game with the repo's key
         run: bash bsh/android/build.sh ${{ matrix.game || 'zoxel' }} --release --signed ${{ matrix.backend == 'vulkan' && '--vulkan' || '' }} ${{ matrix.variant == 'xr' && '--xr' || '' }}
       # each apk as it is (archive: false uploads one file)
       - if: matrix.variant == 'phone' && matrix.backend == 'vulkan'

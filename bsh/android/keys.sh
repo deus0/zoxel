@@ -2,7 +2,8 @@
 set -euo pipefail
 # android signing key, made once in ~/.config/zox_keys, reused by every signed build (bsh/android/build.sh)
 #   bash bsh/android/keys.sh [game]            makes the keystore and password if they don't exist
-#   bash bsh/android/keys.sh [game] --github   and saves them as github secrets, so ci signs with the same key
+#   bash bsh/android/keys.sh [game] --github   and saves them as github secrets, so ci signs with the same key: zoxel's
+#                                              ANDROID_KEYSTORE, another game's ANDROID_KEYSTORE_ZELAND ..
 #                                              (needs gh: sudo pacman -S github-cli, then gh auth login)
 # back up both files: a lost key means installed apks can't be updated, only reinstalled
 
@@ -35,7 +36,9 @@ fi
 if [[ " $* " == *" --github "* ]]; then
     command -v gh >/dev/null 2>&1 || { echo "ERROR: needs gh: sudo pacman -S github-cli, then gh auth login"; exit 1; }
     repo="deus0/zoxel"
-    base64 -w0 "${keystore_path}" | gh secret set ANDROID_KEYSTORE --repo "${repo}"
-    printf '%s' "${password}" | gh secret set ANDROID_KEYSTORE_PASSWORD --repo "${repo}"
-    echo "+ Saved ANDROID_KEYSTORE and ANDROID_KEYSTORE_PASSWORD to github [${repo}]"
+    suffix=""
+    [[ "${game_name}" != zoxel ]] && suffix="_${game_name^^}"
+    base64 -w0 "${keystore_path}" | gh secret set "ANDROID_KEYSTORE${suffix}" --repo "${repo}"
+    printf '%s' "${password}" | gh secret set "ANDROID_KEYSTORE_PASSWORD${suffix}" --repo "${repo}"
+    echo "+ Saved ANDROID_KEYSTORE${suffix} and ANDROID_KEYSTORE_PASSWORD${suffix} to github [${repo}]"
 fi
