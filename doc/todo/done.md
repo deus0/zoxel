@@ -9,6 +9,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [tests] a module's manual test runs by name with only its module built (`--module`): it was said not to be registered
 - 2026-12-25 [docs] zox goes to its git hosts independently, spelled out in devops.md
 - 2026-12-25 [tests] the five long portal tests are manual, out of CI, whose whole run is to take under 10 minutes for Codeberg's runners
+- 2026-12-25 [flecs] zox_each_child loops a parent's children of a kind, however many: a map's place markers, towns, homes, dungeons and chest contents use the children query, not capped lists (Exceeded Capacity each frame)
+- 2026-12-25 [navigation] a gamepad still stuck at some choices: they come mid frame, the ask to select again was cleared at its end unseen; cleared after the navigators look (tst dialogue_choices)
 - 2026-12-25 [tests] runs at once go by the machine's load, not three at most (never kept on Windows, git bash has no flock): one waits while the processor's busy or memory's short, in the order they came (bsh/tests/slot.sh)
 - 2026-12-25 [tests] on Windows each test took a minute and a half more than it ran: its runner asked for every old save folder's game by pid, 422 of them twice; their age is looked at first. A passed test keeps its own time in doc/stats/tests.md, with its date and system (bsh/tests/times.sh)
 - 2026-12-25 [maps] towns' portal houses marked on the map with a doorway, while they're on it (tst map_portal_marker)

@@ -60,13 +60,17 @@ void map_place_markers(iter* it, entity kind, int pixels, byte edge) {
                 distances[k] = distance;
             }
         }
+        // those it has, any more than its places gone
         entity markers[map_places_shown];
-        const int markers_count = zox_get_children_by_id(world, body, markers, map_places_shown, kind);
-        for (int j = 0; j < int_max(count, markers_count); j++) {
-            if (j >= count) {
-                zox_delete(markers[j]);
-                continue;
+        int markers_count = 0;
+        zox_each_child(world, body, kind, child) {
+            if (markers_count < count) {
+                markers[markers_count++] = child;
+            } else {
+                zox_delete(child);
             }
+        }
+        for (int j = 0; j < count; j++) {
             const byte spawned = j >= markers_count;
             const entity marker = spawned ? spawn_map_place_marker(world, body, kind, size) : markers[j];
             if (spawned || zox_get_link(world, marker, MapPlaceLink) != found[j]) {

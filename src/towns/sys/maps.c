@@ -97,11 +97,11 @@ void town_map_system(iter* it) {
         }
 #endif
         // its towns' roads first (sys/roads.c)
-        entity towns[zox_children_capacity];
-        const uint towns_length = zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town));
         byte roads_pending = 0;
-        for (uint w = 0; w < towns_length && !roads_pending; w++) {
-            roads_pending = zox_getv(towns[w], GenerateTown) != 0;
+        int towns_count = 0;
+        zox_each_child(world, region, zox_id(Town), town) {
+            roads_pending |= zox_getv(town, GenerateTown) != 0;
+            towns_count++;
         }
         if (roads_pending) {
             continue;
@@ -125,10 +125,10 @@ void town_map_system(iter* it) {
             const int2 a = highway_ends[j], b = highway_ends[j + 1];
             reached = segment_crosses_rect((float2) { a.x, a.y }, (float2) { b.x, b.y }, middle, (float2) { half, half });
         }
-        for (uint j = 0; j < towns_length && !reached; j++) {
-            const byte2 size = zox_getv(towns[j], TownSize);
+        zox_each_child(world, region, zox_id(Town), town) {
+            const byte2 size = zox_getv(town, TownSize);
             int2 from, to;
-            reached = region_tunk_box(&rt, zox_getv(towns[j], BlockPosition2), (int2) { size.x / 2 + 1, size.y / 2 + 1 }, &from, &to);
+            reached |= region_tunk_box(&rt, zox_getv(town, BlockPosition2), (int2) { size.x / 2 + 1, size.y / 2 + 1 }, &from, &to);
         }
         if (!reached) {
             fill_TownMap(town_map, lod->value, zox_town_type_none);
@@ -145,12 +145,11 @@ void town_map_system(iter* it) {
             zox_log("Towns found in Tunk [%ix%i]: [%i]",
                 tunk_position->value.x,
                 tunk_position->value.y,
-                towns_length);
+                towns_count);
         }
         // a region with no towns still ends its tunks (a continue here left them generating forever, the rare
         //  terrain loading stall: chunks waited on their tunk, the player's spawn on them)
-        for (int j = 0; j < towns_length; j++) {
-            entity town = towns[j];
+        zox_each_child(world, region, zox_id(Town), town) {
             int2 town_position = zox_getv(town, BlockPosition2);
             byte2 town_size = zox_getv(town, TownSize);
             // NOTE: Checks if Tunk is within Town Bounds
@@ -166,7 +165,7 @@ void town_map_system(iter* it) {
                 continue;
             }
             if (dbg_log) {
-                zox_log("Town [%i] found in Tunk [%ix%i]: [%i]", j, tunk_position->value.x, tunk_position->value.y, towns_length);
+                zox_log("Town [%s] found in Tunk [%ix%i]: [%i]", zox_getn(town), tunk_position->value.x, tunk_position->value.y, towns_count);
             }
             // its bounds, its wall's curve inside them (fun/town.c)
             const int left = town_position.x - town_size.x / 2, right = town_position.x + town_size.x / 2;

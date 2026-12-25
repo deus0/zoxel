@@ -115,10 +115,10 @@ static inline byte town_buildings(ecs* world, entity town, TownHome* homes, byte
     const entity kinds[2] = { zox_id(Home), zox_id(PortalHouse) };
     byte count = 0;
     for (byte k = 0; k < 2; k++) {
-        entity children[zox_children_capacity];
-        const uint found = zox_get_children_by_id(world, town, children, zox_children_capacity, kinds[k]);
-        for (uint i = 0; i < found && count < most; i++) {
-            homes[count++] = town_home(world, children[i]);
+        zox_each_child(world, town, kinds[k], home) {
+            if (count < most) {
+                homes[count++] = town_home(world, home);
+            }
         }
     }
     return count;
@@ -161,11 +161,12 @@ static inline entity town_home_for(ecs* world, entity town, byte player_index, b
 //  inclusive, z too)
 static inline byte town_homes_in(ecs* world, entity region, int2 from, int2 to, TownHome* homes) {
     byte count = 0;
-    entity towns[zox_children_capacity];
-    const uint towns_count = zox_valid(region) ? zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town)) : 0;
-    for (uint t = 0; t < towns_count; t++) {
+    if (!zox_valid(region)) {
+        return 0;
+    }
+    zox_each_child(world, region, zox_id(Town), town) {
         TownHome buildings[town_homes_max];
-        const byte buildings_count = town_buildings(world, towns[t], buildings, town_homes_max);
+        const byte buildings_count = town_buildings(world, town, buildings, town_homes_max);
         for (byte h = 0; h < buildings_count && count < town_homes_max; h++) {
             const TownHome home = buildings[h];
             if (home.center.x + home.half.x + 1 < from.x || home.center.x - home.half.x - 1 > to.x ||

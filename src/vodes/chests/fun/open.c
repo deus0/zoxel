@@ -67,11 +67,14 @@ static inline entity chest_loot_item(ecs* world, entity realm, byte kind, uint p
 
 // a chest's contents in its chunk at its block, 0 if it was never opened (or its chunk reloaded)
 static inline entity chest_contents_at(ecs* world, entity chunk, byte3 local) {
-    entity found[zox_children_capacity];
-    const uint count = zox_get_children_by_id(world, chunk, found, zox_children_capacity, zox_id(ChestContents));
-    for (uint i = 0; i < count; i++) {
-        if (byte3_equals(zox_getv(found[i], VoxelLocalPosition), local)) {
-            return found[i];
+    iter it = zox_children(world, chunk);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (zox_has(e, ChestContents) && byte3_equals(zox_getv(e, VoxelLocalPosition), local)) {
+                zox_children_end(it);
+                return e;
+            }
         }
     }
     return 0;

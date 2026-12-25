@@ -6,13 +6,20 @@
 //  - a portal gone with its wall leads nowhere: its house looks for no other
 
 static inline entity region_portal_house(ecs* world, entity region) {
-    entity towns[zox_children_capacity];
-    const uint count = zox_valid(region) ? zox_get_children_by_id(world, region, towns, zox_children_capacity, zox_id(Town)) : 0;
-    entity house = 0;
-    for (uint i = 0; i < count && !house; i++) {
-        house = zox_get_child_by_id(world, towns[i], zox_id(PortalHouse));
+    if (!zox_valid(region)) {
+        return 0;
     }
-    return house;
+    iter it = zox_children(world, region);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity house = zox_has(it.entities[i], Town) ? zox_get_child_by_id(world, it.entities[i], zox_id(PortalHouse)) : 0;
+            if (house) {
+                zox_children_end(it);
+                return house;
+            }
+        }
+    }
+    return 0;
 }
 
 // is a camera that loads its land near a place, seen from above (it: its system's, its query the cameras)

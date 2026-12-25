@@ -196,14 +196,13 @@ static void zox_tst_dungeons_exit_bounds(ecs* world) {
         const DungeonBox* top = &layout.corridors[layout.exit_first + layout.exit_count - 1];
         const int3 edge = int3_add(dungeon_box_max(top), (int3) { 0, layout.wall, 0 });
         zox_tst_check(abs(edge.x) >= 24 || abs(edge.z) >= 24, "the bounds fixture's stairs stayed inside the zone");
-        entity reached[zox_children_capacity];
-        zox_tst_check(dungeons_reaching(world, region, edge, edge, reached) == 1 && reached[0] == dungeon,
+        zox_tst_check(dungeon_reaches(world, dungeon, edge, edge),
             "the top stair's outer wall was culled");
         DungeonBox boxes[dungeon_chunk_boxes_max];
         zox_tst_check(dungeon_boxes_in(world, region, edge, edge, boxes, dungeon_chunk_boxes_max) == 1,
             "the top stair's outer wall was missing from the chunk's boxes");
         const int3 above = int3_add(edge, (int3) { 0, 1, 0 });
-        zox_tst_check(!dungeons_reaching(world, region, above, above, reached), "the dungeon reached above its walls");
+        zox_tst_check(!dungeon_reaches(world, dungeon, above, above), "the dungeon reached above its walls");
     }
     zox_delete(region);
 }
