@@ -36,7 +36,7 @@ void camera_render_ui_system(iter* it) {
         zox_gpu_set_viewport(
             int2_to_float2(screen_position->value),
             int2_to_float2(screen_size->value));
-        render_view_upload(world, e, int2_to_float2(screen_position->value), int2_to_float2(screen_size->value));
+        render_view_upload(world, e, float4_zero, int2_to_float2(screen_position->value), int2_to_float2(screen_size->value));
         if (dbg_log) {
             zox_log("[%s] Rendering 2D [%s]: [%ix%i] Buffer? [%i]",
                 zox_getn(e),

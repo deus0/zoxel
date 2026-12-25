@@ -29,7 +29,8 @@ Two places joined: what goes in one comes out of the other. `src/portals`; it kn
 - Its `Rotation3D`: +z out of the surface, +y up it. `quaternion_from_normal_up(normal, up)` makes one for any surface:
   give it the world's up on a wall, the way its maker faces on a floor or a ceiling
 - `spawn_portal(world, prefab_portal, terrain, point, rotation, size, color, lifetime)`: `portal_surface_offset` off
-  the surface, and drawn over it from any distance (`zox_gpu_layered_begin`, rendering3), so the two don't flicker. It goes with its terrain; `lifetime` in seconds, 0 for permanent
+  the surface, and over it wherever they are and from any distance: depth comes from w ([maths](maths.md#depth-from-w)), a few steps
+  nearer (`zox_gpu_layered_begin`, rendering3). It goes with its terrain; `lifetime` in seconds, 0 for permanent
 
 ## Pairs
 
@@ -219,7 +220,8 @@ a change here. The rest are in the suite.
 - `portal_saves` (the game): two opened, the game left and continued: the same two on their walls, and walked through
 - `portal_far` (the game): a pair twenty chunks apart: the land there comes before the player, a little of it, then the
   rest, and the land it left goes
-- `portal_layered`: none of the wall shows through a portal on it, 6 to 60 metres off, seen from the side. Manual
+- `portal_layered`: none of the wall shows through a portal on it, a camera moving round it at the middle of the
+  world, 500 and 2000 metres out. Manual
 - `perf_portals` (the game): the table above
 - `maths_clip`: planes through matrices, a near plane laid on any plane
 - `portal_split`: a mesh half through shows both halves, they add up to the whole and neither shows behind its portal

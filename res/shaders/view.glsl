@@ -12,7 +12,16 @@ layout(std140) uniform RenderView {
     mediump vec4 frag_viewport; // gl_FragCoord back to the viewport: (frag - xy) / zw is 0 to 1 across it
     mediump mat4 clip_to_view;  // clip space back to a point's offset from the camera, world axes
     mediump vec4 face_view;     // the face view (x on, y its grid's unit in metres, z sky grain phase): zox_face_view
+    highp vec4 depth_from_w;    // a point's clip z from its clip x, y and w (zox_depth), 0 for its matrix's own
 };
+
+// a clip position with its depth from its distance (w), not its matrix's z: the two round apart far out in the world, and
+//  what lies on a wall flickered with it (doc/modules/maths.md)
+#ifndef zox_fragment
+vec4 zox_depth(vec4 p) {
+    return depth_from_w.w == 0.0 ? p : vec4(p.xy, dot(depth_from_w, vec4(p.xyw, 1.0)), p.w);
+}
+#endif
 
 // the eye: a 3D vertex shader's clip position is zox_eye(its mvp times its vertex) (doc/plans/multiview.md)
 //  - multiview (both eyes in one pass): the mvp ends at the head (between the eyes), each view's eye projection
@@ -29,11 +38,11 @@ layout(std140) uniform RenderEyes {
     highp mat4 eye_clip_to_views[2];
     highp vec4 eye_positions[2];
 };
-#define zox_eye(p) (eye_projections[zox_view_index] * (p))
+#define zox_eye(p) zox_depth(eye_projections[zox_view_index] * (p))
 #define clip_to_view eye_clip_to_views[zox_view_index]
 #define camera_position eye_positions[zox_view_index]
 #else
-#define zox_eye(p) (p)
+#define zox_eye(p) zox_depth(p)
 #endif
 
 const float FOG_BASE = 16.0;    // metres up: below it the fog is its thickest

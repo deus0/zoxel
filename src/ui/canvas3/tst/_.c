@@ -1,5 +1,6 @@
 #include "cube_lines.c"
 #include "layers.c"
+#include "layered.c"
 #include "overlap.c"
 #include "ray_wide.c"
 #include "distance_fade.c"
@@ -12,6 +13,11 @@ static void zox_tsts_canvas3(void) {
     zox_tst_set_args("ui3_layers", "--window 128x128");
     zox_tst_set_setup("ui3_layers", zox_tst_ul_setup, 1);
     zox_tst_ui_set_app("ui3_layers");
+    zox_tst_add("ui3_layered", zox_tst_uly_ready, zox_tst_uly_check, 60);
+    zox_tst_set_args("ui3_layered", "--window 640x480");
+    zox_tst_set_setup("ui3_layered", zox_tst_ul_setup, 1);
+    zox_tst_ui_set_app("ui3_layered");
+    zox_tst_set_manual("ui3_layered");
     zox_tst_add("ui3_overlap", zox_tst_uo_ready, zox_tst_uo_check, 30);
     zox_tst_set_args("ui3_overlap", "--window 128x128");
     zox_tst_set_setup("ui3_overlap", zox_tst_ul_setup, 1);

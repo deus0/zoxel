@@ -168,7 +168,9 @@ static void xr_eye_draw(ecs* world, const float4* fovs, byte count, float closur
     const byte shut = closure >= 1;
     zox_gpu_front_clockwise(flip_y);
     render_underwater = terrain_water_at(world, local_terrain, render_camera_position);   // src/terrains/voxel/sys/water_view.c
-    render_view_upload(world, xr_camera, viewport_position, viewport_size);
+    // both eyes: each one's projection comes after the head's view, nothing big left to round
+    const float4 depth_from_w = count == 1 ? float4x4_depth_from_w(xr_eye_projection(fovs[0], flip_y)) : float4_zero;
+    render_view_upload(world, xr_camera, depth_from_w, viewport_position, viewport_size);
     if (!shut) {
         xr_eye_systems(world, 0, viewport_position, viewport_size, fovs, count, closure, flip_y);
     }

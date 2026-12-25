@@ -255,8 +255,9 @@ broad for every run: it goes through many cases to find where something breaks. 
 | `portal_town` | the first city's portal house, to the other town and back | the pair opens, its land's there, it stands on that floor, the scouts go | `zox_tst_seed=6 bash bsh/tst.sh portal_town --unity`, a few seeds: each world's towns differ |
 | `portal_far` | a pair twenty chunks apart | the land there comes before the player, what it left goes | `bash bsh/tst.sh portal_far --unity` |
 | `portal_saves` | two portals, the game left and continued | the same two on their walls, linked, walked through | `bash bsh/tst.sh portal_saves --unity` |
+| `portal_layered` | a portal on a wall, a camera moving round it at the middle of the world, 500 and 2000 metres out | none of the wall shows through | `bash bsh/tst.sh portal_layered --module portals` (`--vulkan`) |
+| `ui3_layered` | the same with a 3D ui half a centimetre off, as a sign's words are | none of the wall shows through | `bash bsh/tst.sh ui3_layered --unity` (`--vulkan`) |
 | `portal_dispose` | portals seen, then destroyed, shut, their terrain or camera gone, See Through Portals off | textures and buffers back to what they were | `bash bsh/tst.sh portal_dispose --module portals` |
-| `portal_layered` | shut portals on walls 6 to 60 metres off, seen from the side | none of the wall shows through one | `bash bsh/tst.sh portal_layered --module portals` (`--vulkan`) |
 
 ## Game tests
 

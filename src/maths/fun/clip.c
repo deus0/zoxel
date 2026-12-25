@@ -13,6 +13,14 @@ static inline float4 float4x4_depth_plane(float4x4 projection) {
     return (float4) { x, y, x * projection.z.x + y * projection.z.y - projection.z.z, projection.w.z };
 }
 
+// the same, for a shader to work depth out from a point's own distance: its clip z is dot(this, (clip x, clip y, clip w, 1))
+//  - a matrix's z and w each round by the size of the world's coordinates in it, each its own way: far out two things a
+//    centimetre apart swapped places (doc/modules/maths.md). From w alone they can't
+//  - all 0 for a projection without perspective: its w says nothing
+static inline float4 float4x4_depth_from_w(float4x4 projection) {
+    return projection.z.w == -1 && !projection.w.w ? float4x4_depth_plane(projection) : float4_zero;
+}
+
 // a gl projection with its near plane laid on any plane (in view space, facing away from the eye, the eye behind it):
 //  what's on the eye's side is clipped, everything lands where it did on the screen, depth still orders what's left
 //  (Lengyel's oblique near plane). Its far plane tilts too, never into what the old one kept

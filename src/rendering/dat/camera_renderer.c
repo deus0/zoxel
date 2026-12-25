@@ -49,6 +49,7 @@ typedef struct {
     float4 frag_viewport;   // a fragment's gl_FragCoord back to the viewport (zox_gpu_frag_viewport)
     float4x4 clip_to_view;  // clip space back to a point's offset from the camera, world axes (fog by direction)
     float4 face_view;       // the face view: on (x), its grid's unit (y), sky grain phase (z)
+    float4 depth_from_w;    // clip z from clip w (float4x4_depth_from_w), 0 for the matrix's own
 } RenderView;
 #define zox_render_view_binding 1
 guint render_view_ubo = 0;
@@ -115,8 +116,8 @@ static inline void render_eyes_upload(float4x4 clip_to_view) {
 }
 
 // a camera starting to draw, its render_ values, viewport and target set: its view for every shader, its sky from
-//  the camera
-void render_view_upload(ecs* world, entity camera, float2 viewport_position, float2 viewport_size) {
+//  the camera, depth_from_w its projection's
+void render_view_upload(ecs* world, entity camera, float4 depth_from_w, float2 viewport_position, float2 viewport_size) {
     if (!render_view_ubo) {
         return;
     }
@@ -137,7 +138,8 @@ void render_view_upload(ecs* world, entity camera, float2 viewport_position, flo
         float4_from_float3(render_camera_position, 1),
         zox_gpu_frag_viewport(viewport_position, viewport_size),
         clip_to_view,
-        { render_face_view, render_face_grid, (float) fmod(zox_current_time * 0.37, 1.0), 0 }
+        { render_face_view, render_face_grid, (float) fmod(zox_current_time * 0.37, 1.0), 0 },
+        depth_from_w
     };
     zox_gpu_ubo_set(render_view_ubo, sizeof(RenderView), &view);
     render_eyes_upload(clip_to_view);

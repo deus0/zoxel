@@ -2,10 +2,29 @@
 //  - a point is as far from a plane before a transform as after it
 //  - clipped near: a point on the eye's side of the plane is clipped, one past it isn't, each where it was on the screen,
 //    the farther of two still the farther, and its depth still tells how far ahead it is
+//  - two kilometres out, a point a centimetre before another by a matrix of its own is before it, its depth from its w
 //  - run: bash bsh/tst.sh maths_clip
 static float4 zox_tst_clip_project(float4x4 m, float3 v) {
     return (float4) { float3_dot((float3) { m.x.x, m.y.x, m.z.x }, v) + m.w.x, float3_dot((float3) { m.x.y, m.y.y, m.z.y }, v) + m.w.y,
         float3_dot((float3) { m.x.z, m.y.z, m.z.z }, v) + m.w.z, float3_dot((float3) { m.x.w, m.y.w, m.z.w }, v) + m.w.w };
+}
+
+// how many of a wall's points come before the ones a centimetre off it, seen from up to 12 metres off
+static int zox_tst_clip_far_out(float4x4 projection) {
+    const float4 from_w = float4x4_depth_from_w(projection);
+    int swapped = 0;
+    for (int i = 0; i < zox_tst_maths_samples; i++) {
+        const float3 at = { 2000.5f + zox_tst_maths_rand() * 8, 20.5f, 1400.5f + zox_tst_maths_rand() * 8 };
+        const float turn = zox_tst_maths_rand() * 0.7f, away = 7.5f + zox_tst_maths_rand() * 4.5f;
+        const float3 eye = { at.x + sinf(turn) * away, at.y + zox_tst_maths_rand(), at.z + cosf(turn) * away };
+        const float4x4 view = float4x4_multiply(float4x4_inverse(float4x4_transform(eye, quaternion_from_normal_up(float3_normalize(float3_sub(eye, at)), (float3) { 0, 1, 0 }))), projection);
+        const float3 chunk = { floorf(at.x / 16) * 16, 16, floorf(at.z / 16) * 16 };
+        const float4 wall = zox_tst_clip_project(float4x4_multiply(float4x4_position(chunk), view), float3_sub(at, chunk));
+        const float4 thing = zox_tst_clip_project(float4x4_multiply(float4x4_position((float3) { at.x, at.y, at.z + 0.01f }), view), float3_zero);
+        swapped += float4_dot(from_w, (float4) { thing.x, thing.y, thing.w, 1 }) / thing.w >=
+            float4_dot(from_w, (float4) { wall.x, wall.y, wall.w, 1 }) / wall.w;
+    }
+    return swapped;
 }
 
 void zox_tst_maths_clip_check(ecs* world) {
@@ -53,6 +72,8 @@ void zox_tst_maths_clip_check(ecs* world) {
     zox_tst_check(kept > 100 && clipped > 100, "[%i] points past the plane and [%i] before it, too few to tell", kept, clipped);
     zox_tst_check(!wrong, "[%i] points clipped that shouldn't be, or not that should", wrong);
     zox_tst_check(!disordered, "[%i] points behind another were drawn before it", disordered);
+    const int swapped = zox_tst_clip_far_out(projection);
+    zox_tst_check(!swapped, "[%i] of [%i] walls came before what's on them far out", swapped, zox_tst_maths_samples);
     const float4x4 same = float4x4_clip_near(projection, (float4) { 0, 0, 1, -1 });
     zox_tst_check(zox_tst_matrix_error(same, projection) == 0, "a plane behind the view changed it");
 }

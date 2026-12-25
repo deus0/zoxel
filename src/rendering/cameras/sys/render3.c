@@ -64,7 +64,10 @@ static void camera_render3(iter* it, byte early, byte early_order) {
             continue;
         }
         zox_gpu_set_viewport(viewport_position, viewport_size);
-        render_view_upload(world, e, viewport_position, viewport_size);
+        const float4 depth_from_w = float4x4_depth_from_w(zox_has(e, CameraClip) ?
+            camera_clipped_projection(zox_getv(e, ProjectionMatrix), zox_getv(e, TransformMatrix), zox_getv(e, CameraClip)) :
+            zox_getv(e, ProjectionMatrix));
+        render_view_upload(world, e, depth_from_w, viewport_position, viewport_size);
         color clear_color = zox_has(e, Color) ?
             zox_getv(e, Color) :
             color_black;
