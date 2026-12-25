@@ -52,8 +52,9 @@ Design and examples are in [Engine arguments and terminal commands](../engine/ar
   its runners' ~10 minutes and proved steady before the next:
 	- first its runs faster: see that its caches are kept (ext, lib, inc/flecs, else SDL is compiled every run), time each step
 	  (apt, libs, flecs, the build), a prebuilt image with deps.sh's packages, no apt-get each run
-	- the quick builds it copies today: web (2 to 3 minutes on github), linux x64 opengl (3)
-	- android phone vulkan (4 to 6 minutes on github, 80 seconds of it packages and the sdk, cached), then its opengl and the
+	- a quick build it copies today: linux x64 opengl (3 minutes on github)
+	- android phone vulkan is built there on the side, unsigned (2026-12-26): once steady, the signing key in codeberg's secrets
+	  (ANDROID_KEYSTORE, ANDROID_KEYSTORE_PASSWORD, as github's) and into the nightly, then its opengl and the
 	  Quest's two; a job its nightly doesn't wait for until it's steady
 	- the engine's tests there (4 shards, 2026-12-25) steady over a few runs, then its builds wait for them as github's, and its
 	  results make its own tests release

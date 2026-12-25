@@ -153,14 +153,15 @@ from the other.
 	  (gam/<game>/android/res/mipmap-*, over sdl's) and its windows program's (gam/<game>/icon.ico, linked in by build.sh)
 - codeberg: forgejo actions, .forgejo/workflows/build.yml, on its own (2026-12-25): a small check each hour starts it when master has
   a commit not tried there yet, one try a commit, or start it by hand (actions, build, run workflow)
+	- caches: apt's downloads (zox_apt_cache, bsh/devops/ci_packages.sh), SDL, flecs, emscripten's and android's sdks, gradle, shaderc
 	- the engine's tests: one build of the full test program, then 4 shards on a runner each. The builds don't wait for them until
 	  they're steady there
-	- builds windows x64 vulkan, linux x64 vulkan and windows x64 opengl there, copies the rest from github's nightly release, then swaps
+	- builds windows x64 vulkan, linux x64 vulkan, windows x64 opengl and web there, copies the rest from github's nightly release, then swaps
 	  codeberg's nightly release's files as github's does (the tag moved by a git push), the notes say both commits
 	- turn on actions: the repo's settings, units, overview, enable actions
 	- needs the CODEBERG_TOKEN secret: codeberg, settings, applications, a token with write:repository, saved in
 	  the repo's settings, actions, secrets
-	- codeberg's hosted runners are small (codeberg-medium: 4 cpus, 8G, ~10 minutes by fair use, no arm), so only three
+	- codeberg's hosted runners are small (codeberg-medium: 4 cpus, 8G, ~10 minutes by fair use, no arm), so only four
 	  builds run there
 	- ubuntu 24.04 as catthehacker/ubuntu:act-24.04 (the actions need node), forgejo's upload/download-artifact
 	  forks (github's v4 refuses to run off github)
