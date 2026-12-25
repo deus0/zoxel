@@ -2,7 +2,8 @@
 //  - none: it says so; eight: an icon each, how many
 //  - its cells keep their places as one moves in the grid's order (hovered, it does)
 //  - an icon clicked leaves the window for the mouse; in the bar it isn't in the window, taken off it can be put back
-//  - out, its icon in the bar's overlaid whole as a skill that's on; resting, in part; stored or the slot empty, not
+//  - out, blocks march round its icon in the bar as a skill's that's on; resting, it's overlaid in part; stored or the slot
+//    empty, neither
 //  - the viewer, by the window's button, shows the one put in its slot: its name, level, health and model; there it's not in
 //    the window; shut, it's back in the window
 //  - each that's out has a panel under the player's stats; one that's out, taken off the bar and put down, comes back in
@@ -67,8 +68,11 @@ static uint zox_tst_pu_panels(ecs* world, entity player) {
     return zox_get_children_by_id(world, zox_get_link(world, player, CanvasLink), panels, zox_children_capacity, zox_id(PalPartyPanel));
 }
 
-// how much of an icon's overlaid, 0 none
+// how much of an icon's overlaid, 0 none, 2 it's on
 static float zox_tst_pu_overlaid(ecs* world, entity icon) {
+    if (zox_valid(icon) && zox_has(icon, IconOn) && zox_valid(zox_get_child_by_id(world, icon, zox_id(IconShine)))) {
+        return 2;
+    }
     const entity overlay = zox_valid(icon) ? zox_get_child_by_id(world, icon, zox_id(IconOverlay)) : 0;
     if (!zox_valid(overlay) || !zox_getv(overlay, Alpha) || zox_has(overlay, Invisible)) {
         return 0;
