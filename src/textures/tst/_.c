@@ -73,6 +73,7 @@ void zox_tst_texture_outline_check(ecs* world) {
 #include "water.c"
 #include "graybox.c"
 #include "border.c"
+#include "tilemap_none.c"
 #include "voronoi.c"
 #include "bmp.c"
 #include "restore.c"
@@ -104,6 +105,8 @@ void zox_tsts_textures() {
     zox_tst_add("texture_large_frame", zox_tst_textures_ready, zox_tst_texture_large_frame_check, 30);
     zox_tst_add("texture_noise", zox_tst_textures_ready, zox_tst_texture_noise_check, 30);
     zox_tst_add("texture_border", zox_tst_texture_border_ready, zox_tst_texture_border_check, 30);
+    zox_tst_add("tilemap_none", zox_tst_tilemap_none_ready, zox_tst_tilemap_none_check, 30);
+    zox_tst_set_setup("tilemap_none", NULL, 1);
     zox_tst_add("texture_noise_graph", zox_tst_textures_ready, zox_tst_texture_noise_graph_check, 30);
     zox_tst_add("texture_outline", zox_tst_textures_ready, zox_tst_texture_outline_check, 30);
     zox_tst_add("texture_crack", zox_tst_textures_ready, zox_tst_texture_crack_check, 30);

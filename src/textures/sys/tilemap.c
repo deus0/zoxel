@@ -81,7 +81,8 @@ void tilemap_generation_system(iter* it) {
         // generate size based on TilemapSize
         // entity first_texture = textures->value[0];
         if (!zox_valid(first_texture)) {
-            zox_loge("Invalid First Texture for Tilemap");
+            // none on it, a realm with no blocks: done
+            generate_end(world, e, zox_id(GenerateTilemap));
             continue;
         }
         // for example, 1 / 8 if size is 8
