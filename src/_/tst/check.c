@@ -22,6 +22,7 @@ typedef struct zox_tst {
     zox_tst_check_fun check;
     double timeout;
     zox_tst_setup_fun setup;
+    zox_tst_ready_fun fixture;  // makes its scene, 1 once it's there: the app boots with no menu or game (zox_tst_set_fixture)
     byte menus;
     byte exits;
     byte game;

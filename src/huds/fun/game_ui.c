@@ -219,12 +219,15 @@ void game_ui_shaders_ready_event(iter* it) {
 }
 
 // premade for games, on zox_game_boot: the first player's start menu, or a new realm with --autostart
-//  - tests that check the menus ignore --autostart; a tool with neither has an empty canvas
+//  - tests that check the menus ignore --autostart; a tool with neither, or a test with a fixture, has an empty canvas
 void spawn_boot_menu(ecs* world) {
     const entity player = zox_players[0];
     const entity canvas = zox_get_link(world, player, CanvasLink);
     if (!zox_valid(canvas)) {
         return;
+    }
+    if (zox_tst_selected && zox_tst_selected->fixture) {
+        return;     // it makes its own scene
     }
     if (zox_autostart_continue && (!zox_tst_selected || !zox_tst_selected->menus)) {
         autostart_continue(world, player);

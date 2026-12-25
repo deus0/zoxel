@@ -135,7 +135,33 @@ int zox_tst_graphics_status(char* text, int size) {
         zox_gpu_buffers_live, zox_gpu_buffers_freed, zox_gpu_textures_live);
 }
 
+#ifndef zox_headless
+// the runner's recording of a test (bsh/tst.sh --record), its frames a second zox_tst_record_fps, else 60
+static int zox_tst_graphics_record = 0;     // its number, a test's own recording ends it
+static char zox_tst_graphics_record_path[1024];
+
+static byte zox_tst_graphics_record_start(const char* path) {
+    const char* fps = getenv("zox_tst_record_fps");
+    snprintf(zox_tst_graphics_record_path, sizeof(zox_tst_graphics_record_path), "%s", path);
+    const byte began = zox_gif_record(path, fps && fps[0] ? atof(fps) : 60);
+    zox_tst_graphics_record = zox_gif_recorder.number;
+    return began;
+}
+
+static int zox_tst_graphics_record_stop() {
+    const byte own = zox_gif_recorder.number != zox_tst_graphics_record;
+    const int frames = zox_gif_stop();
+    if (own || !frames) {
+        remove(zox_tst_graphics_record_path);
+    }
+    return own ? -1 : frames;
+}
+#endif
+
 void zox_tsts_graphics() {
+#ifndef zox_headless
+    zox_tst_set_recorder(zox_tst_graphics_record_start, zox_tst_graphics_record_stop);
+#endif
     zox_tst_add_status(zox_tst_graphics_status);
     zox_tst_add("image_files", zox_tst_image_files_ready, zox_tst_image_files_check, 10);
 }

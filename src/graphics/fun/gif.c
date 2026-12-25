@@ -19,6 +19,8 @@ typedef struct {
     byte reading;       // a read's begun
     byte* held;         // the last frame taken, rgb top row first, written when its time is known
     int frames;
+    double owed;        // hundredths of a second its frames' whole ones left out
+    int number;         // recordings begun
 } zox_gif;
 zox_gif zox_gif_recorder;
 
@@ -189,8 +191,12 @@ static void zox_gif_frame(FILE* file, const byte* rgb, int2 size, int delay) {
 }
 
 static inline void zox_gif_write_held(zox_gif* gif, double seconds) {
-    const int delay = (int) (seconds * 100 + 0.5);
-    zox_gif_frame(gif->file, gif->held, gif->size, delay < 2 ? 2 : delay);   // under 2 players show slowly
+    // a gif counts in hundredths: what one frame's rounded off goes to the next, 60 a second stay in time
+    const double exact = seconds * 100 + gif->owed;
+    const int least = gif->interval < 0.02 ? 1 : 2;     // under 2 players show slowly, a video made of it doesn't
+    const int delay = exact < least ? least : (int) (exact + 0.5);
+    gif->owed = exact - delay;
+    zox_gif_frame(gif->file, gif->held, gif->size, delay);
     free(gif->held);
     gif->held = NULL;
     gif->frames++;
@@ -212,7 +218,7 @@ int zox_gif_stop() {
     fclose(gif->file);
     const int frames = gif->frames;
     zox_log("+ gif finished, [%i] frames", frames);
-    *gif = (zox_gif) { };
+    *gif = (zox_gif) { .number = gif->number };
     return frames;
 }
 
@@ -224,7 +230,7 @@ byte zox_gif_record(const char* path, float fps) {
         zox_loge("failed to open gif [%s]", path);
         return 0;
     }
-    zox_gif_recorder = (zox_gif) { .file = file, .interval = 1.0 / (fps > 0 ? fps : 10) };
+    zox_gif_recorder = (zox_gif) { .number = zox_gif_recorder.number + 1, .file = file, .interval = 1.0 / (fps > 0 ? fps : 10) };
     return 1;
 }
 
@@ -275,7 +281,7 @@ void zox_gif_capture(int2 size) {
         return;
     }
     zox_gif_take_reads(gif, 0);
-    if (gif->reading && zox_current_time - gif->asked < gif->interval) {
+    if (gif->reading && zox_current_time - gif->asked < gif->interval - 0.001) {
         return;
     }
     if (zox_gpu_read_screen_begin(size, zox_current_time)) {

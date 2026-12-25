@@ -1,13 +1,14 @@
 # Done
 Finished work, newest first: what was done, the cause and the fix. Technical writeups are in [features/](../features/_.md).
 
-**Contents:** [12-25](#2026-12-25) · [12-24](#2026-12-24) · [12-23](#2026-12-23) · [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
+**Contents:** [12-26](#2026-12-26) · [12-25](#2026-12-25) · [12-24](#2026-12-24) · [12-23](#2026-12-23) · [12-22](#2026-12-22) · [12-21](#2026-12-21) · [12-19](#2026-12-19) · [12-15](#2026-12-15) · [12-14](#2026-12-14) · [12-12](#2026-12-12) · [12-11](#2026-12-11) · [12-10](#2026-12-10) · [12-09](#2026-12-09) · [12-08](#2026-12-08) · [12-07](#2026-12-07) · [12-06](#2026-12-06) · [12-05](#2026-12-05) · [12-04](#2026-12-04) · [12-01](#2026-12-01) · [11-30](#2026-11-30) · [11-29](#2026-11-29) · [11-28](#2026-11-28) · [11-27](#2026-11-27) · [11-26](#2026-11-26) · [11-25](#2026-11-25) · [11-24](#2026-11-24) · [11-23](#2026-11-23) · [11-22](#2026-11-22) · [11-21](#2026-11-21) · [11-20](#2026-11-20) · [11-19](#2026-11-19) · [11-18](#2026-11-18) · [11-17](#2026-11-17) · [11-16](#2026-11-16) · [11-15](#2026-11-15) · [Older](#moved-from-todo-2026-11-14)
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
 - 2026-12-26 [xr] what each eye draws is tested on plain shapes, no land: xr_quad, xr_corners, xr_distances, each edge within 0.75 pixels of where it's worked out, in place of xr_sim_eyes
 - 2026-12-26 [ci] codeberg builds web, and android phone vulkan on the side, and keeps its packages between runs
 - 2026-12-26 [games] a game's load stays dark a second before it begins, not three: the eyes shut and its label shown take 0.85
+- 2026-12-26 [tests] `--record` makes a video of any test that draws, `out/tests/<name>_<time>.mp4`, 60 frames a second, the last 10 kept; started and stopped by the runner. ffmpeg makes it, asked for before it's installed. `zox_tst_set_fixture`: a test makes its own scene, no menu or game under it ([tests](../engine/tests.md))
 
 ## 2026-12-25
 - 2026-12-25 [bones] a player seen from falls too: a first person view goes over with its head, a headset's stays still over its own body ([bones.md](../modules/bones.md#balance), tst fall_view xr_fall)

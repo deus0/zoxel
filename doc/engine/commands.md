@@ -146,6 +146,7 @@ Usually run through `bash bsh/tst.sh`, see [Onboarding](../howto/onboarding.md#7
 | `--poly-seed <n>` / `--poly-out <folder>` | `--poly-map`'s seed (666) and where it writes (poly) | terrains/poly |
 | `--tst-errors <n>` | fails a test once it logs this many errors (default 100) | _/tst |
 | `--tst-timescale <f>` | scales test timeouts, i.e. 2 for slow software rendering | _/tst |
+| `--tst-record <path>` | records the whole test to a gif there (`bash bsh/tst.sh <name> --record` makes it a video) | _/tst |
 | `--blackplague` | damages every npc every 5s, a stress test for deaths and cleanup | [skills](../../src/skills/tst/plague.c) |
 
 ## Handy Combinations

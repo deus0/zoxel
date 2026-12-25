@@ -30,6 +30,8 @@
 #   --release: an optimised build with the tests in it (tst/bin/tst_release), for performance numbers (perf_fly,
 #     vox_instances_stress): debug builds are -O0, their cpu times are many times a player's
 #   --readme: publish aesthetic captures to doc/screenshot/ or doc/gifs/
+#   --record: a video of the test to look at, out/tests/<name>_<time>.mp4, the last 10 kept (bsh/tests/record.sh); a test
+#     that draws nothing says so
 #   --keepsaves: saves to the real save folder, tests default to --nosaves (a /tmp folder, deleted after)
 #   --vulkan: the vulkan build (tst/bin/tst_vulkan), on lavapipe (mesa's software vulkan) unless --gpu
 #   all --shard <i>/<n>: runs the i'th of n even parts (CI's runners), split by the times in doc/stats/tests.md: the
@@ -49,6 +51,15 @@ set -uo pipefail
 case "${1:-}" in
     help|-h|--help) exec bash "$(dirname "${BASH_SOURCE[0]}")/tests/help.sh" ;;
 esac
+
+# --record: its videos need ffmpeg, asked for now, once, not after the test
+if [[ -z ${zox_tst_slot:-} && " $* " == *" --record "* && ! ${1:-all} =~ ^(all|list|stress|lint_.*)$ ]]; then
+    source "$(dirname "${BASH_SOURCE[0]}")/shared/install_lib.sh"
+    if ! zox_require_command ffmpeg "to make a recording an mp4" ffmpeg ffmpeg ffmpeg-free ffmpeg Gyan.FFmpeg ffmpeg; then
+        echo "> no ffmpeg, the recording stays a gif"
+        export zox_tst_record_fps="${zox_tst_record_fps:-30}"   # players show a gif of 60 slowly
+    fi
+fi
 
 # a few test runs at once on a machine, across worktrees (bsh/tests/slot.sh); the whole suite and speed tests alone
 if [[ -z ${zox_tst_slot:-} && ${1:-list} != list ]]; then
@@ -130,6 +141,7 @@ gpu=0
 release=0
 repeat=1
 readme=0
+record=0
 vulkan=0
 unity=0
 shard=""
@@ -159,6 +171,8 @@ for arg in "$@"; do
         build=0
     elif [[ "${arg}" == "--readme" ]]; then
         readme=1
+    elif [[ "${arg}" == "--record" ]]; then
+        record=1
     elif [[ "${arg}" == "--gdb" ]]; then
         gdb=1
     elif [[ "${arg}" == "--stress" ]]; then
@@ -183,6 +197,11 @@ for arg in "$@"; do
     fi
 done
 
+if [[ ${record} == "1" && ( ${name} == all || ${name} == list || ${name} == stress || ${name} == lint_* ) ]]; then
+    echo "!! --record is for a test by its name" >&2
+    exit 2
+fi
+
 if [[ "${name}" == "all" && -z $shard ]]; then
     suite_args=()
     if [[ -n $module_name ]]; then
@@ -199,13 +218,13 @@ if [[ "${name}" == "all" && -z $shard ]]; then
 fi
 
 # runs a test (or a lint), how long it took last time first; passed, its time's kept in doc/stats/tests.md, not CI's (its
-#   report writes the whole doc) nor one slowed or sped by how it's run
+#   report writes the whole doc) nor one slowed or sped by how it's run (recorded too)
 run_timed() {
     local run="$1" tst="$2" began="${EPOCHREALTIME}" code=0 last
     last=$(bash "${root}/bsh/tests/times.sh" "${tst}")
     [[ -n ${last} ]] && echo "> takes about ${last%% *}s (${last#* })"
     "${run}" "${tst}" || code=$?
-    if [[ ${code} == "0" && -z ${CI:-} && ${gdb}${stress}${release} == "000" ]]; then
+    if [[ ${code} == "0" && -z ${CI:-} && ${gdb}${stress}${release}${record} == "0000" ]]; then
         bash "${root}/bsh/tests/times.sh" "${tst}" "$(awk -v a="${began}" -v b="${EPOCHREALTIME}" 'BEGIN { printf "%.2f", b - a }')"
     fi
     return ${code}
@@ -451,6 +470,11 @@ run_game() {
         test_args+=(--fog 0.025 --nohud --nouis)
         seconds=$(( timeout_seconds > 600 ? timeout_seconds : 600 ))
     fi
+    if [[ ${record} == "1" && ${tst} != list* ]]; then
+        rm -f "${log%.log}_recording.gif"
+        test_args+=(--tst-record "${log%.log}_recording.gif")
+        seconds=$(( timeout_seconds * 5 ))  # its frames take time, as the test's own timeout (src/_/tst/_.c)
+    fi
     # the test alone: the registry's list run under gdb exited 1 (gdb's code), --gdb never reached the test; global,
     #  the result's check reads it
     debugged=0
@@ -658,6 +682,10 @@ run_tst_once() {
         else
             grep -a "\[tst\] \[${partner}\]" "${partner_log}" | tail -n 1 | sed 's/^/    /'
         fi
+    fi
+    # failed or not: a failure's worth a look too
+    if [[ ${record} == "1" ]] && grep -aq "\[tst\] recorded \[" "${log}"; then
+        bash "${root}/bsh/tests/record.sh" "${log%.log}_recording.gif" "${tst}$2" | sed 's/^/    /'
     fi
     if [[ ${debugged} == "1" ]]; then
         # gdb's exit code isn't the game's

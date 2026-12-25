@@ -15,6 +15,7 @@ I want to..
   use the real gpu, no window             <name> --gpu --vulkan     (no display needed, opengl needs one)
   test vulkan in software                 <name> --vulkan
   run the whole app, not the module       <name> --unity
+  watch it after, as a video              <name> --record           (out/tests/, the last 10 kept)
 
 Measure speed (never asserted, a few runs each, nothing else running)
   streaming, far 8, drawn in software     perf_stream --release

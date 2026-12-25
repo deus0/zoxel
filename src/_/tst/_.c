@@ -59,6 +59,48 @@ void zox_tst_add_status(zox_tst_status_fun fun) {
         zox_tst_statuses[zox_tst_statuses_count++] = fun;
     }
 }
+// --tst-record <path>: the whole test recorded there, by what can draw (graphics adds its gif recorder). stop returns the
+//  frames recorded, -1 if the test recorded something itself
+typedef byte (*zox_tst_record_start_fun)(const char* path);
+typedef int (*zox_tst_record_stop_fun)(void);
+static zox_tst_record_start_fun zox_tst_record_start = NULL;
+static zox_tst_record_stop_fun zox_tst_record_stop = NULL;
+static char zox_tst_record_path[1024] = "";
+static byte zox_tst_recording = 0;
+static byte zox_tst_fixed = 0;      // its fixture's made, or it has none
+
+void zox_tst_set_recorder(zox_tst_record_start_fun start, zox_tst_record_stop_fun stop) {
+    zox_tst_record_start = start;
+    zox_tst_record_stop = stop;
+}
+
+static void zox_tst_record_begin() {
+    if (!zox_tst_record_path[0]) {
+        return;
+    }
+    if (!zox_tst_record_start) {
+        zox_log("[tst] nothing to record, this build has no graphics");
+        return;
+    }
+    zox_tst_recording = zox_tst_record_start(zox_tst_record_path);
+}
+
+// NOTE: bsh/tst.sh parses "[tst] recorded"
+static void zox_tst_record_end() {
+    if (!zox_tst_recording) {
+        return;
+    }
+    zox_tst_recording = 0;
+    const int frames = zox_tst_record_stop();
+    if (frames > 0) {
+        zox_log("[tst] recorded [%i] frames", frames);
+    } else if (frames < 0) {
+        zox_log("[tst] nothing recorded, the test makes its own recordings (its folder in tst/)");
+    } else {
+        zox_log("[tst] nothing to record, the test drew no frames");
+    }
+}
+
 double zox_tst_started_time = 0;
 double zox_tst_heartbeat_time = 0;
 
@@ -283,6 +325,18 @@ void zox_tst_set_setup(
     zox_loge("[tst] can't set setup, no test [%s]", name);
 }
 
+// Gives a test a fixture: called each frame till it returns 1, its scene made, then the test's ready is. The app boots with
+//  no menu or game (huds/fun/game_ui.c), and a recording starts at the scene
+void zox_tst_set_fixture(const char* name, byte (*fixture)(ecs* world)) {
+    for (int i = 0; i < zox_tsts_count; i++) {
+        if (strcmp(zox_tsts[i].name, name) == 0) {
+            zox_tsts[i].fixture = fixture;
+            return;
+        }
+    }
+    zox_loge("[tst] can't give a fixture, no test [%s]", name);
+}
+
 // the test passes when the app closes itself, its ready function triggers the close
 //  - main calls zox_tst_main_ended after the main loop, then returns normally, so a crash
 //      or hang while closing fails it (exit code, or bsh/tst.sh's timeout)
@@ -297,6 +351,7 @@ void zox_tst_set_exits(const char* name) {
 }
 
 void zox_tst_end(const char* reason) {
+    zox_tst_record_end();
     if (zox_tst_progress_used) {
         zox_log("[tst] longest wait without progress [%.1fs] of [%.0fs] allowed",
             zox_tst_progress_longest,
@@ -334,6 +389,7 @@ void zox_tst_main_ended() {
     if (!zox_tst_active) {
         return;
     }
+    zox_tst_record_end();
     if (!zox_tst_active->exits) {
         zox_loge("[tst] [%s] FAILED, the app closed before the test finished", zox_tst_active->name);
         zox_exit_code = 1;
@@ -362,7 +418,12 @@ void zox_tst_update(ecs* world) {
         zox_tst_end("too many errors logged, failing fast (raise with --tst-errors <n>)");
         return;
     }
-    if (zox_tst_active->ready(world) && !zox_tst_active->exits) {
+    if (!zox_tst_fixed && zox_tst_active->fixture(world)) {
+        zox_tst_fixed = 1;
+        zox_tst_record_begin();     // its scene, not its loading
+        return;
+    }
+    if (zox_tst_fixed && zox_tst_active->ready(world) && !zox_tst_active->exits) {
         if (zox_tst_active->check) {    // a tool can have none: nothing to check
             zox_tst_active->check(world);
         }
@@ -386,7 +447,7 @@ void zox_tst_update(ecs* world) {
         if (length) snprintf(status + length, sizeof(status) - length, ")");
         zox_log("[tst] still waiting [%.0fs] for: %s%s", zox_tst_now() - zox_tst_started_time, zox_tst_waiting, status);
     }
-    if (zox_tst_now() > zox_tst_active->timeout * zox_tst_timescale) {
+    if (zox_tst_now() > zox_tst_active->timeout * zox_tst_timescale * (zox_tst_record_path[0] ? 5 : 1)) {    // a recording's frames take time
         zox_tst_fails++;
         zox_loge("[tst] timed out waiting for: %s", zox_tst_waiting);
         zox_tst_end("timed out before ready");
@@ -404,6 +465,10 @@ void zox_tst_start() {
             zox_log("[tst] running [%s], timeout [%.0fs]",
                 zox_tst_active->name,
                 zox_tst_active->timeout * zox_tst_timescale);
+            if (!zox_tst_active->fixture) {
+                zox_tst_fixed = 1;
+                zox_tst_record_begin();
+            }
             return;
         }
     }
@@ -491,6 +556,8 @@ void process_arguments_tst(ecs* world, char* args[], int count) {
             zox_tst_errors_max = (uint) atoi(args[i + 1]);
         } else if (strcmp(args[i], "--tst-timescale") == 0 && i + 1 < count) {
             zox_tst_timescale = atof(args[i + 1]);
+        } else if (strcmp(args[i], "--tst-record") == 0 && i + 1 < count) {
+            snprintf(zox_tst_record_path, sizeof(zox_tst_record_path), "%s", args[i + 1]);
         }
     }
     if (zox_tst_name || zox_profile_spikes) {
@@ -546,7 +613,7 @@ static byte zox_tst_exit_engine_ready(ecs* world) {
 
 void initialize_tst_args(ecs* world) {
     zox_tsts_launch_args(world);
-    static const char* launch_args[] = { "--profile-ms", "--profile-ids", "--profile", "--tst", "--tst-errors", "--tst-timescale" };
+    static const char* launch_args[] = { "--profile-ms", "--profile-ids", "--profile", "--tst", "--tst-errors", "--tst-timescale", "--tst-record" };
     spawn_launch_args(world, zox_lookup(world, "core"), launch_args, sizeof(launch_args) / sizeof(*launch_args));
     zox_on_add(process_launch_tst, [none] args.ArgInvoke);
 }

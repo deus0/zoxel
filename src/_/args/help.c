@@ -44,6 +44,7 @@ void print_help_menu(const char* arg0) {
         "        --tst list          list the tests\n"
         "        --tst-errors <n>    fail a test after n logged errors (default 100)\n"
         "        --tst-timescale <f> scale test timeouts\n"
+        "        --tst-record <path> record the test to a gif\n"
         "\n"
         "    -h  --help              print this help\n"
         "\n"
