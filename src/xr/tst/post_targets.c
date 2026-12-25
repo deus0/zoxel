@@ -1,13 +1,17 @@
 // tst: xr_post_targets, the eyes' targets (fun/eye_target.c) on the simulator: Camera Outlines, Tonemap, Bloom and HDR
 //  each turned on by its setting in VR (not greyed), both eyes drawn through their targets
-//  - the start menu's view moved up into an empty grey void, the slime model (tst vox_see_through's, its solid core
+//  - the start menu gone, its view moved up into an empty grey void, the slime model (tst vox_see_through's, its solid core
 //    outlined) ahead, a cube 3 times past white below it (bloom's light)
 //  - shots: all off (no targets), outlines, the filmic tonemap, bloom (clamped), HDR alone, all off again
 //  - checks, in both eyes: no targets off, made on (half floats for the tonemap, bloom and HDR, mips for bloom), freed
 //    off again; outlines darken pixels round the slime; the tonemap's curve changes the view; bloom brightens pixels
 //    round the cube; HDR alone (clamped) draws as with no target (the pass one to one)
+//  - no menu in the shots: its title bar's edge lay on a pixel's middle at some window sizes, and a window and a texture
+//    settle that tie each its own way, a row of it drawn in one and not the other (HDR alone "changed 171 pixels")
+//  - the boot's fade waited for, not counted in frames: a fast machine's first shot was taken during it, both eyes differing
 //  - run: bash bsh/tst.sh xr_post_targets
 #define zox_tst_xpt_shots 6
+#define zox_tst_xpt_settle 20   // frames from its settings to a shot
 typedef struct {
     byte outlines;
     byte tonemap;
@@ -87,11 +91,14 @@ static void zox_tst_xpt_record(int shot) {
 }
 
 byte zox_tst_xr_post_targets_ready(ecs* world) {
-    if (!zox_valid(xr_camera) || !zox_valid(zox_get_link(world, zox_players[0], MenuStart))) {
-        zox_tst_waiting = "the start menu";
-        return 0;
-    }
+    zox_tst_step(1.0 / 60);
     if (zox_tst_xpt_stage == 0) {
+        const entity menu = zox_get_link(world, zox_players[0], MenuStart);
+        zox_tst_waiting = "the start menu, the boot's fade over";
+        if (!zox_valid(xr_camera) || !zox_valid(menu) || zox_tst_screen_fading(world)) {
+            return 0;
+        }
+        zox_delete(menu);
         zox_tst_xpt_place(world);
         zox_tst_xpt_stage = 1;
         return 0;
@@ -111,12 +118,11 @@ byte zox_tst_xr_post_targets_ready(ecs* world) {
         zox_tst_xpt_set(world, &zox_tst_xpt_shots_[zox_tst_xpt_shot_]);
         return 0;
     }
-    // the boot's fade and the menu's lerps done first, a few frames each shot after
-    if (f == (zox_tst_xpt_shot_ ? 20 : 150)) {
+    if (f == zox_tst_xpt_settle) {
         zox_tst_xpt_path(zox_screenshot_request, sizeof(zox_screenshot_request), zox_tst_xpt_shot_);
         return 0;
     }
-    if (f > 20 && f > (zox_tst_xpt_shot_ ? 20 : 150)) {
+    if (f > zox_tst_xpt_settle) {
         zox_tst_xpt_record(zox_tst_xpt_shot_++);
         zox_tst_progress(zox_tst_xpt_shot_);
         zox_tst_xpt_frames = 0;
