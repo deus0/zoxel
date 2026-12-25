@@ -43,6 +43,19 @@ there on its own.
   overwriting it. `cloud_cleanup`, `spawn_queue`, `model_process_cleanup` and the memory-build text lifecycle cover these
   paths without a game flow.
 
+## Movement is measured on a fixed clock
+
+A test that measures anything moving (a distance, speed, bob, lean, turn, steps, an animation's pose) runs at a fixed time
+step, never the machine's clock (2026-12-25). On a busy machine frames are longer, so the same code measures differently.
+
+- **The engine's frames**: `zox_tst_step(1.0 / 60)` first in its ready function. Every frame is that long, run as fast as it can.
+- **Only the systems it checks**: set `zox_delta_time`, `zox_run` each in its phases' order, thousands of frames in one
+  ready, as `zox_tst_loco_run` ([walk_body.c](../../src/bones/tst/walk_body.c)). Prefer it: a whole engine's frame is about 13ms.
+- **Slow frames are a case, not an accident**: to check 15 frames a second, step by `1.0 / 15`.
+- **Prove it**: run it alone and beside other tests, its numbers come out the same.
+- **The example, `walk_bob`**: on the machine's clock the view bobbed 1.22 to 1.24cm alone and 1.30 beside two other tests,
+  over its limit. On a fixed step it's 1.23 every run, busy or not. The limit was right, the clock wasn't.
+
 ## Reuse fixture helpers
 
 Before writing a setup, check the owning module's `tst/` fixtures and share a helper that already builds the same data.
