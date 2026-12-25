@@ -1,3 +1,5 @@
+#include "settings.c"
+
 static void process_launch_portals(iter* it) {
     zox_sys_world();
     for (int i = 0; i < it->count; i++) {
@@ -23,6 +25,8 @@ static void gpu_restore_portals_event(iter* it) {
 }
 
 void zox_events_portals(ecs* world) {
+    zox_on_add(app_initialize_portals_event, [none] apps.App, [none] core.Initialize);
+    zox_on_add(portals_settings_on_dirty, [none] settings.Setting, [none] core.Dirty);
     zox_on_add(process_launch_portals, [none] args.ArgInvoke);
     zox_on_add(portal_traversed_event, [none] portals.PortalTraversed);
     zox_on_add(material_portal_ready_event, [none] rendering.MaterialReady, [none] portals.MaterialPortal);

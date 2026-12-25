@@ -1,10 +1,10 @@
 // tst: portal_dispose, what portals had on the gpu goes with them, whichever way they end
 //  - a pair before a camera, a view drawn past each: more textures, frame and render buffers than before
-//  - its portals destroyed, their terrain gone (a realm unloaded), their camera gone, the pair shut (its views go after
-//    portal_view_keep): no view is left, and none of what they had
+//  - its portals destroyed, their terrain gone (a realm unloaded), their camera gone, the pair shut or See Through Portals
+//    off (views go after portal_view_keep): no view is left, and none of what they had
 //  - run: bash bsh/tst.sh portal_dispose --module portals (--vulkan): in the whole game the menu fades over its pictures
-enum { zox_tst_pds_portals, zox_tst_pds_terrain, zox_tst_pds_camera, zox_tst_pds_shut, zox_tst_pds_ways };
-static const char* zox_tst_pds_labels[zox_tst_pds_ways] = { "destroyed", "terrain gone", "camera gone", "shut" };
+enum { zox_tst_pds_portals, zox_tst_pds_terrain, zox_tst_pds_camera, zox_tst_pds_shut, zox_tst_pds_setting, zox_tst_pds_ways };
+static const char* zox_tst_pds_labels[zox_tst_pds_ways] = { "destroyed", "terrain gone", "camera gone", "shut", "setting off" };
 typedef struct { int textures, fbos, rbos, buffers; } zox_tst_pds_counts;
 #define zox_tst_pds_rounds (zox_tst_pds_ways * 2)     // the first of each warms up
 int zox_tst_pds_round = 0, zox_tst_pds_stage = 0, zox_tst_pds_frames = 0;
@@ -66,6 +66,9 @@ byte zox_tst_portal_dispose_ready(ecs* world) {
                 zox_delete(zox_tst_pds_terrain_e);
             } else if (way == zox_tst_pds_camera) {
                 zox_delete(zox_tst_pds_camera_e);
+            } else if (way == zox_tst_pds_setting) {
+                zox_tst_check(set_app_setting_byte(world, main_app, "See Through Portals", 0), "no See Through Portals setting");
+                zox_tst_pds_age(world);
             } else {
                 portals_unlink(world, p[0]);
                 zox_tst_pds_age(world);
@@ -76,13 +79,16 @@ byte zox_tst_portal_dispose_ready(ecs* world) {
         case 2:
             zox_tst_waiting = "their views to go";
             if (zox_tst_pv_views(world)) {
-                for (int i = 0; i < 2 && way == zox_tst_pds_shut; i++) {
+                for (int i = 0; i < 2 && way >= zox_tst_pds_shut; i++) {
                     const entity view = portal_view_of(world, p[i], zox_tst_pds_camera_e);
                     if (view) {
                         zox_setv(view, PortalSeen, zox_current_time - portal_view_keep - 1);    // unwanted long enough
                     }
                 }
                 return 0;
+            }
+            if (way == zox_tst_pds_setting) {
+                set_app_setting_byte(world, main_app, "See Through Portals", 1);    // the next round's views need it back
             }
             // the rest of the round
             const entity rest[] = { p[0], p[1], zox_tst_pds_terrain_e, zox_tst_pds_camera_e };

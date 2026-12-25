@@ -1,3 +1,4 @@
+zox_tag(SettingSeeThroughPortals);
 zox_tag(Portal);            // a doorway on a surface: its Rotation3D's +z out of it, +y up it, Size2 its width and height
 zox_tag(PortalLink);        // portal -> the portal it leads to, both ways (portals_link); none, it's shut
 zoxc_float(PortalOpened);    // how much of its size it's drawn, 0 to 1 (portal_open_in, portal_close): its looks only
@@ -22,6 +23,7 @@ typedef struct {
 zoxc_custom(PortalPicture);
 
 void zox_components_portals(ecs* world) {
+    zoxd_tag(SettingSeeThroughPortals);
     zoxd_tag(Portal);
     zoxd_nf_link(PortalLink);
     // a portal in a saved tree (a caster's, skills/portals) keeps its size, its colour and where it leads

@@ -24,6 +24,7 @@ byte portal_stream_far = 6;          // chunk columns streamed round the way out
 #define portal_stream_distance 32.0f // metres from a camera to a portal, the ground past it loads (sys/stream.c)
 
 // its views (sys/views.c)
+byte portal_see_through = 1;        // the See Through Portals setting: off, only their colour (eve/settings.c)
 #define portal_view_scale_least 0.1f
 float portal_view_scale = 1;        // a view's picture to the screen it's seen on, across and up (--portal-scale)
 float portal_view_distance = 48;    // metres a camera sees through a portal from, past it only its colour; 0 never (--portal-distance)

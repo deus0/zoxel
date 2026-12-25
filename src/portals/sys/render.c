@@ -10,7 +10,7 @@ static byte portal_outlines_bind(ecs* world, guint material, const MaterialPorta
 }
 
 // draws portals: each shows the camera drawing now its own view past the other one, or without one (shut, too far, too
-//  many portals deep, in xr) its colour
+//  many portals deep, in xr, See Through Portals off) its colour
 void portal_render3_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();

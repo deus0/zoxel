@@ -148,6 +148,8 @@ from anywhere.
 - `portal_views_most` is for all of a camera's, those in each other too: the ones it sees itself first, then the ones in
   the nearest of those. However many portals there are, or facing each other, it's never more
 - In XR portals are their colour, for now
+- **See Through Portals**, a toggle on the options' Video tab, on by default (`/set see-through-portals 0`): off, every
+  portal is its colour, no view is drawn and their textures go after `portal_view_keep`. You still go through. Greyed in XR
 - `portal_view_scale` its resolution to the screen's, `portal_view_rate` frames to a picture (it stays lined up between,
   a picture keeps the matrix it was drawn with). Each is a launch argument, the depth and how far it streams too ([commands](../engine/commands.md))
 - `portal_views_spawn_system` makes views on the main thread, `portal_views_system` moves them on the workers
@@ -187,7 +189,7 @@ A view costs what a camera does, so views are what's capped. The first lines' te
 - XR: portals there are only their colour, and a hand's ray stops at one
 - light and sound don't come through, nor does an npc's path or its sight
 - a portal's picture ends where the land streamed round its way out does (`portal_stream_far`)
-- its settings are launch arguments, not in Options
+- its settings but See Through Portals are launch arguments, not in Options
 
 ## Tests
 
@@ -209,7 +211,7 @@ a change here. The rest are in the suite.
 - `portal_views`: a portal's picture is pixel for pixel what a camera carried through by hand sees, on walls, floors,
   ceilings and slopes, and nothing behind the way out shows. Two facing each other, a view for each until the depth
 - `portal_dispose`: textures, frame and render buffers back to what they were, its portals destroyed, their terrain or
-  their camera gone, or shut
+  their camera gone, shut, or See Through Portals off
 - `portal_walk` (the game): the skill shot by a player, seen through, walked through, a body half in, a villager through,
   a third shot moving the first to the floor and a fall into it out of the wall, the realm unloaded with the pair open;
   its pictures to look at

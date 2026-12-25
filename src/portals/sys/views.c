@@ -154,7 +154,7 @@ static void portal_views_walk(ecs* world, portal_views* v, const portal_look* lo
 static void portal_views_cameras(iter* it, byte spawns) {
     zox_sys_query();
     zox_sys_world();
-    const int portals = portal_view_distance > 0 && portal_views_most ? portal_doors_count(world, query) : 0;
+    const int portals = portal_see_through && portal_view_distance > 0 && portal_views_most ? portal_doors_count(world, query) : 0;
     portal_door doors[portals + 1];
     const int count = portals ? portal_doors_get(world, query, doors, portals) : 0;
     zox_sys_begin();
