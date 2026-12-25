@@ -1,7 +1,8 @@
 // The pals that are out, a panel each under their player's stats (stats/ui): its icon, name and health. There while the stats
 //  are; not on 3D huds, those stats are on the wrist
 static void spawn_pal_party_panel(ecs* world, entity canvas, entity pal, int2 at, int2 size) {
-    const int s = ui_scale, margin = 3 * s, side = size.y - margin * 2;
+    const float s = ui_scale;
+    const int margin = 3 * s, side = size.y - margin * 2;
     const entity kind = zox_id(MenuPals), health = pal_health(world, pal);
     const entity e = spawn_uic(world, prefab_element_frame, canvas, float2_top_left, at, size, size, style_fill(world, kind),
         style_outline(world, kind));

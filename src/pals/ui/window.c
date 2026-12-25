@@ -82,7 +82,8 @@ entity spawn_player_menu_pals(ecs* world, entity player) {
     if (!box) {
         return 0;       // none till their game's loaded (sys/journal.c)
     }
-    const int s = ui_scale, margin = 6 * s, gap = 2 * s, row = 16 * s;
+    const float s = ui_scale;     // under 1 in a window less than 272 high
+    const int margin = 6 * s, gap = 2 * s, row = 16 * s;
     const byte font = 5 * s;
     entity slots[layouts2_children_capacity];
     const uint count = zox_get_children_by_id(world, box, slots, layouts2_children_capacity, zox_id(Slot));

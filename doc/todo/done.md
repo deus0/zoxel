@@ -13,6 +13,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-25 [navigation] a gamepad still stuck at some choices: they come mid frame, the ask to select again was cleared at its end unseen; cleared after the navigators look (tst dialogue_choices)
 - 2026-12-25 [tests] runs at once go by the machine's load, not three at most (never kept on Windows, git bash has no flock): one waits while the processor's busy or memory's short, in the order they came (bsh/tests/slot.sh)
 - 2026-12-25 [tests] on Windows each test took a minute and a half more than it ran: its runner asked for every old save folder's game by pid, 422 of them twice; their age is looked at first. A passed test keeps its own time in doc/stats/tests.md, with its date and system (bsh/tests/times.sh)
+- 2026-12-25 [pals] in a window under 272 high the pals window and viewer divided by a ui scale of 0 and crashed: the scale's kept whole (tst pals_window at 320x180)
 - 2026-12-25 [maps] towns' portal houses marked on the map with a doorway, while they're on it (tst map_portal_marker)
 - 2026-12-25 [dialogues] a gamepad was stuck at a line with choices: it stayed on Next, hidden then; it's put on the first choice, as in a window just opened (tst dialogue_choices)
 - 2026-12-25 [saves] on Windows a grown journal is compacted: its file, still open and locked, couldn't be replaced, so it only ever grew (tst save_tree_compact)

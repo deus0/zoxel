@@ -29,7 +29,8 @@ entity spawn_player_menu_pal_viewer(ecs* world, entity player) {
     if (!zox_valid(canvas)) {
         return 0;
     }
-    const int s = ui_scale, margin = 6 * s, gap = 2 * s, view = 112 * s, face = 96 * s;
+    const float s = ui_scale;
+    const int margin = 6 * s, gap = 2 * s, view = 112 * s, face = 96 * s;
     const byte font = 5 * s;
     const int slot_size = (default_frame_size / 4) * s, info = 41 * s;     // what's said of it, beside its slot
     const int2 bar = { view, 11 * s };
