@@ -33,11 +33,13 @@ void food_generate_system(iter* it) {
         }
         spawn_realm_potions(world, e, seed + 2, depth);
         spawn_realm_coins(world, e, seed + 1, depth);
+        // thrown at a character it catches it, a pal then (/give item me zoxball 10)
+        spawn_realm_zoxballs(world, e, seed + 3, depth);
     }
     zox_sys_on_end();
 } zoxd_system(food_generate_system);
 
-// a realm starts generating (core Generating): its food, potions and coins are work to do
+// a realm starts generating (core Generating): its food, potions, coins and zoxballs are work to do
 void realm_consumables_generate_event(iter* it) {
     generate_steps_begin(it, zox_id(GenerateConsumables));
 }

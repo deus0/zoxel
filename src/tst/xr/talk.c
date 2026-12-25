@@ -26,7 +26,7 @@ float3 zox_tst_xr_qt_over;          // the dialogue's offset from the npc's head
 float zox_tst_xr_qt_drift = -1;     // its most change after, as the head turned
 int zox_tst_xr_qt_label_over = 0;   // frames the name label was over the dialogue's top, of
 int zox_tst_xr_qt_label_frames = 0;
-float zox_tst_xr_qt_label_after = -1;   // the name label's height over the head once the dialogue's gone
+float zox_tst_xr_qt_label_after = -1;   // the name label's height off its place over the head once the dialogue's gone
 
 static inline void zox_tst_xr_qt_next() {
     zox_tst_xr_qt_stage++;
@@ -95,6 +95,9 @@ static inline void zox_tst_xr_qt_turn(ecs* world, int f) {
         zox_tst_xr_qt_drift = 0;
     }
     zox_tst_xr_qt_drift = float_max(zox_tst_xr_qt_drift, float3_distance(offset, zox_tst_xr_qt_over));
+    if (f < 60) {
+        return;     // the name label eases up over it (trail_system)
+    }
     zox_tst_xr_qt_label_frames++;
     zox_tst_xr_qt_label_over += zox_valid(label) &&
         zox_getv(label, Position3D).y > zox_getv(window, Position3D).y + zox_getv(window, Scale1) / 2;
@@ -210,8 +213,8 @@ byte zox_tst_xr_qt_ready(ecs* world) {
             zox_tst_waiting = "the dialogue gone";
             const entity label = zox_get_link(world, zox_tst_xr_qt_npc, NameLabelLink);
             if (!zox_valid(zox_tst_xr_qt_window) && zox_valid(label)) {
-                zox_tst_xr_qt_label_after = zox_getv(label, UITrail).y;
-                return 1;
+                zox_tst_xr_qt_label_after = zox_getv(label, UITrail).y - trail_stack_base - zox_getv(label, Scale1) / 2;
+                return fabsf(zox_tst_xr_qt_label_after) < 0.001f || f > 300;
             }
             return f > 300;
         }
@@ -237,8 +240,8 @@ void zox_tst_xr_qt_check(ecs* world) {
     zox_tst_check(zox_tst_xr_qt_over.y > 0, "the dialogue [%.2f]m over the npc's head, not above it", zox_tst_xr_qt_over.y);
     zox_tst_check(zox_tst_xr_qt_label_frames && zox_tst_xr_qt_label_over == zox_tst_xr_qt_label_frames,
         "the name label over the dialogue [%i] of [%i] frames", zox_tst_xr_qt_label_over, zox_tst_xr_qt_label_frames);
-    zox_tst_check(fabsf(zox_tst_xr_qt_label_after - name_trail_offset) < 0.001f, "the name label [%.3f]m over the head after, not [%.3f]",
-        zox_tst_xr_qt_label_after, name_trail_offset);
+    zox_tst_check(fabsf(zox_tst_xr_qt_label_after) < 0.001f, "the name label [%.3f]m off its place over the head after",
+        zox_tst_xr_qt_label_after);
 }
 
 void zox_tsts_xr_talk(ecs* world) {

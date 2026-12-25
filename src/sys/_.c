@@ -8,6 +8,7 @@
 #include "coins.c"
 #include "equipment.c"
 #include "potions.c"
+#include "zoxballs.c"
 #include "food.c"
 #include "quests.c"
 #include "dialogues.c"
@@ -213,5 +214,6 @@ void zox_systems_zoxel(ecs *world) {
         [out] parts.BodyDirty,
         [none] ai.Npc,
         [none] characters.Villager,
+        [none] !saves.Loaded     // one its journal restored wears what it had
     );
 }
