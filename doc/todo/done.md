@@ -11,6 +11,9 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-26 [physics] a body no longer sticks on stairs at 30fps, a leg reaching the next step pushed it back (body_stairs, now by its own clock)
 - 2026-12-26 [tests] sea_level waits for its land, not 4 seconds (15 to 9s), two_streamers steps twice (17 to 4s), ui_layout checks the least and most scale (7 to 3s)
 - 2026-12-26 [tests] what npcs see and fight is tested on bare npcs (npc_sight, ten cases in 0.3 seconds), monster_sight and villager_guard are manual
+- 2026-12-26 [zeland] its character is a chibi of capsules on a real skeleton, and the action button picks up rocks and puts them down: seeded low poly boulders, loose boxes that lie on the slopes ([zeland.md](zeland.md), tst zeland_rocks rock_shape)
+- 2026-12-26 [controllers] the third person stick looks up when pushed up, as the mouse and first person do (tst third_person_moves)
+- 2026-12-26 [bones] hands brace on real land: bricks, smooth slopes and loose bodies answer where they are, and the push holds a body up, measured against one without arms. A character's hands are found once its bones are there; none worked in a game before (tst handling_brace handling_world poly_heights)
 - 2026-12-26 [xr] what each eye draws is tested on plain shapes, no land: xr_quad, xr_corners, xr_distances, each edge within 0.75 pixels of where it's worked out, in place of xr_sim_eyes
 - 2026-12-26 [ci] codeberg builds web, and android phone vulkan on the side, and keeps its packages between runs
 - 2026-12-26 [games] a game's load stays dark a second before it begins, not three: the eyes shut and its label shown take 0.85

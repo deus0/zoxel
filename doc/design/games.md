@@ -8,7 +8,7 @@ in the engine, the game itself is data and rules. How to make one: [newgame.md](
 | zoxel | 3D, first and third person, VR | the voxel rpg ([overview.md](overview.md)) | everything | playable |
 | zixel | 2D, from the side | a platformer: run and jump, digging later | tilemaps, 2D physics, gravity and jumping | hills to walk, run and jump over; solid tiles |
 | zwarm | 2D, from above | swarms closing in, one hero among them | tilemaps, topdown walking, many 2D characters at once | open land to walk, water and rock in the way |
-| zeland | 3D, third person | smooth land to wander | terrain without voxels, its physics | a walk about an island |
+| zeland | 3D, third person | smooth land to wander | terrain without voxels, its physics | a walk about an island, rocks to pick up |
 | zedit | windows | the editor | the editor's windows, docks and node graphs | opens on its windows |
 
 ## 2D: zixel and zwarm

@@ -45,6 +45,7 @@ byte zox_block_outlines = 1;
 #include "ins/potion.c"     // runs its graph (fun/run.c)
 #include "eve/_.c"
 #include "wfc/_.c"
+#include "poly/_.c"
 #include "sys/_.c"
 #include "tool/_.c"
 #ifdef zox_tests
@@ -82,6 +83,7 @@ void import_models(ecs* world) {
         "        --nominivoxes       no block voxes (--noblockvoxes)\n"
         "        --block-res <n>     blocks' and bodies' depth (the Block Res setting)\n");
     zox_module_dispose(dispose_models);
+    zox_add_module(poly_models);
     zox_components_models(world);
     zox_on_add(model_wfc_feature_properties_event, [none] models.ModelWfcNode || models.ModelWfc2Node);
     zoxd_tag(NodegraphTool);

@@ -1,4 +1,6 @@
 
+#include "rocks.c"
+
 // the game's state changed (its core Dirty): at boot, the start menu
 void game_state_zeland(iter* it) {
     zox_sys_world();
@@ -35,9 +37,21 @@ static inline void zeland_orbit_camera(ecs* world, entity e) {
     }
 }
 
-// a player loading into a game: its character on the island's middle (a capsule), the orbit camera on it, then plays
+// the action button: picks up what's ahead, or puts down what's held
+#define zeland_reach 0.9f       // metres from its middle; a little past its arms it takes it as it walks up
+static void zeland_action(iter* it) {
+    zox_sys_world();
+    for (int i = 0; i < it->count; i++) {
+        const entity character = zox_get_link(world, get_input_action_player(world, it->entities[i]), CharacterLink);
+        if (zox_valid(character)) {
+            body_pick_or_put(world, character, zeland_reach);
+        }
+    }
+}
+
+// a player loading into a game: its character on the island's middle (capsules), the island's rocks, the orbit camera on it, then plays
 void player_state_zeland(iter* it) {
-    const float radius = 0.35f;
+    const float radius = 0.25f;
     const float height = 1.0f;
     zox_sys_world();
     zox_sys_begin();
@@ -75,12 +89,16 @@ void player_state_zeland(iter* it) {
         const float3 position = { 0, ground + height, z - size.y / 2 };
         const entity character = spawn_character3_player(world, prefab_character3, e, realm, terrain,
             zox_getv(realm, Seed), position, quaternion_identity, "zeland_player");
-        zox_remove(character, DisableMovement);
+        zox_remove(character, DisableMovement);     // no chunks to wait for
+        zox_remove(character, MovementLocks);
         zox_add(character, PlayerCharacter);
         zox_setv(character, Euler, float3_zero);
         zox_setv(character, FlyMode, 0);
         spawn_capsule_collider(world, character, radius, height, float3_zero);
-        spawn_capsule_mesh(world, character, radius, height, (color_rgb) { 230, 120, 60 });
+        zox_setv(character, Bounds3D, ((float3) { radius, height / 2, 0.15f }));
+        zox_setv(character, GenerateCharacter, 0);     // its body's made here, not from parts
+        spawn_capsule_body(world, character, height, 30, (color_rgb) { 235, 130, 70 });
+        zeland_rocks_scatter(world, terrain, zox_getv(realm, Seed), position);
         zox_setv(e, PlayerStateTarget, zox_player_state_play_trigger);
     }
 }
@@ -94,5 +112,6 @@ static void player_ui_zeland(iter* it) {
 void zox_events_zeland(ecs* world) {
     zox_on_add(game_state_zeland, [in] games.GameState, [none] games.Game, [none] core.Dirty);
     zox_on_add(player_state_zeland, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
+    zox_on_add(zeland_action, [none] inputs.ActionPrimary, [none] inputs.KeyDown);
     zox_on_add(player_ui_zeland, [in] players.PlayerState, [none] players.Player, [none] core.Dirty);
 }

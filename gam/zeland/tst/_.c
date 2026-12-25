@@ -126,9 +126,10 @@ void zox_tst_zeland_walk_check(ecs* world) {
     zox_tst_check(position.y - 0.5f > ground - 0.05f, "it's under the ground");
     const float distance = float3_length(float3_sub(zox_getv(camera, Position3D), position));
     zox_tst_check(distance > 2 && distance < 12, "the camera didn't follow (distance [%f])", distance);
-    entity meshes[8];
-    const uint count = zox_get_children_by_id(world, character, meshes, 8, zox_id(VoxMesh));
-    zox_tst_check(count == 1 && zox_getv(meshes[0], MeshRenderCount) > 0, "its capsule mesh isn't drawn ([%u] meshes, count [%i])",
+    const entity head = zox_get_link(world, get_skeleton(world, character), HeadBoneLink);
+    entity meshes[16];
+    const uint count = zox_valid(head) ? zox_get_children_by_id(world, head, meshes, 16, zox_id(VoxMesh)) : 0;
+    zox_tst_check(count && zox_getv(meshes[0], MeshRenderCount) > 0, "its head's capsules aren't drawn ([%u] meshes, count [%i])",
         count, count ? (int) zox_getv(meshes[0], MeshRenderCount) : -1);
     zox_log("[tst] shake: the character moved on screen at most [%.3f] degrees a frame, the camera's turn changed at most [%.3f] between frames, over [%i] frames", zox_tst_zw_shake, zox_tst_zw_jerk, zox_tst_zw_frames);
     // walking straight on the gpu both are ~0.03; the play test's shake isn't reproduced here yet (2026-11-27)
@@ -141,6 +142,7 @@ void zox_tst_zeland_walk_check(ecs* world) {
 #include "views.c"
 #include "move_feel_turn.c"
 #include "poly_character.c"
+#include "rocks.c"
 
 void zox_tsts_zeland(ecs* world) {
     (void) world;
@@ -148,5 +150,6 @@ void zox_tsts_zeland(ecs* world) {
     zox_tst_add("zeland_walk", zox_tst_zeland_walk_ready, zox_tst_zeland_walk_check, 60);
     zox_tsts_move_feel_turn(world);
     zox_tsts_poly_character(world);
+    zox_tsts_zeland_rocks();
     zox_tst_add("zeland_player_views", zox_tst_zeland_player_views_ready, zox_tst_zeland_player_views_check, 60);
 }

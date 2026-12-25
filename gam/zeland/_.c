@@ -25,6 +25,7 @@ void import_zoxgame(ecs* world) {
     zox_module(zoxgame);
     game_name = "zeland";
     zox_game_type = zox_game_mode_poly;
+    capsule_front_shade = 1;    // its character has a face to show which way it's turned
     zox_game_camera_mode = zox_camera_state_third_person;
     zox_on_add(game_ui_players_ready_event, [none] players.PlayersReady);
     zox_on_add(game_sky_screen_ready_event, [none] apps.ScreenReady);

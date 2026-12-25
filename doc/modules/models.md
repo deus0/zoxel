@@ -259,6 +259,11 @@ kept the head closer to the source (98.7% IoU and 86.3% retention) while making 
 produced 21 distinct hat grids at 95.3% IoU. Keep hierarchy off for the flower configuration above, where the
 additional pass did not change the results.
 
+## Poly models
+`src/models/poly`: triangles from a seed, no voxels, each face its own colour for the lit material. `spawn_rock_mesh` makes a boulder that
+fills a box (`rock_generate`, pure: a ball of 80 faces, its corners pushed in, its sides cut flat); the same seed is the same rock.
+Tst: `rock_shape`.
+
 ## Scaling and writes
 
 A model-size node can scale blueprint coordinates to a variant's bounds. The model writer then shifts them from the
