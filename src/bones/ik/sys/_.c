@@ -69,19 +69,13 @@ void zox_systems_ik(ecs* world) {
     zox_system(
         arm_ik_system,
         zoxp_locals,
-        [in] IKTarget,
-        [in] IKWeight,
-        [in] transforms3.Position3D,
-        [out] transforms3.LocalRotation3D,
-        [none] bones.ShoulderBone
+        [in] rendering3.BoneLinks,
+        [none] bones.Skeleton
     );
     zox_system(
         leg_ik_system,
         zoxp_locals,
-        [in] IKTarget,
-        [in] IKWeight,
-        [in] transforms3.Position3D,
-        [out] transforms3.LocalRotation3D,
-        [none] bones.ThighBone
+        [in] rendering3.BoneLinks,
+        [none] bones.Skeleton
     );
 }

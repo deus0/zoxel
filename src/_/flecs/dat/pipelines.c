@@ -95,7 +95,7 @@ entity zoxp_contacts;           // after a barrier: what bodies do to each other
 entity zoxp_physics;            // after a barrier: movement, collisions
 entity zoxp_follow;             // after a barrier: what follows moved bodies (trails, ik targets, orbit cameras)
 entity zoxp_locals;             // after a barrier: local transforms placed (ui layouts, ik solves)
-entity zoxp_bodies;             // after a barrier: bones as bodies on their joints, after every pose
+entity zoxp_bodies;             // bones as bodies on their joints, after every pose: posed by their skeleton's worker, in zoxp_locals too
 entity zoxp_hierarchy;          // after a barrier: local to world transforms, down the hierarchy
 entity zoxp_billboards;         // after a barrier: billboards face the cameras (their world transforms)
 entity zoxp_matrices;           // after a barrier: world transforms to matrices
@@ -123,13 +123,13 @@ void initialize_zox_phases(ecs* world) {
     const entity physics_sync = zox_phase_barrier(world, "zoxp_physics_sync", zoxp_contacts);
     zox_phase_after(zoxp_physics, physics_sync);
     // the transform chain, each step multi threaded, a barrier before each: physics -> follow -> locals ->
-    //  bodies -> hierarchy -> billboards -> matrices, each reads what the step before wrote
+    //  hierarchy -> billboards -> matrices, each reads what the step before wrote. Bodies go straight after locals: what poses
+    //  a skeleton's bones there walks the skeletons too, so one worker does both (tst pose_frame)
     const entity follow_sync = zox_phase_barrier(world, "zoxp_follow_sync", zoxp_physics);
     zox_phase_after(zoxp_follow, follow_sync);
     const entity locals_sync = zox_phase_barrier(world, "zoxp_locals_sync", zoxp_follow);
     zox_phase_after(zoxp_locals, locals_sync);
-    const entity bodies_sync = zox_phase_barrier(world, "zoxp_bodies_sync", zoxp_locals);
-    zox_phase_after(zoxp_bodies, bodies_sync);
+    zox_phase_after(zoxp_bodies, zoxp_locals);
     const entity hierarchy_sync = zox_phase_barrier(world, "zoxp_hierarchy_sync", zoxp_bodies);
     zox_phase_after(zoxp_hierarchy, hierarchy_sync);
     const entity billboards_sync = zox_phase_barrier(world, "zoxp_billboards_sync", zoxp_hierarchy);

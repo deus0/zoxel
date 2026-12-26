@@ -54,6 +54,9 @@ zoxp_follow_sync: zoxp_follow_sync_write | zoxp_follow_sync_wait
 - **A system that doesn't need the main thread is multi threaded.** Main-thread work includes entity creation,
   gpu calls, and state shared outside flecs (sdl).
 - A main thread system alone in a multi threaded phase splits it, 2 merges (listed by `pipeline_syncs`).
+- An immediate system has a merge every frame, asked or not. One that works when asked is off till a tag's observer turns it on
+  (`quest_handin_system`, `save_identify_system`, `character_journal_system`): the merge the tag lands at rebuilds the pipeline, so it
+  runs that same frame if its phase is still to come. It turns itself off first, and on again for what has to wait
 - Add a merge on purpose only as a barrier (below), and say why where it's registered.
 
 A secondary query can hide a dependency from the scheduler. [Chunk culling](../../src/streaming/sys/_.c)
@@ -77,12 +80,16 @@ Barriers. `zoxp_contacts_sync` and `zoxp_physics_sync` (2026-12-26): a body is p
 balance, its player's controls, a hit), by another worker than the one that steps it. The first has every push in before
 what bodies do to each other is worked out from them, the second has that in before they step; without them a push from a slower
 worker was a frame late or lost (tst `push_lands`, `loose_frame`). Then the transform chain (2026-11-12): physics ->
-`zoxp_follow_sync` -> trails, ik targets -> `zoxp_locals_sync` -> 3D layouts and ik -> `zoxp_bodies_sync` ->
-bone bodies -> `zoxp_hierarchy_sync` -> hierarchy ->
+`zoxp_follow_sync` -> trails, ik targets -> `zoxp_locals_sync` -> 3D layouts, ik and bone bodies -> `zoxp_hierarchy_sync` -> hierarchy ->
 `zoxp_billboards_sync` -> billboards -> `zoxp_matrices_sync` -> matrices. Each step reads what the one before
 wrote. `trail_system`, `layout3_system`, `transform3_children_system` and `billboard_system` were main thread to be
 those syncs (the 2026-09-18 crash fixes), now multi threaded: each root writes only its own subtree (the roots
 with parents are chunks, under the app, which has no transform).
+
+Bone bodies (`zoxp_bodies`) have no barrier (2026-12-26): what poses a near body's bones in `zoxp_locals` walks the
+skeletons, as they do, so one worker poses a skeleton's limbs and then turns its bones (tst `pose_frame`). A system that poses
+bones by anything else (its limbs, a camera) runs on another worker and races them: XR's head does, so it has a merge of its
+own, on with a headset (`xr_head_sync_system`, tst `xr_head_frame`).
 
 
 ## Octrees

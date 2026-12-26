@@ -27,6 +27,7 @@
 #include "options.c"
 #include "grip.c"
 #include "look_down.c"
+#include "head_frame.c"
 #include "huds.c"
 #include "list_scroll.c"
 #include "door.c"           // its helpers the debug module's control tests use; xr_door a game test
@@ -66,6 +67,7 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_options(world);
     zox_tsts_xr_grip(world);
     zox_tsts_xr_look_down(world);
+    zox_tsts_xr_head_frame(world);
     zox_tsts_xr_list_scroll(world);
     zox_tsts_xr_door(world);
     zox_tsts_xr_huds(world);
@@ -86,7 +88,7 @@ void zox_tsts_xr(ecs* world) {
     zox_tsts_xr_gizmo_hands(world);
     zox_tsts_xr_icons(world);
     static const char* app_tests[] = {
-        "xr_actionbar", "xr_body", "xr_billboards", "xr_grip", "xr_huds", "xr_look_down", "xr_lean", "xr_lean_step", "xr_menu", "xr_menu_hands",
+        "xr_actionbar", "xr_body", "xr_billboards", "xr_grip", "xr_head_frame", "xr_huds", "xr_look_down", "xr_lean", "xr_lean_step", "xr_menu", "xr_menu_hands",
         "xr_options", "xr_pointing", "xr_reach", "xr_hand_point", "xr_hand_axes", "xr_hand_rest", "xr_ghost_hand", "xr_multiview", "xr_multiview_nopost", "xr_post", "xr_portals", "xr_portal_walk", "xr_post_targets", "xr_stick", "xr_terminal", "xr_wall_lids", "xr_window_follow", "xr_wrist_stats",
         "xr_ui_over", "xr_ui_over_nopost", "xr_ui_steady", "xr_fps", "xr_one_window", "xr_one_window_closed", "xr_menus_actionbar", "xr_pointer_triggers", "xr_gizmo_hands", "xr_icons",
     };

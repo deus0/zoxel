@@ -123,10 +123,10 @@ is next, 50 at a time). Smallest first, an item is open only while live code sti
   - tests that span modules sit where the build order lets them, a tst module last in the build: mirror_hat (now in
     gam/zoxel/tst/actions), vodes/doors/tst/door_sky.c and door_light.c use terrain/tst/glow_relight.c's room helpers
 - Thread safety (doc/engine/thread_safety.md, tst pipeline_syncs):
-	- 10 merges (from 19), under 10: the transform chain is 5, billboards could rotate inside the hierarchy walk
+	- 12 merges a game's frame (systems.md Audit). The pals' journals could be off till a slot changes (`DataDirty`), one less
+	- `head_steady_system` walks heads, its skeleton's worker leans and turns the chest it reads in the same phase: walk it by
+	  skeleton as the limbs' ik
 	- stream_npcs segfaulted once in a full suite run (before the octree barrier), watch for it
-- Pipeline phases reoptimized (approved later work): zoxp_bodies (ragdoll bone bodies, between zoxp_locals and the
-  transform hierarchy) added 2026-12-14 as its own barrier; review the phases and merges per frame as a whole
 - Cleaner build system logs
 - An import call for the import workflow
 - More component checks (zox_has, safety checks), caught while testing

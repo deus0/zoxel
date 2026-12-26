@@ -14,7 +14,9 @@ entity zox_tst_arm_hand = 0;
 entity zox_tst_arm_camera = 0;
 
 static entity zox_tst_arm_bone(ecs* world, entity parent, float3 position, float3 local) {
-    return spawn_body_bone(world, prefab_bone, zox_tst_arm_skeleton, parent, position, local, float3_zero);
+    const entity e = spawn_body_bone(world, prefab_bone, zox_tst_arm_skeleton, parent, position, local, float3_zero);
+    add_to_BoneLinks(zox_getm(zox_tst_arm_skeleton, BoneLinks), e);
+    return e;
 }
 
 // the skeleton on owner (0 for a bare one at the origin)

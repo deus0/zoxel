@@ -39,8 +39,8 @@ Code: [src/bones](../../src/bones) (the skeleton, its animation state and system
 | zoxp_update | `head_look_system` | the head to its `LookTarget` |
 | zoxp_follow | `swing_ik_system` | the arms' ik targets: a guard while raised, a swing's motion, the off hand in a punch; `SpineTwist` |
 | zoxp_follow | `spine_lean_system`, `spine_twist_system`, `feet_plant_system` | XR's lean and crouch, a punch's twist, planted feet (`FootPlant`, `FootStep`; the hips lowered to reach them, `FeetDrop`) |
-| zoxp_locals | `arm_ik_system`, `leg_ik_system` | two bone ik by `IKWeight` (0: the walk's) |
-| zoxp_locals | `xr_head_bone_system` | a headset's head turn, the head on the view's neck |
+| zoxp_locals | `arm_ik_system`, `leg_ik_system` | two bone ik by `IKWeight` (0: the walk's), by skeleton: its worker does its bodies next, with no merge |
+| zoxp_locals | `xr_head_bone_system` | a headset's head turn, the head on the view's neck, by the camera: a merge of its own after it |
 | zoxp_bodies | `bone_bodies_system` | a near body's bones as bodies on their joints (`Jointed`), the pose their target |
 
 - One system poses a skeleton's walking limbs, with the skeleton, on its thread. As systems of their own (they were

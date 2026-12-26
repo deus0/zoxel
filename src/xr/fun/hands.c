@@ -213,6 +213,7 @@ void xr_systems_boot(ecs* world, entity app) {
     }
     zox_set_enabled_id(ecs_id(xr_room_walk_system), 1);
     zox_set_enabled_id(ecs_id(xr_head_bone_system), 1);
+    zox_enable(zox_id(xr_head_sync_system));
     zox_set_enabled_id(ecs_id(xr_ghost_body_system), 1);
     zox_set_enabled_id(ecs_id(xr_hands_ik_system), 1);
     xr_ghosts_spawn(world);
