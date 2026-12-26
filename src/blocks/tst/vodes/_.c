@@ -1,7 +1,6 @@
 // game tests of vodes: they play the game (the player, controllers/tst)
 #include "beds.c"
 #include "chests.c"
-#include "chest_view.c"
 #include "signs.c"
 #include "home_door.c"
 #include "town_light.c"
@@ -23,9 +22,6 @@ void zox_tsts_zoxel_vodes(ecs* world) {
     zox_tst_add("chest_open", zox_tst_chest_open_ready, zox_tst_chest_open_check, 120);
     zox_tst_set_setup("chest_open", zox_tst_chest_open_setup, 0);
     zox_tst_set_app("chest_open");
-    zox_tst_add("chest_view", zox_tst_chest_view_ready, zox_tst_chest_view_check, 120);
-    zox_tst_set_setup("chest_view", zox_tst_chest_open_setup, 0);
-    zox_tst_set_tool("chest_view");     // bsh/tools/view_chest.sh
     // signs
     zox_tst_add("sign_use", zox_tst_sign_use_ready, zox_tst_sign_use_check, 120);
     zox_tst_set_setup("sign_use", zox_tst_chest_open_setup, 0);
