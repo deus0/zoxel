@@ -2,12 +2,11 @@
 //  (models/gen/creepers.c)
 #define vines_variants 6
 
-entity spawn_block_graph_vines(ecs* world, entity realm, uint edges) {
+entity spawn_block_graph_vines(ecs* world, entity realm, int edges) {
     entity last = 0;
-    const entity first = block_graph_node(world, &last, zox_id(ModelShadesNode));
-    zox_add(first, ShadeSorted);
+    const entity first = block_graph_node_set(world, &last, zox_id(ModelShadesNode), (byte3) { 1 });
     const entity creepers = block_graph_node(world, &last, zox_id(ModelCreepersNode));
-    zox_setv(creepers, NodeEdges, edges);
+    spawn_node_model_input(world, creepers, zox_id(PinA), "edges", zox_id(IntValue), &edges);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return spawn_model_graph(world, realm, "block vines", first);
 }

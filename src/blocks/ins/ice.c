@@ -6,12 +6,10 @@ entity block_graph_ice = 0;
 // shades (VoxColorRange, a few close ones) darkest first, in smooth waves (sand's field), lit from above, streaks of them wandering over its faces
 entity spawn_block_graph_ice(ecs* world) {
     entity last = 0;
-    const entity first = block_graph_node(world, &last, zox_id(ModelShadesNode));
-    zox_add(first, ShadeSorted);
+    const entity first = block_graph_node_set(world, &last, zox_id(ModelShadesNode), (byte3) { 1 });
     block_graph_node(world, &last, zox_id(ModelFieldNode));
     block_graph_node(world, &last, zox_id(ModelSunNode));
-    const entity streaks = block_graph_node(world, &last, zox_id(ModelVeinsNode));
-    zox_setv(streaks, Count, 6);
+    block_graph_node_set(world, &last, zox_id(ModelVeinsNode), (byte3) { 6 });
     block_graph_node(world, &last, zox_id(ModelOutlineNode));
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return spawn_model_graph(world, 0, "block ice", first);
