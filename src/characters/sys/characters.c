@@ -63,7 +63,7 @@ void character3_realm_spawn_system(iter* it) {
                 zox_add(guard, Guard);
                 zox_setv(guard, BodyBuildRange, ((float4) { 0.6f, 1, 0, 0.5f }));    // muscular, not heavy
                 link_hit_sound(world, guard, e, &hit_sound_flesh);
-                fill_character_base_stats(world, guard, e, 16, 42, 0);
+                fill_character_base_stats(world, guard, e, 8, 24, 0);     // its town raises it (npcs/sys/spawn.c)
                 chance_max += 1;
                 zox_link(world, e, CharacterLinks, guard);
             }
@@ -83,7 +83,7 @@ void character3_realm_spawn_system(iter* it) {
             zox_add(e2, Villager);
             link_hit_sound(world, e2, e, &hit_sound_flesh);
             if (is_add_stats) {
-                fill_character_base_stats(world, e2, e, 16, 42, 0);
+                fill_character_base_stats(world, e2, e, 4, 14, 0);
             }
             // Generate Name
             char name[64];
