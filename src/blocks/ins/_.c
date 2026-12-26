@@ -43,6 +43,7 @@
 #include "stone.c"
 #include "wood.c"
 #include "leaves.c"
+#include "tree.c"
 #include "road.c"
 #include "soil_grass.c"
 #include "grass.c"

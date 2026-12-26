@@ -23,6 +23,7 @@
 static void zox_tst_level_zoxel_blocks() {
     zox_tst_zoxel_family = 1;
     grass_variants = 1;
+    zoxel_tree_variants = 1;
 }
 #endif
 

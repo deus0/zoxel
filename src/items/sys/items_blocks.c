@@ -34,7 +34,7 @@ void items_realm_spawn_system(iter* it) {
         if (dbg_log) {
             zox_log("Spawning [%i] Block Items on Realm", blocks->length);
         }
-        entity previous_soil_item = 0;
+        entity previous_soil_item = 0, previous_wood_item = 0;
         for (int j = 0; j < blocks->length; j++) {
             entity block = blocks->value[j];
             if (!zox_valid(block)) {
@@ -46,6 +46,11 @@ void items_realm_spawn_system(iter* it) {
             }
             // fillers (a bed's other half), flowing water and one held by a side (a hung sign, a leant torch) aren't items
             if (zox_has(block, BlockFiller) || zox_has(block, BlockWaterFlowing) || zox_has(block, BlockMounted)) {
+                continue;
+            }
+            // a tree breaks into its wood, the last in the list
+            if (zox_has(block, BlockTree)) {
+                zox_link(world, block, ItemLink, previous_wood_item);
                 continue;
             }
             entity item = spawn_block_item(
@@ -68,6 +73,9 @@ void items_realm_spawn_system(iter* it) {
             const entity side = zox_get_link(world, block, BlockSideLink);
             if (zox_valid(side)) {
                 zox_link(world, side, ItemLink, item);
+            }
+            if (zox_has(block, BlockWood)) {
+                previous_wood_item = item;
             }
             if (zox_has(block, BlockSoil)) {
                 previous_soil_item = item;

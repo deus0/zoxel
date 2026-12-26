@@ -1,7 +1,7 @@
 // The realm's natural blocks in families, a biome takes one of each (biomes/fun/pick.c): many grounds, stones, sands and
 //  trees, each its own seed, colour and the climate it suits, those spread over all a world has
-//  - a ground is its soil and what grows on it, a tree its wood and leaves: picked as one (BlockFamilyLink)
-//  - a realm has 255 blocks at most (BlockIndex), these are about 125
+//  - a ground is its soil and what grows on it, a tree its wood, leaves and itself: picked as one (BlockFamilyLink)
+//  - a realm has 255 blocks at most (BlockIndex), these are about 135
 #define zoxel_grounds 14
 #define zoxel_stones 12
 #define zoxel_sands 8
@@ -42,6 +42,9 @@ static void spawn_zoxel_block_families(ecs* world, entity realm, lint s) {
         const entity wood = spawn_zoxel_block_wood(world, realm, set);
         block_suits(world, wood, s, 3, i);
         block_goes_with(world, spawn_zoxel_block_leaves(world, realm, set), wood);
+        if (zoxel_tree_variants) {
+            block_goes_with(world, spawn_zoxel_block_tree(world, realm, set), wood);
+        }
     }
     for (int i = 0; i < zoxel_family(zoxel_snows); i++) {
         const lint set = seed_of(s, "snow", i);

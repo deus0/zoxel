@@ -9,6 +9,7 @@
 #include "realm_biomes.c"
 #include "solar.c"
 #include "menu_music.c"
+#include "forest.c"
 
 void zox_tsts_zoxel_world(ecs* world) {
     zox_tsts_town_guards(world);
@@ -18,6 +19,7 @@ void zox_tsts_zoxel_world(ecs* world) {
     zox_tsts_zoxel_caves(world);
     zox_tsts_zoxel_terrains(world);
     zox_tsts_zoxel_towns(world);
+    zox_tsts_zoxel_forest(world);
     zox_tst_add("realm_biomes", zox_tst_realm_biomes_ready, zox_tst_realm_biomes_check, 60);
     zox_tst_set_app("realm_biomes");
     zox_tst_add("zoxel_solar", zox_tst_zoxel_solar_ready, zox_tst_zoxel_solar_check, 60);
