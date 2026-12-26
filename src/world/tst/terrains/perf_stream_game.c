@@ -182,7 +182,7 @@ void zox_tst_perf_stream_game_check(ecs* world) {
     zox_tst_perf_scale("perf_stream_game");
     zox_tst_clock_check(&zox_tst_psg_clock, "perf_stream_game");
     const double seconds = (get_time_ms() - zox_tst_psg_wall_start) / 1000.0;
-    const int chunks = (stream_slots_spawn - zox_tst_psg_spawn_start) * (render_distance_y * 2 + 1);
+    const int chunks = (stream_slots_spawn - zox_tst_psg_spawn_start) * (world_height_default * 2 + 1);
     zox_log("[tst] [metric] perf_stream_game: [%i] frames in [%.1fs], [%i] tunk crossings, [%i] caught up, [%i] chunks "
         "spawned, [%i] frames in a town", zox_tst_psg_frames.count, seconds, zox_tst_psg_crossed, zox_tst_psg_caught,
         chunks, zox_tst_psg_town_frames);
