@@ -2,7 +2,7 @@
 #define torch_wood 1
 #define torch_ember 2
 #define torch_flame 3
-#define torch_light 210
+#define torch_light 245
 
 static inline entity torch_graph_begin(ecs* world, entity realm, const char* name, entity* last) {
     const entity graph = spawn_model_graph(world, realm, name, 0);
