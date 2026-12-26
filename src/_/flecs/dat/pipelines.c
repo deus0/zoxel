@@ -1,7 +1,7 @@
 #pragma once
 
 extern ecs_entity_t zoxp_begin, zoxp_spawn, zoxp_octree_write, zoxp_octree_read;
-extern ecs_entity_t zoxp_update, zoxp_physics, zoxp_follow, zoxp_locals, zoxp_bodies, zoxp_hierarchy;
+extern ecs_entity_t zoxp_update, zoxp_post_update, zoxp_contacts, zoxp_physics, zoxp_follow, zoxp_locals, zoxp_bodies, zoxp_hierarchy;
 extern ecs_entity_t zoxp_billboards, zoxp_matrices, zoxp_cameras, zoxp_gpu_upload, zoxp_render;
 extern ecs_entity_t zoxp_end, zoxp_cleanup, zoxp_writable;
 
@@ -11,9 +11,8 @@ extern ecs_entity_t zoxp_end, zoxp_cleanup, zoxp_writable;
 #define zoxp_files zoxp_update
 #define zoxp_inputs_enable zoxp_update
 #define zoxp_inputs_update zoxp_update
-#define zoxp_post_update zoxp_physics
 #define zoxp_load zoxp_physics
-#define zoxp_save zoxp_physics
+#define zoxp_save zoxp_post_update
 #define zoxp_queue_process zoxp_physics
 #define zoxp_inputs_extract zoxp_spawn
 #define zoxp_voxels_generate zoxp_octree_write
@@ -91,7 +90,9 @@ entity zoxp_gpu_upload;         // main thread: meshes and textures to the gpu
 entity zoxp_octree_write;       // voxel octrees written
 entity zoxp_octree_read;        // voxel octrees read
 entity zoxp_update;             // state, ui, inputs to movement
-entity zoxp_physics;            // movement, collisions
+entity zoxp_post_update;        // the end of the update: saves written, who may touch whom looked for
+entity zoxp_contacts;           // after a barrier: what bodies do to each other, every push of the frame in
+entity zoxp_physics;            // after a barrier: movement, collisions
 entity zoxp_follow;             // after a barrier: what follows moved bodies (trails, ik targets, orbit cameras)
 entity zoxp_locals;             // after a barrier: local transforms placed (ui layouts, ik solves)
 entity zoxp_bodies;             // after a barrier: bones as bodies on their joints, after every pose
@@ -114,7 +115,13 @@ void initialize_zox_phases(ecs* world) {
     // no barrier between octree writes and reads: both lock the octrees they touch (thread_safety.md)
     zox_phase_after(zoxp_octree_read, zoxp_octree_write);
     zox_phase_after(zoxp_update, zoxp_octree_read);
-    zox_phase_after(zoxp_physics, zoxp_update);
+    zox_phase_after(zoxp_post_update, zoxp_update);
+    // pushes are given through links (a skeleton's balance, a player's controls, a hit), by another worker than the one that steps
+    //  the body: all of them in before the contacts are worked out from them, and those before a body steps
+    const entity contacts_sync = zox_phase_barrier(world, "zoxp_contacts_sync", zoxp_post_update);
+    zox_phase_after(zoxp_contacts, contacts_sync);
+    const entity physics_sync = zox_phase_barrier(world, "zoxp_physics_sync", zoxp_contacts);
+    zox_phase_after(zoxp_physics, physics_sync);
     // the transform chain, each step multi threaded, a barrier before each: physics -> follow -> locals ->
     //  bodies -> hierarchy -> billboards -> matrices, each reads what the step before wrote
     const entity follow_sync = zox_phase_barrier(world, "zoxp_follow_sync", zoxp_physics);

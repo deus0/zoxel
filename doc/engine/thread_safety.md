@@ -20,6 +20,16 @@ Flecs makes a merge (`flecs_pipeline_build` in flecs.c) when:
 
 Writing a `[out]` component of the system's own entities (`$this`) never makes a merge.
 
+Three facts systems in one op stand on:
+
+- **One worker has a row.** Which worker gets an entity comes of its table's count and the worker's index alone, and tables don't change
+  between merges. So every multi threaded system of an op that matches an entity runs it on the same worker, in order: systems
+  that touch only the entity they walk, and what it alone owns, need no merge (a body's forces, step, then collision). Not so for
+  an entity reached through a link, a parent or a query of its own, nor in a query with a non fragmenting term.
+- **A set waits, a getm doesn't.** `zox_set`, `zox_setv`, adds and removes from a system land at the next merge; `zox_getm` writes in
+  place. Taking a merge away makes every set that crossed it later.
+- A multi threaded system with no terms runs on every worker: `if (zox_stage_index(world)) return;` leaves it to one (`loose3_system`).
+
 ## Seeing the merges
 
 `bash bsh/tst.sh pipeline_syncs` logs the pipeline as it runs in game, a line per phase (wrapped), in
@@ -31,7 +41,7 @@ zoxp_follow_sync: zoxp_follow_sync_write | zoxp_follow_sync_wait
 
 - `|` is a merge, `[1]` a main thread system, `[!]` an immediate one, unmarked systems are multithreaded.
 - A main-thread system between worker groups can add two merges. The test flags isolated systems,
-  checks the merge limit (currently 13) and verifies specific writer/reader pairs.
+  checks the merge limit (`zox_tst_pipeline_merges_max`) and verifies specific writer/reader pairs.
 - How: `ecs_pipeline_stats_get(world, ecs_get_pipeline(world), &stats)`, `stats.systems` are the active systems
   in order with a 0 at each merge (needs `FLECS_STATS`, defined in src/defines.c).
 - Test probe systems (`Tst*ProbeSystem`) run in `zoxp_render`, so tests have the game's pipeline.
@@ -62,7 +72,10 @@ the phases before it before any start the phases after, with **one merge and no 
 - both empty and multi threaded: the systems either side stay multi threaded
 - a main thread system as a barrier makes 2 merges, and the other cores wait while it runs
 
-Barriers (2026-11-12), the transform chain: physics ->
+Barriers. `zoxp_contacts_sync` and `zoxp_physics_sync` (2026-12-26): a body is pushed through links in `zoxp_update` (its skeleton's
+balance, its player's controls, a hit), by another worker than the one that steps it. The first has every push in before
+what bodies do to each other is worked out from them, the second has that in before they step; without them a push from a slower
+worker was a frame late or lost (tst `push_lands`, `loose_frame`). Then the transform chain (2026-11-12): physics ->
 `zoxp_follow_sync` -> trails, ik targets -> `zoxp_locals_sync` -> 3D layouts and ik -> `zoxp_bodies_sync` ->
 bone bodies -> `zoxp_hierarchy_sync` -> hierarchy ->
 `zoxp_billboards_sync` -> billboards -> `zoxp_matrices_sync` -> matrices. Each step reads what the one before

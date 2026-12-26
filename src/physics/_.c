@@ -21,6 +21,6 @@ void import_physics(ecs* world) {
     zox_add_module(physics2);
     zox_add_module(physics3);
 #ifdef zox_tests
-    zox_tsts_physics();
+    zox_tsts_physics(world);
 #endif
 }

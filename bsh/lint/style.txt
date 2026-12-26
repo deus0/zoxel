@@ -91,7 +91,7 @@ globals gam/zoxel/eve/_.c 2
 globals src/_/_.c 1
 globals src/_/args/help.c 2
 globals src/_/flecs/_.c 14
-globals src/_/flecs/dat/pipelines.c 19
+globals src/_/flecs/dat/pipelines.c 21
 globals src/_/flecs/dat/stats.c 3
 globals src/_/flecs/fun/engine.c 1
 globals src/_/flecs/fun/init.c 1

@@ -15,6 +15,7 @@
 #include "steps.c"
 #include "long_frame.c"
 #include "movement_locks.c"
+#include "pushes.c"
 
 // adds an accuracy test at 60fps, and at 10fps (the biggest dt the engine lets through,
 // max_zox_delta_time) and 30fps, its tolerances scale with dt
@@ -27,7 +28,8 @@
     zox_tst_set_setup(name "_30fps", zox_tst_physics_30fps, 0);\
 }
 
-void zox_tsts_physics() {
+void zox_tsts_physics(ecs* world) {
+    zox_tsts_pushes(world);
     zox_tst_add("physics_steps", zox_tst_physics_steps_ready, zox_tst_physics_steps_check, 30);
     zox_tst_add("physics_long_frame", zox_tst_physics_long_frame_ready, zox_tst_physics_long_frame_check, 30);
     zox_tst_add("movement_locks", zox_tst_movement_locks_ready, zox_tst_movement_locks_check, 30);

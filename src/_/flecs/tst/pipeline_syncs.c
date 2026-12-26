@@ -25,6 +25,8 @@ static inline byte zox_tst_pipeline_is_mt(ecs* world, entity system) {
 
 // a writer and the system that reads what it wrote through a query of its own
 static const char* zox_tst_pipeline_ordered[][2] = {
+    { "balance_system", "loose3_system" },  // a skeleton pushes its body (Acceleration3D): the contacts count every push
+    { "loose3_system", "friction3_system" },    // and the body, stepped by another worker, has what they give it
     { "view_projection_matrix_system", "chunk_frustum_system" },   // CameraPlanes, Position3DBounds
     { "chunk_frustum_system", "camera_render3_system" },    // its Invisible tags, the draws filter them
     { "sound_gain_system", "mixer_sum_system" },    // every sound's samples
@@ -59,6 +61,15 @@ static inline byte zox_tst_pipeline_merged_between(const entity* systems, int co
         return 0;
     }
     return 1;
+}
+
+// for a module's own test, its bodies keeping both systems in the pipeline: a race that's short is seen here every time
+byte zox_tst_merged_between(ecs* world, const char* writer, const char* reader) {
+    ecs_pipeline_stats_t stats = { 0 };
+    const byte merged = ecs_pipeline_stats_get(world, ecs_get_pipeline(world), &stats) && zox_tst_pipeline_merged_between(
+        ecs_vec_first_t(&stats.systems, entity), ecs_vec_count(&stats.systems), world, writer, reader);
+    ecs_pipeline_stats_fini(&stats);
+    return merged;
 }
 
 void zox_tst_pipeline_syncs_check(ecs* world) {

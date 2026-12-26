@@ -16,7 +16,9 @@ the one before:
 | `zoxp_octree_write` | voxel octrees written (blocks placed, terrain generated) |
 | `zoxp_octree_read` | octrees read (chunk sides, lights), no barrier, see [thread_safety.md](thread_safety.md) |
 | `zoxp_update` | state and update (`zoxp_state`, `zoxp_initialize`, `zoxp_files`, inputs) |
-| `zoxp_physics` | movement (`zoxp_post_update`, `zoxp_load`, `zoxp_save`), see [physics.md](../modules/physics.md) |
+| `zoxp_post_update` | the end of the update, in its run: saves written (`zoxp_save`), who may touch whom looked for |
+| `zoxp_contacts` | after a barrier: what bodies do to each other, every push of the frame in |
+| `zoxp_physics` | after a barrier: movement (`zoxp_load`), see [physics.md](../modules/physics.md) |
 | `zoxp_follow` | what follows moved bodies: trails, ik targets, orbit cameras, after a barrier as are the next five |
 | `zoxp_locals` | local transforms placed: ui layouts, ik solves |
 | `zoxp_bodies` | bones as bodies on their joints, after every pose (bones/sys/bodies.c) |

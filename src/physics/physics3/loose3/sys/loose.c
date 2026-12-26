@@ -196,6 +196,9 @@ static void loose_gather(ecs* world, iter* it, loose_frame* f, byte loose) {
 void loose3_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
+    if (zox_stage_index(world)) {
+        return;     // one worker has them all: on no entities of its own, every worker is given it
+    }
     const float dt = (float) zox_delta_time;
     if (!(dt > 0) || dt > zox_physics_max_delta_time) {
         return;

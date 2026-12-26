@@ -13,8 +13,8 @@ void zox_systems_loose3(ecs* world) {
         [none] Loose3D || physics3.Balanced,
         [none] !colliders.NoClip
     );
-    // reads where the others are through a query of its own: it runs before the steps that move them (physics3/sys/_.c), and
-    //  loose3_system, on the main thread, has flecs wait for its workers in between
+    // reads where the others are through a query of its own: it runs before the steps that move them
+    //  (zoxp_physics), and loose3_system after the barrier that has flecs wait for its workers
     zox_filter(
         loose_neighbours,
         [in] transforms3.Position3D,
@@ -25,7 +25,7 @@ void zox_systems_loose3(ecs* world) {
     );
     zox_system_ctx(
         loose_near_system,
-        zoxp_physics,
+        zoxp_post_update,
         loose_neighbours,
         [in] transforms3.Position3D,
         [in] transforms3.Bounds3D,
@@ -34,10 +34,10 @@ void zox_systems_loose3(ecs* world) {
         [none] Loose3D,
         [none] !colliders.NoClip
     );
-    // (on no entities of its own: once a frame, all of them together)
-    zox_system_ctx_1(
+    // (on no entities of its own: once a frame, all of them together, on one worker)
+    zox_system_ctx(
         loose3_system,
-        zoxp_physics,
+        zoxp_contacts,
         loose_and_standing
     );
     // after its terrain said what it stands on

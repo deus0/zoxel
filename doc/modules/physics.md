@@ -134,8 +134,9 @@ Everything is in `zoxp_physics`, in this order:
 `Bounds3D` and the usual motion; whoever stands (`Balanced`) pushes it and is pushed back by it.
 
 - Who is near whom is looked for across threads, each loose one its own list (`loose_near_system`, `LooseNear3D`).
-- One system works out every contact and hold of those pairs together, once a frame, and hands the answer over as forces: nothing sets a
-  speed or a place.
+- One system works out every contact and hold of those pairs together, once a frame, on one worker (`loose3_system`, `zoxp_contacts`),
+  and hands the answer over as forces: nothing sets a speed or a place. It has a barrier before it, for it reads every push of
+  the frame, and one after, for the bodies step on other workers. A hand or a hit is answered the frame it pushes.
 - A contact counts before it touches (its gap goes into it), else a body at a run was inside a crate for a frame.
 - It passes over them, in turns from either end, till nothing changes by a millimetre a second, 40 times at most. One
   order each time crept a stack sideways.
