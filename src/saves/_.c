@@ -54,6 +54,7 @@
 #include "tst/prefab_stress.c"
 #include "tst/former_name.c"
 #include "tst/identify_batch.c"
+#include "tst/identify_frame.c"
 #endif
 
 static void process_launch_saves(iter* it) {
@@ -106,6 +107,9 @@ void import_saves(ecs* world) {
     zox_tst_save_prefab_removals_register(world);
 #endif
     zox_systems_saves(world);
+#ifdef zox_tests
+    zox_tsts_identify_frame(world);
+#endif
     spawn_launch_arg(world, zox_lookup(world, "saves"), "--nosaves");
     zox_on_add(process_launch_saves, [none] args.ArgInvoke);
 }

@@ -27,6 +27,8 @@ void zox_systems_saves(ecs* world) {
         zoxp_writable,
         0
     );
+    zox_disable(zox_id(save_identify_system));
+    zox_observe_disabled(save_identify_asked, EcsOnAdd, [none] saves.SaveIdentify);     // a disabled one asks too
     zox_system_1(
         save_journal_prepare_system,
         zoxp_spawn,

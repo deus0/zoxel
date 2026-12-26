@@ -125,7 +125,9 @@ Gameplay modules declare what persists, Saves writes it:
   portals (Size2, Color, PortalLink).
 - A spawn function calls `save_identify_child(world, child, parent)`: a child of an identified (or waiting) parent
   gets `SaveIdentify`, and the frame's end gives it its ID (`save_identify_system`, immediate at `zoxp_writable`:
-  an ID needs a writable world, and there no workers wait on it), every one waiting that frame (a growable array, no batch limit; tst save_identify_batch). One
+  an ID needs a writable world, and there no workers wait on it). It's off, with no merge, till one asks
+  (`save_identify_asked`), and one asking during a frame has its ID by its end (tst save_identify_frame). Every one waiting
+  that frame gets theirs (a growable array, no batch limit; tst save_identify_batch). One
   that fails keeps its tag and is tried again. Npcs' children stay unidentified, unsaved.
 - A member names its prefab by path, so saved prefabs keep their keys: `zox_set_persistent_name` (core),
   set after the parent, unique under it (`Sword_2`), a key cut past 55 chars says so. The realm is
