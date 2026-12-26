@@ -10,7 +10,7 @@ entity spawn_zoxel_block_grass(ecs* world, entity realm, lint set_seed) {
     entity texture_vox = 0;
     for (int j = 0; j < grass_variants; j++) {
         const lint variant_seed = seed_of(set_seed, "grass variant", j);
-        srand(variant_seed);
+        zox_srand(variant_seed);
         const entity model = spawn_model_grass(world, variant_seed, max_depth, color_mutate(weed, mutation));
         zox_set_parent(world, model, group);
         texture_vox = j ? texture_vox : model;
