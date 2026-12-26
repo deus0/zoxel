@@ -34,6 +34,8 @@
 #include "dungeon_wall.c"
 #include "dungeon_floor.c"
 #include "dungeon_ceiling.c"
+#include "dungeon_debris.c"
+#include "vines.c"
 // a biome's
 #include "dirt.c"
 #include "sand.c"
@@ -76,5 +78,6 @@ void spawn_zoxel_block_graphs(ecs* world) {
     block_graph_cauldron = spawn_block_graph_cauldron(world);
     block_graph_weapon_rack = spawn_block_graph_weapon_rack(world);
     block_graph_ice = spawn_block_graph_ice(world);
-    block_graph_mossy_stone = spawn_block_graph_mossy_stone(world);
+    byte glow;
+    block_graph_mossy_stone = spawn_block_graph_mossy(world, 0, "block mossy stone", block_motif(&motifs_stone, motif_slabs, 1, &glow));
 }

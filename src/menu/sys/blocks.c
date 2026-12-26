@@ -1,4 +1,4 @@
-// the menu realm's blocks, in MenuBlocks' order (their BlockIndex), its walker's kind, and its halls, no chunks yet: a chunk3
+// the menu realm's blocks, in the order of fun's enum (their BlockIndex), its walker's kind, and its halls, no chunks yet: a chunk3
 //  parent, no terrain, so nothing streams
 void menu_blocks_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -20,6 +20,9 @@ void menu_blocks_spawn_system(iter* it) {
         spawn_zoxel_block_dungeon_ceiling(world, e, seed->value);
         spawn_zoxel_block_glow_stone(world, e, seed->value);
         spawn_zoxel_block_torch(world, e, seed->value);     // two: stood, then leant from a side
+        spawn_zoxel_block_mossy_dungeon_wall(world, e, seed->value);
+        spawn_zoxel_block_vines(world, e, seed->value);
+        spawn_zoxel_block_dungeon_debris(world, e, seed->value);
         zox_add(e, BlocksDirty);
         const entity walker = spawn_character3_meta(world, prefab_character3_npc, e, seed->value, "menu walker", 1);
         zox_set_link(world, walker, ModelLink, string_hashmap_get(files_hashmap_voxes, new_string_data("mrpenguin")));

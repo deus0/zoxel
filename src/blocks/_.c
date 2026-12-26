@@ -8,6 +8,8 @@
 #include "set/_.c"
 #include "fun/home.c"
 #include "fun/motifs.c"
+#include "fun/variants.c"
+#include "fun/mossy.c"
 #include "fun/dungeon.c"
 #include "ins/_.c"
 #include "sys/_.c"

@@ -1,0 +1,27 @@
+// vines on a wall, held by its side and walked through: each its own growth, all of a realm's joining at their edges
+//  (models/gen/creepers.c)
+#define vines_variants 6
+
+entity spawn_block_graph_vines(ecs* world, entity realm, uint edges) {
+    entity last = 0;
+    const entity first = block_graph_node(world, &last, zox_id(ModelShadesNode));
+    zox_add(first, ShadeSorted);
+    const entity creepers = block_graph_node(world, &last, zox_id(ModelCreepersNode));
+    zox_setv(creepers, NodeEdges, edges);
+    block_graph_node(world, &last, zox_id(ModelEndNode));
+    return spawn_model_graph(world, realm, "block vines", first);
+}
+
+entity spawn_zoxel_block_vines(ecs* world, entity realm, lint realm_seed) {
+    const lint seed = seed_of(realm_seed, "vines", 0);
+    const color fill = vary_color(realm_color(world, realm, (theme_pick) theme_pick_plant), seed, 0.3f);
+    entity first = 0;
+    const entity models = spawn_model_variants(world, realm, "vines", spawn_block_graph_vines(world, realm, seed), fill, seed,
+        vines_variants, &first);
+    const entity e = spawn_realm_block_model(world, realm, seed, "vines", fill, 0, block_model_depth(), models, first, direction_front);
+    zox_add(e, BlockFacing);
+    zox_add(e, BlockMounted);
+    zox_setv(e, BlockLightPass, 1);
+    link_hit_sound(world, e, realm, &hit_sound_leaves);
+    return e;
+}

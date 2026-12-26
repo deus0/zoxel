@@ -4,6 +4,7 @@
 //  - run: bash bsh/tst.sh zoxel_block_graphs
 entity zox_tst_clay_pot_graph = 0;      // a realm's own in the game, one for the test
 entity zox_tst_torch_graphs[2];          // stood, leant from a side
+entity zox_tst_vines_graph = 0, zox_tst_mossy_wall_graph = 0;
 const zox_tst_block_vox_case zox_tst_zoxel_blocks[] = {
     { "pot plant", &block_graph_pot_plant, { 150, 90, 60, 255 }, 1, 0, 0, { 0 }, 5 },
     { "bookshelf", &block_graph_bookshelf, { 120, 80, 45, 255 }, 2, 0, 0, { 0 }, 5 },
@@ -22,6 +23,8 @@ const zox_tst_block_vox_case zox_tst_zoxel_blocks[] = {
     { "torch mounted", &zox_tst_torch_graphs[1], { 120, 80, 45, 255 }, 17, 0, 0, { 0 }, 5 },
     { "ice", &block_graph_ice, { 200, 220, 235, 255 }, 13, 0.1f, 0, { 0 }, 5 },
     { "mossy stone", &block_graph_mossy_stone, { 110, 110, 120, 255 }, 14, 0.15f, 80, { 70, 120, 50, 255 }, 5 },
+    { "mossy dungeon wall", &zox_tst_mossy_wall_graph, { 70, 70, 80, 255 }, 18, 0, 0, { 70, 120, 50, 255 }, 5 },
+    { "vines", &zox_tst_vines_graph, { 70, 120, 50, 255 }, 19, 0, 0, { 0 }, 5 },
 };
 #define zox_tst_zoxel_blocks_count (int) (sizeof(zox_tst_zoxel_blocks) / sizeof(zox_tst_block_vox_case))
 entity zox_tst_zoxel_block_voxes[zox_tst_zoxel_blocks_count][2];   // a case's vox, another of its seed
@@ -31,6 +34,8 @@ byte zox_tst_zoxel_block_graphs_ready(ecs* world) {
         zox_tst_clay_pot_graph = spawn_block_graph_clay_pot(world, 0);
         zox_tst_torch_graphs[0] = spawn_block_graph_torch(world, 0);
         zox_tst_torch_graphs[1] = spawn_block_graph_torch_mounted(world, 0);
+        zox_tst_vines_graph = spawn_block_graph_vines(world, 0, 7);
+        zox_tst_mossy_wall_graph = spawn_block_graph_mossy(world, 0, "block mossy dungeon wall", dungeon_wall_motif);
         for (int i = 0; i < zox_tst_zoxel_blocks_count; i++) {
             for (int j = 0; j < 2; j++) {
                 zox_tst_zoxel_block_voxes[i][j] = zox_tst_block_vox_spawn(world, &zox_tst_zoxel_blocks[i],

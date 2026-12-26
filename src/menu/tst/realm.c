@@ -9,7 +9,7 @@
 #define zox_tst_mr_camera_lag 0.6f   // it eases after its eyes
 static int zox_tst_mr_stage, zox_tst_mr_files, zox_tst_mr_made_count;
 static double zox_tst_mr_time;
-static entity zox_tst_mr_walker, zox_tst_mr_made[16];
+static entity zox_tst_mr_walker, zox_tst_mr_made[32];
 static float3 zox_tst_mr_from, zox_tst_mr_camera_from;
 static float zox_tst_mr_furthest, zox_tst_mr_camera_moved;
 
@@ -78,14 +78,16 @@ static byte zox_tst_mr_watch(ecs* world, entity camera) {
 static void zox_tst_mr_remember(ecs* world) {
     const entity realm = zox_tst_mr_realm(world);
     const entity halls = zox_get_link(world, realm, TerrainLink);
-    entity chunks[8];
-    const int count = zox_get_children_by_id(world, halls, chunks, 8, zox_id(VoxelNode));
-    zox_tst_check(count == 8, "the halls have [%i] chunks", count);
+    entity chunks[24];
+    const int count = zox_get_children_by_id(world, halls, chunks, 24, zox_id(VoxelNode));
+    const int3 size = int3_add(int3_sub(menu_chunks_max, menu_chunks_min), int3_one);
+    zox_tst_check(count == size.x * size.y * size.z, "the halls have [%i] chunks", count);
     // a torch's model in the halls for each its shape has, its fire on it
-    const int length = octree_size(menu_chunk_depth);
     int torches = 0, burning = 0;
-    for (int x = -length; x < length; x++) for (int y = -length; y < length; y++) for (int z = -length; z < length; z++) {
-        torches += !int3_equals(menu_torch_wall((int3) { x, y, z }), int3_zero);
+    for (int x = menu_halls_min.x; x <= menu_halls_max.x; x++) for (int y = menu_halls_min.y; y <= menu_halls_max.y; y++) {
+        for (int z = menu_halls_min.z; z <= menu_halls_max.z; z++) {
+            torches += menu_block_at((int3) { x, y, z }) == menu_torch;
+        }
     }
     zox_each_begin(VodeFire);
         const entity block = zox_get_link(world, zox_get_parent(world, e), BlockLink);
