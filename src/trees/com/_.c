@@ -8,9 +8,11 @@ typedef struct {
     int seed;                       // its realm's
     entity realm, graph;
     byte stage;
-    byte page;                      // side by side, the first from the front, from a corner
+    byte page;                      // side by side, the first from the front, from a corner, swaying
+    byte frame;                     // of its sway
     int frames;                     // in its stage
     entity models[trees_view_most];
+    entity body;                    // the one swaying
 } trees_view;
 
 zox_tag(ViewTrees);                 // drawing its pictures (--trees), until the last

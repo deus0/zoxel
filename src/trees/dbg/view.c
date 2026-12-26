@@ -1,13 +1,18 @@
 // --trees <realm seed>:<tree seeds>:<folder>: pictures of trees in a grid, a cell a block (bash bsh/tool.sh view_voxel_trees)
 //  - trees.bmp: every seed side by side from the front, as big as each other
 //  - front.bmp, corner.bmp: the first by itself
+//  - sway_00.bmp on: the first swaying in the wind, trees_sway_frames of them, trees_sway_apart seconds apart
 //  - each labelled with its seed and its size in blocks (wide, high, deep); logged: its voxels, vertices and memory
 #define trees_view_settle 10        // frames for a new realm's blocks to be indexed
 #define trees_view_drawn 40         // frames for labels and meshes to be made and on the gpu
 #define trees_view_fov 16            // nearly flat, so cells are as big all over
 static const float3 trees_view_spot = { 0, 400, 0 };    // over the menu's torches
-enum { trees_page_row, trees_page_front, trees_page_corner, trees_page_end };
-static const char* const trees_page_names[] = { "trees", "front", "corner" };
+#define trees_sway_frames 40
+#define trees_sway_apart 0.1         // seconds
+#define trees_sway_still 1e-9        // a frame while one's drawn and saved
+#define trees_sway_drawn 3           // frames for its bones to be posed and drawn
+enum { trees_page_row, trees_page_front, trees_page_corner, trees_page_sway };
+static const char* const trees_page_names[] = { "trees", "front", "corner", "sway" };
 
 typedef struct {
     int voxels, seen, nodes;
@@ -83,7 +88,7 @@ static void trees_view_grid(ecs* world, entity camera, float3 lower, float3 uppe
 }
 
 // one tree in its part of the window, high blocks from its top to its bottom
-static void trees_view_tree(ecs* world, const trees_view* view, int index, int cells, float high) {
+static void trees_view_tree(ecs* world, trees_view* view, int index, int cells, float high) {
     const entity model = view->models[index], mesh = tree_mesh(world, model);
     const TreeCount count = tree_counted(world, model);
     float3 lower, upper;
@@ -100,14 +105,23 @@ static void trees_view_tree(ecs* world, const trees_view* view, int index, int c
     zox_setv(camera, Color, ((color) { 74, 82, 96, 255 }));
     zox_setv(camera, CameraNearDistance, distance - 8);
     zox_setv(camera, CameraFarDistance, distance + 12);
-    const entity clone = spawn_mesh3_clone(world, mesh);
-    zox_add(clone, VoxMesh);
-    zox_add(clone, TreesViewPage);
-    zox_setv(clone, Position3D, trees_view_spot);
-    zox_setv(clone, Rotation3D, quaternion_identity);
-    zox_setv(clone, Scale1, 1);
-    zox_link(world, clone, CameraRenderer, camera);
+    if (view->page == trees_page_sway) {
+        view->body = spawn_limbs_body(world, model, trees_view_spot, quaternion_identity);
+        zox_add(view->body, TreesViewPage);
+        zox_link(world, view->body, CameraRenderer, camera);
+    } else {
+        const entity clone = spawn_mesh3_clone(world, mesh);
+        zox_add(clone, VoxMesh);
+        zox_add(clone, TreesViewPage);
+        zox_setv(clone, Position3D, trees_view_spot);
+        zox_setv(clone, Rotation3D, quaternion_identity);
+        zox_setv(clone, Scale1, 1);
+        zox_link(world, clone, CameraRenderer, camera);
+    }
     trees_view_grid(world, camera, lower, upper, view->page == trees_page_corner);
+    if (view->page == trees_page_sway) {
+        return;     // no label: its frames are cut to the tree
+    }
     const int3 size = { (int) (upper.x - lower.x), (int) (upper.y - lower.y), (int) (upper.z - lower.z) };
     char text[48];
     snprintf(text, sizeof(text), "seed %i  %i x %i x %i", view->seeds[index], size.x, size.y, size.z);
@@ -126,7 +140,7 @@ static void trees_view_tree(ecs* world, const trees_view* view, int index, int c
     }
 }
 
-static void trees_view_page(ecs* world, const trees_view* view) {
+static void trees_view_page(ecs* world, trees_view* view) {
     const int cells = view->page == trees_page_row ? view->count : 1;
     const int2 window = zox_getv(main_app, WindowSize);
     const float narrow = (float) window.y * cells / window.x;
@@ -177,6 +191,20 @@ static void trees_view_begin(ecs* world, trees_view* view) {
     zox_vox_gpu_budget_ms = 1000;       // its models meshed at once: the realm's hundreds go first
 }
 
+// its skeleton's mesh built and only its camera's to draw
+static byte trees_view_body_ready(ecs* world, entity body) {
+    const entity skeleton = zox_get_link(world, body, SkeletonLink);
+    const entity mesh = zox_valid(skeleton) ? zox_get_link(world, skeleton, ActiveMesh) : 0;
+    if (!zox_valid(mesh)) {
+        return 0;
+    }
+    if (!zox_get_link(world, mesh, CameraRenderer)) {
+        zox_link(world, mesh, CameraRenderer, zox_get_link(world, body, CameraRenderer));
+        zox_log("[trees] seed swaying on [%i] bones", zox_get(skeleton, BoneLinks)->length);
+    }
+    return 1;
+}
+
 // its stages: the app ready, a realm for their colours, the trees grown and meshed, then a page drawn and saved
 static void trees_view_step(ecs* world, entity e, trees_view* view) {
     view->frames++;
@@ -207,25 +235,43 @@ static void trees_view_step(ecs* world, entity e, trees_view* view) {
                 return;
             }
         }
+        zox_time_step = trees_sway_still;
         trees_view_page(world, view);
         trees_view_stage(view, 3);
     } else if (view->stage == 3) {
-        if (view->frames == trees_view_drawn) {
-            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/%s.bmp", view->out, trees_page_names[view->page]);
+        const byte sways = view->page == trees_page_sway;
+        if (sways && !trees_view_body_ready(world, view->body)) {
+            view->frames = 0;
+        } else if (view->frames == (view->frame ? trees_sway_drawn : trees_view_drawn)) {
+            char name[16];
+            snprintf(name, sizeof(name), sways ? "%s_%02i" : "%s", trees_page_names[view->page], view->frame);
+            snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s/%s.bmp", view->out, name);
             trees_view_stage(view, 4);
         }
-    } else if (!zox_screenshot_request[0]) {
+    } else if (view->stage == 4) {
+        if (zox_screenshot_request[0]) {
+            return;
+        }
+        if (view->page == trees_page_sway && ++view->frame < trees_sway_frames) {
+            zox_time_step = trees_sway_apart;       // for one frame
+            trees_view_stage(view, 5);
+            return;
+        }
         entity_array_d* drawn = zox_each_collect(world, zox_id(TreesViewPage));
         for (uint i = 0; i < drawn->size; i++) {
             zox_delete_safe(drawn->data[i]);
         }
         dispose_entity_array_d(drawn);
-        if (++view->page < trees_page_end) {
-            trees_view_stage(view, 2);
-        } else {
+        if (view->page == trees_page_sway) {
             zox_remove(e, ViewTrees);
             engine_end();
+            return;
         }
+        view->page++;
+        trees_view_stage(view, 2);
+    } else {
+        zox_time_step = trees_sway_still;
+        trees_view_stage(view, 3);
     }
 }
 

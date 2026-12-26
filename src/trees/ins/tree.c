@@ -8,16 +8,16 @@
 entity spawn_model_graph_tree(ecs* world) {
     const LimbsLook trunk = {
         .length = { 0.42f, 0.6f }, .width = { 0.033f, 0.45f, 0.9f }, .spread = { 1, 8 },
-        .curve = { 0.05f, 0.09f, 1 }, .pieces = { 6, 1 } };
+        .curve = { 0.05f, 0.09f, 1 }, .pieces = { 6, 6 } };
     const LimbsLook roots = {
         .count = { 4, 6 }, .length = { 0.18f, 0.25f, 0.04f }, .width = { 0.36f, 0.35f, 0.4f }, .from = { 0.03f, 0.05f },
         .spread = { 98, 104, 6 }, .curve = { -0.3f, 0.2f, 0.6f }, .pieces = { 3, 0 } };
     const LimbsLook branches = {
         .count = { 6, 10, 1 }, .length = { 0.3f, 0.46f, 0.05f }, .width = { 0.6f, 0.45f, 0.25f }, .from = { 0.42f, 0.97f, 0.8f },
-        .spread = { 42, 74, 9 }, .curve = { 0.16f, 0.16f, 0.8f }, .pieces = { 3, 1 } };
+        .spread = { 42, 74, 9 }, .curve = { 0.16f, 0.16f, 0.8f }, .pieces = { 3, 2 } };
     const LimbsLook twigs = {
         .count = { 2, 3, 1 }, .length = { 0.38f, 0.5f, 0.1f }, .width = { 0.72f, 0.6f }, .from = { 0.4f, 0.92f, 0.2f },
-        .spread = { 38, 58, 12 }, .curve = { 0.1f, 0.12f, 0 }, .pieces = { 2, 0 } };
+        .spread = { 38, 58, 12 }, .curve = { 0.1f, 0.12f, 0 }, .pieces = { 2, 1 } };
     const entity graph = spawn_model_graph(world, 0, "tree", 0);
     entity last = graph;
     block_graph_node_set(world, &last, zox_id(ModelShadesNode), (byte3) { 1 });
