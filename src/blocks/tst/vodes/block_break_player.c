@@ -114,7 +114,7 @@ static byte play_break_ready(ecs* world) {
 #if defined(zox_opengl) && defined(zox_windows)
         if (probe_surface != 1) { play_break_phase = 0; return 0; }
 #endif
-        damage_terrain_block(world, play_break_chunk, play_break_pos, 0.25f, float3_zero, float3_zero);
+        damage_terrain_block(world, 0, play_break_chunk, play_break_pos, 0.25f, float3_zero, float3_zero);
         play_break_at = zox_current_time;
         play_break_phase = 4;
         return 0;
@@ -126,7 +126,7 @@ static byte play_break_ready(ecs* world) {
     if (play_break_phase == 4) {
         zox_tst_waiting = "the first hit's block health";
         if (!play_break_hurt(world)) return 0;
-        damage_terrain_block(world, play_break_chunk, play_break_pos, 1000, float3_zero, float3_zero);
+        damage_terrain_block(world, 0, play_break_chunk, play_break_pos, 1000, float3_zero, float3_zero);
         play_break_at = zox_current_time;
         play_break_settled = 0;
         play_break_phase = 2;
@@ -163,7 +163,7 @@ static byte play_break_ready(ecs* world) {
         for (byte x = 0; x < (1 << depth); x++) {
             const byte3 other = {x, play_break_pos.y, play_break_pos.z};
             if (abs((int)x - play_break_pos.x) < 3 || !getv_VoxelNode(tree, depth, other)) continue;
-            damage_terrain_block(world, play_break_chunk, other, 1000, float3_zero, float3_zero);
+            damage_terrain_block(world, 0, play_break_chunk, other, 1000, float3_zero, float3_zero);
             zox_log("[tst] second edit at [%u %u %u]", other.x, other.y, other.z);
             play_break_phase = 5;
             play_break_at = zox_current_time;
