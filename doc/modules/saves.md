@@ -101,6 +101,8 @@ A managed journal (below) of the player's character, `player2.journal`.. in loca
 - **Continue**: the game start finds the journal, the save phase loads it (`save_journal_load`). The character
   waits disabled until its chunk streams in, then its runtime parts attach (model, realm, camera) as a new one's.
 - **New**: a new character (a new game, a respawn) binds the file at the save phase, replacing an older one.
+- Its system is off, with no merge, till one of these is asked for, and what's asked in a frame is done by its end (tst
+  character_journal_frame).
 - **Leave**: the game's end (and a respawn's dead body) unloads it (`save_journal_unload`). A failed save keeps
   the character alive, tries again each save phase and tells the player (a toast, and another once it saves).
   A saved link to something without an ID fails a save (tried again), the last one leaves it out and logs it.

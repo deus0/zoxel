@@ -11,7 +11,7 @@ static entity zox_tst_identify_prefab;
 static int zox_tst_identify_now, zox_tst_identify_missing, zox_tst_identify_on;
 
 // an entity given a tag by a worker in the next frame's zoxp_update
-static void zox_tst_ask(ecs* world, entity who, entity tag) {
+void zox_tst_ask(ecs* world, entity who, entity tag) {
     const entity e = zox_new();
     zox_setv(e, TstAsk, ((zox_tst_asked) { who, tag }));
 }

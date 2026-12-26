@@ -39,6 +39,11 @@ void zox_systems_controllers3_game(ecs *world) {
         zoxp_writable,
         0
     );
+    zox_disable(zox_id(character_journal_system));
+    // one that asks can be disabled (quit before its chunk is in)
+    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] controllers3.CharacterJournalLoad);
+    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] controllers3.CharacterJournalUnload);
+    zox_observe_disabled(character_journal_asked, EcsOnAdd, [none] controllers3.CharacterJournalBind);
     zox_on_add(player3_respawn_event, [in] players.PlayerState, [none] players.Player3, [none] core.Dirty);
 }
 

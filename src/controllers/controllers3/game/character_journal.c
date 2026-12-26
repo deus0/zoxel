@@ -105,7 +105,9 @@ static void character_journal_load(ecs* world) {
 
 // saves and removes a character: the game ended, or a respawn replaces it (its new one takes the journal)
 //  - a failed save keeps it alive (logged), its journal keeps its last good state
-static void character_journal_unload(ecs* world) {
+//  - gives back whether one is to be tried again next frame
+static byte character_journal_unload(ecs* world) {
+    byte again = 0;
     entity_array_d* characters = zox_each_collect(world, zox_id(CharacterJournalUnload));
     for (size_t i = 0; i < characters->size; i++) {
         const entity e = characters->data[i];
@@ -127,6 +129,7 @@ static void character_journal_unload(ecs* world) {
         const double start = get_time_ms();
         const byte retried = zox_has(e, CharacterJournalFailed);     // read first: unloaded, it's gone
         if (!save_journal_unload(world, e)) {
+            again = 1;
             // kept, it tries again each save phase (its realm waits for it), logged and shown once
             if (!zox_has(e, CharacterJournalFailed)) {
                 zox_loge("the character [%s] failed to save, it's kept and tried again", zox_get_name(e));
@@ -142,18 +145,22 @@ static void character_journal_unload(ecs* world) {
         zox_log("[saves] a player's character saved and unloaded in [%.2f ms]", get_time_ms() - start);
     }
     dispose_entity_array_d(characters);
+    return again;
 }
 
 // a new character (a new game, an older realm's player.dat, a respawn) starts the player's journal
 //  - after its persistent ID (saves/sys/identify.c, earlier in the same phase)
 //  - it replaces the file: the older character was unloaded first (a respawn) or never had one
-static void character_journal_bind(ecs* world) {
+//  - gives back whether one is to be tried again next frame
+static byte character_journal_bind(ecs* world) {
+    byte again = 0;
     entity_array_d* characters = zox_each_collect(world, zox_id(CharacterJournalBind));
     for (size_t i = 0; i < characters->size; i++) {
         const entity e = characters->data[i];
         const ID* id = zox_get(e, ID);
         if (!id || !id->value) {
-            continue;   // its ID comes first
+            again = 1;      // its ID comes first
+            continue;
         }
         zox_remove(e, CharacterJournalBind);
         const entity player = zox_get_link(world, e, PlayerLink);
@@ -168,14 +175,24 @@ static void character_journal_bind(ecs* world) {
         free(path);
     }
     dispose_entity_array_d(characters);
+    return again;
 }
 
-// the journal's three steps, one immediate system (each a merge otherwise)
+// the journal's three steps, one immediate system (each a merge otherwise). Off, with no merge, till one is asked for
+//  (character_journal_asked), on while one is to be tried again
 void character_journal_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world2();
+    zox_disable(it->system);    // first: one asking as these are done has it on again
     character_journal_load(world);
-    character_journal_unload(world);
-    character_journal_bind(world);
+    const byte unload = character_journal_unload(world);
+    if (character_journal_bind(world) || unload) {
+        zox_enable(it->system);
+    }
     zox_sys_on_end();
 } zoxd_system(character_journal_system);
+
+static void character_journal_asked(iter* it) {
+    zox_sys_world();
+    zox_enable(zox_id(character_journal_system));
+}

@@ -1,4 +1,5 @@
 #include "character_saves.c"
+#include "journal_frame.c"
 #include "void_player.c"
 // tst: player_spawn, a new realm spawns the player's character standing in the terrain
 //  - waits for the player's character to be grounded, outside solid blocks and above ground
@@ -545,6 +546,7 @@ void zox_tsts_controllers(ecs* world) {
     zox_tst_set_game("navigator_inventory");
 #endif
     zox_tsts_character_saves(world);
+    zox_tsts_journal_frame(world);
     zox_tsts_player_spawn_gate(world);
     zox_tst_add("physics_turn_gravity", zox_tst_physics_turn_gravity_ready, zox_tst_physics_turn_gravity_check, 30);
     zox_tst_set_setup("physics_turn_gravity", NULL, 1);
