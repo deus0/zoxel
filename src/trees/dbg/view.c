@@ -59,34 +59,6 @@ static inline float3 trees_view_place(float3 blocks) {
     return float3_add(trees_view_spot, float3_scale(blocks, default_vox_scale));
 }
 
-static void trees_view_line(ecs* world, entity camera, float3 a, float3 b) {
-    const entity e = spawn_line3_alpha(world, trees_view_place(a), trees_view_place(b), 90, 0,
-        (color) { 190, 198, 212, 255 });
-    zox_link(world, e, CameraRenderer, camera);
-    zox_add(e, TreesViewPage);
-}
-
-// the floor and the wall behind, in blocks, and from a corner the one on its left (edge on from the front)
-static void trees_view_grid(ecs* world, entity camera, float3 lower, float3 upper, byte corner) {
-    const float back = lower.z, left = lower.x;
-    for (float x = lower.x; x <= upper.x; x++) {
-        trees_view_line(world, camera, (float3) { x, lower.y, lower.z }, (float3) { x, lower.y, upper.z });
-        trees_view_line(world, camera, (float3) { x, lower.y, back }, (float3) { x, upper.y, back });
-    }
-    for (float z = lower.z; z <= upper.z; z++) {
-        trees_view_line(world, camera, (float3) { lower.x, lower.y, z }, (float3) { upper.x, lower.y, z });
-        if (corner) {
-            trees_view_line(world, camera, (float3) { left, lower.y, z }, (float3) { left, upper.y, z });
-        }
-    }
-    for (float y = lower.y; y <= upper.y; y++) {
-        trees_view_line(world, camera, (float3) { lower.x, y, back }, (float3) { upper.x, y, back });
-        if (corner) {
-            trees_view_line(world, camera, (float3) { left, y, lower.z }, (float3) { left, y, upper.z });
-        }
-    }
-}
-
 // one tree in its part of the window, high blocks from its top to its bottom
 static void trees_view_tree(ecs* world, trees_view* view, int index, int cells, float high) {
     const entity model = view->models[index], mesh = tree_mesh(world, model);
@@ -118,13 +90,13 @@ static void trees_view_tree(ecs* world, trees_view* view, int index, int cells, 
         zox_setv(clone, Scale1, 1);
         zox_link(world, clone, CameraRenderer, camera);
     }
-    trees_view_grid(world, camera, lower, upper, view->page == trees_page_corner);
+    zox_add(spawn_view_grid(world, camera, trees_view_place(lower), trees_view_place(upper), default_vox_scale, float3_scale(way, distance)), TreesViewPage);
     if (view->page == trees_page_sway) {
         return;     // no label: its frames are cut to the tree
     }
-    const int3 size = { (int) (upper.x - lower.x), (int) (upper.y - lower.y), (int) (upper.z - lower.z) };
-    char text[48];
-    snprintf(text, sizeof(text), "seed %i  %i x %i x %i", view->seeds[index], size.x, size.y, size.z);
+    char size[24], text[48];
+    view_grid_size(lower, upper, 1, size, sizeof(size));
+    snprintf(text, sizeof(text), "seed %i  %s", view->seeds[index], size);
     const int2 window = zox_getv(main_app, WindowSize);
     const int cell = window.x / cells, margin = 6 * ui_scale;
     const byte font_size = int_min(9 * ui_scale, (cell - margin * 3) / (int) strlen(text));
@@ -134,8 +106,8 @@ static void trees_view_tree(ecs* world, trees_view* view, int index, int cells, 
     zox_add(label, TreesViewPage);
     if (view->page == trees_page_row) {
         const int vertices = mesh_index_count(world, mesh) / 6 * 4;
-        zox_log("[trees] seed [%i] [%i x %i x %i] blocks, [%i] voxels, [%i] vertices, octree [%i] KB, limbs [%i]", view->seeds[index],
-            size.x, size.y, size.z, count.voxels, vertices, count.nodes * (int) sizeof(VoxelNode) / 1024,
+        zox_log("[trees] seed [%i] [%s] blocks, [%i] voxels, [%i] vertices, octree [%i] KB, limbs [%i]", view->seeds[index],
+            size, count.voxels, vertices, count.nodes * (int) sizeof(VoxelNode) / 1024,
             zox_get(model, ModelLimbs)->length);
     }
 }
