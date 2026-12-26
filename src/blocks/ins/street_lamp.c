@@ -11,7 +11,7 @@ entity spawn_zoxel_block_street_lamp(ecs* world, entity realm, lint realm_seed) 
     const entity e = spawn_realm_block_model(world, realm, seed, "street lamp", metal, 1, max_depth, model, model,
         direction_front);
     zox_setv(e, BlockSize, ((int3) { 1, 3, 1 }));
-    zox_setv(e, BlockLight, 220);
+    zox_setv(e, BlockLight, 250);
     zox_setv(e, BlockLightOffset, ((byte3) { 0, 2, 0 }));
     zox_add(e, BlockLamp);
     link_hit_sound(world, e, realm, &hit_sound_stone);

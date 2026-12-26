@@ -6,7 +6,7 @@ entity spawn_zoxel_block_glow_stone(ecs* world, entity realm, lint realm_seed) {
     const entity e = spawn_realm_block_solid(world, prefab_block_baked, realm, seed, "glow stone", fill, model, 0);
     zox_add(e, BlockGlowStone);
     zox_setv(e, BlockGlow, 85);    // its faces 2x white (1 + 85 / 255 * 3): its pale stone past white (it blooms), its cracks show
-    zox_setv(e, BlockLight, 230);
+    zox_setv(e, BlockLight, 255);
     link_hit_sound(world, e, realm, &hit_sound_stone);
     return e;
 }
