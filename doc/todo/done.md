@@ -5,6 +5,7 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [modules] zoxel's sub modules can be built as libraries and loaded at boot (`--libraries`, [plan](../plans/dynamic_modules.md) step 1)
 - 2026-12-26 [bug] a body of over 255 parts combined for good, its loops counted in a byte (combine_many_parts)
 - 2026-12-26 [bug] an item picked before its holder's bones are made waits for the hand, it warned and was held on the body (hold_waits)
 - 2026-12-26 [bug] the window sized before its canvas is there no longer warns, the canvas spawns at its size
