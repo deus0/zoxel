@@ -5,7 +5,7 @@
 #define zoxel_grounds 14
 #define zoxel_stones 12
 #define zoxel_sands 8
-#define zoxel_trees 10
+#define zoxel_woods 10
 #define zoxel_snows 2
 #define zoxel_roads 3
 #ifdef zox_tests
@@ -37,7 +37,7 @@ static void spawn_zoxel_block_families(ecs* world, entity realm, lint s) {
     for (int i = 0; i < zoxel_family(zoxel_sands); i++) {
         block_suits(world, spawn_zoxel_block_sand(world, realm, seed_of(s, "sand", i), block_motif_turn(&motifs_sand, s, i)), s, 2, i);
     }
-    for (int i = 0; i < zoxel_family(zoxel_trees); i++) {
+    for (int i = 0; i < zoxel_family(zoxel_woods); i++) {
         const lint set = seed_of(s, "tree", i);
         const entity wood = spawn_zoxel_block_wood(world, realm, set);
         block_suits(world, wood, s, 3, i);
