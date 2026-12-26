@@ -3,14 +3,15 @@
 //      wall: along the wall top, the player standing on it, the town to one side, the wild to the other
 //      inside: from the wall's inner edge, over the town and on to the far wall
 //      outside: from its outer edge, out over the land
+//      above, slant: over its middle, straight down and from a side: a face missing shows as a hole
 //  - each to tst/town/aesthetic/<shot>.bmp; with --readme bsh/tst.sh converts them to doc/screenshot/<shot>.jpg
 //  - waits on the world, not seconds: a town, then each shot once its columns are loaded and the terrain streamed
 //    around the camera, settled 5 frames (a loaded machine ran out its 30s wait still streaming)
 //  - run: bash bsh/tools/view_town.sh --readme (far, tall terrain, 1080p, little fog, no hud or labels, seed 375758414);
 //    a tool (zox_tst_set_tool), in no suite
-#define zox_tst_aesthetic_shots 3
+#define zox_tst_aesthetic_shots 5
 #define zox_tst_aesthetic_settle_frames 5
-const char* zox_tst_aesthetic_names[zox_tst_aesthetic_shots] = { "wall", "inside", "outside" };
+const char* zox_tst_aesthetic_names[zox_tst_aesthetic_shots] = { "wall", "inside", "outside", "above", "slant" };
 byte zox_tst_aesthetic_stage = 0;
 double zox_tst_aesthetic_time = 0;
 entity zox_tst_aesthetic_town = 0;
@@ -151,6 +152,13 @@ byte zox_tst_aesthetic_town_ready(ecs* world) {
         const int2 from = shot == 1 ? inner : outer, facing = shot == 1 ? (int2) { -out.x, -out.y } : out;
         eye = zox_tst_aesthetic_at(world, terrain, zox_tst_aesthetic_step(from, along, 6), 6, scale);
         target = float3_add(eye, (float3) { facing.x * 40 * scale, -6 * scale, facing.y * 40 * scale });
+    }
+    if (shot >= 3) {
+        const entity town = zox_tst_aesthetic_town;
+        const byte2 size = zox_getv(town, TownSize);
+        const float wide = int_max(size.x, size.y) * scale;
+        target = zox_tst_aesthetic_at(world, terrain, zox_getv(town, BlockPosition2), 0, scale);
+        eye = float3_add(target, shot == 3 ? (float3) { 0, wide * 0.45f, 0.5f } : (float3) { wide * 0.5f, wide * 0.5f, wide * 0.5f });
     }
     const entity camera = zox_tst_aesthetic_camera(world, eye, target);
     const int busy = zox_tst_terrain_busy(world, local_terrain);
