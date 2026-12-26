@@ -59,7 +59,7 @@ static entity hold_particles_spawn(ecs* world, entity element) {
     zox_setv(effect, DestroyInTime, touch_ripple_life + touch_ripple_interval + 0.1f);
     const float screen_size = hold_particles_screen_size(world, element);
     zox_setv(effect, Position2, hold_particles_position(world, element));
-    zox_setv(effect, Bounds2D, hold_particles_bounds(world, element, screen_size * touch_ripple_start_ratio));
+    zox_setv(effect, ParticleRing, hold_particles_bounds(world, element, screen_size * touch_ripple_start_ratio));
     zox_setv(effect, ParticleSize, int_max(ui_scale, (int) roundf(screen_size * touch_ripple_width_ratio)));
     zox_setv(element, HoldEffectLink, effect);
     return effect;

@@ -2,6 +2,7 @@ zox_tag(Particle2D);
 zox_tag(Particle2DEmitter);
 zoxc_uint(ParticleEmitIndex);
 zoxc_int(ParticleSize);
+zoxc_float2(ParticleRing);       // how far from an emitter its particles start, each way
 zoxc_float(ParticleWaveInterval); // seconds between radial waves
 zoxc_float(ParticleWaveNoise);   // drift speed in viewport units per second
 zoxc_float(ParticleNoiseDrift);   // last emitter strength, retained after release
@@ -18,6 +19,7 @@ void import_particles2(ecs* world) {
     zoxd_tag(Particle2DEmitter);
     zoxd_uint(ParticleEmitIndex);
     zoxd_int(ParticleSize);
+    zoxd(ParticleRing);
     zoxd_float(ParticleWaveInterval);
     zoxd_float(ParticleWaveNoise);
     zoxd_float(ParticleNoiseDrift);

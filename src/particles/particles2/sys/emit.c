@@ -25,7 +25,7 @@ void particle2d_emit_system(iter* it) {
             }
         }
         const float noise = zox_has(e, ParticleWaveNoise) ? zox_getv(e, ParticleWaveNoise) : 0;
-        const float2 bounds = zox_getv(e, Bounds2D);
+        const float2 bounds = zox_getv(e, ParticleRing);
         const float2 origin = zox_getv(e, Position2);
         const color tint = zox_getv(e, Color);
         const float brightness = zox_getv(e, Brightness);

@@ -154,7 +154,7 @@ static void zox_tst_ta_track_effect(ecs* world, entity canvas) {
             zox_tst_ta_hold_color |= zox_tst_ta_stage == 4 && color_equals(tint, ((color) { 64, 240, 220, 255 }));
         }
     }
-    const float radius = zox_getv(effect, Bounds2D).x;
+    const float radius = zox_getv(effect, ParticleRing).x;
     const float rotation = zox_getv(effect, Rotation2);
     if (!zox_tst_ta_effect) {
         zox_tst_ta_effect = 1;

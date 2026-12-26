@@ -24,7 +24,7 @@ void hold_particles_system(iter* it) {
         const float diameter = screen_size * (touch_ripple_start_ratio +
             (touch_ripple_end_ratio - touch_ripple_start_ratio) * zox_ease(zox_ease_out, progress));
         zox_setv(effect, Position2, hold_particles_position(world, e));
-        zox_setv(effect, Bounds2D, hold_particles_bounds(world, e, diameter));
+        zox_setv(effect, ParticleRing, hold_particles_bounds(world, e, diameter));
         zox_setv(effect, Rotation2, zox_getv(effect, Rotation2) + zox_delta_time * 1.6f);
     }
     zox_sys_on_end();

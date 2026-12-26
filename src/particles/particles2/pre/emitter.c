@@ -5,7 +5,7 @@ entity spawn_prefab_particle2_emitter(ecs* world) {
     zox_add(e, DisableParentTransform);
     zox_setv(e, Position2, float2_zero);
     zox_setv(e, Rotation2, 0);
-    zox_setv(e, Bounds2D, float2_zero);
+    zox_setv(e, ParticleRing, float2_zero);
     zox_setv(e, Color, color_white);
     zox_setv(e, Brightness, 1);
     zox_setv(e, ParticleEmitRate, 0);
@@ -19,7 +19,7 @@ entity spawn_particle2D_emitter(ecs* world, entity parent, int rate, float2 boun
     const entity e = zox_ins(world, prefab_particle2_emitter);
     zox_set_unique_name(e, "particle2D_emitter");
     zox_setv(e, ParticleEmitRate, rate);
-    zox_setv(e, Bounds2D, bounds);
+    zox_setv(e, ParticleRing, bounds);
     zox_setv(e, Color, tint);
     zox_setv(e, ParticleLife, life);
     if (zox_valid(particle_prefab)) {
