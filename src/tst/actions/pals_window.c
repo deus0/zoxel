@@ -186,6 +186,12 @@ byte zox_tst_pals_window_ready(ecs* world) {
             return 0;
         case 3: {
             zox_tst_waiting = "the first shown";
+            for (int i = 0; i < zox_tst_pu_count; i++) {
+                if (!zox_is_linked_any(world, pals[i], TextureLink)) {
+                    zox_tst_waiting = "a pal's picture";
+                    return 0;
+                }
+            }
             if (t < 2 || !zox_tst_pu_shoot(1, "pals_window_slime.bmp")) {
                 return 0;
             }
@@ -194,7 +200,6 @@ byte zox_tst_pals_window_ready(ecs* world) {
             for (int i = 0; i < zox_tst_pu_count; i++) {
                 const entity icon = zox_tst_pu_cell(world, i);
                 zox_tst_check(zox_valid(icon) && zox_get_link(world, icon, DataLink) == pals[i], "[%i]'s icon isn't its own", i);
-                zox_tst_check(zox_is_linked_any(world, pals[i], TextureLink), "[%i] has no picture", i);
             }
             zox_tst_check(!zox_valid(zox_get_link(world, zox_tst_pu_cell(world, zox_tst_pu_count), DataLink)), "there's a ninth");
             const entity moved = zox_get_parent(world, zox_tst_pu_cell(world, 1));
