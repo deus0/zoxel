@@ -28,7 +28,8 @@ void bone_bodies_make(ecs* world, entity owner, entity skeleton, const BoneLinks
 
 void bone_bodies_add(ecs* world, entity skeleton) {
     if (zox_valid(skeleton) && zox_has(skeleton, BoneLinks)) {
-        bone_bodies_make(world, zox_get_parent(world, skeleton), skeleton, zox_get(skeleton, BoneLinks));
+        const BoneLinks bones = *zox_get(skeleton, BoneLinks);     // the skeleton's tags move it, called with no commands waiting (a test's)
+        bone_bodies_make(world, zox_get_parent(world, skeleton), skeleton, &bones);
     }
 }
 
