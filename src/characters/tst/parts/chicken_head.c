@@ -91,7 +91,7 @@ static byte zox_tst_chicken_head_views_ready(ecs* world) {
         spawn_realm_shapes(world, library);
         const byte3 authoring_size = byte3_single(authoring_extent);
         const color skin = { 174, 121, 94, 255 }, eyes = { 30, 30, 30, 255 };
-        const entity blueprint = spawn_blueprint_head_in_realm(world, library, authoring_size, nodegraph_max_depth, skin, eyes);
+        const entity blueprint = spawn_blueprint_head_in_realm(world, library, authoring_size, nodegraph_max_depth, skin, eyes, (color) { 0 });
         model_graph_run(world, blueprint, models[0]);
         reference = spawn_vox_lods(world, 0, "human_head_reference", depth, NULL);
         const char* path = zox_tst_path("shared_head.graph");

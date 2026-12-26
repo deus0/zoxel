@@ -44,7 +44,7 @@ static byte zox_tst_realm_shapes_ready(ecs* world) {
         spawn_realm_shapes(world, realm);
         const color skin = { 174, 121, 94, 255 }, eyes = { 30, 30, 30, 255 };
         for (int i = 0; i < 2; i++) {
-            const entity head = spawn_blueprint_head_in_realm(world, realm, byte3_single(16 - i * 4), nodegraph_max_depth, skin, eyes);
+            const entity head = spawn_blueprint_head_in_realm(world, realm, byte3_single(16 - i * 4), nodegraph_max_depth, skin, eyes, (color) { 0 });
             set_ZoxName(world, head, "head");
             zox_set_parent_non_fragment(world, head, realm);
             zox_add(head, GraphStack);      // as its first run does (model_graph_run)
