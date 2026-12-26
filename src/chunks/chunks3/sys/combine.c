@@ -584,7 +584,7 @@ void combine_vox_system(iter* it) {
         combine_parts* parts = NULL;
         if (bone_nodes) {
             // the body's size from its entries (each placed at its position, its model's size)
-            for (byte j = 0; j < voxes->length; j++) {
+            for (int j = 0; j < voxes->length; j++) {
                 const entity vox = voxes->value[j];
                 if (!zox_valid(vox) || !zox_has(vox, ChunkSize) || !zox_has(vox, NodeDepth)) {
                     continue;
@@ -607,7 +607,7 @@ void combine_vox_system(iter* it) {
             parts_grid.covers = combine_covers(parents, voxes->length);
             parts = &parts_grid;
         }
-        for (byte j = 0; j < voxes->length; j++) {
+        for (int j = 0; j < voxes->length; j++) {
             entity vox = voxes->value[j];
             if (!zox_valid(vox)) {
                 continue;
@@ -738,7 +738,7 @@ void combine_vox_system(iter* it) {
 
         /*byte new_depth = 0;
         // float new_scale = 0;
-        for (byte j = 0; j < voxes->length; j++) {
+        for (int j = 0; j < voxes->length; j++) {
             entity vox = voxes->value[j];
             if (!zox_valid(vox)) {
                 continue;

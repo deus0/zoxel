@@ -7,7 +7,7 @@ static void update_render_texture_viewport(ecs* world, entity app) {
 #endif
     const entity canvas = zox_get_link(world, app, CanvasLink);
     if (!zox_valid(canvas)) {
-        zox_logw("App has no Canvas in RenderSettings");
+        // the window sized before its canvas is there: that spawns at the size of the window
         return;
     }
     const entity render_texture = zox_get_child_by_id(world, canvas, zox_id(RenderTexture));

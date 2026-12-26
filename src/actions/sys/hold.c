@@ -54,6 +54,10 @@ void active_action_hold_system(iter* it) {
             continue;
         }
         byte spawn_held = zox_valid(held);
+        // its bones still to make: held once there's a hand (active_action_restore_system asks again)
+        if (zox_has(skeleton, BoneLinks) && !zox_get(skeleton, BoneLinks)->length) {
+            continue;
+        }
         entity hand = zox_get_link(world, skeleton, HandBoneLink);
         entity bone_parent;
         if (zox_valid(hand)) {

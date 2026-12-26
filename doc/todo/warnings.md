@@ -19,5 +19,3 @@ move to [done.md](done.md), with a line on the cause and the fix.
       most in `src/controllers`, `src/ui` and `src/huds`
 
 ## Not looked into yet
-- [ ] `App has no Canvas in RenderSettings`, once a run in tests
-- [ ] `Character [character] Missing Hand`, at times as a saved game is continued (`src/actions/sys/hold.c`)
