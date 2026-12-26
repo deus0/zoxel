@@ -6,7 +6,7 @@ typedef struct {
     int seeds[trees_view_most];
     int count;
     int seed;                       // its realm's
-    entity realm, graph;
+    entity realm;
     byte stage;
     byte page;                      // side by side, the first from the front, from a corner, swaying
     byte frame;                     // of its sway
@@ -15,11 +15,13 @@ typedef struct {
     entity body;                    // the one swaying
 } trees_view;
 
+zox_tag(TreeGraph);                 // the graph every tree grows by
 zox_tag(ViewTrees);                 // drawing its pictures (--trees), until the last
 zox_tag(TreesViewPage);             // drawn for one picture, gone after it
 zoxc(TreesView, trees_view);
 
 static void zox_components_zoxel_trees(ecs* world) {
+    zoxd_tag(TreeGraph);
     zoxd_tag(ViewTrees);
     zoxd_tag(TreesViewPage);
     zoxd(TreesView);

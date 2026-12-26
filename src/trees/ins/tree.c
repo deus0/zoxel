@@ -4,20 +4,23 @@
 //  - its cube is tree_blocks a side, tree_depth deep: 8 voxels a block, twice as big as a block's own (Block Res 4)
 #define tree_blocks 16
 #define tree_depth 7
+#define tree_shared_depth 6          // the shared ones', a depth less than those up close (vodes3/sys/unique.c)
 
 entity spawn_model_graph_tree(ecs* world) {
     const LimbsLook trunk = {
-        .length = { 0.42f, 0.6f }, .width = { 0.033f, 0.45f, 0.9f }, .spread = { 1, 8 },
-        .curve = { 0.05f, 0.09f, 1 }, .pieces = { 6, 6 } };
+        .length = { 0.42f, 0.6f }, .radius = 0.033f, .tip = 0.45f, .flare = 0.9f, .spread = { 1, 8 },
+        .rise = 0.05f, .wander = 0.09f, .bark = 1, .pieces = 6, .bones = 6 };
     const LimbsLook roots = {
-        .count = { 4, 6 }, .length = { 0.18f, 0.25f, 0.04f }, .width = { 0.36f, 0.35f, 0.4f }, .from = { 0.03f, 0.05f },
-        .spread = { 98, 104, 6 }, .curve = { -0.3f, 0.2f, 0.6f }, .pieces = { 3, 0 } };
+        .count = { 4, 6 }, .length = { 0.18f, 0.25f }, .length_vary = 0.04f, .radius = 0.36f, .tip = 0.35f, .flare = 0.4f,
+        .from = { 0.03f, 0.05f }, .spread = { 98, 104 }, .spread_vary = 6, .rise = -0.3f, .wander = 0.2f, .bark = 0.6f, .pieces = 3 };
     const LimbsLook branches = {
-        .count = { 6, 10, 1 }, .length = { 0.3f, 0.46f, 0.05f }, .width = { 0.6f, 0.45f, 0.25f }, .from = { 0.42f, 0.97f, 0.8f },
-        .spread = { 42, 74, 9 }, .curve = { 0.16f, 0.16f, 0.8f }, .pieces = { 3, 2 } };
+        .count = { 6, 10 }, .count_vary = 1, .length = { 0.3f, 0.46f }, .length_vary = 0.05f, .shorter = 0.8f, .radius = 0.6f,
+        .tip = 0.45f, .flare = 0.25f, .from = { 0.42f, 0.97f }, .spread = { 42, 74 }, .spread_vary = 9, .rise = 0.16f,
+        .wander = 0.16f, .bark = 0.8f, .pieces = 3, .bones = 2 };
     const LimbsLook twigs = {
-        .count = { 2, 3, 1 }, .length = { 0.38f, 0.5f, 0.1f }, .width = { 0.72f, 0.6f }, .from = { 0.4f, 0.92f, 0.2f },
-        .spread = { 38, 58, 12 }, .curve = { 0.1f, 0.12f, 0 }, .pieces = { 2, 1 } };
+        .count = { 2, 3 }, .count_vary = 1, .length = { 0.38f, 0.5f }, .length_vary = 0.1f, .shorter = 0.2f, .radius = 0.72f,
+        .tip = 0.6f, .from = { 0.4f, 0.92f }, .spread = { 38, 58 }, .spread_vary = 12, .rise = 0.1f, .wander = 0.12f,
+        .pieces = 2, .bones = 1 };
     const entity graph = spawn_model_graph(world, 0, "tree", 0);
     entity last = graph;
     block_graph_node_set(world, &last, zox_id(ModelShadesNode), (byte3) { 1 });
@@ -26,22 +29,35 @@ entity spawn_model_graph_tree(ecs* world) {
     const entity forks = block_graph_limbs(world, &last, trunks, &branches);
     const entity ends = block_graph_limbs(world, &last, forks, &twigs);
     block_graph_node_set(world, &last, zox_id(ModelShadesNode), (byte3) { 1, 1 });
-    block_graph_clumps(world, &last, trunks, (float3) { 0.07f, 0.09f }, (float3) { 0.45f, 0.95f });
-    block_graph_clumps(world, &last, forks, (float3) { 0.06f, 0.08f }, (float3) { 0.45f, 0.92f });
-    block_graph_clumps(world, &last, ends, (float3) { 0.045f, 0.065f }, (float3) { 0.45f, 0.92f });
+    block_graph_clumps(world, &last, trunks, (float2) { 0.07f, 0.09f }, 0.45f, 0.95f);
+    block_graph_clumps(world, &last, forks, (float2) { 0.06f, 0.08f }, 0.45f, 0.92f);
+    block_graph_clumps(world, &last, ends, (float2) { 0.045f, 0.065f }, 0.45f, 0.92f);
     block_graph_node(world, &last, zox_id(ModelEndNode));
     return graph;
 }
 
-// a tree's model, of a wood and leaves block's colours, each a little its own by its seed
-//  - graph: spawn_model_graph_tree's, one for all of them
-entity spawn_zoxel_tree_model(ecs* world, entity parent, entity graph, entity wood, entity leaves, lint seed) {
-    const entity e = spawn_model_lods_generated(world, parent, "tree", 0, vary_color(zox_getv(wood, Color), seed, 0.5f),
-        tree_depth, seed);
-    zox_setv(e, SecondaryColor, vary_color(zox_getv(leaves, Color), seed_of(seed, "leaves", 0), 0.8f));
+// the graph of all of them (TreeGraph), grown at import
+entity zoxel_tree_graph(ecs* world) {
+    entity graph = 0;
+    zox_each_begin(TreeGraph);
+        graph = e;
+    zox_each_end();
+    return graph;
+}
+
+// a tree's model, of a wood's and leaves' colours, each a little its own by its seed; depth its voxels', tree_depth the finest
+//  - its lods sway as grass does, their tops most
+entity spawn_zoxel_tree_model(ecs* world, entity parent, color wood, color leaves, byte depth, lint seed) {
+    ModelLods lods;
+    const entity e = spawn_vox_lods(world, parent, "tree", depth, &lods);
+    zox_setv(e, Seed, seed);
+    zox_setv(e, Color, vary_color(wood, seed, 0.5f));
+    zox_setv(e, SecondaryColor, vary_color(leaves, seed_of(seed, "leaves", 0), 0.8f));
     zox_setv(e, VoxUniqueColors, 10);
     zox_setv(e, VoxColorRange, 0.4f);
-    zox_setv(e, BlockScale, tree_blocks * vox_scale_at(tree_depth));
-    model_graph_run(world, graph, e);
+    zox_setv(e, BlockScale, tree_blocks * vox_scale_at(depth));
+    const float high = tree_blocks * default_vox_scale;
+    set_vox_lods_sway(world, &lods, (float2) { -high * 0.5f, high });
+    model_graph_run(world, zoxel_tree_graph(world), e);
     return e;
 }

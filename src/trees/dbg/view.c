@@ -157,7 +157,6 @@ static void trees_view_begin(ecs* world, trees_view* view) {
     if (zox_valid(menu)) {
         zox_add(menu, Invisible);
     }
-    view->graph = spawn_model_graph_tree(world);
     view->realm = spawn_realm(world, local_game, view->seed);
     realm_generate_start(world, view->realm);
     zox_vox_gpu_budget_ms = 1000;       // its models meshed at once: the realm's hundreds go first
@@ -198,7 +197,7 @@ static void trees_view_step(ecs* world, entity e, trees_view* view) {
                 engine_end();
                 return;
             }
-            view->models[i] = spawn_zoxel_tree_model(world, 0, view->graph, wood, leaves, view->seeds[i]);
+            view->models[i] = spawn_zoxel_tree_model(world, 0, zox_getv(wood, Color), zox_getv(leaves, Color), tree_depth, view->seeds[i]);
         }
         trees_view_stage(view, 2);
     } else if (view->stage == 2) {
