@@ -5,6 +5,8 @@ Finished work, newest first: what was done, the cause and the fix. Technical wri
 - 2026-12-21 [vulkan] the pipeline cache read back on the Quest: the walk's lowest low 14 to 36 fps (74 to 28ms), its pipeline waits 65ms to 0.4ms a pipeline
 
 ## 2026-12-26
+- 2026-12-26 [saves] a new character's journal waits for its items' IDs, it warned that it couldn't be written as most games started (save_journal_waits)
+- 2026-12-26 [ui] the start menu's label keeps its panel when post processing is switched on, a layer over the game's picture (start_label)
 - 2026-12-26 [bug] the hold's ring of particles was pulled to the middle of the screen by a wall meant for bodies, an emitter's ring is its own now (`ParticleRing`, particle2_emit)
 - 2026-12-26 [modules] zoxel's sub modules can be built as libraries and loaded at boot (`--libraries`, [plan](../plans/dynamic_modules.md) step 1)
 - 2026-12-26 [bug] a body of over 255 parts combined for good, its loops counted in a byte (combine_many_parts)

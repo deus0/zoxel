@@ -20,6 +20,11 @@ void save_journal_system(iter* it) {
 #ifdef zox_tests
         if (journal->value) journal->value->worker = zox_stage_index(world);
 #endif
+        // a member given to it this frame has its ID by the frame's end (sys/identify.c), a link to it can't be written before
+        if (save_journal_identifying(world, e)) {
+            zox_remove(e, Saving);
+            continue;
+        }
         zox_sys_budget_start(journal);
         const byte written = save_journal_flush(world, e, file->value, journal->value);
         zox_sys_budget_end(journal);

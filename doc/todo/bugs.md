@@ -150,8 +150,6 @@ From playing the game: confirm, reproduce in a test, then fix. Fixed ones go to 
   marked done, so their meshes never upload (2026-12-26, read not run)
 - [terrain] Vertical RD changed in a world moves the sea, the sand and the snow of land made after: their heights are multiples of
   `render_distance_y` (2026-12-26). It should wait for the next world, or the heights be the realm's own
-- [ui] started with post processing off then switched on: the start menu label loses its panel, only its letters show. It shares
-  layer 0 with the game picture (src/huds/ins/start.c, ins/texture.c spawn_game_render_texture), it needs one above
 - [realms] a realm generated again (the editor, tests) makes its stats and instruments a second time beside the old ones (skills and items not checked),
   its sun and biomes don't: clear or keep them the same way (tst realm_restart, 2026-12-22). Only a test
   does it: the game and the editor delete a realm and make a new one, so it can wait

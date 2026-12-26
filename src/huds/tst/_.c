@@ -1,6 +1,7 @@
 #include "fixture.c"
 #include "load.c"
 #include "menus.c"
+#include "start_label.c"
 #include "end_game.c"
 #include "load_bar.c"
 #include "mouse.c"
@@ -49,6 +50,8 @@ void zox_tsts_huds(ecs* world) {
     zox_tst_add("taskbar_icons", zox_tst_taskbar_icons_ready, zox_tst_taskbar_icons_check, 20);
     zox_tst_huds_set_app("taskbar_icons");
     zox_tsts_huds_load();
+    zox_tst_add("start_label", zox_tst_start_label_ready, zox_tst_start_label_check, 30);
+    zox_tst_huds_set_app("start_label");
     zox_tst_add("menu_flow", zox_tst_menu_flow_ready, zox_tst_menu_flow_check, 120);
     zox_tst_set_game("menu_flow");
     zox_tst_add("end_game_cleanup", zox_tst_end_game_ready, zox_tst_end_game_check, 180);

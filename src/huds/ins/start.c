@@ -27,8 +27,9 @@ entity spawn_menu_start(
     }
     // a button: any input starts (device_mode_ui_system), a click on it too (a mouse, an XR hand's ray with no
     //  controllers: no A, no device mode change)
-    const entity label = spawn_button(world, prefab_button, parent, text, int2_zero, int2_zero, float2_half,
-        zox_alignment_centre, font_size, padding, fill, outline, font_fill, font_outline).x;
+    const entity2 spawned = spawn_button(world, prefab_button, parent, text, int2_zero, int2_zero, float2_half,
+        zox_alignment_centre, font_size, padding, fill, outline, font_fill, font_outline);
+    const entity label = spawned.x;
     zox_setv(label, ClickEvent, &button_event_menu_start);
     link_element_style(world, label, zox_id(Button));
     const entity e = zox_huds3D ? parent : label;
@@ -36,6 +37,9 @@ entity spawn_menu_start(
     zox_add(e, MenuStart);
     if (!zox_huds3D) {
         zox_link(world, e, PlayerLink, player);     // a 3D root's linked already
+        // over the game's picture (spawn_game_render_texture, layer 0), spawned after it if post processing is switched on
+        zox_setv(e, Layer, 1);
+        zox_setv(spawned.y, Layer, 2);
     }
     zox_link(world, player, MenuStart, e);
     {
