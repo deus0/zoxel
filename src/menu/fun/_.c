@@ -5,6 +5,7 @@
 #define menu_block_scale 0.5f
 #define menu_hall_wide 5
 #define menu_light_spacing 5
+#define menu_torch_up 3
 static const int3 menu_halls_min = { -15, -3, -7 };     // their air's corners
 static const int3 menu_halls_max = { 1, 1, 9 };
 
@@ -31,8 +32,28 @@ static inline int3 menu_route_place(byte i) {
 }
 
 typedef struct {
-    byte wall, floor, ceiling, light;
+    byte wall, floor, ceiling, light, torch;
 } MenuBlocks;
+
+// where a torch is, the way to the wall it leans from, else zero: in the air by a wall, over
+//  eye height, every menu_light_spacing round the loop between the glow stones
+static int3 menu_torch_wall(int3 p) {
+    const int in = menu_halls_in(p);
+    if (p.y != menu_halls_min.y + menu_torch_up || (in != 0 && in != menu_hall_wide - 1)) {
+        return int3_zero;
+    }
+    int3 wall = int3_zero;
+    for (byte d = 0; d < 6; d++) {
+        const int3 side = move_position(p, d);
+        const int side_in = menu_halls_in(side);
+        if (side.y == p.y && (side_in < 0 || side_in >= menu_hall_wide)) {
+            wall = (int3) { side.x - p.x, 0, side.z - p.z };
+        }
+    }
+    const int along = p.x + wall.x + p.z + wall.z;
+    const byte is_place = (along % menu_light_spacing + menu_light_spacing) % menu_light_spacing == menu_light_spacing / 2;
+    return is_place ? wall : int3_zero;
+}
 
 // the block at a place: glow stones low in the walls, one over the floor so it's lit most, every menu_light_spacing round the loop
 static byte menu_block_at(int3 p, const MenuBlocks* blocks) {
@@ -41,7 +62,10 @@ static byte menu_block_at(int3 p, const MenuBlocks* blocks) {
         const byte is_face = in == -1 || in == menu_hall_wide;
         return is_face && p.y == menu_halls_min.y + 1 && (p.x + p.z) % menu_light_spacing == 0 ? blocks->light : blocks->wall;
     }
-    return p.y < menu_halls_min.y ? blocks->floor : p.y > menu_halls_max.y ? blocks->ceiling : 0;
+    if (p.y < menu_halls_min.y || p.y > menu_halls_max.y) {
+        return p.y < menu_halls_min.y ? blocks->floor : blocks->ceiling;
+    }
+    return int3_equals(menu_torch_wall(p), int3_zero) ? 0 : blocks->torch;
 }
 
 // a chunk's voxels, to be collapsed once copied
@@ -61,4 +85,17 @@ static VoxelNode menu_chunk_voxels(int3 chunk, const MenuBlocks* blocks) {
 static inline float3 menu_route_position(byte i) {
     const int3 p = menu_route_place(i);
     return (float3) { (p.x + 0.5f) * menu_block_scale, p.y * menu_block_scale, (p.z + 0.5f) * menu_block_scale };
+}
+
+// a chunk's torches' data, to be disposed once copied: each leans out from its wall
+static BlockDatas menu_chunk_torches(ecs* world, int3 position, entity torch) {
+    const int length = octree_size(menu_chunk_depth);
+    BlockDatas datas = { 0 };
+    for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
+        const int3 wall = menu_torch_wall((int3) { position.x * length + x, position.y * length + y, position.z * length + z });
+        if (!int3_equals(wall, int3_zero)) {
+            set_block_data(&datas, (byte3) { x, y, z }, block_place_data(world, torch, int3_to_float3(wall)));
+        }
+    }
+    return datas;
 }

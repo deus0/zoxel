@@ -47,6 +47,7 @@ static entity zox_tst_mr_find_walker(ecs* world) {
 void zox_tst_menu_realm_setup() {
     zox_tst_level_setup();
     zoxel_menu_realm = 1;
+    zox_disable_vodes = 0;      // its torches
     main_menu_odd_labels = 0;
 }
 
@@ -80,6 +81,17 @@ static void zox_tst_mr_remember(ecs* world) {
     entity chunks[8];
     const int count = zox_get_children_by_id(world, halls, chunks, 8, zox_id(VoxelNode));
     zox_tst_check(count == 8, "the halls have [%i] chunks", count);
+    // a torch's model in the halls for each its shape has, its fire on it
+    const int length = octree_size(menu_chunk_depth);
+    int torches = 0, burning = 0;
+    for (int x = -length; x < length; x++) for (int y = -length; y < length; y++) for (int z = -length; z < length; z++) {
+        torches += !int3_equals(menu_torch_wall((int3) { x, y, z }), int3_zero);
+    }
+    zox_each_begin(VodeFire);
+        const entity block = zox_get_link(world, zox_get_parent(world, e), BlockLink);
+        burning += zox_valid(block) && zox_has(block, BlockTorchMounted);
+    zox_each_end();
+    zox_tst_check(burning == torches, "[%i] torches burn of [%i]", burning, torches);
     zox_tst_mr_made[0] = realm;
     zox_tst_mr_made[1] = halls;
     zox_tst_mr_made[2] = zox_tst_mr_walker;

@@ -19,6 +19,7 @@ void menu_blocks_spawn_system(iter* it) {
         spawn_zoxel_block_dungeon_floor(world, e, seed->value);
         spawn_zoxel_block_dungeon_ceiling(world, e, seed->value);
         spawn_zoxel_block_glow_stone(world, e, seed->value);
+        spawn_zoxel_block_torch(world, e, seed->value);     // two: stood, then leant from a side
         zox_add(e, BlocksDirty);
         const entity walker = spawn_character3_meta(world, prefab_character3_npc, e, seed->value, "menu walker", 1);
         zox_set_link(world, walker, ModelLink, string_hashmap_get(files_hashmap_voxes, new_string_data("mrpenguin")));

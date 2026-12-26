@@ -50,7 +50,8 @@ void menu_halls_spawn_system(iter* it) {
         zox_sys_o(GenerateCounter, counter);
         generate_step_end(world, e, zox_id(GenerateMenuHalls), counter);
         const entity halls = zox_get_link(world, e, TerrainLink);
-        const MenuBlocks blocks = { 1, 2, 3, 4 };
+        const MenuBlocks blocks = { 1, 2, 3, 4, 6 };
+        const entity torch = zox_get(e, BlockLinks)->value[blocks.torch - 1];
         for (int x = -1; x <= 0; x++) for (int y = -1; y <= 0; y++) for (int z = -1; z <= 0; z++) {
             const int3 position = { x, y, z };
             const entity chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, halls, position, menu_chunk_depth);
@@ -58,6 +59,10 @@ void menu_halls_spawn_system(iter* it) {
             zox_set_ptr(chunk, VoxelNode, voxels);
             collapse_VoxelNode(&voxels);
             zox_setv(chunk, ChunkEntities, 0);
+            BlockDatas datas = menu_chunk_torches(world, position, torch);
+            zox_set_ptr(chunk, BlockDatas, datas);
+            dispose_BlockDatas(&datas);
+            zox_add(chunk, CanVodes);       // near enough, always
             zox_add(chunk, Generating);     // its light its only step (lights3/sys/generated.c)
         }
         spawn_menu_walker(world, e, halls);
