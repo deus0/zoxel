@@ -333,7 +333,7 @@ byte zox_tst_portal_walk_ready(ecs* world) {
             zox_tst_waiting = "the villager to go through";
             const entity e = zox_tst_pw_npc;
             const quad3 in = portal_quad(world, p[0]), out = portal_quad(world, p[1]);
-            zox_setv(e, Behaviour, zox_behaviour_idle);
+            zox_setv(e, DefaultBehaviour, zox_behaviour_idle);
             const float3 at = zox_getv(e, Position3D), v = zox_getv(e, Velocity3D);
             zox_tst_pw_split += zox_has(e, MeshSplit);
             if (float3_distance(at, zox_tst_pw_last) > 1 && !zox_tst_pw_through++) {
