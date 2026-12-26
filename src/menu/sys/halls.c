@@ -1,7 +1,7 @@
 // the menu realm's halls and who walks them, once its blocks have their indexes
 //  - its chunks aren't Savers: voxels there as they spawn, then lit, their only step
-//  - the walker goes round the halls (ai's route); its eyes are its child, which the menu's camera follows, eased
-//    (follow_pose_system). A headset's camera isn't touched: it stays where the menu put it, the walker passing by
+//  - the walker, one of its people, goes round the halls (ai's route); the menu's camera is on its head, till they go (eve/_.c)
+//    A headset's camera isn't touched: it stays where the menu put it, the walker passing by
 static void spawn_menu_walker(ecs* world, entity realm, entity halls) {
     entity places[menu_route_length];
     for (byte i = 0; i < menu_route_length; i++) {
@@ -16,7 +16,7 @@ static void spawn_menu_walker(ecs* world, entity realm, entity halls) {
     float3 position = menu_route_position(0);
     position.y += 0.5f;
     position.z = main_menu_camera_position.z;   // in the camera's hall, walking its way
-    const entity e = spawn_character3_npc(world, kind, realm, halls, 0, 0, !zox_xr_active, position,
+    const entity e = spawn_character3_npc(world, kind, realm, halls, 0, 0, 0, position,
         quaternion_from_euler((float3) { 0, M_PI, 0 }), NULL);
     follow_target(world, e, places[0], default_npc_follow_distance);
     zox_setv(e, MoveSpeed, menu_walker_speed);
@@ -28,16 +28,7 @@ static void spawn_menu_walker(ecs* world, entity realm, entity halls) {
     if (zox_xr_active) {
         return;
     }
-    const entity eyes = zox_new();
-    zox_set_parent(world, eyes, e);
-    zox_setv(eyes, Position3D, position);
-    zox_setv(eyes, Rotation3D, quaternion_identity);
-    float block_scale = 1;
-    float3 bounds = float3_zero;
-    get_model_bounds(world, zox_get_link(world, kind, ModelLink), &block_scale, &bounds);
-    zox_setv(eyes, LocalPosition3D, ((float3) { 0, menu_walker_eyes - bounds.y, 0 }));
-    zox_setv(eyes, LocalRotation3D, quaternion_from_euler((float3) { 0, M_PI, 0 }));     // a camera looks down -z
-    zox_link(world, camera, FollowTargetLink, eyes);
+    seat_camera_on_character(world, camera, e);
 }
 
 void menu_halls_spawn_system(iter* it) {

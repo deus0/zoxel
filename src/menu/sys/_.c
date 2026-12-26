@@ -1,7 +1,7 @@
 #include "blocks.c"
 #include "halls.c"
 
-// the menu's realm asks for its theme and these two, none of a game's realm's steps (it never adds core Generating)
+// the menu's realm asks for its theme, bodies and these two, none of a game's realm's steps (it never adds core Generating)
 void zox_systems_zoxel_menu(ecs* world) {
     zox_system_1(
         menu_blocks_spawn_system,
@@ -19,6 +19,7 @@ void zox_systems_zoxel_menu(ecs* world) {
         [none] zoxel_menu.MainMenuRealm,
         [none] zoxel_menu.GenerateMenuHalls,
         [none] !zoxel_menu.GenerateMenuBlocks,
-        [none] !blocks.BlocksDirty
+        [none] !blocks.BlocksDirty,
+        [none] !parts.GenerateBodies
     );
 }

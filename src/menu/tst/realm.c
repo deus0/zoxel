@@ -1,12 +1,11 @@
 // tst: menu_realm, the main menu's realm (menu/eve) from boot to a game and back
-//  - at the menu: its walker walks, the camera at its eyes; it's not its game's realm, and none of what it's made of saves
+//  - at the menu: its walker walks, the camera on its head; it's not its game's realm, and none of what it's made of saves
 //  - the saves folder's files the same after it (a realm made one more is a game's)
 //  - a game started: the realm, its halls, their chunks and the walker gone, the camera follows nothing
 //  - the game ended, back at the menu: made again
 //  tst: xr_menu_realm, with a headset the camera stays where the menu put it as the walker goes round
 //  - run: bash bsh/tst.sh menu_realm (xr_menu_realm)
 #define zox_tst_mr_walk_seconds 4
-#define zox_tst_mr_camera_lag 0.6f   // it eases after its eyes
 static int zox_tst_mr_stage, zox_tst_mr_files, zox_tst_mr_made_count;
 static double zox_tst_mr_time;
 static entity zox_tst_mr_walker, zox_tst_mr_made[32];
@@ -129,11 +128,11 @@ byte zox_tst_menu_realm_ready(ecs* world) {
             if (!zox_tst_mr_watch(world, camera)) {
                 return 0;
             }
-            const entity eyes = zox_get_link(world, camera, FollowTargetLink);
             zox_tst_check(zox_tst_mr_furthest > 1, "its walker got [%.2f] away in [%i]s", zox_tst_mr_furthest, zox_tst_mr_walk_seconds);
-            zox_tst_check(zox_valid(eyes) && zox_get_parent(world, eyes) == zox_tst_mr_walker, "the camera doesn't follow its walker");
-            const float off = zox_valid(eyes) ? float3_distance(zox_getv(camera, Position3D), zox_getv(eyes, Position3D)) : 99;
-            zox_tst_check(off < zox_tst_mr_camera_lag, "the camera's [%.2f] off its walker's eyes", off);
+            const entity head = zox_get_parent(world, camera);
+            const entity skeleton = zox_valid(head) ? zox_get_link(world, head, SkeletonLink) : 0;
+            zox_tst_check(zox_valid(skeleton) && zox_has(head, HeadBone) && skeleton == get_skeleton(world, zox_tst_mr_walker),
+                "the camera isn't on its walker's head");
             zox_tst_mr_remember(world);
             break;
         case 1:
@@ -165,7 +164,8 @@ byte zox_tst_menu_realm_ready(ecs* world) {
                 zox_tst_check(!zox_valid(zox_tst_mr_made[i]), "the game plays, the menu realm's [%i] [%s] is still there", i,
                     zox_getn(zox_tst_mr_made[i]));
             }
-            zox_tst_check(!zox_valid(zox_get_link(world, camera, FollowTargetLink)), "the game's camera still follows something");
+            zox_tst_check(zox_valid(camera) && zox_get_link(world, camera, CharacterLink) == zox_get_link(world, player, CharacterLink),
+                "the camera went with the menu's walker, or is still on it");
             button_event_pause_game(world, (ClickEventData) { .clicker = player });
             break;
         case 4:

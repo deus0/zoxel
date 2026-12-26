@@ -6,8 +6,10 @@ static entity spawn_main_menu_realm(ecs* world, entity game) {
     zox_add(e, MainMenuRealm);
     zox_set_parent(world, e, game);
     zox_setv(e, Seed, menu_realm_seed);
-    zox_setv(e, GenerateCounter, 3);
+    zox_setv(e, GenerateCounter, 5);
     zox_add(e, GenerateTheme);
+    zox_add(e, GenerateShapes);     // its walker's body
+    zox_add(e, GenerateBodies);
     zox_add(e, GenerateMenuBlocks);
     zox_add(e, GenerateMenuHalls);
     return e;
@@ -23,7 +25,7 @@ static void menu_realm_open_event(iter* it) {
     }
 }
 
-// a game loads, the screen faded: it goes with all it made
+// a game loads, the screen faded: it goes with all it made, the camera let go of its walker
 static void menu_realm_close_event(iter* it) {
     zox_sys_world();
     zox_sys_begin();
@@ -32,6 +34,11 @@ static void menu_realm_close_event(iter* it) {
         zox_sys_i(GameState, state);
         const entity realm = zox_get_child_by_id(world, it->entities[i], zox_id(MainMenuRealm));
         if (state->value == zox_game_load_faded && zox_valid(realm)) {
+            const entity camera = zox_get_link(world, zox_players[0], CameraLink);
+            const entity walker = zox_get_link(world, camera, CharacterLink);
+            if (zox_valid(walker) && zox_get_link(world, walker, RealmLink) == realm) {
+                camera_detach(world, camera);
+            }
             zox_delete(realm);
         }
     }

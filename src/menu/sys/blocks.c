@@ -1,4 +1,4 @@
-// the menu realm's blocks, in the order of fun's enum (their BlockIndex), its walker's kind, and its halls, no chunks yet: a chunk3
+// the menu realm's blocks, in the order of fun's enum (their BlockIndex), its walker's kind and clothes, and its halls, no chunks yet: a chunk3
 //  parent, no terrain, so nothing streams
 void menu_blocks_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -26,8 +26,9 @@ void menu_blocks_spawn_system(iter* it) {
         spawn_zoxel_block_skull(world, e, seed->value);
         spawn_zoxel_block_bones(world, e, seed->value);
         zox_add(e, BlocksDirty);
-        const entity walker = spawn_character3_meta(world, prefab_character3_npc, e, seed->value, "menu walker", 1);
-        zox_set_link(world, walker, ModelLink, string_hashmap_get(files_hashmap_voxes, new_string_data("mrpenguin")));
+        const entity walker = spawn_character3_meta(world, prefab_character3_skeleton_npc, e, seed->value, "menu walker", 1);
+        zox_add(walker, Villager);      // dressed as one
+        spawn_realm_clothes(world, e);
         zox_link(world, e, CharacterLinks, walker);
         const entity halls = spawn_chunk3_parent_textured(world, prefab_chunk3_parent, e, e, tilemap, menu_chunk_depth, menu_block_scale);
         zox_link(world, e, TerrainLink, halls);

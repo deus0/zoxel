@@ -273,6 +273,24 @@ static void spawn_realm_chicken_head(ecs* world, entity realm) {
     zox_add(item.x, Head);
 }
 
+// a realm's clothes, cubey gear generated from blueprints like body parts (doc/features/body_equips.md): the first of each is
+//  worn by players, renamed ones keep the name they're saved by
+void spawn_realm_clothes(ecs* world, entity e) {
+    spawn_realm_shirt(world, e, "shirt", 4441, 0, 1, cloth_buttons);    // with sleeves over the shoulders
+    zox_set_persistent_name(world, spawn_realm_shirt(world, e, "striped vest", 5557, 0, 0, cloth_stripes),
+        "vest");    // sleeveless, the player's spare shirt
+    zox_set_persistent_name(world, spawn_realm_shirt(world, e, "pocket shirt", 6991, 1, 1,
+        cloth_buttons | cloth_pocket), "loose shirt");
+    zox_set_persistent_name(world, spawn_realm_shirt(world, e, "banded vest", 7919, 1, 0,
+        cloth_stripes | cloth_pocket), "loose vest");
+    spawn_realm_shirt_rips(world, e, "ripped shirt", 8501, 0, 1, 1, cloth_buttons);
+    spawn_realm_shorts(world, e, "shorts", 6673, 0, cloth_drawstring);
+    zox_set_persistent_name(world, spawn_realm_shorts(world, e, "side stripe shorts", 8887, 1, cloth_stripes),
+        "loose shorts");
+    spawn_realm_shorts(world, e, "town shorts", 9973, 0, cloth_seam | cloth_pocket);
+    spawn_realm_shoes(world, e, "shoes", 7789, 1);
+}
+
 // a realm's gear: hats from vox files, clothes, plate and swords by graphs
 void equips_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -313,21 +331,7 @@ void equips_realm_spawn_system(iter* it) {
             spawn_stat_attribute(world, tophat, child_named(world, e, zox_id(Stat), "strength"), 3);
             spawn_stat_attribute(world, tophat, child_named(world, e, zox_id(Stat), "agility"), 2);
         }
-        // cubey gear, generated from blueprints like body parts (doc/features/body_equips.md): the first of each is worn by players
-        //  renamed ones keep the name they're saved by
-        spawn_realm_shirt(world, e, "shirt", 4441, 0, 1, cloth_buttons);    // with sleeves over the shoulders
-        zox_set_persistent_name(world, spawn_realm_shirt(world, e, "striped vest", 5557, 0, 0, cloth_stripes),
-            "vest");    // sleeveless, the player's spare shirt
-        zox_set_persistent_name(world, spawn_realm_shirt(world, e, "pocket shirt", 6991, 1, 1,
-            cloth_buttons | cloth_pocket), "loose shirt");
-        zox_set_persistent_name(world, spawn_realm_shirt(world, e, "banded vest", 7919, 1, 0,
-            cloth_stripes | cloth_pocket), "loose vest");
-        spawn_realm_shirt_rips(world, e, "ripped shirt", 8501, 0, 1, 1, cloth_buttons);
-        spawn_realm_shorts(world, e, "shorts", 6673, 0, cloth_drawstring);
-        zox_set_persistent_name(world, spawn_realm_shorts(world, e, "side stripe shorts", 8887, 1, cloth_stripes),
-            "loose shorts");
-        spawn_realm_shorts(world, e, "town shorts", 9973, 0, cloth_seam | cloth_pocket);
-        spawn_realm_shoes(world, e, "shoes", 7789, 1);
+        spawn_realm_clothes(world, e);
         // plate armour of the realm's commonest ore (its base metal, its basest coin's), after the clothes: a realm's
         //  first of a type is what's worn
         entity ore;
