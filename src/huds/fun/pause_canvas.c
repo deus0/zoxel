@@ -109,10 +109,8 @@ void delayed_spawn_menu_paused(ecs* world, entity game) {
     spawn_menu_paused(world, canvas);
     // every player's navigators select in it (one in its own game menus was kept there)
     for (int i = 0; i < players_playing; i++) {
-        entity devices[zox_children_capacity];
-        const uint length = zox_get_children_by_id(world, zox_players[i], devices, zox_children_capacity, zox_id(DeviceNavigator));
-        for (uint j = 0; j < length; j++) {
-            raycaster_select_element(world, devices[j], 0);
+        zox_each_child(world, zox_players[i], zox_id(DeviceNavigator), device) {
+            raycaster_select_element(world, device, 0);
         }
     }
 }

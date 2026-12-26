@@ -66,12 +66,13 @@ entity navigator_shift(ecs* world, entity player, int direction) {
     if (!count) {
         return 0;
     }
-    entity devices[zox_children_capacity];
-    const uint length = zox_get_children_by_id(world, player, devices, zox_children_capacity, zox_id(DeviceNavigator));
     // the window the selection's in
     entity selected_window = 0;
-    for (uint i = 0; i < length && !selected_window; i++) {
-        const entity target = zox_getv(devices[i], Target);
+    zox_each_child(world, player, zox_id(DeviceNavigator), device) {
+        if (selected_window) {
+            continue;
+        }
+        const entity target = zox_getv(device, Target);
         selected_window = zox_valid(target) ? zox_get_parent_by_id(world, target, zox_id(Window)) : 0;
     }
     int current = -1;
@@ -101,8 +102,8 @@ entity navigator_shift(ecs* world, entity player, int direction) {
     }
     const entity window = navigator_enter(world, player, canvas, frames, count, next, direction);
     // the navigators select within the new ui
-    for (uint i = 0; i < length; i++) {
-        raycaster_select_element(world, devices[i], 0);
+    zox_each_child(world, player, zox_id(DeviceNavigator), device) {
+        raycaster_select_element(world, device, 0);
     }
     return window;
 }
@@ -117,10 +118,8 @@ entity navigator_open_first(ecs* world, entity player) {
         return 0;
     }
     const entity window = navigator_enter(world, player, canvas, frames, count, 0, 1);
-    entity devices[zox_children_capacity];
-    const uint length = zox_get_children_by_id(world, player, devices, zox_children_capacity, zox_id(DeviceNavigator));
-    for (uint i = 0; i < length; i++) {
-        raycaster_select_element(world, devices[i], 0);
+    zox_each_child(world, player, zox_id(DeviceNavigator), device) {
+        raycaster_select_element(world, device, 0);
     }
     return window;
 }
