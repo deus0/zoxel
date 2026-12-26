@@ -19,7 +19,7 @@ static void spawn_menu_walker(ecs* world, entity realm, entity halls) {
     const entity e = spawn_character3_npc(world, kind, realm, halls, 0, 0, 0, position,
         quaternion_from_euler((float3) { 0, M_PI, 0 }), NULL);
     follow_target(world, e, places[0], default_npc_follow_distance);
-    zox_setv(e, MoveSpeed, menu_walker_speed);
+    zox_setv(e, Stroll, menu_walker_stroll);
     zox_remove(e, Jumper);      // no hops: the camera bobs with it
     const entity camera = zox_get_link(world, zox_players[0], CameraLink);
     if (zox_has(camera, CameraVignette)) {

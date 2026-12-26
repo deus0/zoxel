@@ -260,6 +260,9 @@ byte zox_tst_pals_journey_ready(ecs* world) {
             zox_each_begin(Zoxball);
                 ball = e;
             zox_each_end();
+            if (ball ? (zox_has(ball, ZoxballInHand) || zox_has(ball, ZoxballFlying)) : t < 1) {
+                zox_tst_pj_place(world, pal, 5, 0.5f);     // where the ball was aimed, it comes at who throws
+            }
             if (ball && zox_has(ball, ZoxballMissed)) {
                 zox_tst_check(0, "the ball missed");
                 return 1;
