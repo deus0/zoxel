@@ -70,8 +70,8 @@ blinks.sh), and Vulkan and OpenGL both (the same zox_gpu api).
    - It only goes on away from the camera (each step's direction against the view), and only into chunks inside
      the frustum.
    - A chunk in view that the flood never reached is hidden.
-   - It runs in the culling's main thread run after the frustum check, reading this frame's frustum result. No new
-     phase, and no reads across workers (the race in mistakes.md).
+   - It runs on the main thread before the draws, after the frustum check and the merge its tags land at, reading this frame's
+     frustum result. No new phase, and no reads across workers (the race in mistakes.md).
 3. **Cheap frames.** The reachable set changes only when the camera enters another chunk or a chunk's joins change.
    Keep it between frames and redo the flood then; each frame only intersects it with the frustum.
 4. **Rays, if needed.** For hills seen from above ground, where the flood is weak (a chunk's air joins its sides over

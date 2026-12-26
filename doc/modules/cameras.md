@@ -10,12 +10,12 @@ Code: [src/cameras](../../src/cameras) (components, matrices, viewports), [src/r
 1. `projection_matrix_system`: `PixelSize`, `FieldOfView`, `CameraNearDistance`, `CameraFarDistance` → `ProjectionMatrix`
    (`orthographic_matrix_system` for `Orthographic` cameras).
 2. `view_projection_matrix_system`: `TransformMatrix` → `ViewProjectionMatrix`, `FrustumCorners`, `CameraPlanes`,
-   `Position3DBounds` (the frustum's box). Streaming culls chunks with these (`camera_sees_bounds`), a chunk
-   and its meshes tagged `Invisible` so the draws skip them (tst chunk_cull).
-   - Speed cost (2026-12-21, tst perf_rotate): `chunk_frustum_system` takes ~0.25 ms a frame, up from ~0.14 ms
-     when `Invisible` was a byte. It runs immediate and tags each chunk that turned, with its meshes and
-     characters (~1.7 chunks a frame while turning). Kept for clearer code: one store, and every draw skips
-     `!Invisible`. Average fps and the slowest frames stayed within noise.
+   `Position3DBounds` (the frustum's box). Beside it, streaming works out the same frustums (`camera_frustum_get`) from the cameras'
+   places and lenses and culls chunks with them (`camera_sees_bounds`), a chunk and its meshes tagged `Invisible` so
+   the draws skip them (tst chunk_cull, cull_frame).
+   - Speed cost (2026-12-26, tst perf_rotate --release, eight runs of each by turns): `chunk_frustum_system` takes ~0.04 ms
+     a frame on the workers and its tags ~0.17 ms more of the merges, against ~0.46 ms alone on the main thread before.
+     The frame itself is no faster: fps average 33.5 to 33.2, lowest low 37.8 to 39.4 ms, ~28 of its 30 ms are drawing.
 3. `camera_render3_system`, each 3D camera (`!CameraUI`): sets its viewport, clears only its rect (`zox_gpu_clear_rect`,
    scissored, `glClear` alone ignores the viewport), runs the render3D systems.
    - A `RenderCamera` draws to its `FrameBufferLink` texture, shown on the canvas by a render texture element

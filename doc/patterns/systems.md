@@ -64,9 +64,9 @@ physics barrier. A child whose world position comes from hierarchy needs a later
   calls. A tag that triggers a later spawn can be added by a worker. Check `bash bsh/tst.sh pipeline_syncs`
   for the actual merge and the cost of a new boundary.
 
-[Chunk culling](../../src/streaming/sys/_.c) reads camera planes through another query. Its existing
-main-thread group follows the camera merge. The [ordering check](../../src/_/flecs/tst/pipeline_syncs.c)
-and [stationary view test](../../gam/zoxel/world/tst/terrains/play_still.c) cover scheduling and visible output.
+[Chunk culling](../../src/streaming/sys/_.c) reads the cameras through another query: where they are and their lens, settled
+before the matrices' merge, not the planes another worker writes beside it. The [ordering check](../../src/_/flecs/tst/pipeline_syncs.c)
+and [stationary view test](../../gam/zoxel/world/tst/terrains/play_still.c) cover scheduling and visible output, [cull_frame](../../src/streaming/tst/cull_frame.c) both on bare chunks.
 See [thread safety](../engine/thread_safety.md) for shared buffers and octrees.
 
 ## When to split a system into stages

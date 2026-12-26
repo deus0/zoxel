@@ -57,9 +57,10 @@ zoxp_follow_sync: zoxp_follow_sync_write | zoxp_follow_sync_wait
 - Add a merge on purpose only as a barrier (below), and say why where it's registered.
 
 A secondary query can hide a dependency from the scheduler. [Chunk culling](../../src/streaming/sys/_.c)
-reads camera planes through a query of its own. [pipeline_syncs](../../src/_/flecs/tst/pipeline_syncs.c)
-checks that the producer and consumer have a merge between them. Culling is immediate: the Invisible tags it puts on
-a chunk and its meshes land before this frame's draws, which skip them (a merge of its own, checked the same way). See
+reads the cameras through a query of its own. [pipeline_syncs](../../src/_/flecs/tst/pipeline_syncs.c)
+checks that the producer and consumer have a merge between them. Their planes are written in the same run, by another worker: it
+works them out itself from what was settled before (place, turn, lens). Worked out twice, it spares a merge. The Invisible
+tags it puts on a chunk and its meshes land at the merge that hands over to the main thread, before this frame's draws. See
 [system examples](../patterns/systems.md).
 
 ### Barriers

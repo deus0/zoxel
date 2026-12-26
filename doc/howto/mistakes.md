@@ -193,7 +193,7 @@ the camera's worker still wrote the planes, a frame's view a box at the camera, 
 player stood in) hidden for a frame. Game breaking on the Quest and PC, and no test saw it: the flyby moved, and
 `camera_frustum` is pure maths. Before moving a system to a phase, check who writes what it reads: a reader through
 its own query (a filter, `zox_system_ctx`) needs a merge after its writer (`pipeline_syncs` lists the merges, its
-`zox_tst_pipeline_ordered` pairs check them). Stand still too: `tst play_still` fails on any chunk beside the camera
+`zox_tst_pipeline_ordered` pairs check them; `cull_frame` sees this one on bare chunks). Stand still too: `tst play_still` fails on any chunk beside the camera
 that stops drawing.
 
 ## Run lint_builds before every push, 2026-12-21

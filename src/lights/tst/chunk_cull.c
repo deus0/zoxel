@@ -1,5 +1,5 @@
 // tst: chunk_cull, a chunk's cull reaches its meshes (Invisible) and the draws skip them
-//  - a camera (a Streamer, its planes as the camera systems make them) and two bare streamed chunks, one ahead and
+//  - a camera (a Streamer, its place and lens) and two bare streamed chunks, one ahead and
 //    one behind, a mesh each, far from the origin: no terrain, game or player
 //  - chunk_frustum_system hides the one behind: its mesh tagged, not in its draw's query; the one ahead's drawn
 //  - a revision spawned under the hidden chunk is hidden at once (chunk_mesh_spawn_revision), and a reused one that
@@ -27,15 +27,13 @@ zox_tst_chunk_cull_state zox_tst_chunk_cull;
 // far from the origin, past any other camera's view (the menu's, in the full app); its camera sees 100 ahead
 #define zox_tst_chunk_cull_at ((float3) { 4000, 0, 4000 })
 
-// the camera's planes and bounds, looking down -z or turned round to +z
+// the camera looking down -z or turned round to +z
 static inline void zox_tst_chunk_cull_look(ecs* world, entity camera, byte turned) {
-    const float4 rotation = turned ? quaternion_from_euler((float3) { 0, M_PI, 0 }) : quaternion_identity;
-    const zox_tst_frustum f = zox_tst_frustum_make(zox_tst_chunk_cull_at, rotation, 16 / 9.0f, 60, 100);
-    CameraPlanes* planes = zox_getm(camera, CameraPlanes);
-    for (int i = 0; i < zox_camera_planes; i++) {
-        planes->value[i] = f.planes[i];
-    }
-    zox_setv(camera, Position3DBounds, f.bounds);
+    float4x4 lens;
+    calculate_perspective_projection_matrix(&lens, 16 / 9.0f, camera_near_distance, 100, 60);
+    zox_setv(camera, Position3D, zox_tst_chunk_cull_at);
+    zox_setv(camera, Rotation3D, turned ? quaternion_from_euler((float3) { 0, M_PI, 0 }) : quaternion_identity);
+    zox_setv(camera, ProjectionMatrix, lens);
 }
 
 // its draw: the gpu's or the cpu's

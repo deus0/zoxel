@@ -27,7 +27,8 @@ static inline byte zox_tst_pipeline_is_mt(ecs* world, entity system) {
 static const char* zox_tst_pipeline_ordered[][2] = {
     { "balance_system", "loose3_system" },  // a skeleton pushes its body (Acceleration3D): the contacts count every push
     { "loose3_system", "friction3_system" },    // and the body, stepped by another worker, has what they give it
-    { "view_projection_matrix_system", "chunk_frustum_system" },   // CameraPlanes, Position3DBounds
+    { "transform3_children_system", "chunk_frustum_system" },   // the cameras it culls by
+    { "portal_views_system", "chunk_frustum_system" },  // and the ones past portals
     { "chunk_frustum_system", "camera_render3_system" },    // its Invisible tags, the draws filter them
     { "sound_gain_system", "mixer_sum_system" },    // every sound's samples
     { "transform3_children_system", "sound_read_system" },  // its source and listener placed
@@ -139,9 +140,9 @@ void zox_tst_pipeline_syncs_check(ecs* world) {
     //  bones as bodies after every pose: doc/design/physics.md Bodies); 14 with saves (2026-12-19): its writable world
     //  steps (save_identify_system, the player's character_journal_system), immediate, in zoxp_writable,
     //  no workers waiting on them; 13 with zoxp_end before zoxp_cleanup (2026-12-19): render, time and present one
-    //  main thread op, the resets after (doc/engine/systems.md Audit); 14 with chunk_frustum_system immediate
-    //  (2026-12-21): its meshes' Invisible tags in before this frame's draws; 15 with pals_journal_system (2026-12-25): the pals'
-    //  journals, a writable world step beside the character's, no workers waiting on it
+    //  main thread op, the resets after (doc/engine/systems.md Audit); 14 with pals_journal_system (2026-12-25): the pals'
+    //  journals, a writable world step beside the character's, no workers waiting on it; 16 with zoxp_contacts_sync and
+    //  zoxp_physics_sync (2026-12-26): every push in before loose bodies are solved, theirs in before a body steps
     zox_tst_check(merges <= zox_tst_pipeline_merges_max, "[%i] merges, over [%i]: a main thread system in a multi \
 threaded phase? (listed above)", merges, zox_tst_pipeline_merges_max);
     zox_tst_check(!sandwiched, "[%i] main thread systems between multi threaded ones", sandwiched);

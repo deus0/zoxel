@@ -63,6 +63,16 @@ static inline float4x4 camera_clipped_projection(float4x4 projection, float4x4 t
     return local.w < -camera_clip_least ? float4x4_clip_near(projection, local) : projection;
 }
 
+// what a camera sees: its frustum's corners, their box and the planes round them. Returns its view projection
+//  - from its transform, so whoever culls by it needn't wait for its CameraPlanes (streaming/sys/frustum.c)
+static inline float4x4 camera_frustum_get(const float4x4 transform, const float4x4 projection, double3* corners, float6* bounds, plane* planes) {
+    const float4x4 view_projection = float4x4_multiply(float4x4_inverse(transform), projection);
+    calculate_frustum_corners_d3(view_projection, corners);
+    calculate_frustum_bounds_d3(corners, bounds);
+    frustum_to_planes_d3(corners, planes);
+    return view_projection;
+}
+
 // Calculates our camera to world matrix
 //  - a CameraClip tilts only the matrix it draws with: the frustum its culling uses stays the whole view's
 void view_projection_matrix_system(iter* it) {
@@ -82,21 +92,9 @@ void view_projection_matrix_system(iter* it) {
         zox_sys_o(CameraPlanes, planes);
         zox_sys_o(FrustumCorners, corners);
         zox_sys_o(Position3DBounds, bounds);
-        const float4x4 view_matrix = float4x4_inverse(transform->value);
-        vp_matrix->value = float4x4_multiply(
-            view_matrix,
-            projection->value);
-        calculate_frustum_corners_d3(
-            vp_matrix->value,
-            corners->value);
-        calculate_frustum_bounds_d3(
-            corners->value,
-            &bounds->value);
-        frustum_to_planes_d3(
-            corners->value,
-            planes->value);
+        vp_matrix->value = camera_frustum_get(transform->value, projection->value, corners->value, &bounds->value, planes->value);
         if (CameraClip_) {
-            vp_matrix->value = float4x4_multiply(view_matrix,
+            vp_matrix->value = float4x4_multiply(float4x4_inverse(transform->value),
                 camera_clipped_projection(projection->value, transform->value, CameraClip_[i].value));
         }
     }
