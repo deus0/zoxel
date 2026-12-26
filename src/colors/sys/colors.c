@@ -46,6 +46,7 @@ typedef struct {
 #define theme_pick_cut_wood { &zox_id(ColorBase), &zox_id(ColorLight), &zox_id(ColorMuted) }  // a log's end: wood's hue, pale
 #define theme_pick_wax { &zox_id(ColorAnalogous), &zox_id(ColorLight), &zox_id(ColorMuted) }  // a hive's boxes
 #define theme_pick_shadow { &zox_id(ColorNeutral), &zox_id(ColorDark), &zox_id(ColorMuted) }  // a hole's dark
+#define theme_pick_bone { &zox_id(ColorAnalogous), &zox_id(ColorLight), &zox_id(ColorMuted) }  // old and pale
 #define theme_pick_cloth { &zox_id(ColorComplement), &zox_id(ColorMid), &zox_id(ColorVivid) } // books' covers: three
 #define theme_pick_leather { &zox_id(ColorAnalogous), &zox_id(ColorDark), &zox_id(ColorVivid) }
 #define theme_pick_dye { &zox_id(ColorTriadic), &zox_id(ColorMid), &zox_id(ColorVivid) }

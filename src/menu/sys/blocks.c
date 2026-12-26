@@ -23,6 +23,8 @@ void menu_blocks_spawn_system(iter* it) {
         spawn_zoxel_block_mossy_dungeon_wall(world, e, seed->value);
         spawn_zoxel_block_vines(world, e, seed->value);
         spawn_zoxel_block_dungeon_debris(world, e, seed->value);
+        spawn_zoxel_block_skull(world, e, seed->value);
+        spawn_zoxel_block_bones(world, e, seed->value);
         zox_add(e, BlocksDirty);
         const entity walker = spawn_character3_meta(world, prefab_character3_npc, e, seed->value, "menu walker", 1);
         zox_set_link(world, walker, ModelLink, string_hashmap_get(files_hashmap_voxes, new_string_data("mrpenguin")));

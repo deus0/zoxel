@@ -1,4 +1,4 @@
-// vines on a wall, held by its side and walked through: each its own growth, all of a realm's joining at their edges
+// vines over walls, floors and ceilings, walked through: each its own growth, all of a realm's joining at their edges
 //  (models/gen/creepers.c)
 #define vines_variants 6
 
@@ -20,7 +20,7 @@ entity spawn_zoxel_block_vines(ecs* world, entity realm, lint realm_seed) {
     const entity models = spawn_model_variants(world, realm, "vines", graph, fill, seed,
         vines_variants, &first);
     const entity e = spawn_realm_block_model(world, realm, seed, "vines", fill, 0, block_model_depth(), models, first, direction_front);
-    zox_add(e, BlockFacing);
+    zox_add(e, BlockClinging);
     zox_add(e, BlockMounted);
     zox_link(world, e, BlockUniqueGraph, graph);
     zox_setv(e, BlockLightPass, 1);

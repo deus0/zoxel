@@ -6,13 +6,15 @@
 #define menu_hall_wide 6
 #define menu_light_in 8         // its lights' places, blocks in from each hall's ends: a light's gone 7 blocks on, dark between
 #define menu_torch_up 3
+#define menu_remains_lit 4      // blocks from a light along its hall
 static const int3 menu_chunks_min = { -2, -1, -1 };
 static const int3 menu_chunks_max = { 0, 0, 0 };
 static const int3 menu_halls_min = { -28, -3, -15 };     // their air's corners
 static const int3 menu_halls_max = { 1, 2, 14 };
 
 // its blocks' BlockIndex, in the order they're spawned (sys/blocks.c)
-enum { menu_wall = 1, menu_floor, menu_ceiling, menu_glow, menu_torch_stood, menu_torch, menu_mossy, menu_vines, menu_debris };
+enum { menu_wall = 1, menu_floor, menu_ceiling, menu_glow, menu_torch_stood, menu_torch, menu_mossy, menu_vines, menu_debris,
+    menu_skull, menu_bones };
 
 // blocks in from the loop's outside, 0 along its outer walls, menu_hall_wide on in its inner ones, under 0 outside
 static inline int menu_halls_in(int3 p) {
@@ -80,25 +82,73 @@ static byte menu_solid_at(int3 p) {
     return menu_growth(p) > 0.55f && position_seed(menu_realm_seed, p) % 3 ? menu_mossy : menu_wall;
 }
 
-// the block at a place: in the halls torches over eye height, vines down the walls from the ceiling where they're overgrown,
-//  each column its own length, debris on the floor
+// a place in the halls beside something vines can hold: not a light
+static byte menu_vines_hold(int3 p) {
+    for (byte side = 0; side < block_sides_count; side++) {
+        const int3 beside = int3_add(p, block_side_way(side));
+        if (!menu_in_halls(beside) && menu_solid_at(beside) != menu_glow) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+// vines: trails winding on over walls, floor and ceiling alike (where a noise crosses its middle), and where it's
+//  overgrown down the walls from the ceiling too, each column its own length
+static byte menu_vines_at(int3 p) {
+    const float grown = menu_growth(p), trail = perlin3(p.x, p.y, p.z, 0.11, menu_realm_seed + 1);
+    if (float_abs(trail - 0.5f) < (p.y == menu_halls_min.y ? 0.02f : 0.035f) + 0.1f * (grown - 0.5f)) {
+        return menu_vines_hold(p);
+    }
+    const uint column = position_seed(menu_realm_seed, (int3) { p.x, 0, p.z });
+    const int hang = menu_growth((int3) { p.x, menu_halls_max.y, p.z }) > 0.55f && column % 4 ? 1 + column / 4 % 5 : 0;
+    return p.y > menu_halls_max.y - hang && !int3_equals(menu_wall_beside(p), int3_zero) && menu_vines_hold(p);
+}
+
+// where someone fell: a skull, its bones round it; most by a light
+static byte menu_remains_at(int3 p) {
+    byte is_lit = 0;
+    for (int i = -menu_remains_lit; i <= menu_remains_lit; i++) {
+        is_lit |= menu_light_at((int3) { p.x + i, p.y, p.z }, 0) || menu_light_at((int3) { p.x, p.y, p.z + i }, 1);
+    }
+    return position_seed(menu_realm_seed + 2, p) % (is_lit ? 25 : 120) == 0;
+}
+
+// what lies on the floor where no vines grow: remains, debris where it's bare
+static byte menu_floor_at(int3 p) {
+    if (menu_remains_at(p)) {
+        return menu_skull;
+    }
+    for (byte i = 0; i < 9; i++) {
+        if (menu_remains_at((int3) { p.x + i / 3 - 1, p.y, p.z + i % 3 - 1 }) && position_seed(menu_realm_seed + 3, p) % 3 == 0) {
+            return menu_bones;
+        }
+    }
+    return menu_growth(p) < 0.5f && position_seed(menu_realm_seed, p) % 5 == 0 ? menu_debris : 0;
+}
+
+// the block at a place: in the halls torches over eye height, vines, then what lies on the floor
 static byte menu_block_at(int3 p) {
     if (!menu_in_halls(p)) {
         return menu_solid_at(p);
     }
     const int3 wall = menu_wall_beside(p);
-    if (!int3_equals(wall, int3_zero)) {
-        if (p.y == menu_halls_min.y + menu_torch_up && menu_light_at(p, wall.x != 0) == menu_torch) {
-            return menu_torch;
-        }
-        const uint column = position_seed(menu_realm_seed, (int3) { p.x, 0, p.z });
-        const int hang = menu_growth((int3) { p.x, menu_halls_max.y, p.z }) > 0.53f && column % 4 ? 1 + column / 4 % 5 : 0;
-        if (p.y > menu_halls_max.y - hang && menu_solid_at(int3_add(p, wall)) != menu_glow) {
-            return menu_vines;
-        }
+    if (!int3_equals(wall, int3_zero) && p.y == menu_halls_min.y + menu_torch_up && menu_light_at(p, wall.x != 0) == menu_torch) {
+        return menu_torch;
+    } else if (menu_vines_at(p)) {
+        return menu_vines;
     }
-    const byte is_debris = p.y == menu_halls_min.y && menu_growth(p) < 0.5f && position_seed(menu_realm_seed, p) % 5 == 0;
-    return is_debris ? menu_debris : 0;
+    return p.y == menu_halls_min.y ? menu_floor_at(p) : 0;
+}
+
+// what a place's vines hold and join
+static uint menu_vines_joins(int3 p) {
+    byte around[27];
+    for (byte i = 0; i < 27; i++) {
+        const byte block = menu_block_at((int3) { p.x + i / 9 - 1, p.y + i / 3 % 3 - 1, p.z + i % 3 - 1 });
+        around[i] = block == menu_vines ? 2 : (block && block <= menu_ceiling) || block == menu_mossy;
+    }
+    return block_joins(around);
 }
 
 // a chunk's voxels, to be collapsed once copied
@@ -120,14 +170,16 @@ static inline float3 menu_route_position(byte i) {
     return (float3) { (p.x + 0.5f) * menu_block_scale, p.y * menu_block_scale, (p.z + 0.5f) * menu_block_scale };
 }
 
-// a chunk's torches' and vines' data, to be disposed once copied: each held by its wall
+// a chunk's torches' and vines' data, to be disposed once copied: a torch held by its wall, vines by all they lie on
 static BlockDatas menu_chunk_datas(ecs* world, int3 position, const BlockLinks* blocks) {
     const int length = octree_size(menu_chunk_depth);
     BlockDatas datas = { 0 };
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const int3 p = { position.x * length + x, position.y * length + y, position.z * length + z };
         const byte block = menu_block_at(p);
-        if (block == menu_torch || block == menu_vines) {
+        if (block == menu_vines) {
+            set_block_joins(&datas, (byte3) { x, y, z }, menu_vines_joins(p));
+        } else if (block == menu_torch) {
             set_block_data(&datas, (byte3) { x, y, z }, block_place_data(world, blocks->value[block - 1], int3_to_float3(menu_wall_beside(p))));
         }
     }

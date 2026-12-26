@@ -36,6 +36,7 @@
 #include "dungeon_ceiling.c"
 #include "dungeon_debris.c"
 #include "vines.c"
+#include "bones.c"
 // a biome's
 #include "dirt.c"
 #include "sand.c"
