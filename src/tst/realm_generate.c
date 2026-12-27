@@ -158,8 +158,8 @@ void zox_tst_realm_generate_check(ecs* world) {
     const uint quests = zox_get_children_count_by_id(world, realm, zox_id(Quest));
     const uint dialogues = zox_get_children_count_by_id(world, realm, zox_id(QuestDialogue));
     const uint data_quests = sizeof(realm_quests) / sizeof(realm_quests[0]);
-    zox_tst_check(quests == data_quests + 1, "[%u] quests, not [%u] (its slime's too)", quests, data_quests + 1);
-    zox_tst_check(dialogues == data_quests, "[%u] quest dialogues, not one a quest [%u]", dialogues, data_quests);
+    zox_tst_check(quests == data_quests + 1, "[%u] quests, not [%u] (the find quest too)", quests, data_quests + 1);
+    zox_tst_check(dialogues == quests, "[%u] quest dialogues, not one a quest [%u]", dialogues, quests);
     const entity sword = zox_get_child_by_id(world, realm, zox_id(Sword));
     zox_tst_check(zox_valid(sword) && zox_valid(zox_get_link(world, sword, WieldSkill)), "the realm's sword has no slash");
     zox_tst_check(zox_valid(sword) && zox_has(sword, EquipItem), "the realm's sword can't be put back in its gear slot");

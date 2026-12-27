@@ -8,6 +8,10 @@ void spawn_quest_dialogues(ecs* world, entity realm) {
         }
         spawn_quest_dialogue(world, realm, quest, realm_quests[i].lines);
     }
+    const entity find = zox_get_link(world, realm, StartingQuestLink);
+    if (zox_valid(find)) {
+        spawn_quest_dialogue(world, realm, find, find_quest_lines);
+    }
 }
 
 void dialogue_realm_spawn_system(iter* it) {

@@ -67,6 +67,16 @@ void character3_realm_spawn_system(iter* it) {
                 chance_max += 1;
                 zox_link(world, e, CharacterLinks, guard);
             }
+            // elders: one a town, on its square (npcs/sys/elder.c), never rolled as others are (chance 0)
+            const entity elder = spawn_character3_meta(world, prefab_character3_skeleton_npc, e, character_seed + 2, "elder", 0);
+            if (elder) {
+                zox_add(elder, Villager);
+                zox_add(elder, Elder);
+                set_ZoxName(world, elder, "elder");
+                link_hit_sound(world, elder, e, &hit_sound_flesh);
+                fill_character_base_stats(world, elder, e, 8, 24, 0);
+                zox_link(world, e, CharacterLinks, elder);
+            }
             byte chance = 2;
             generate_name(character_seed, character_name);
             entity e2 = spawn_character3_meta(

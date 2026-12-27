@@ -26,6 +26,11 @@ const realm_quest_data realm_quests[] = {
         "A hat, for your trouble.", "Crumbs be with you.", "More for me, then." } },
 };
 
+// the starting quest, find a town, what its elder says (the same places in the talk): one who comes without the quest is
+//  asked too, and has found it as they say yes
+static const char* const find_quest_lines[9] = { "Ah, a new face on our square.", "Few find the road to us.",
+    "Will you call our town found?", "Then found it is.", "Come see me when you find us.", "You found us. I speak for this town.",
+    "Cookies, for the long road.", "Our gate is open to you.", "The road is long. Rest a while." };
 
 // a quest's pay: xp, and coins of the realm's coin item
 static inline void realm_quest_pay(ecs* world, entity realm, entity quest, byte xp, byte coins) {
@@ -73,7 +78,7 @@ void quests_realm_spawn_system(iter* it) {
         zox_sys_e();
         zox_sys_o(GenerateCounter, counter);
         generate_step_end(world, e, zox_id(GenerateQuests), counter);
-        // the starting quest: find a town, talk to a villager there, 3 cookies (quests/eve/found_town.c)
+        // the starting quest: find a town, its elder gives 3 cookies for it (quests/eve/find.c)
         const entity find = spawn_realm_quest(world, prefab_quest, e, "find a town", "discord");
         zox_add(find, FindQuest);
         zox_link(world, e, StartingQuestLink, find);

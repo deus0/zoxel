@@ -375,6 +375,26 @@ static inline void zoxel_town_outfit(lint seed, byte* shirt, byte* shorts) {
     *shorts = seed_range((uint) seed + 0x9E3779B9u, 0, zoxel_shorts_variants);
 }
 
+// worn in a gear slot, in place of what was
+static void npc_wear(ecs* world, entity e, entity slot, entity item) {
+    const entity worn = zox_get_link(world, slot, DataLink);
+    if (zox_valid(worn)) {
+        zox_delete(worn);
+    }
+    zox_set_link(world, slot, DataLink, spawn_user_item(world, e, item));
+}
+
+// an elder is known by its hat, the realm's magician hat
+static byte zoxel_elder_equip(ecs* world, entity e, entity chest_slot, entity realm) {
+    const entity hat = child_named(world, realm, zox_id(Item), "magician hat");
+    const entity slot = zox_valid(hat) ? get_equip_slot_in_children(world, chest_slot, zox_id(HatSlot)) : 0;
+    if (!slot) {
+        return 0;
+    }
+    npc_wear(world, e, slot, hat);
+    return 1;
+}
+
 // a guard (doc/design/towns.md) over its clothes: the realm's plate set (Plate) and a sword (Sword) on its back (npcs
 //  have no action bar to hold it from), in place of the hat and shoes every character's given (character_equips_system)
 static byte zoxel_guard_equip(ecs* world, entity e, entity chest_slot, const entity* realm_items, uint count) {
@@ -384,11 +404,7 @@ static byte zoxel_guard_equip(ecs* world, entity e, entity chest_slot, const ent
         for (uint j = 0; j < count; j++) {
             if ((zox_has(realm_items[j], Plate) || zox_has(realm_items[j], Sword)) &&
                 can_place_in_slot(world, slots->data[k], realm_items[j])) {
-                const entity worn = zox_get_link(world, slots->data[k], DataLink);
-                if (zox_valid(worn)) {
-                    zox_delete(worn);
-                }
-                zox_set_link(world, slots->data[k], DataLink, spawn_user_item(world, e, realm_items[j]));
+                npc_wear(world, e, slots->data[k], realm_items[j]);
                 placed = 1;
                 break;
             }
@@ -429,6 +445,8 @@ void character_npc_equips_system(iter* it) {
         body_updated |= equip_item(world, e, chest_slot, zox_id(ShortsSlot), shorts);
         if (zox_has(e, Guard)) {
             body_updated |= zoxel_guard_equip(world, e, chest_slot, realm_items, count);
+        } else if (zox_has(e, Elder)) {
+            body_updated |= zoxel_elder_equip(world, e, chest_slot, realm);
         }
         dispose_entity_array_d(items);
         if (body_updated) {
