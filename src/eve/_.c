@@ -50,7 +50,7 @@ void game_state_zoxel(iter* it) {
     }
 }
 
-// the player's state changed (its core Dirty): the ui it plays with, its camera
+// the player's state changed (its core Dirty): the ui it plays with
 static void player_ui_zoxel(iter* it) {
     player_state_each(it, player_state_crosshair);
     player_state_each(it, player_state_actionbar);
@@ -58,7 +58,6 @@ static void player_ui_zoxel(iter* it) {
     player_state_each(it, player_state_stats_ui);
     player_state_each(it, player_state_quest_tracker);
     player_state_each(it, player_state_minimaps);
-    player_state_each(it, player_state_camera);
 }
 
 static void app_initialize_zoxel_event(iter* it) {
