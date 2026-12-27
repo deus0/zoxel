@@ -1,3 +1,5 @@
+#include "touch.c"
+
 float2 zoxel_start_cube_scales = { 1.0f, 1.4f };     // the start screen's cube, its size picked between (2.6 at most
                                                     //  filled a headset's view)
 
@@ -44,6 +46,7 @@ void initialize_zoxel_settings(ecs* world) {
     }
     home_smash_max = 3;     // crates, barrels and clay pots
     zoxel_settings_uis();
+    zoxel_touch_buttons(world);
     // Gameplay
     // hit_terrain_color = (color) { 2, 2, 2, 255 };
     hit_character_color = (color) { 155, 45, 45, 255 };
