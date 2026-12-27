@@ -4,7 +4,7 @@ int zox_tst_coop_frames = 0;
 
 // tst: coop_saves, each player saves to its own journal: player.journal, player2.journal
 //  - they all saved and loaded player.dat, a continued coop game put every player at the last one saved
-//  - waits until both characters have their journals (bound at the save phase, controllers3 character_journal.c)
+//  - waits until both characters have their journals (bound at the save phase, player_characters/sys/journal.c)
 //  - run: bash bsh/tst.sh coop_saves
 byte zox_tst_coop_saved[2];
 
