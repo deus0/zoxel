@@ -1,4 +1,4 @@
-// tst: xr_actions, a headset's right trigger uses the selected action (controllers3/sys/trigger.c: RT is action A),
+// tst: xr_actions, a headset's right trigger uses the selected action (controllers3/sys/primary.c: RT is action A),
 //  as a gamepad's and a mouse's do, with the 3D action bar up
 //  - in a game on the simulator, the head pitched down at the ground ahead
 //  - punch selected (an action bar slot without an item): RT, the action's used (its cooldown begun)
