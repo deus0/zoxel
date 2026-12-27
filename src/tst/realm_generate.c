@@ -153,6 +153,8 @@ void zox_tst_realm_generate_check(ecs* world) {
         "the find a town quest isn't rewarded with the cookie");
     zox_tst_check(zox_valid(collector) && zox_get_link(world, collector, QuestRewardLink) == top_hat,
         "the cookie collector quest isn't rewarded with the top hat");
+    zox_tst_check(zox_valid(collector) && zox_get_link(world, collector, TextureLink) &&
+        zox_get_link(world, collector, TextureLink) == zox_get_link(world, cookie, TextureLink), "the cookie collector quest's icon isn't the cookie's");
     const uint quests = zox_get_children_count_by_id(world, realm, zox_id(Quest));
     const uint dialogues = zox_get_children_count_by_id(world, realm, zox_id(QuestDialogue));
     const uint data_quests = sizeof(realm_quests) / sizeof(realm_quests[0]);

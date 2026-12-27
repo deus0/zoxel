@@ -13,8 +13,8 @@ typedef struct {
 } realm_quest_data;
 
 const realm_quest_data realm_quests[] = {
-    { "slem infestation", 6, 0, 0, 20, 6, { "Welcome traveler.", "I have a quest you may like.", "I require cookies!",
-        "My Cookie Furnace Screams.", "You have already been commanded.", "You did well...", "I shall reward thee.",
+    { "slem infestation", 6, 0, 0, 20, 6, { "Welcome traveler.", "I have a quest you may like.", "Slems ooze under my door!",
+        "Squish six of them for me.", "You have already been commanded.", "You did well...", "I shall reward thee.",
         "Go on, giitt.", "Then begone." } },
     { "slem cull", 10, 0, 0, 30, 10, { "Ah, a strong arm.", "The slems eat my crops.", "Cull ten of them for me.",
         "The fields will thank you.", "The slems still feast.", "The fields are quiet again.",
@@ -54,7 +54,9 @@ static inline void spawn_realm_quest_data(ecs* world, entity realm, const realm_
     realm_quest_pay(world, realm, quest, data->xp, data->coins);
     if (data->item) {
         zox_add(quest, CollectQuest);
-        zox_set_link(world, quest, ItemLink, child_named(world, realm, zox_id(Item), data->item));
+        const entity item = child_named(world, realm, zox_id(Item), data->item);
+        zox_set_link(world, quest, ItemLink, item);
+        zox_set_link(world, quest, TextureLink, zox_valid(item) ? zox_get_link(world, item, TextureLink) : 0);  // its icon
         realm_quest_reward(world, realm, quest, data->reward, 1);
     } else {
         zox_add(quest, SlayQuest);
