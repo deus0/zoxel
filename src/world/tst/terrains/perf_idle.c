@@ -30,13 +30,13 @@ byte zox_tst_perf_idle_ready(ecs* world) {
             return 0;
         }
         zox_tst_perf_idle_start = now;
-        zox_tst_frames_begin(&zox_tst_perf_idle_frames);
+        zox_tst_frames_begin(world, &zox_tst_perf_idle_frames);
         zox_tst_perf_idle_chunks = zox_drawn_chunks;
         zox_tst_perf_idle_instances = zox_drawn_vox_instances;
         zox_tst_perf_idle_mesh_work = zox_tst_chunk_mesh_work;
         return 0;
     }
-    zox_tst_frames_tick(&zox_tst_perf_idle_frames);
+    zox_tst_frames_tick(world, &zox_tst_perf_idle_frames);
     return now - zox_tst_perf_idle_start >= zox_tst_perf_idle_span;
 }
 
@@ -44,7 +44,7 @@ void zox_tst_perf_idle_check(ecs* world) {
     zox_tst_perf_scale("perf_idle");
     (void) world;
     const int frames = zox_tst_perf_idle_frames.count;
-    zox_tst_frames_log(&zox_tst_perf_idle_frames, "perf_idle");
+    zox_tst_frames_log(world, &zox_tst_perf_idle_frames, "perf_idle");
     zox_log("[tst] [metric] perf_idle: a frame draws [%i] chunk meshes, [%i] vox instances (real gpu [%i])",
         frames ? (zox_drawn_chunks - zox_tst_perf_idle_chunks) / frames : 0,
         frames ? (zox_drawn_vox_instances - zox_tst_perf_idle_instances) / frames : 0, using_gpu);

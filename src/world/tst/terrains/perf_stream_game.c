@@ -132,7 +132,7 @@ static inline byte zox_tst_psg_start(ecs* world) {
     zox_tst_psg_stream = (int2) { stream.x, stream.z };
     zox_tst_psg_spawn_start = stream_slots_spawn;
     zox_tst_psg_wall_start = get_time_ms();
-    zox_tst_frames_begin(&zox_tst_psg_frames);
+    zox_tst_frames_begin(world, &zox_tst_psg_frames);
     zox_tst_psg_stage = 1;
     return 0;
 }
@@ -141,7 +141,7 @@ byte zox_tst_perf_stream_game_ready(ecs* world) {
     if (!zox_tst_psg_stage) {
         return zox_tst_psg_start(world);
     }
-    zox_tst_frames_tick(&zox_tst_psg_frames);
+    zox_tst_frames_tick(world, &zox_tst_psg_frames);
     const double begin = get_time_ms();
     zox_tst_psg_stream_steps(world);
     zox_tst_frames_exclude(&zox_tst_psg_frames, get_time_ms() - begin);
@@ -163,7 +163,7 @@ byte zox_tst_perf_stream_game_ready(ecs* world) {
 }
 
 // frame times: median, p95, slowest, over 33.3ms
-static inline void zox_tst_psg_frames_log(void) {
+static inline void zox_tst_psg_frames_log(ecs* world) {
     const int count = zox_tst_psg_frames.count;
     double* times = zox_tst_psg_frames.times;
     int hitches = 0;
@@ -187,13 +187,13 @@ void zox_tst_perf_stream_game_check(ecs* world) {
         "spawned, [%i] frames in a town", zox_tst_psg_frames.count, seconds, zox_tst_psg_crossed, zox_tst_psg_caught,
         chunks, zox_tst_psg_town_frames);
     zox_tst_check(zox_tst_psg_crossed > 0, "no tunk crossings were measured");
-    zox_tst_frames_log(&zox_tst_psg_frames, "perf_stream_game");
+    zox_tst_frames_log(world, &zox_tst_psg_frames, "perf_stream_game");
     const int steps = zox_tst_psg_stepped;
     const double step_median = zox_tst_median(zox_tst_psg_steps, steps);
     zox_tst_perf("stream_step_median", step_median, "s");
     zox_tst_perf("stream_step_p95", steps ? zox_tst_psg_steps[steps * 95 / 100] : 0, "s");
     zox_tst_perf("stream_steps_unsettled", zox_tst_psg_crossed - zox_tst_psg_caught, "steps");
     zox_tst_perf("chunks_a_second", seconds > 0 ? chunks / seconds : 0, "chunks");  // more is better
-    zox_tst_psg_frames_log();
+    zox_tst_psg_frames_log(world);
     zox_tst_frames_dispose(&zox_tst_psg_frames);
 }

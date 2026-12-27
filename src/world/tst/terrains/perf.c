@@ -26,7 +26,7 @@ byte zox_tst_perf_stream_ready(ecs* world) {
     }
     zox_tst_profile_frame(world);
     if (zox_tst_perf_step_time) {
-        zox_tst_frames_tick(&zox_tst_perf_frames);
+        zox_tst_frames_tick(world, &zox_tst_perf_frames);
     }
     zox_tst_waiting = "streaming to settle after a step";
     // the walk over every chunk is the test's time, not the game's: left out of the frame times
@@ -83,7 +83,7 @@ byte zox_tst_perf_stream_ready(ecs* world) {
                 zox_tst_perf_steps, zox_tst_perf_total / zox_tst_perf_steps, zox_tst_perf_slowest, zox_get_tables_count(world));
             zox_tst_perf("step_average", zox_tst_perf_total / zox_tst_perf_steps, "s");
             zox_tst_perf("step_slowest", zox_tst_perf_slowest, "s");
-            zox_tst_frames_log(&zox_tst_perf_frames, "perf_stream");
+            zox_tst_frames_log(world, &zox_tst_perf_frames, "perf_stream");
             zox_tst_frames_dispose(&zox_tst_perf_frames);
             zox_tst_profile_log(world, "perf_stream");
             // lighting's share, to weigh splitting sky and block light (doc/features/day_night.md): its systems' time,
@@ -120,7 +120,7 @@ byte zox_tst_perf_stream_ready(ecs* world) {
     position.y += scale * 2;
     zox_setv(character, Position3D, position);
     if (!zox_tst_perf_step_time) {
-        zox_tst_frames_begin(&zox_tst_perf_frames);
+        zox_tst_frames_begin(world, &zox_tst_perf_frames);
     }
     zox_tst_perf_step_time = zox_current_time;
     zox_tst_perf_settled_frames = 0;

@@ -107,14 +107,14 @@ byte zox_tst_perf_rotate_ready(ecs* world) {
             return 0;
         }
         zox_tst_rotate_start = now;
-        zox_tst_frames_begin(&zox_tst_rotate_frames);
+        zox_tst_frames_begin(world, &zox_tst_rotate_frames);
         zox_tst_rotate_count(world, 0);
         zox_tst_profile_frame(world);
         return 0;
     }
     zox_tst_waiting = "turning the camera";
     zox_tst_profile_frame(world);
-    zox_tst_frames_tick(&zox_tst_rotate_frames);
+    zox_tst_frames_tick(world, &zox_tst_rotate_frames);
     zox_tst_rotate_count(world, 1);
     zox_tst_rotate_look(world, (now - zox_tst_rotate_start) / 1000.0);
     zox_tst_progress(now - zox_tst_rotate_start);
@@ -124,7 +124,7 @@ byte zox_tst_perf_rotate_ready(ecs* world) {
 void zox_tst_perf_rotate_check(ecs* world) {
     zox_tst_perf_scale("perf_rotate");
     zox_tst_frames* f = &zox_tst_rotate_frames;
-    zox_tst_frames_log(f, "perf_rotate");
+    zox_tst_frames_log(world, f, "perf_rotate");
     double total = 0, slowest = 0;
     for (int i = 0; i < f->count; i++) {
         total += f->times[i];

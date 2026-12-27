@@ -104,12 +104,12 @@ static float3 zox_tst_forest_tree(ecs* world, entity terrain, int2 to) {
 static byte zox_tst_forest_frames(ecs* world, const char* name) {
     if (!zox_tst_forest.start) {
         zox_tst_forest.start = get_time_ms();
-        zox_tst_frames_begin(&zox_tst_forest.frames);
+        zox_tst_frames_begin(world, &zox_tst_forest.frames);
         __atomic_exchange_n(&zox_gpu_draws, 0, __ATOMIC_RELAXED);
         __atomic_exchange_n(&zox_gpu_draw_indices, 0, __ATOMIC_RELAXED);
         return 0;
     }
-    zox_tst_frames_tick(&zox_tst_forest.frames);
+    zox_tst_frames_tick(world, &zox_tst_forest.frames);
     if (get_time_ms() - zox_tst_forest.start < zox_tst_forest_seconds * 1000) {
         return 0;
     }
@@ -122,7 +122,7 @@ static byte zox_tst_forest_frames(ecs* world, const char* name) {
     zox_log("[tst] [metric] forest %s: fps [%.0f] lowest low [%.0f], a frame [%lu] draws [%lu] triangles, memory [%.0f] MB",
         name, count * 1000 / all, 1000 / slowest, __atomic_exchange_n(&zox_gpu_draws, 0, __ATOMIC_RELAXED) / count,
         __atomic_exchange_n(&zox_gpu_draw_indices, 0, __ATOMIC_RELAXED) / count / 3, zox_profile_memory_mb());
-    zox_tst_frames_log(&zox_tst_forest.frames, name);
+    zox_tst_frames_log(world, &zox_tst_forest.frames, name);
     zox_tst_frames_dispose(&zox_tst_forest.frames);
     zox_tst_forest.start = 0;
     return 1;
