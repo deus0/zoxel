@@ -69,7 +69,7 @@ byte zox_tst_xr_actions_ready(ecs* world) {
     if (zox_has(character, TriggerActionA) && zox_getv(character, TriggerActionA)) {
         zox_tst_xr_act_triggered = 1;
     }
-    zox_tst_xr_act_jumped |= zox_tst_xr_act_stage >= 1 && zox_getv(character, JumpState) != jump_state_none;
+    zox_tst_xr_act_jumped |= zox_tst_xr_act_stage >= 1 && zox_has(character, Jump) && zox_getv(character, Jump) >= 0;
     const entity actionbar = zox_get_child_by_id(world, character, zox_id(Actionbar));
     entity slots[zox_children_capacity];
     const uint count = zox_valid(actionbar) ? zox_get_children_by_id(world, actionbar, slots, zox_children_capacity, zox_id(Slot)) : 0;
