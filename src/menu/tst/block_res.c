@@ -37,7 +37,7 @@ static byte zox_tst_menu_block_res_ready(ecs* world) {
     if (!raised && drawn.y) {
         zox_tst_check(block_depth == zox_tst_mbr_res && drawn.x == octree_size(zox_tst_mbr_res) && drawn.y == zox_tst_mbr_res,
             "Block Res is [%i], the walls' faces [%i] across, a torch drawn at [%i]", block_depth, drawn.x, drawn.y);
-        set_app_setting_byte(world, main_app, "Block Res", zox_tst_mbr_res + 1);
+        set_setting_byte(world, get_settings(world), "Block Res", zox_tst_mbr_res + 1);
         raised = 1;
         return 0;
     }
