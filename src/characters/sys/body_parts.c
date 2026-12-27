@@ -28,6 +28,15 @@ static entity zoxel_gear_slot(ecs* world, entity part, byte type, byte anchor, i
     return e;
 }
 
+// a hand's held slot (doc/design/parts.md Held): on the back what it holds hangs blade down, its grip between the shoulders
+//  (the chest's top)
+static void zoxel_held_slot(ecs* world, entity hand) {
+    const int3 up = { 0, (int) (octree_size(body_limb_depth()) * player_chest_scale.y) / 2, 0 };
+    const entity e = zoxel_gear_slot(world, hand, zox_slot_held, body_anchor_back, up, zox_id(HeldSlot));
+    zox_add(e, SlotOnBack);
+    zox_add(e, SlotFlipped);
+}
+
 // how far a hat sits down over the head's top, in body voxels
 static inline byte zoxel_hat_offset() {
     return octree_size(body_limb_depth()) / 5;
@@ -44,10 +53,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
                 part_item_attachment(world, item, body_anchor_core, int3_zero);
                 zoxel_gear_slot(world, item, zox_slot_shirt, body_anchor_over, int3_zero, zox_id(ShirtSlot));
                 zoxel_gear_slot(world, item, zox_slot_armour, body_anchor_over, int3_zero, zox_id(ArmourSlot));
-                // a sword on the back hangs blade down, its grip between the shoulders (the chest's top)
-                zox_add(zoxel_gear_slot(world, item, zox_slot_back, body_anchor_back,
-                    (int3) { 0, (int) (octree_size(body_limb_depth()) * player_chest_scale.y) / 2, 0 }, zox_id(BackSlot)),
-                    SlotFlipped);
+                zoxel_gear_slot(world, item, zox_slot_back, body_anchor_back, int3_zero, zox_id(BackSlot));
                 spawn_part_slot_definition(world, item, head, zox_slot_head, body_anchor_top, int3_zero, 0, part_side_any);
                 spawn_part_slot_definition(world, item, hips, zox_slot_hips, body_anchor_bottom, (int3) { 0, 2, 0 }, 0, part_side_any);
                 spawn_part_slot_definition(world, item, shoulder, zox_slot_lshoulder, body_anchor_left,
@@ -116,6 +122,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
             case zox_slot_lhand:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 1, 1 });
                 zoxel_gear_slot(world, item, zox_slot_gloves, body_anchor_over, int3_zero, zox_id(GloveSlot));
+                zoxel_held_slot(world, item);
                 break;
             default:
                 break;

@@ -61,11 +61,16 @@ static void zox_tst_sword_view_end(ecs* world, entity character) {
     }
 }
 
-// the back slot holding the sword
-static entity zox_tst_sword_back(ecs* world, entity character) {
-    entity back = 0;
-    const entity weapon = wield_weapon(world, character, &back);
-    return weapon == zox_tst_sword ? back : 0;
+// the held slot with the sword
+static entity zox_tst_sword_slot(ecs* world, entity character) {
+    entity found = 0;
+    entity_array_d* slots = wield_slots(world, character);
+    for (size_t k = 0; k < slots->size && !found; k++) {
+        const entity item = zox_get_link(world, slots->data[k], DataLink);
+        found = zox_valid(item) && zox_has(item, Sword) ? slots->data[k] : 0;
+    }
+    dispose_entity_array_d(slots);
+    return found;
 }
 
 static byte zox_tst_sword_in_hand(ecs* world, entity character) {
@@ -118,8 +123,8 @@ byte zox_tst_held_sword_ready(ecs* world) {
         zox_tst_sword_stage = 2;
         return 0;
     }
-    entity back = 0;
-    const entity weapon = wield_weapon(world, character, &back);
+    const entity back = zox_tst_sword_slot(world, character);
+    const entity weapon = back ? zox_get_link(world, back, DataLink) : 0;
     if (zox_tst_sword_stage == 2) {
         zox_tst_waiting = "the sword on the back, slash on the action bar";
         if (!zox_valid(weapon)) {
@@ -128,7 +133,7 @@ byte zox_tst_held_sword_ready(ecs* world) {
         entity slots[zox_children_capacity];
         const uint count = zox_get_children_by_id(world, actionbar, slots, zox_children_capacity, zox_id(Slot));
         for (uint i = 0; i < count; i++) {
-            if (wield_picked(world, weapon, zox_get_link(world, slots[i], DataLink))) {
+            if (wield_slot(world, character, zox_get_link(world, slots[i], DataLink)) == back) {
                 zox_tst_sword = weapon;
                 zox_setv(weapon, WarmupTime, zox_tst_sword_draw_time);
                 zox_tst_sword_slash = zox_getv(slots[i], ChildIndex);

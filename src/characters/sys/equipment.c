@@ -246,7 +246,7 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
             ore_thing_key(world, ore, "sword", key, sizeof(key));
             zox_set_persistent_name(world, sword, key);
             zox_setv(sword, ItemOffset, sword_grip_offset(20, 6));
-            zox_setv(sword, SlotType, zox_slot_back);
+            zox_setv(sword, SlotType, zox_slot_held);
             zox_setv(sword, WarmupTime, 0.6f);   // its draw from the back (actions/fun/wield.c)
             if (zox_valid(slash)) {
                 zox_link(world, sword, WieldSkill, slash);
@@ -395,14 +395,17 @@ static byte zoxel_elder_equip(ecs* world, entity e, entity chest_slot, entity re
     return 1;
 }
 
-// a guard (doc/design/towns.md) over its clothes: the realm's plate set (Plate) and a sword (Sword) on its back (npcs
-//  have no action bar to hold it from), in place of the hat and shoes every character's given (character_equips_system)
+// a guard (doc/design/towns.md) over its clothes: the realm's plate set (Plate) and a sword (Sword) in its right hand's held slot (npcs
+//  have no action bar to draw it from: on its back), in place of the hat and shoes every character's given (character_equips_system)
 static byte zoxel_guard_equip(ecs* world, entity e, entity chest_slot, const entity* realm_items, uint count) {
     entity_array_d* slots = get_equip_slots_in_children(world, chest_slot, zox_id(EquipSlot));
+    entity_array_d* held = wield_slots(world, e);
+    const entity hand = held->size ? held->data[0] : 0;
+    dispose_entity_array_d(held);
     byte placed = 0;
     for (size_t k = 0; k < slots->size; k++) {
         for (uint j = 0; j < count; j++) {
-            if ((zox_has(realm_items[j], Plate) || zox_has(realm_items[j], Sword)) &&
+            if ((zox_has(realm_items[j], Plate) || (zox_has(realm_items[j], Sword) && slots->data[k] == hand)) &&
                 can_place_in_slot(world, slots->data[k], realm_items[j])) {
                 npc_wear(world, e, slots->data[k], realm_items[j]);
                 placed = 1;

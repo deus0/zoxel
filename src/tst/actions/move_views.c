@@ -146,9 +146,8 @@ static byte zox_tst_move_pick(ecs* world, entity character, entity actionbar, by
         case zox_tst_move_punch: case zox_tst_move_put_back: case zox_tst_move_put_back_behind:
             return zox_tst_move_slot(world, actionbar, zox_get_link(world, realm, StartingSkillLink));
         case zox_tst_move_draw: case zox_tst_move_draw_behind: case zox_tst_move_cut: case zox_tst_move_stab: {
-            entity back = 0;
-            const entity weapon = wield_weapon(world, character, &back);
-            return zox_valid(weapon) ? zox_tst_move_slot(world, actionbar, wield_skill_of(world, weapon)) : 255;
+            const entity slot = zox_tst_sword_slot(world, character);
+            return slot ? zox_tst_move_slot(world, actionbar, wield_skill_of(world, zox_get_link(world, slot, DataLink))) : 255;
         }
         case zox_tst_move_item:
             return zox_tst_move_slot(world, actionbar, zox_tst_move_give(world, realm, 0, 0));

@@ -10,7 +10,7 @@ int zox_tst_guards_frames = 0;
 // its body built, its sword on its back
 static byte zox_tst_guards_dressed(ecs* world, entity npc) {
     const entity body = zox_valid(npc) ? zox_get_child_by_id(world, npc, zox_id(Body)) : 0;
-    const entity back = zox_valid(body) ? get_equip_slot_in_children(world, body, zox_id(BackSlot)) : 0;
+    const entity back = zox_valid(body) ? get_equip_slot_in_children(world, body, zox_id(HeldSlot)) : 0;
     if (!back || zox_getv(npc, BodyDirty) != zox_generate_body_end) {
         return 0;
     }
@@ -48,7 +48,7 @@ void zox_tst_town_guards_check(ecs* world) {
     const float2 build = zox_has(zox_tst_guards_npc, BodyBuild) ? zox_getv(zox_tst_guards_npc, BodyBuild) : float2_zero;
     zox_tst_check(build.x >= 0.6f && build.y <= 0.5f, "the guard's build is [%.2f %.2f], not muscular", build.x, build.y);
     zox_tst_check(zox_tst_guards_dressed(world, zox_tst_guards_npc), "the guard's sword isn't on its back");
-    // every gear slot holds a piece, the plate (its helm, cuirass, gauntlets and the rest)
+    // every gear slot holds a piece, the plate (its helm, cuirass, gauntlets and the rest), but its backpack's and one hand's
     const entity body = zox_get_child_by_id(world, zox_tst_guards_npc, zox_id(Body));
     entity_array_d* slots = get_equip_slots_in_children(world, body, zox_id(EquipSlot));
     const int count = (int) slots->size;
@@ -58,7 +58,7 @@ void zox_tst_town_guards_check(ecs* world) {
     }
     dispose_entity_array_d(slots);
     zox_log("[tst] [metric] town_guards a guard's gear slots [%i], [%i] empty", count, empty);
-    zox_tst_check(count > 10 && !empty, "the guard's [%i] gear slots have [%i] empty", count, empty);
+    zox_tst_check(count > 10 && empty == 2, "the guard's [%i] gear slots have [%i] empty, not its backpack's and other hand's", count, empty);
 }
 
 // guard_view: a guard by the player in the void, the camera on it
