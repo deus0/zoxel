@@ -11,6 +11,7 @@ void zoxel_settings_uis() {
 void initialize_zoxel_settings(ecs* world) {
     target_fps = 0;
     terrain_depth = 4;
+    world_trees_choice = 1;
     game_ui_has_taskbar = 1;
     block_vox_render_at_lod = 0; // now using lod minimum
     // fog_density = 0.034f;

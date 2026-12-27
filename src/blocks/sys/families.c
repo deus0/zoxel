@@ -42,7 +42,7 @@ static void spawn_zoxel_block_families(ecs* world, entity realm, lint s) {
         const entity wood = spawn_zoxel_block_wood(world, realm, set);
         block_suits(world, wood, s, 3, i);
         block_goes_with(world, spawn_zoxel_block_leaves(world, realm, set), wood);
-        if (zoxel_tree_variants) {
+        if (zoxel_tree_variants && !zox_has(realm, WorldBlockTrees)) {
             block_goes_with(world, spawn_zoxel_block_tree(world, realm, set), wood);
         }
     }

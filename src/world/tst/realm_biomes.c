@@ -2,6 +2,7 @@
 //  - some seeds' realms generated: 12 to 18 biomes, each with one of every family and what goes with it, all the realm's blocks
 //  - no two with the same soil and stone, none with ground far from its climate, their shares of cover sane
 //  - each sky another hue than its grass
+//  - each biome has a voxel tree, none does in a realm of WorldBlockTrees (the last)
 //  - two realms differ: how many biomes, or their climates
 //  - run: bash bsh/tst.sh realm_biomes
 #define zox_tst_rb_realms 4
@@ -13,6 +14,9 @@ byte zox_tst_realm_biomes_ready(ecs* world) {
         if (!zox_tst_rb_realm[i]) {
             zox_tst_rb_realm[i] = zox_ins(world, prefab_realm);
             zox_setv(zox_tst_rb_realm[i], Seed, 100 + i);
+            if (i == zox_tst_rb_realms - 1) {
+                zox_add(zox_tst_rb_realm[i], WorldBlockTrees);
+            }
             realm_generate_start(world, zox_tst_rb_realm[i]);
             return 0;
         }
@@ -30,7 +34,7 @@ void zox_tst_realm_biomes_check(ecs* world) {
     for (int r = 0; r < zox_tst_rb_realms; r++) {
         const entity realm = zox_tst_rb_realm[r];
         const BiomeLinks* biomes = zox_get(realm, BiomeLinks);
-        int lacking = 0, others = 0, same = 0, bad_cover = 0, flat_sky = 0;
+        int lacking = 0, others = 0, same = 0, bad_cover = 0, flat_sky = 0, grown = 0;
         float furthest = 0;
         for (int i = 0; i < biomes->length; i++) {
             const entity e = biomes->value[i];
@@ -39,6 +43,7 @@ void zox_tst_realm_biomes_check(ecs* world) {
                 lacking += !block || !biome_block_index(world, e, tags[t]);
                 others += block && zox_get_parent(world, block) != realm;
             }
+            grown += biome_block(world, e, zox_id(BlockTree)) != 0;
             const entity soil = biome_block(world, e, zox_id(BlockSoil)), stone = biome_block(world, e, zox_id(BlockStone));
             for (int j = 0; j < i; j++) {
                 same += biome_block(world, biomes->value[j], zox_id(BlockSoil)) == soil &&
@@ -61,6 +66,7 @@ void zox_tst_realm_biomes_check(ecs* world) {
         zox_tst_check(biomes->length >= zoxel_biomes_min && biomes->length <= zoxel_biomes_max, "realm [%i] has [%i] biomes", r,
             biomes->length);
         zox_tst_check(zox_get(realm, BlockLinks)->length < 256, "realm [%i] has [%i] blocks", r, zox_get(realm, BlockLinks)->length);
+        zox_tst_check(grown == (r == zox_tst_rb_realms - 1 ? 0 : biomes->length), "realm [%i]: [%i] biomes have a voxel tree", r, grown);
         zox_tst_check(!lacking, "realm [%i]: its biomes lack [%i] blocks", r, lacking);
         zox_tst_check(!others, "realm [%i]: [%i] blocks of its biomes aren't its own", r, others);
         zox_tst_check(!same, "realm [%i]: [%i] biomes have another's soil and stone", r, same);
