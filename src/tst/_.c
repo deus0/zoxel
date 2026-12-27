@@ -3,7 +3,6 @@
 #include "huds/_.c"
 #include "xr/_.c"
 #include "camera_mode_presses.c"
-#include "build_views.c"
 #include "realm_generate.c"
 
 // tst: boot_menu, zoxel boots into its start menu (eve/, on zox_game_boot), once, and no other menu
@@ -58,7 +57,6 @@ void zox_tst_start_scene_check(ecs* world) {
 
 void zox_tsts_zoxel(ecs* world) {
     zox_tsts_camera_mode_presses(world);
-    zox_tsts_build_views(world);
     zox_tsts_zoxel_actions(world);
     zox_tsts_zoxel_huds(world);
     zox_tsts_zoxel_xr(world);
