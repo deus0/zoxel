@@ -1,6 +1,6 @@
 // tst: xr_talk, an XR player talks to a quest giver as on the headset, on the simulator (the test level)
 //  - a quest giver (npcs tst quest_dialogue's) stood where the left hand's ray meets the ground, LT on it opens its
-//    dialogue (dialogue_begin_system, the controller talking for its character)
+//    dialogue (player_talk_system, the controller talking for its character)
 //  - each line's button (Next, then Accept, the first choice) pointed at by the right hand's ray and clicked by RT
 //    (in 3D its text never typed out, its Next never showed; its choices sat on each other, the ray flickered)
 //  - the dialogue closes and the quest is taken, nothing crashed (the camera's missing blur once did)

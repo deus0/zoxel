@@ -1,5 +1,6 @@
 // tst: xr_talk_punch, after a talk the right trigger punches again (Quest play test: RT didn't attack)
-//  - in a game on the simulator, the navigator off (the game's default), a villager held ahead of the head, at its height (its greeting dialogue)
+//  - in a game on the simulator, the navigator off (the game's default), a villager held ahead of the head, at its height (its greeting dialogue: of a seed
+//    that gives no quest, is_quest_giver, whose choices are xr_talk's)
 //  - the left ray on it, LT: its dialogue window opens (3D)
 //  - the right ray on the window's Next, RT, till the window's gone: the player playing again
 //  - the hands down (their rays off the uis), RT: the character's action A triggered (a punch)
@@ -52,7 +53,7 @@ byte zox_tst_xr_talk_punch_ready(ecs* world) {
             if (f == 30) {
                 xr_navigator_set(world, 0);     // the game's default: the rays click
                 const entity realm = zox_get_link(world, character, RealmLink);
-                zox_tst_xr_talk_npc = spawn_character3_npc(world, zox_tst_realm_humanoid(world, realm), realm, local_terrain, 1,
+                zox_tst_xr_talk_npc = spawn_character3_npc(world, zox_tst_realm_humanoid(world, realm), realm, local_terrain, 7,
                     0, 0, zox_getv(character, Position3D), quaternion_identity, NULL);
                 zox_add(zox_tst_xr_talk_npc, Villager);
             }
