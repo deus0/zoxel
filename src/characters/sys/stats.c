@@ -16,6 +16,9 @@ void stats_realm_spawn_system(iter* it) {
         zox_sys_e();
         zox_sys_o(GenerateCounter, counter);
         generate_step_end(world, e, zox_id(GenerateStats), counter);
+        zox_each_child(world, e, zox_id(Stat), old) {
+            zox_delete(old);        // it's generated again
+        }
         // each state its realm colour (theme_pick_health..): every realm's bars its own
         const color_rgb soul_c = color_to_color_rgb(realm_color(world, e, (theme_pick) theme_pick_soul));
         const color_rgb health_c = color_to_color_rgb(realm_color(world, e, (theme_pick) theme_pick_health));

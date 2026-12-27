@@ -166,7 +166,7 @@ void zox_tst_realm_generate_check(ecs* world) {
 // tst: realm_restart, a realm told to start while it still generates is held, then made again once it's done
 //  - a bare realm started, then twice more while it generates (one start held, not two)
 //  - at once: held (RealmGeneratePending), its work unchanged; every frame till the end it reads as generating
-//  - done: its first run ended before the second began, one more run only (its stats made twice), nothing held
+//  - done: its first run ended before the second began, one more run only, nothing held
 //  - run: bash bsh/tst.sh realm_restart
 static entity zox_tst_rrs_realm = 0;
 static int zox_tst_rrs_frames = 0, zox_tst_rrs_held_frames = 0, zox_tst_rrs_stats_first = 0;
@@ -206,7 +206,7 @@ void zox_tst_realm_restart_check(ecs* world) {
     zox_tst_check(!zox_getv(realm, GenerateCounter), "its counter ended at [%i], not 0", zox_getv(realm, GenerateCounter));
     zox_tst_check(zox_tst_rrs_held_frames > 0 && zox_tst_rrs_stats_first == 1,
         "its first run made [%i] health stats, not 1, before it started again", zox_tst_rrs_stats_first);
-    zox_tst_check(stats == 2, "[%i] health stats, not 1 made twice", stats);
+    zox_tst_check(stats == 1, "[%i] health stats, not 1", stats);
     zox_tst_check(suns == 1, "[%i] suns, its old one not gone", suns);
 }
 
