@@ -71,7 +71,7 @@ void quests_realm_spawn_system(iter* it) {
         zox_sys_e();
         zox_sys_o(GenerateCounter, counter);
         generate_step_end(world, e, zox_id(GenerateQuests), counter);
-        // the starting quest: find a town, talk to a villager there, 3 cookies (quests_found_town)
+        // the starting quest: find a town, talk to a villager there, 3 cookies (quests/eve/found_town.c)
         const entity find = spawn_realm_quest(world, prefab_quest, e, "find a town", "discord");
         zox_add(find, FindQuest);
         zox_link(world, e, StartingQuestLink, find);
