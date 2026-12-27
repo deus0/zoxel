@@ -203,7 +203,7 @@ byte zox_tst_perf_place_ready(ecs* world) {
             const entity camera = zox_get_link(world, dbg_player, CameraLink);
             const float camera_x = zox_valid(camera) ? zox_getv(camera, Position3D).x : zox_getv(character, Position3D).x;
             zox_tst_pfp_stream = zox_valid(camera) ? zox_getv(camera, StreamPosition) : int3_zero;
-            const float past = (floorf(camera_x / side) + 1) * side - camera_x + scale * 0.25f;
+            const float past = (floorf(camera_x / side) + 1) * side - camera_x + scale * 0.75f;     // it steps half a block past
             zox_tst_pfp_move(world, character, zox_getv(character, Position3D).x + past);
             return 0;
         }
