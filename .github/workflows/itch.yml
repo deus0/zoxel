@@ -1,0 +1,23 @@
+# the nightly release as it stands pushed to itch.io, every channel (zox/bsh/devops/itch.sh), without waiting for monday's
+#  (build.yml). Started by hand only: actions, itch, run workflow
+name: itch
+on:
+  workflow_dispatch:
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: download
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download nightly --repo "${{ github.repository }}" --pattern '*.zip' --pattern '*.apk' --dir zips
+      - name: push
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          itch_packages: ${{ github.workspace }}/zips
+        run: |
+          [[ -z "${BUTLER_API_KEY}" ]] && { echo "no BUTLER_API_KEY secret"; exit 1; }
+          bash zox/bsh/devops/itch.sh zoxel all
