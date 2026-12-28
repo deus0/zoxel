@@ -3,6 +3,7 @@
 #include "potions.c"
 #include "zoxballs.c"
 #include "food.c"
+#include "loot.c"
 
 void zox_systems_zoxel_items(ecs* world) {
     // BlocksDirty: its blocks made but not all in BlockLinks yet (blocks/sys/indexes.c)
@@ -29,4 +30,16 @@ void zox_systems_zoxel_items(ecs* world) {
         [none] !blocks.GenerateBlocks
     );
     zox_on_add(realm_consumables_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);
+    zox_system_1(
+        loot_realm_spawn_system,
+        zoxp_spawn,
+        [out] core.GenerateCounter,
+        [in] blocks.BlockLinks,
+        [none] realms.Realm,
+        [none] loot.GenerateLoot,
+        [none] !items.GenerateBlockItems,
+        [none] !consumables.GenerateConsumables,
+        [none] !parts.GenerateGear
+    );
+    zox_on_add(realm_loot_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);
 }

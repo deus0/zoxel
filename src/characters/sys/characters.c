@@ -234,6 +234,11 @@ void character3_realm_spawn_system(iter* it) {
             character_seed += seed_shift;
         }
         const entity chicken_head = child_named(world, e, zox_id(Head), "chicken head");
+        // what a chicken drops, a cube one (chook) too
+        const entity chicken_loot = chicken_head ? spawn_loot_group(world, e, "chicken loot") : 0;
+        if (chicken_loot) {
+            spawn_loot(world, chicken_loot, chicken_head, 10, 1);
+        }
         // Spawn our Vox Files
         int count = 5; // count of below array
         char* vox_names[] = {
@@ -276,8 +281,8 @@ void character3_realm_spawn_system(iter* it) {
                 zox_add(e2, Monster);
             } else {
                 zox_add(e2, Critter);
-                if (chicken_head && !strcmp(name, "chicken")) {
-                    spawn_character_drop(world, e2, chicken_head, 10, 1);
+                if (chicken_loot && !strcmp(name, "chicken")) {
+                    zox_set_link(world, e2, LootLink, chicken_loot);
                 }
             }
             if (!is_characters_instanced) {
@@ -298,8 +303,8 @@ void character3_realm_spawn_system(iter* it) {
             wfc_chance, 1, 4, (float3) { 0.9f, 0.8f, 0.8f }, (float3) { 1.3f, 1.2f, 1.4f });
         if (chook) {
             chance_max += wfc_chance;
-            if (chicken_head) {
-                spawn_character_drop(world, chook, chicken_head, 10, 1);
+            if (chicken_loot) {
+                zox_set_link(world, chook, LootLink, chicken_loot);
             }
         }
         character_seed += seed_shift;

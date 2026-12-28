@@ -3,7 +3,7 @@
 //  - a chest placed (turned a quarter, its front +x) with ground under it near the player: its block vox its one
 //    model whole, turned as its block data says, no parts yet
 //  - chest_use, as a right click on it: a "Chest" window (ChestWindow) and the inventory's up, its contents holding
-//    its loot (2 to 5 items, each the contents'), its block's active bit on (looted), the player looting (its mouse
+//    its loot (its group's, each the contents'), its block's active bit on (looted), the player looting (its mouse
 //    let go, its controls off); its whole hidden, its two parts (copies of its model, cut) shown in its place, its lid
 //    swung open, posed as chest_lid_pose says, its front edge up, lit as its body
 //  - an item moved from its slot to the player's inventory's: next frame it's the character's (it was the
@@ -13,6 +13,7 @@
 //  - opened again: the same contents, no loot rolled again (one item fewer), shut again
 //  - run: bash bsh/tst.sh chest_open
 #define zox_tst_chest_direction 1
+#define zox_tst_chest_loot 2
 static byte zox_tst_chest_stage = 0;
 static int zox_tst_chest_frames = 0;
 static int3 zox_tst_chest_base;
@@ -119,6 +120,14 @@ byte zox_tst_chest_open_ready(ecs* world) {
         zox_tst_check(!zox_has(vox, Invisible) && !zox_valid(zox_get_link(world, vox, ChestLidLink)),
             "shut, it isn't its one model whole: hidden [%i], parts [%i]", zox_has(vox, Invisible),
             zox_valid(zox_get_link(world, vox, ChestLidLink)));
+        // two things to find in it, and not looted yet, as one its world has: one placed is
+        const entity realm = zox_get_link(world, character, RealmLink), food = zox_get_child_by_id(world, realm, zox_id(ItemConsumable));
+        const entity loot = spawn_loot_group(world, realm, "fixture chest");
+        for (byte i = 0; i < zox_tst_chest_loot; i++) {
+            spawn_loot(world, loot, food, 100, 1);
+        }
+        zox_set_link(world, vox, LootLink, loot);
+        block_toggle(world, terrain, realm, zox_tst_chest_base);
         // in front of it (its front: +z turned), two blocks off, as a player clicking it stands
         zox_tst_chest_stand(world, character, zox_tst_chest_base, 2);
         chest_use(world, character, zox_tst_chest_base);
@@ -137,8 +146,8 @@ byte zox_tst_chest_open_ready(ecs* world) {
         zox_tst_check(zox_valid(zox_get_child_by_id(world, canvas, zox_id(MenuItems))), "the inventory's window didn't open with it");
         zox_tst_chest_contents = zox_get_link(world, window, ChestContentsLink);
         zox_tst_chest_items_first = zox_tst_chest_items(world, zox_tst_chest_contents);
-        zox_tst_check(zox_tst_chest_items_first >= chest_loot_min && zox_tst_chest_items_first <= chest_loot_max,
-            "its contents hold [%i] items, its loot is 2 to 5", zox_tst_chest_items_first);
+        zox_tst_check(zox_tst_chest_items_first == zox_tst_chest_loot,
+            "its contents hold [%i] items, not its loot's [%i]", zox_tst_chest_items_first, zox_tst_chest_loot);
         zox_tst_check(terrain_active_at(world, terrain, zox_tst_chest_base), "its block isn't marked looted");
         zox_tst_check(zox_getv(player, PlayerState) == zox_player_state_looting && !zox_tst_chest_mouse_lock(world, player) &&
             zox_has(character, DisableMovement), "open, the player isn't looting: state [%i] mouse lock [%i] movement off [%i]",
