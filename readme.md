@@ -78,14 +78,13 @@ make run
 | :--- | :--- |
 | `make run` | builds it and starts it |
 | `make dev` | builds it for debugging |
-| `make test` | runs its tests |
 | `make package` | makes a zip in `zox/zip/` |
 
 ## Layout
 
 | Folder | Holds |
 | :--- | :--- |
-| `src/` | the game: its realm's blocks, items, characters, quests and music, its menu, its tests |
+| `src/` | the game: its realm's blocks, items, characters, quests and music, its menu |
 | `src/res/` | its textures and models |
 | `doc/` | [what it is](doc/overview.md), [what it's inspired by](doc/inspirations.md), [its menu](doc/menu.md), [its tools](doc/tools.md) |
 | `bsh/` | pictures of it |

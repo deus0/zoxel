@@ -8,6 +8,18 @@
 //    timed by their skills); a cookie and a block held, walking
 //  - zox_tst_moves=walk,run,jump bash bsh/tools/move_views.sh: only those moves
 //  - no swim or climb: the body has no pose of its own for them
+// the held slot with the sword
+static entity zox_tst_sword_slot(ecs* world, entity character) {
+    entity found = 0;
+    entity_array_d* slots = held_slots(world, character);
+    for (size_t k = 0; k < slots->size && !found; k++) {
+        const entity item = zox_get_link(world, slots->data[k], DataLink);
+        found = zox_valid(item) && zox_has(item, Sword) ? slots->data[k] : 0;
+    }
+    dispose_entity_array_d(slots);
+    return found;
+}
+
 typedef struct {
     const char* name;
     float settle;       // seconds in it before its first frame

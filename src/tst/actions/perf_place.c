@@ -12,6 +12,20 @@
 //    frames and ms
 //  - --profile logs the slow frames' systems, merges, observers and tables made
 //  - run: bash bsh/tst.sh perf_place --release (perf tests run by bsh/tests/perf.sh, not the full suite)
+static inline entity zox_tst_phit_block_item(ecs* world, entity realm) {
+    entity found = 0;
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            const entity e = it.entities[i];
+            if (!found && zox_has(e, ItemBlock) && zox_valid(zox_get_link(world, e, BlockLink))) {
+                found = e;
+            }
+        }
+    }
+    return found;
+}
+
 #define zox_tst_pfp_rounds 3
 #define zox_tst_pfp_idle_frames 20
 #define zox_tst_pfp_max_frames 120

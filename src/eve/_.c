@@ -17,12 +17,6 @@ static void zoxel_start_cube_spawn(ecs* world) {
 }
 
 void app_initialize_zoxel(ecs* world, entity app) {
-#ifdef zox_tests
-    if (zox_tst_testing && (!zox_tst_selected || !zox_tst_selected->game)) {
-        zoxel_menu_realm = 0;   // an engine test sees its own things alone
-        return;
-    }
-#endif
     if (zoxel_menu_realm) {
         main_menu_vignette = menu_realm_vignette;
     }

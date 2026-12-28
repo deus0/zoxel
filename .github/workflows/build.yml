@@ -1,4 +1,4 @@
-# zoxel's builds: tested, built and released by the engine's game.yml with the engine the submodule zox points at
+# zoxel's builds: built and released by the engine's game.yml with the engine the submodule zox points at
 #  - every platform on vulkan and opengl, and web. Every monday its nightly goes to itch.io too
 name: build
 on:

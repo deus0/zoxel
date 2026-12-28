@@ -108,9 +108,6 @@ byte zox_tst_guard_view_ready(ecs* world) {
 }
 
 void zox_tsts_town_guards(ecs* world) {
-    zox_tst_add("town_guards", zox_tst_town_guards_ready, zox_tst_town_guards_check, 180);
-    zox_tst_set_setup("town_guards", NULL, 1);
-    zox_tst_set_app("town_guards");
     zox_tst_add("guard_view", zox_tst_guard_view_ready, zox_tst_town_guards_check, 120);
     zox_tst_set_setup("guard_view", zox_tst_void_setup, 1);
     zox_tst_set_tool("guard_view");

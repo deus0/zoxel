@@ -1,6 +1,55 @@
 // perf: perf_pals, what pals cost a frame, in the player's place, still: none, many put away, some out, and none again
 //  - stored should cost nothing: all of one's disabled, no system sees it
 //  - its numbers: bash bsh/tst.sh perf_pals --release
+int3 zox_tst_pj_feet;     // the floor it lays, from its feet
+
+static float3 zox_tst_pj_at(ecs* world, float x, float z, entity e) {
+    const float scale = zox_getv(local_terrain, BlockScale);
+    const int3 f = zox_tst_pj_feet;
+    return (float3) { (f.x + x) * scale, (f.y + 0.02f) * scale + zox_getv(e, Bounds3D).y, (f.z + z) * scale };
+}
+
+static void zox_tst_pj_place(ecs* world, entity e, float x, float z) {
+    zox_setv(e, Position3D, zox_tst_pj_at(world, x, z, e));
+    zox_setv(e, Velocity3D, float3_zero);
+}
+
+// the first solid block of the realm
+static byte zox_tst_pj_block(ecs* world, entity character) {
+    const BlockLinks* blocks = zox_get(zox_get_link(world, character, RealmLink), BlockLinks);
+    for (int i = 0; i < blocks->length; i++) {
+        const entity b = blocks->value[i];
+        if (zox_valid(b) && !zox_has(b, BlockVox) && !zox_has(b, BlockFiller) && zox_has(b, BlockCollider) && zox_getv(b, BlockCollider) == zox_block_solid) {
+            return i + 1;
+        }
+    }
+    return 0;
+}
+
+static void zox_tst_pj_floor(ecs* world, entity character) {
+    const float scale = zox_getv(local_terrain, BlockScale);
+    const float3 at = zox_getv(character, Position3D);
+    zox_tst_pj_feet = real_position_to_block_position((float3) { at.x, at.y - zox_getv(character, Bounds3D).y + scale * 0.5f, at.z }, scale);
+    const byte kind = zox_tst_pj_block(world, character);
+    for (int x = -8; x <= 14; x++) for (int z = -8; z <= 8; z++) for (int y = -1; y < 8; y++) {
+        const int3 f = zox_tst_pj_feet;
+        terrain_queue_voxel(world, local_terrain, (int3) { f.x + x, f.y + y, f.z + z }, y < 0 ? kind : 0, 0);
+    }
+}
+
+static entity zox_tst_pj_slime(ecs* world, entity realm, lint seed, float x, float z) {
+    entity meta = 0;
+    zox_each_link(world, realm, CharacterLinks, kind) {
+        if (!meta && zox_has(kind, CharacterSlime)) {
+            meta = kind;
+        }
+    }
+    const float scale = zox_getv(local_terrain, BlockScale);
+    const int3 f = zox_tst_pj_feet;
+    return meta ? spawn_character3_npc(world, meta, realm, local_terrain, seed, 0, 0,
+        (float3) { (f.x + x) * scale, (f.y + 1.2f) * scale, (f.z + z) * scale }, quaternion_identity, NULL) : 0;
+}
+
 typedef struct {
     const char* label;
     int stored, out;

@@ -23,6 +23,6 @@ eyes. Other games keep their own menus.
   the panels ahead. The walker is drawn and passes by, as past a ghost.
 - **When**: made as the start or main menu opens with no game on, deleted once a game's load has faded the screen, made
   again back at the menu.
-- `zoxel_menu_realm` 0 (`set/`) is the start cube as before. The test level sets it, so tests at the menu don't load it.
+- `zoxel_menu_realm` 0 (`set/`) is the start cube as before.
 - A theme's dark colours lit in full are still near black. So the blocks go part way to their hue's middle, the lamps sit
   one block over the floor, and the menu's vignette is lighter over it (`menu_realm_vignette`).
