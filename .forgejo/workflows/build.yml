@@ -3,7 +3,7 @@
 #   needs nothing of github: a push to master starts it, or by hand (actions, build, run workflow). The engine's own
 #    tests run in its repo
 #   the nightly takes github's signed apks while they aren't signed here
-#   needs the CODEBERG_TOKEN secret (write:repository) for the release
+#   the release is made with the token forgejo gives each run, no secret to add
 #   codeberg's runners are small (4 cpus, 8G, 10 minutes a job, then it's stopped, its caches unsaved) and x64, linux arm is cross compiled
 name: build
 
@@ -212,10 +212,10 @@ jobs:
       run:
         working-directory: .
     env:
-      CODEBERG_TOKEN: ${{ secrets.CODEBERG_TOKEN }}
+      RUN_TOKEN: ${{ secrets.FORGEJO_TOKEN }}
       GITHUB_REPO: deus0/zoxel
     steps:
-      # the tag is moved by a git push (forgejo's api can't move one), with CODEBERG_TOKEN, not the checkout's
+      # the tag is moved by a git push (forgejo's api can't move one), with RUN_TOKEN, not the checkout's
       - uses: https://data.forgejo.org/actions/checkout@v4
         with:
           persist-credentials: false
@@ -250,10 +250,9 @@ jobs:
       - name: release
         run: |
           set -euo pipefail
-          [[ -z "${CODEBERG_TOKEN}" ]] && { echo "no CODEBERG_TOKEN secret"; exit 1; }
           sha="${{ github.sha }}"
           api="${{ github.server_url }}/api/v1/repos/${{ github.repository }}"
-          auth="Authorization: token ${CODEBERG_TOKEN}"
+          auth="Authorization: token ${RUN_TOKEN}"
           release="$(curl -sf -H "${auth}" "${api}/releases/tags/nightly" || true)"
           if [[ -z "${release}" ]]; then
             release="$(jq -n --arg sha "${sha}" '{tag_name: "nightly", target_commitish: $sha, name: "zoxel-nightly",
@@ -274,7 +273,7 @@ jobs:
           done
           server="${{ github.server_url }}"
           repo="${{ github.repository }}"
-          git push --force "https://${repo%%/*}:${CODEBERG_TOKEN}@${server#https://}/${repo}.git" \
+          git push --force "https://${repo%%/*}:${RUN_TOKEN}@${server#https://}/${repo}.git" \
             "${sha}:refs/tags/nightly"
           notes="daily build of master, $(date -u +%Y-%m-%d), at ${sha}
           vulkan for windows x64, linux x64 and linux arm, and web, built here, the android apks copied from github's nightly, at $(cat github_sha 2>/dev/null || echo 'an earlier one')"
