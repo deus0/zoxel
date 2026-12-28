@@ -18,6 +18,8 @@ void initialize_zoxel_settings(ecs* world) {
     block_vox_render_at_lod = 0; // now using lod minimum
     // fog_density = 0.034f;
     // art
+    zox_disable_post_processing = 0;
+    render_sky_grain = 0.1f;
     grayscale_mode = 0; // todo: make a grayscale biome
     // game
     zox_game_type = zox_game_mode_3D;
