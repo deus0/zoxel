@@ -185,7 +185,7 @@ void zox_tst_aesthetic_town_check(ecs* world) {
     for (int i = 0; i < zox_tst_aesthetic_shots; i++) {
         char name[64];
         snprintf(name, sizeof(name), "aesthetic/%s.bmp", zox_tst_aesthetic_names[i]);
-        zox_tst_check(zox_tst_clouds_share(zox_tst_path(name)) >= 0, "no [%s] screenshot saved", zox_tst_aesthetic_names[i]);
+        zox_tst_check(path_exists(zox_tst_path(name)), "no [%s] screenshot saved", zox_tst_aesthetic_names[i]);
     }
 }
 

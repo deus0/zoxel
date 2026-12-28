@@ -1,10 +1,12 @@
 // tool: sky_clouds, a picture of clouds over a whole realm looking up (bsh/tools/compare_backends.sh); their checks run on
 //  the sky module's fixture (tst cloud_field: count, height, drift, wrap, seen looking up)
 //  - clouds over the realm (src/sky): its children, high above, drifting with the wind
-//  - the player lifted, its body hidden and looking up, a screenshot (tst/sky_clouds.bmp) to look at, it logs
+//  - the player lifted, its body hidden and looking up, the screen read, it logs
 //    how much of a band above the middle is cloud (clearly brighter than its sky)
 //  - run: bash bsh/tst.sh sky_clouds, add --1080p to see it at the game's size (no hud: tst.sh adds --nohud)
 static uint zox_tst_clouds_passes;
+static byte* zox_tst_sky_clouds_screen = NULL;
+static int2 zox_tst_sky_clouds_size;
 byte zox_tst_sky_clouds_ready(ecs* world) {
     if (!zox_tst_clouds_stage) {
         if (!zox_tst_player_spawn_ready(world)) {
@@ -15,7 +17,7 @@ byte zox_tst_sky_clouds_ready(ecs* world) {
         zox_tst_clouds_stage = 1;
         zox_tst_clouds_time = zox_current_time;
     }
-    zox_tst_waiting = "clouds, then the sky screenshot";
+    zox_tst_waiting = "clouds, then the sky's picture";
     const entity character = zox_tst_player_character(world);
     float3 position = zox_getv(character, Position3D);
     position.y = zox_tst_clouds_ground + 40;
@@ -44,16 +46,15 @@ byte zox_tst_sky_clouds_ready(ecs* world) {
         return 0;
     }
     if (zox_tst_clouds_stage == 2) {
-        // the camera has to draw the clouds before the screenshot of them
+        // the camera has to draw the clouds before the picture of them
         zox_tst_waiting = "the clouds drawn";
         if (zox_tst_camera_render_passes < zox_tst_clouds_passes + 3) {
             return 0;
         }
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("sky_clouds.bmp"));
         zox_tst_clouds_stage = 3;
-        return 0;
     }
-    return !zox_screenshot_request[0];
+    zox_tst_sky_clouds_screen = zox_tst_screen(&zox_tst_sky_clouds_size);
+    return zox_tst_sky_clouds_screen != NULL;
 }
 
 
@@ -71,10 +72,16 @@ void zox_tst_sky_clouds_check(ecs* world) {
     zox_tst_check(now.y > zox_tst_clouds_ground + 20, "a cloud is at [%.1f], the ground [%.1f]", now.y, zox_tst_clouds_ground);
     const float moved = float3_distance(now, zox_tst_cloud_start);
     zox_tst_check(moved > 1, "a cloud drifted [%.2f] in 3 seconds", moved);
-    const float share = zox_tst_clouds_share(zox_tst_path("sky_clouds.bmp"));
-    zox_tst_check(share >= 0, "no screenshot saved");
+    zox_tst_check(zox_tst_sky_clouds_screen != NULL, "no picture of the sky");
+    if (!zox_tst_sky_clouds_screen) {
+        return;
+    }
+    const float share = zox_tst_clouds_share(zox_tst_sky_clouds_screen, zox_tst_sky_clouds_size);
     zox_tst_check(share > 0.2f, "no cloud in the sky looking up, [%.2f%%] of the band", share);
     zox_log("[tst] [metric] sky_clouds [%.1f%%] of the sky band is cloud, [%i] clouds, drifted [%.1f]", share, count, moved);
+    zox_tst_look("sky_clouds", zox_tst_sky_clouds_screen, zox_tst_sky_clouds_size);
+    free(zox_tst_sky_clouds_screen);
+    zox_tst_sky_clouds_screen = NULL;
 }
 
 void zox_tsts_zoxel_sky(ecs* world) {

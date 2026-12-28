@@ -1,5 +1,5 @@
-// tst: head_camera, the first person camera sits at the face: screenshots looking down and up
-//  (tst/head_down.bmp, tst/head_up.bmp) to look at, the head's own voxels shouldn't fill the view
+// tst: head_camera, the first person camera sits at the face: looking down and up,
+//  its place over the head is checked
 //  - run: bash bsh/tst.sh head_camera (no hud: tst.sh adds --nohud)
 byte zox_tst_head_camera_stage = 0;
 double zox_tst_head_camera_time = 0;
@@ -17,12 +17,9 @@ byte zox_tst_head_camera_ready(ecs* world) {
         zox_tst_head_camera_stage = 1;
         zox_tst_head_camera_time = zox_current_time;
     }
-    zox_tst_waiting = "the head camera screenshots";
+    zox_tst_waiting = "the head camera to hold still";
     zox_tst_progress(zox_tst_head_camera_stage);
-    if (zox_screenshot_request[0]) {
-        return 0;
-    }
-    const float pitch = zox_tst_head_camera_stage <= 2 ? 1.2f : -1.2f;
+    const float pitch = zox_tst_head_camera_stage == 1 ? 1.2f : -1.2f;
     const entity camera = zox_tst_head_camera_look(world, pitch);
     // until the pitched camera holds still in the world (its head's look and its transform caught up), 3 frames, a
     //  1s cap
@@ -36,15 +33,7 @@ byte zox_tst_head_camera_ready(ecs* world) {
     }
     still = 0;
     zox_tst_head_camera_time = zox_current_time;
-    if (zox_tst_head_camera_stage == 1) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("head_down.bmp"));
-    } else if (zox_tst_head_camera_stage == 3) {
-        snprintf(zox_screenshot_request, sizeof(zox_screenshot_request), "%s", zox_tst_path("head_up.bmp"));
-    } else if (zox_tst_head_camera_stage == 4) {
-        return 1;
-    }
-    zox_tst_head_camera_stage++;
-    return 0;
+    return zox_tst_head_camera_stage++ == 2;
 }
 
 void zox_tst_head_camera_check(ecs* world) {
@@ -61,8 +50,6 @@ void zox_tst_head_camera_check(ecs* world) {
     const float height = float3_dot(float3_sub(cp, centre), up) / hs.y;     // hs is half its height
     zox_log("[tst] head_camera: the camera [%.2f] of the head's half height over its middle", height);
     zox_tst_check(height > -0.1f && height < 0.4f, "the camera is [%.2f] of the head's half height over its middle, not at the eyes", height);
-    zox_tst_check(zox_tst_clouds_share(zox_tst_path("head_down.bmp")) >= 0, "no screenshot looking down");
-    zox_tst_check(zox_tst_clouds_share(zox_tst_path("head_up.bmp")) >= 0, "no screenshot looking up");
 }
 
 void zox_tsts_head_camera(ecs* world) {

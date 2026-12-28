@@ -501,5 +501,5 @@ byte zox_tst_town_view_ready(ecs* world) {
 
 void zox_tst_town_view_check(ecs* world) {
     (void) world;
-    zox_tst_check(zox_tst_clouds_share(zox_tst_path("town_view.bmp")) >= 0, "no screenshot saved");
+    zox_tst_check(path_exists(zox_tst_path("town_view.bmp")), "no screenshot saved");
 }
