@@ -28,9 +28,9 @@ static entity spawn_realm_critter_wfc(ecs* world, entity realm, entity prefab, c
     return e;
 }
 
-// how much of their walk its people go about at (Stroll), theirs about 2 metres a second: about 1.1, an elder 0.7
+// how much of their walk its people go about at (Stroll), theirs about 2 metres a second: about 1.1
 #define villager_stroll 0.55f
-#define elder_stroll 0.33f
+#define oldie_speed 0.6f    // of its speed an elder has
 
 // a kind wears a realm item (its WearLinks: parts' equip_worn_items), found by its name in the realm
 static void kind_wears(ecs* world, entity realm, entity kind, const char* name) {
@@ -73,7 +73,8 @@ static byte spawn_guard_kind(ecs* world, entity realm, uint seed) {
     return chance;
 }
 
-// elders: one a town, on its square (npcs/sys/elder.c), never rolled as others are (chance 0); hunched, its skin darker
+// elders: one a town, on its square (npcs/sys/elder.c), never rolled as others are (chance 0); hunched, its skin darker,
+//  slowed for good by its age (its oldie debuff): walking, fleeing or fighting
 static void spawn_elder_kind(ecs* world, entity realm, uint seed) {
     const char* wears[] = { "robe", "robe skirt", "sandals", "hood", "cane" };
     const entity e = spawn_character3_meta(world, prefab_character3_skeleton_npc, realm, seed, "elder", 0);
@@ -85,11 +86,16 @@ static void spawn_elder_kind(ecs* world, entity realm, uint seed) {
     zox_setv(e, BodyBuildRange, ((float4) { 0.1f, 0.4f, 0.1f, 0.5f }));
     zox_setv(e, BodyHunch, 1);
     zox_add(e, LeansOnHeld);
-    zox_setv(e, Stroll, elder_stroll);
+    zox_setv(e, Stroll, villager_stroll);
     zox_setv(e, WalkStride, 0.75f);
     zox_setv(e, SkinShade, 0.72f);
     for (byte i = 0; i < sizeof(wears) / sizeof(*wears); i++) {
         kind_wears(world, realm, e, wears[i]);
+    }
+    const entity speed = get_realm_stat_by_id(world, realm, zox_id(StatSpeed));
+    if (zox_valid(speed)) {
+        zox_link(world, e, BornDebuffLinks, spawn_realm_debuff_stat(world, realm, "oldie", speed, oldie_speed, 0,
+            (color) { 150, 140, 125, 255 }));
     }
     set_ZoxName(world, e, "elder");
     link_hit_sound(world, e, realm, &hit_sound_flesh);
