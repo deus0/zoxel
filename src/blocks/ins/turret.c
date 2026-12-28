@@ -15,8 +15,9 @@ static inline float turret_times(byte rarity) {
     return 1 + turret_better * rarity;
 }
 
-static entity spawn_zoxel_turret_skill(ecs* world, entity realm, const char* name, color fill, float times) {
-    const entity e = spawn_realm_skill(world, realm, prefab_skill_shoot, name, "shoot", fill);
+// its kind's own, the block's child: not one of the realm's, that anyone may be given
+static entity spawn_zoxel_turret_skill(ecs* world, entity block, const char* name, color fill, float times) {
+    const entity e = spawn_realm_skill(world, block, prefab_skill_shoot, name, "shoot", fill);
     const float2 damage = float2_multiply_float(turret_damage, times);
     zox_setv(e, SkillDamage, damage.x);
     zox_setv(e, SkillDamageMax, damage.y);
@@ -42,7 +43,7 @@ static entity spawn_zoxel_block_turret(ecs* world, entity realm, const ore_metal
     zox_setv(e, BlockLightPass, 1);
     zox_setv(e, BlockHealth, float2_multiply_float(turret_block_health, times));
     link_hit_sound(world, e, realm, &hit_sound_stone);
-    block_set_turret(world, e, head_model, spawn_zoxel_turret_skill(world, realm, name, magic, times), turret_range * times,
+    block_set_turret(world, e, head_model, spawn_zoxel_turret_skill(world, e, name, magic, times), turret_range * times,
         float2_multiply_float(turret_motor, times));
     return e;
 }
