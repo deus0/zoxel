@@ -3,28 +3,36 @@
 //    table and lamp, and for a two level type <type>_stairs up its stairs and <type>_upstairs at its upper lamp; then
 //    town, the town with the most homes of theirs, from above; then per facing (0 to 3) a two level home's stairs from
 //    their side, f<facing>_stair_block its first step close, f<facing>_stair_flight the flight
+//  - its nearest elder's house (home_types' elder), by day and by night: elder_square from over its town's square, elder_front
+//    from the ground there, elder_hall inside its door
 //  - at noon (its realm's clock held there); an inside view logs the light by its left window (outside, in it, the floor
 //    beside it, the room's middle)
 //  - each to tst/<dir>/home/<shot>.bmp, once the terrain round the freed camera settles; a type with no home near is
 //    skipped (logged)
 //  - run: bash bsh/tst.sh view_home; a tool (zox_tst_set_tool), in no suite
 #define zox_tst_vh_views_count 4    // a type's views, then the stairs' side views
-#define zox_tst_vh_shots_max (home_types_count * zox_tst_vh_views_count + 1 + 8)
-const char* zox_tst_vh_view_names[zox_tst_vh_views_count + 2] = { "outside", "inside", "stairs", "upstairs", "stair_block",
-    "stair_flight" };
+#define zox_tst_vh_elder_views 3
+#define zox_tst_vh_shots_max (home_types_count * zox_tst_vh_views_count + 1 + 8 + zox_tst_vh_elder_views * 2)
+const char* zox_tst_vh_view_names[zox_tst_vh_views_count + 2 + zox_tst_vh_elder_views] = { "outside", "inside", "stairs", "upstairs", "stair_block",
+    "stair_flight",
+    "square", "front", "hall" };
 // each view's eye and target in the home's frame (x across, y up from its floor, z out of its front): x and z its half
 //  size times the first plus the second in blocks, y blocks
-const float zox_tst_vh_views[zox_tst_vh_views_count + 2][2][3][2] = {
+const float zox_tst_vh_views[zox_tst_vh_views_count + 2 + zox_tst_vh_elder_views][2][3][2] = {
     { { { -1, -8 }, { 10, 0 }, { 1, 8 } }, { { 0, 0 }, { 4, 0 }, { 0, 0 } } },
     { { { 1, -1.5f }, { 3.6f, 0 }, { 0, 0 } }, { { -1, 1 }, { 2.4f, 0 }, { -1, 1.5f } } },
     { { { 1, -3.5f }, { 3.6f, 0 }, { 1, -1 } }, { { 1, -1 }, { 5.5f, 0 }, { 1, -4 } } },
     { { { -1, 1.5f }, { 7.8f, 0 }, { 1, -1.5f } }, { { -1, 1 }, { 6.8f, 0 }, { -1, 1.2f } } },
     { { { 1, -3.3f }, { 3.3f, 0 }, { 1, -1 } }, { { 1, -1 }, { 2.5f, 0 }, { 1, -1 } } },
     { { { 1, -5 }, { 4, 0 }, { 1, -2.5f } }, { { 1, -1 }, { 3.6f, 0 }, { 1, -2.5f } } },
+    { { { 0, -7 }, { 6, 0 }, { 1, 13 } }, { { 0, 0 }, { 6, 0 }, { 1, 0 } } },
+    { { { 0, 4 }, { 1.5f, 0 }, { 1, 11 } }, { { 0, 0 }, { 7, 0 }, { 1, 0 } } },
+    { { { 1, -1.2f }, { 4.6f, 0 }, { 1, -1.2f } }, { { 0, -1 }, { 3.2f, 0 }, { -1, 2 } } },
 };
 typedef struct {
     entity home;    // 0: the town from above
     byte view;
+    byte night;
     char name[32];
 } zox_tst_vh_shot;
 zox_tst_vh_shot zox_tst_vh_shots[zox_tst_vh_shots_max];
@@ -38,7 +46,7 @@ entity zox_tst_vh_town = 0;
 static inline entity zox_tst_vh_find(ecs* world, byte type, byte facing, float3 player, float scale) {
     entity nearest = 0;
     float best = 0;
-    ecs_iter_t it = ecs_each_id(world, zox_id(Home));
+    ecs_iter_t it = ecs_each_id(world, type == home_type_elder ? zox_id(ElderHouse) : zox_id(Home));
     while (ecs_each_next(&it)) {
         for (int i = 0; i < it.count; i++) {
             const entity home = it.entities[i];
@@ -80,7 +88,14 @@ static inline void zox_tst_vh_window_light(ecs* world, entity terrain, entity ho
 
 // its shots: each type's views, then the town (of those homes', the one with the most)
 static inline void zox_tst_vh_plan(ecs* world, float3 player, float scale) {
-    for (byte t = 0; t < home_types_count; t++) {
+    const entity elder = zox_tst_vh_find(world, home_type_elder, 255, player, scale);
+    for (byte v = 0; v < zox_tst_vh_elder_views * 2 && elder; v++) {
+        const byte view = zox_tst_vh_views_count + 2 + v / 2;
+        zox_tst_vh_shot* shot = &zox_tst_vh_shots[zox_tst_vh_count++];
+        *shot = (zox_tst_vh_shot) { elder, view, v & 1, { 0 } };
+        snprintf(shot->name, sizeof(shot->name), "elder_%s%s", zox_tst_vh_view_names[view], v & 1 ? "_night" : "");
+    }
+    for (byte t = 0; t < home_types_any; t++) {
         const entity home = zox_tst_vh_find(world, t, 255, player, scale);
         if (!home) {
             zox_log("[tst] view_home no [%s] home near", home_types[t].name);
@@ -88,7 +103,7 @@ static inline void zox_tst_vh_plan(ecs* world, float3 player, float scale) {
         }
         for (byte v = 0; v < (home_types[t].levels > 1 ? zox_tst_vh_views_count : 2); v++) {
             zox_tst_vh_shot* shot = &zox_tst_vh_shots[zox_tst_vh_count++];
-            *shot = (zox_tst_vh_shot) { home, v, { 0 } };
+            *shot = (zox_tst_vh_shot) { home, v, 0, { 0 } };
             snprintf(shot->name, sizeof(shot->name), "%s_%s", home_types[t].name, zox_tst_vh_view_names[v]);
         }
         const entity town = zox_get_parent(world, home);
@@ -96,12 +111,12 @@ static inline void zox_tst_vh_plan(ecs* world, float3 player, float scale) {
             zox_tst_vh_town = town;
         }
     }
-    zox_tst_vh_shots[zox_tst_vh_count++] = (zox_tst_vh_shot) { 0, 0, "town" };
+    zox_tst_vh_shots[zox_tst_vh_count++] = (zox_tst_vh_shot) { 0, 0, 0, "town" };
     for (byte f = 0; f < 4; f++) {
         const entity home = zox_tst_vh_find(world, 255, f, player, scale);
         for (byte v = 0; v < 2 && home; v++) {
             zox_tst_vh_shot* shot = &zox_tst_vh_shots[zox_tst_vh_count++];
-            *shot = (zox_tst_vh_shot) { home, zox_tst_vh_views_count + v, { 0 } };
+            *shot = (zox_tst_vh_shot) { home, zox_tst_vh_views_count + v, 0, { 0 } };
             snprintf(shot->name, sizeof(shot->name), "f%i_%s", f, zox_tst_vh_view_names[zox_tst_vh_views_count + v]);
         }
     }
@@ -128,7 +143,7 @@ static inline float3 zox_tst_vh_point(const TownHome* h, const float p[3][2], fl
 static inline void zox_tst_vh_view(ecs* world, entity terrain, const zox_tst_vh_shot* shot, float scale, float3* eye, float3* target) {
     if (shot->home) {
         const TownHome h = town_home(world, shot->home);
-        const byte inside = shot->view >= zox_tst_vh_views_count;
+        const byte inside = shot->view >= zox_tst_vh_views_count && shot->view < zox_tst_vh_views_count + 2;
         *eye = zox_tst_vh_point(&h, zox_tst_vh_views[shot->view][0], scale, inside);
         *target = zox_tst_vh_point(&h, zox_tst_vh_views[shot->view][1], scale, inside);
         return;
@@ -159,10 +174,10 @@ byte zox_tst_view_home_ready(ecs* world) {
         return 1;
     }
     const zox_tst_vh_shot* shot = &zox_tst_vh_shots[zox_tst_vh_stage];
-    // noon: its realm's clock held there (a realm starts in the morning, sun_day_start), rooms lit by day
+    // noon, or midnight: its realm's clock held there (a realm starts in the morning, sun_day_start), rooms lit by day
     const entity realm = zox_get_link(world, terrain, RealmLink);
     if (zox_valid(realm) && zox_has(realm, ClockTime)) {
-        zox_setv(realm, ClockTime, (0.5 - sun_day_start) * sun_day_length);
+        zox_setv(realm, ClockTime, ((shot->night ? 1 : 0.5) - sun_day_start) * sun_day_length);
     }
     zox_tst_aesthetic_settled = 1;
     float3 eye, target;
