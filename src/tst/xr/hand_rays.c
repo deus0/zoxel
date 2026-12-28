@@ -175,6 +175,6 @@ void zox_tst_xr_hand_rays_check(ecs* world) {
 void zox_tsts_xr_hand_rays(ecs* world) {
     zox_tst_add("xr_hand_rays", zox_tst_xr_hand_rays_ready, zox_tst_xr_hand_rays_check, 120);
     zox_tst_set_setup("xr_hand_rays", zox_tst_xr_sim_setup, 1);
-    // the game's: its door block (gam/zoxel/blocks) placed and opened in its streamed terrain
+    // the game's: its door block (src/blocks) placed and opened in its streamed terrain
     zox_tst_set_game("xr_hand_rays");
 }

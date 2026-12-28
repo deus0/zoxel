@@ -1,0 +1,4 @@
+# generated headers (zox/bsh/devops/headers.sh)
+*.h
+# pictures, sounds and other outputs to look at
+/out

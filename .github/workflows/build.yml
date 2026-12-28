@@ -1,0 +1,23 @@
+# zoxel's builds: tested, built and released by the engine's game.yml with the engine the submodule zox points at
+#  - every platform on vulkan and opengl, and web. Every monday its nightly goes to itch.io too
+name: build
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * 1'
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  game:
+    uses: deus0/zox/.github/workflows/game.yml@master
+    permissions:
+      contents: write
+    with:
+      game: zoxel
+      every_build: true
+    secrets:
+      keystore: ${{ secrets.ANDROID_KEYSTORE }}
+      keystore_password: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      butler_api_key: ${{ secrets.BUTLER_API_KEY }}
