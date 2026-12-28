@@ -21,8 +21,8 @@ const realm_quest_data realm_quests[] = {
         "Take this, for your trouble.", "Safe travels.", "The crops will wait, I suppose." } },
     { "slem scouting", 3, 0, 0, 10, 3, { "Psst, over here.", "Slems lurk past the gate.", "Thin them out, just three.",
         "Quietly now.", "Three, I said.", "Neatly done.", "A small token.", "Off you go.", "Pretend I said nothing." } },
-    { "cookie collector", 5, "cookie", "top hat", 20, 5, { "Is that a cookie I smell?", "My stash ran dry.",
-        "Bring me five cookies.", "I'll be waiting, hungrily.", "Five cookies, no fewer.", "Cookies! Glorious cookies!",
+    { "cookie collector", 5, "cookie", "top hat", 20, 5, { "Is that a cookie I smell?", "My Cookie Furnace Screams.",
+        "I require cookies!", "I'll be waiting, hungrily.", "Five cookies, no fewer.", "Cookies! Glorious cookies!",
         "A hat, for your trouble.", "Crumbs be with you.", "More for me, then." } },
 };
 

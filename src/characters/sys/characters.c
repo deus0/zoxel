@@ -28,6 +28,75 @@ static entity spawn_realm_critter_wfc(ecs* world, entity realm, entity prefab, c
     return e;
 }
 
+// how much of their walk its people go about at (Stroll), theirs about 2 metres a second: about 1.1, an elder 0.7
+#define villager_stroll 0.55f
+#define elder_stroll 0.33f
+
+// a kind wears a realm item (its WearLinks: parts' equip_worn_items), found by its name in the realm
+static void kind_wears(ecs* world, entity realm, entity kind, const char* name) {
+    const entity item = child_named(world, realm, zox_id(Item), name);
+    if (zox_valid(item)) {
+        zox_link(world, kind, WearLinks, item);
+    }
+}
+
+// a kind wears the realm's items with a tag (a guard its plate set)
+static void kind_wears_tagged(ecs* world, entity realm, entity kind, entity tag) {
+    iter it = zox_children(world, realm);
+    while (zox_children_next(it)) {
+        for (int i = 0; i < it.count; i++) {
+            if (zox_has(it.entities[i], Item) && zox_has_id(it.entities[i], tag)) {
+                zox_link(world, kind, WearLinks, it.entities[i]);
+            }
+        }
+    }
+}
+
+// guards (doc/design/towns.md): a villager kind in plate with a sword, a third of a town's people; its chance
+static byte spawn_guard_kind(ecs* world, entity realm, uint seed) {
+    const byte chance = 1;
+    char name[64];
+    generate_name(seed, name);
+    const entity e = spawn_character3_meta(world, prefab_character3_skeleton_npc, realm, seed, name, chance);
+    if (!e) {
+        return 0;
+    }
+    zox_add(e, Villager);
+    zox_add(e, Guard);
+    zox_setv(e, Stroll, villager_stroll);
+    kind_wears_tagged(world, realm, e, zox_id(Plate));
+    kind_wears_tagged(world, realm, e, zox_id(Sword));  // on its back
+    zox_setv(e, BodyBuildRange, ((float4) { 0.6f, 1, 0, 0.5f }));    // muscular, not heavy
+    link_hit_sound(world, e, realm, &hit_sound_flesh);
+    fill_character_base_stats(world, e, realm, 8, 24, 0);     // its town raises it (npcs/sys/spawn.c)
+    zox_link(world, realm, CharacterLinks, e);
+    return chance;
+}
+
+// elders: one a town, on its square (npcs/sys/elder.c), never rolled as others are (chance 0); hunched, its skin darker
+static void spawn_elder_kind(ecs* world, entity realm, uint seed) {
+    const char* wears[] = { "robe", "robe skirt", "sandals", "hood", "cane" };
+    const entity e = spawn_character3_meta(world, prefab_character3_skeleton_npc, realm, seed, "elder", 0);
+    if (!e) {
+        return;
+    }
+    zox_add(e, Villager);
+    zox_add(e, Elder);
+    zox_setv(e, BodyBuildRange, ((float4) { 0.1f, 0.4f, 0.1f, 0.5f }));
+    zox_setv(e, BodyHunch, 1);
+    zox_add(e, LeansOnHeld);
+    zox_setv(e, Stroll, elder_stroll);
+    zox_setv(e, WalkStride, 0.75f);
+    zox_setv(e, SkinShade, 0.72f);
+    for (byte i = 0; i < sizeof(wears) / sizeof(*wears); i++) {
+        kind_wears(world, realm, e, wears[i]);
+    }
+    set_ZoxName(world, e, "elder");
+    link_hit_sound(world, e, realm, &hit_sound_flesh);
+    fill_character_base_stats(world, e, realm, 8, 24, 0);
+    zox_link(world, realm, CharacterLinks, e);
+}
+
 #define ghost_alpha 0.3f   // a ghost's body: faint
 
 void character3_realm_spawn_system(iter* it) {
@@ -53,30 +122,9 @@ void character3_realm_spawn_system(iter* it) {
         entity prefab_character = prefab_character3_npc;
         // add our skeleton prefab
         if (!zox_no_humanoids) {
-            // guards (doc/design/towns.md): a villager kind in plate with a sword (sys/equipment.c), a third of a
-            //  town's people; made before the villager, the last villager kind its common one
-            generate_name(character_seed + 1, character_name);
-            const entity guard = spawn_character3_meta(world, prefab_character3_skeleton_npc, e, character_seed + 1,
-                character_name, 1);
-            if (guard) {
-                zox_add(guard, Villager);
-                zox_add(guard, Guard);
-                zox_setv(guard, BodyBuildRange, ((float4) { 0.6f, 1, 0, 0.5f }));    // muscular, not heavy
-                link_hit_sound(world, guard, e, &hit_sound_flesh);
-                fill_character_base_stats(world, guard, e, 8, 24, 0);     // its town raises it (npcs/sys/spawn.c)
-                chance_max += 1;
-                zox_link(world, e, CharacterLinks, guard);
-            }
-            // elders: one a town, on its square (npcs/sys/elder.c), never rolled as others are (chance 0)
-            const entity elder = spawn_character3_meta(world, prefab_character3_skeleton_npc, e, character_seed + 2, "elder", 0);
-            if (elder) {
-                zox_add(elder, Villager);
-                zox_add(elder, Elder);
-                set_ZoxName(world, elder, "elder");
-                link_hit_sound(world, elder, e, &hit_sound_flesh);
-                fill_character_base_stats(world, elder, e, 8, 24, 0);
-                zox_link(world, e, CharacterLinks, elder);
-            }
+            // made before the villager, the last villager kind its common one
+            chance_max += spawn_guard_kind(world, e, character_seed + 1);
+            spawn_elder_kind(world, e, character_seed + 2);
             byte chance = 2;
             generate_name(character_seed, character_name);
             entity e2 = spawn_character3_meta(
@@ -91,6 +139,7 @@ void character3_realm_spawn_system(iter* it) {
                 continue;
             }
             zox_add(e2, Villager);
+            zox_setv(e2, Stroll, villager_stroll);
             link_hit_sound(world, e2, e, &hit_sound_flesh);
             if (is_add_stats) {
                 fill_character_base_stats(world, e2, e, 4, 14, 0);

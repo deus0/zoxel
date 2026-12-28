@@ -64,7 +64,7 @@ static void zox_tst_sword_view_end(ecs* world, entity character) {
 // the held slot with the sword
 static entity zox_tst_sword_slot(ecs* world, entity character) {
     entity found = 0;
-    entity_array_d* slots = wield_slots(world, character);
+    entity_array_d* slots = held_slots(world, character);
     for (size_t k = 0; k < slots->size && !found; k++) {
         const entity item = zox_get_link(world, slots->data[k], DataLink);
         found = zox_valid(item) && zox_has(item, Sword) ? slots->data[k] : 0;

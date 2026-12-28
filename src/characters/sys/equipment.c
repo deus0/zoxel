@@ -1,5 +1,7 @@
 #define zoxel_shirt_variants 5
 #define zoxel_shorts_variants 3
+#define zoxel_cane_length 30    // in the gear's blueprint voxels, its hand to the ground
+#define zoxel_skirt_leg 12      // a robe's skirt's, how far below the hips: to about the knees
 
 
 // NOTE: Something disposes of Model when Realm Dies
@@ -71,6 +73,29 @@ static inline void realm_gear_colors(lint realm_seed, lint seed, color* cloth, c
     *trim = color_rgb_to_color(hsv_to_color_rgb((float3) { hue, seed_range(seed * 7, 10, 22), light ? value - 22 : value + 22 }));
 }
 
+// the realm's wood for what's held or worn: a hue like the skin's turned across from it, so it stands out
+static inline float3 realm_worn_wood_hsv(ecs* world, entity realm) {
+    float3 wood = color_rgb_to_hsv(color_to_color_rgb(realm_color(world, realm, (theme_pick) theme_pick_wood)));
+    const float apart = fabsf(fmodf(wood.x - realm_skin_hsv(zox_getv(realm, Seed)).x + 540, 360) - 180);
+    wood.x = apart < 60 ? fmodf(wood.x + 180, 360) : wood.x;
+    return wood;
+}
+
+// undyed cloth, its belt and folds darker: pale on any skin, a little of the wood's hue
+static inline void realm_undyed_colors(ecs* world, entity realm, lint seed, color* cloth, color* trim) {
+    const float hue = realm_worn_wood_hsv(world, realm).x;
+    *cloth = color_rgb_to_color(hsv_to_color_rgb((float3) { hue, seed_range(seed * 5, 12, 20), seed_range(seed * 3, 74, 82) }));
+    *trim = color_rgb_to_color(hsv_to_color_rgb((float3) { hue, seed_range(seed * 7, 22, 34), seed_range(seed * 3, 50, 58) }));
+}
+
+static inline void realm_cloth_colors(ecs* world, entity realm, lint seed, byte marks, color* cloth, color* trim) {
+    if (marks & cloth_draped) {
+        realm_undyed_colors(world, realm, seed, cloth, trim);
+    } else {
+        realm_gear_colors(zox_getv(realm, Seed), seed, cloth, trim);
+    }
+}
+
 // cubey gear, from blueprints at the chest's depth (body_parts.c), so its voxels line up with the body's
 static inline entity2 spawn_realm_gear(ecs* world, entity realm, lint seed, const char* name, byte slot_type, entity blueprint) {
     return spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, slot_type, blueprint);
@@ -89,7 +114,7 @@ entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint s
     const byte drop = bicep_size.y / 3;
     const lint seed = zox_getv(realm, Seed) * seed_shift;
     color cloth, trim;
-    realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
+    realm_cloth_colors(world, realm, seed, marks, &cloth, &trim);
     // a blueprint a build, fitted to it alone (gear_builds_spawn): the body wears its build's
     entity blueprints[zoxel_body_builds_count];
     for (byte b = 0; b < zoxel_body_builds_count; b++) {
@@ -108,7 +133,9 @@ entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint s
     const entity2 shirt = spawn_realm_gear(world, realm, seed, name, zox_slot_shirt, blueprints[0]);
     gear_builds_spawn(world, shirt.y, realm, blueprints, body_parts_depth(), seed, zoxel_body_builds,
         zoxel_body_builds_count);
-    zox_add(shirt.x, Shirt);
+    if (!(marks & cloth_draped)) {      // a robe is its kind's alone (WearLinks), not for anyone to wear
+        zox_add(shirt.x, Shirt);
+    }
     if (ripped) {
         zox_add(shirt.x, RippedCloth);
     }
@@ -129,11 +156,17 @@ entity spawn_realm_shorts(ecs* world, entity realm, const char* name, lint seed_
     const byte2 legs_x = { thigh_x - thigh_offset, thigh_x + thigh_offset };
     const lint seed = zox_getv(realm, Seed) * seed_shift;
     color cloth, trim;
-    realm_gear_colors(zox_getv(realm, Seed), seed, &cloth, &trim);
+    realm_cloth_colors(world, realm, seed, marks, &cloth, &trim);
+    const byte leg = marks & cloth_draped ? zoxel_skirt_leg : zox_shorts_leg;
     const entity blueprint = spawn_blueprint_shorts(world, hips_size, thigh_size, legs_x, nodegraph_max_depth,
-        cloth, trim, margin, zox_shorts_leg, marks);
+        cloth, trim, margin, leg, marks);
     const entity shorts = spawn_realm_gear(world, realm, seed, name, zox_slot_shorts, blueprint).x;
-    zox_add(shorts, Shorts);
+    if (marks & cloth_draped) {
+        zox_add(shorts, Skirt);
+        zox_setv(shorts, ItemOffset, ((int3) { 0, zox_shorts_leg - leg, 0 }));
+    } else {
+        zox_add(shorts, Shorts);
+    }
     return shorts;
 }
 
@@ -257,6 +290,29 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
     }
 }
 
+// what an elder wears: a robe of undyed cloth over one shoulder, its skirt to the knees, sandals, the same cloth
+//  up over its head as a hood, a cane of its wood
+#define elder_robe_seed 6131
+static void spawn_realm_elder_gear(ecs* world, entity realm, lint seed) {
+    color cloth, trim;
+    realm_undyed_colors(world, realm, zox_getv(realm, Seed) * elder_robe_seed, &cloth, &trim);     // the robe's
+    const byte3 head = body_part_voxels(player_head_scale, 1);
+    const byte down = head.y + hood_under;
+    const entity hood = spawn_realm_gear(world, realm, seed, "hood", zox_slot_hat, spawn_blueprint_hood(world,
+        (byte3) { head.x, down + 2, head.z + 1 + hood_back }, (byte2) { head.x - 5, head.y - 4 }, hood_under + 3, nodegraph_max_depth, cloth, trim)).x;
+    zox_setv(hood, ItemOffset, ((int3) { 0, body_to_gear_blueprint(zoxel_hat_offset()) - down, -hood_back / 2 }));
+    const color wood = color_rgb_to_color(hsv_to_color_rgb(realm_worn_wood_hsv(world, realm)));
+    const entity cane = spawn_realm_gear(world, realm, seed + 1, "cane", zox_slot_held,
+        spawn_blueprint_cane(world, zoxel_cane_length, nodegraph_max_depth, wood, ore_trim_color(wood))).x;
+    zox_setv(cane, ItemOffset, ((int3) { 0, (cane_wide - zoxel_cane_length) / 2, 0 }));
+    // one seed for both, so one cloth
+    spawn_realm_shirt(world, realm, "robe", elder_robe_seed, 1, 1, cloth_draped);
+    spawn_realm_shorts(world, realm, "robe skirt", elder_robe_seed, 1, cloth_draped);
+    const byte3 foot = body_part_voxels(player_foot_scale, 1);
+    spawn_realm_gear(world, realm, seed + 2, "sandals", zox_slot_shoes, spawn_blueprint_sandal(world, foot, nodegraph_max_depth,
+        ore_trim_color(wood), wood, 1, foot.y));
+}
+
 // a head to swap for one's own (the Head slot, a hat over it), made from the head item, so after the body parts
 //  (GenerateBodies)
 static void spawn_realm_chicken_head(ecs* world, entity realm) {
@@ -339,6 +395,7 @@ void equips_realm_spawn_system(iter* it) {
             spawn_realm_plate_set(world, e, ore, zox_getv(e, Seed) * 9431);
         }
         spawn_realm_swords(world, e, zox_getv(e, Seed) * 7121);
+        spawn_realm_elder_gear(world, e, zox_getv(e, Seed) * 6143);
         zox_logv("Realm [bodys] [X] spawned.");
     }
     zox_sys_on_end();
@@ -375,48 +432,6 @@ static inline void zoxel_town_outfit(lint seed, byte* shirt, byte* shorts) {
     *shorts = seed_range((uint) seed + 0x9E3779B9u, 0, zoxel_shorts_variants);
 }
 
-// worn in a gear slot, in place of what was
-static void npc_wear(ecs* world, entity e, entity slot, entity item) {
-    const entity worn = zox_get_link(world, slot, DataLink);
-    if (zox_valid(worn)) {
-        zox_delete(worn);
-    }
-    zox_set_link(world, slot, DataLink, spawn_user_item(world, e, item));
-}
-
-// an elder is known by its hat, the realm's magician hat
-static byte zoxel_elder_equip(ecs* world, entity e, entity chest_slot, entity realm) {
-    const entity hat = child_named(world, realm, zox_id(Item), "magician hat");
-    const entity slot = zox_valid(hat) ? get_equip_slot_in_children(world, chest_slot, zox_id(HatSlot)) : 0;
-    if (!slot) {
-        return 0;
-    }
-    npc_wear(world, e, slot, hat);
-    return 1;
-}
-
-// a guard (doc/design/towns.md) over its clothes: the realm's plate set (Plate) and a sword (Sword) in its right hand's held slot (npcs
-//  have no action bar to draw it from: on its back), in place of the hat and shoes every character's given (character_equips_system)
-static byte zoxel_guard_equip(ecs* world, entity e, entity chest_slot, const entity* realm_items, uint count) {
-    entity_array_d* slots = get_equip_slots_in_children(world, chest_slot, zox_id(EquipSlot));
-    entity_array_d* held = wield_slots(world, e);
-    const entity hand = held->size ? held->data[0] : 0;
-    dispose_entity_array_d(held);
-    byte placed = 0;
-    for (size_t k = 0; k < slots->size; k++) {
-        for (uint j = 0; j < count; j++) {
-            if ((zox_has(realm_items[j], Plate) || (zox_has(realm_items[j], Sword) && slots->data[k] == hand)) &&
-                can_place_in_slot(world, slots->data[k], realm_items[j])) {
-                npc_wear(world, e, slots->data[k], realm_items[j]);
-                placed = 1;
-                break;
-            }
-        }
-    }
-    dispose_entity_array_d(slots);
-    return placed;
-}
-
 void character_npc_equips_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -437,21 +452,18 @@ void character_npc_equips_system(iter* it) {
         if (!zox_valid(realm) || !zox_valid(chest_slot)) {
             continue;
         }
-        entity_array_d* items = zox_children_collect(world, realm, zox_id(Item));
-        const entity* realm_items = items->data;
-        const uint count = items->size;
+        // what anyone may wear, not a kind's own (a robe)
+        entity_array_d* shirts = zox_children_collect(world, realm, zox_id(Shirt));
+        entity_array_d* pants = zox_children_collect(world, realm, zox_id(Shorts));
         byte shirt_index, shorts_index;
         zoxel_town_outfit(seed->value, &shirt_index, &shorts_index);
-        const entity shirt = find_slot_type_index(world, realm_items, count, zox_slot_shirt, shirt_index);
-        const entity shorts = find_slot_type_index(world, realm_items, count, zox_slot_shorts, shorts_index);
+        const entity shirt = find_slot_type_index(world, shirts->data, shirts->size, zox_slot_shirt, shirt_index);
+        const entity shorts = find_slot_type_index(world, pants->data, pants->size, zox_slot_shorts, shorts_index);
         byte body_updated = equip_item(world, e, chest_slot, zox_id(ShirtSlot), shirt);
         body_updated |= equip_item(world, e, chest_slot, zox_id(ShortsSlot), shorts);
-        if (zox_has(e, Guard)) {
-            body_updated |= zoxel_guard_equip(world, e, chest_slot, realm_items, count);
-        } else if (zox_has(e, Elder)) {
-            body_updated |= zoxel_elder_equip(world, e, chest_slot, realm);
-        }
-        dispose_entity_array_d(items);
+        body_updated |= equip_worn_items(world, e, chest_slot);     // its kind's (WearLinks), over its clothes
+        dispose_entity_array_d(shirts);
+        dispose_entity_array_d(pants);
         if (body_updated) {
             dirty->value = zox_generate_body_start;
         }

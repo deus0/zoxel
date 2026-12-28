@@ -74,6 +74,7 @@ void zox_systems_zoxel_characters(ecs* world) {
         [none] realms.Realm,
         [none] characters.GenerateCharacters,
         [none] !stats.GenerateStats,
+        [none] !parts.GenerateGear,
         [none] !parts.GeneratePartGear
     );
     zox_on_add(realm_characters_generate_event, [out] core.GenerateCounter, [none] realms.Realm, [none] core.Generating);

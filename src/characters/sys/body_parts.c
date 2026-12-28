@@ -129,11 +129,12 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
         }
 }
 
-// the builds a realm's parts are made in, muscle and fat (parts' fun/build.c): a body's parts the nearest its own, the
+// the builds a realm's parts are made in, muscle, fat and hunch (parts' fun/build.c): a body's parts the nearest its own, the
 //  first its items' own (their icons, a body with none)
-//  - average, then lean, muscular, fat and both: a body type each
-static const float2 zoxel_body_builds[] = { body_build_middle, { 0, 0 }, { 1, 0 }, { 0, 1 }, { 1, 1 } };
-#define zoxel_body_builds_count (sizeof(zoxel_body_builds) / sizeof(float2))
+//  - average, then lean, muscular, fat and both: a body type each; then hunched, lean
+static const float3 zoxel_body_builds[] = { body_build_middle, { 0, 0, 0 }, { 1, 0, 0 }, { 0, 1, 0 }, { 1, 1, 0 }, { 0.25f, 0.3f, 1 } };
+#define zoxel_body_builds_count (sizeof(zoxel_body_builds) / sizeof(float3))
+#define zoxel_limb_builds_count (zoxel_body_builds_count - 1)   // less the hunched one, only a chest's (and its shirts')
 #define zoxel_body_build zoxel_body_builds[0]
 
 // how much muscle (x) and fat (y) show on each part: a thigh and upper arm carry fat, a shoulder and calf muscle
@@ -244,7 +245,7 @@ void bodys_realm_spawn_system(iter* it) {
             entity blueprint = spawn_blueprint_hips(world, shape, blueprint_depth, skin_color, bone_color, zoxel_body_build);
             const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "hips", zox_slot_hips, blueprint,
                 blueprint_scale, dbg_log);
-            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_limb_builds_count,
                 shape, hips_lobes);
         }
         // Thigh
@@ -260,7 +261,7 @@ void bodys_realm_spawn_system(iter* it) {
                 (uint) body_seed + spawn_count * 7919u, zoxel_body_build);
             const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "thigh", zox_slot_lthigh, blueprint,
                 blueprint_scale, dbg_log);
-            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_limb_builds_count,
                 shape, limb_lobes);
         }
         // Calf
@@ -275,7 +276,7 @@ void bodys_realm_spawn_system(iter* it) {
                 (uint) body_seed + spawn_count * 7919u, zoxel_body_build);
             const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "calf", zox_slot_lcalf, blueprint,
                 blueprint_scale, dbg_log);
-            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_limb_builds_count,
                 shape, limb_lobes);
         }
         // Feet
@@ -314,7 +315,7 @@ void bodys_realm_spawn_system(iter* it) {
                 (uint) body_seed + spawn_count * 7919u, zoxel_body_build);
             const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "shoulder", zox_slot_lshoulder,
                 blueprint, blueprint_scale, dbg_log);
-            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_limb_builds_count,
                 shape, limb_lobes);
         }
         // Bicep
@@ -329,7 +330,7 @@ void bodys_realm_spawn_system(iter* it) {
                 (uint) body_seed + spawn_count * 7919u, zoxel_body_build);
             const entity2 part = spawn_zoxel_body_part(world, e, seed, model_depth, "bicep", zox_slot_lbicep, blueprint,
                 blueprint_scale, dbg_log);
-            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_body_builds_count,
+            part_builds_spawn(world, part, blueprint, model_depth, seed, zoxel_body_builds, zoxel_limb_builds_count,
                 shape, limb_lobes);
         }
         // Forearms
