@@ -103,6 +103,36 @@ static void spawn_elder_kind(ecs* world, entity realm, uint seed) {
     zox_link(world, realm, CharacterLinks, e);
 }
 
+// merchants: a kind each a suit there is (spawn_realm_suits), so as rich as its dye (its rarity), a shop's town picks which;
+//  never rolled (chance 0), well fed
+static void spawn_merchant_kinds(ecs* world, entity realm, uint seed) {
+    const char* names[] = { "village merchant", "town merchant", "city merchant" };
+    const char* wears[] = { "coat", "waistcoat", "trousers" };
+    for (byte i = 0; i < 3; i++) {
+        const byte tier = suit_worst_dye + i;
+        const entity dye = find_dye(world, realm, tier);
+        const entity e = dye ? spawn_character3_meta(world, prefab_character3_skeleton_npc, realm, seed + i, names[i], 0) : 0;
+        if (!e) {
+            continue;
+        }
+        zox_add(e, Villager);
+        zox_add(e, Merchant);
+        zox_add_id(e, rarity_tag(tier));
+        zox_setv(e, BodyBuildRange, ((float4) { 0, 0.3f, 0.7f, 1 }));
+        zox_setv(e, Stroll, villager_stroll);
+        for (byte j = 0; j < 3; j++) {
+            char name[64];
+            ore_thing_name(world, dye, wears[j], name, sizeof(name));
+            kind_wears(world, realm, e, name);
+        }
+        kind_wears(world, realm, e, "good shoes");
+        set_ZoxName(world, e, names[i]);
+        link_hit_sound(world, e, realm, &hit_sound_flesh);
+        fill_character_base_stats(world, e, realm, 4, 14, 0);
+        zox_link(world, realm, CharacterLinks, e);
+    }
+}
+
 #define ghost_alpha 0.3f   // a ghost's body: faint
 
 void character3_realm_spawn_system(iter* it) {
@@ -128,6 +158,7 @@ void character3_realm_spawn_system(iter* it) {
             // made before the villager, the last villager kind its common one
             spawn_guard_kind(world, e, character_seed + 1);
             spawn_elder_kind(world, e, character_seed + 2);
+            spawn_merchant_kinds(world, e, character_seed + 3);
             byte chance = 2;
             generate_name(character_seed, character_name);
             entity e2 = spawn_character3_meta(

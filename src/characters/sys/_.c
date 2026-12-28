@@ -49,6 +49,7 @@ void zox_systems_zoxel_characters(ecs* world) {
         [out] core.GenerateCounter,
         [none] realms.Realm,
         [none] parts.GenerateGear,
+        [none] !colorz.GenerateDyes,
         [none] !shapes3.GenerateShapes,
         [none] !stats.GenerateStats,
         [none] !blocks.GenerateBlocks,
