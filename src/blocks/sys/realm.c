@@ -32,7 +32,8 @@ void blocks_realm_spawn_system(iter* it) {
         spawn_zoxel_block_oil(world, e, s);
         spawn_zoxel_block_gravity_cube(world, e, s);
         spawn_zoxel_block_chest(world, e, s);
-        spawn_zoxel_block_ores(world, e, s);
+        ore_metal metals[ore_metals_max];
+        const byte metals_count = spawn_zoxel_block_ores(world, e, s, metals);
         // a home's (towns/fun/home.c): 1 x 1 x 1, placed facing their placer, light passing them
         spawn_zoxel_block_table(world, e, s);
         spawn_zoxel_block_table_lamp(world, e, s);
@@ -56,6 +57,7 @@ void blocks_realm_spawn_system(iter* it) {
         spawn_zoxel_block_torch(world, e, s);
         spawn_zoxel_block_dungeon_floor(world, e, s);
         spawn_zoxel_block_dungeon_ceiling(world, e, s);
+        spawn_zoxel_block_turrets(world, e, metals, metals_count);
         zox_add(e, BlocksDirty);
         if (dbg_log) {
             zox_log("Realm [%s] Spawning [Blocks]", zox_get_name(e));

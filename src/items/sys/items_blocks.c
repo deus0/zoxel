@@ -35,6 +35,7 @@ void items_realm_spawn_system(iter* it) {
             zox_log("Spawning [%i] Block Items on Realm", blocks->length);
         }
         entity previous_soil_item = 0, previous_wood_item = 0;
+        int turrets = 0;
         for (int j = 0; j < blocks->length; j++) {
             entity block = blocks->value[j];
             if (!zox_valid(block)) {
@@ -61,6 +62,13 @@ void items_realm_spawn_system(iter* it) {
             if (zox_valid(item) && zox_has(block, BlockOre)) {
                 char key[24];
                 ore_thing_key(world, block, NULL, key, sizeof(key));
+                zox_set_persistent_name(world, item, key);
+            }
+            // a metal's too, turret, turret_2..: a zoxball's way (zoxballs.c), one an ore in their order
+            if (zox_valid(item) && zox_has(block, BlockTurret)) {
+                char key[24];
+                snprintf(key, sizeof(key), turrets ? "turret_%i" : "turret", turrets + 1);
+                turrets++;
                 zox_set_persistent_name(world, item, key);
             }
             // NOTE: If soil grass, just use last soil item in list (should be before it)

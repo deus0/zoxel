@@ -30,6 +30,7 @@
 #include "weapon_rack.c"
 #include "sign.c"
 #include "torch.c"
+#include "turret.c"
 #include "clay_pot.c"
 #include "dungeon_wall.c"
 #include "dungeon_floor.c"
