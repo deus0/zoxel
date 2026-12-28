@@ -71,7 +71,7 @@ cd zoxel
 make run
 ```
 
-- Linux needs git, make, gcc, cmake and what `bash zox/bsh/deps.sh` lists (apt's names); on Windows use git bash
+- Linux needs git, make, gcc, cmake and what `bash zox/bsh/deps.sh` lists (apt's names); on Windows git for Windows and make, from any shell
 - The first run gets the engine, its [submodule](https://git-scm.com/docs/git-submodule), and what that builds with
 
 | Command | Does |
