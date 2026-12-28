@@ -116,20 +116,17 @@ void character3_realm_spawn_system(iter* it) {
     zox_sys_begin();
     zox_sys_out(GenerateCounter);
     zox_sys_in(Seed);
-    zox_sys_out(CharactersChanceMax);
     for (int i = 0; i < it->count; i++) {
         zox_sys_e();
         zox_sys_o(GenerateCounter, counter);
         zox_sys_i(Seed, seed);
-        zox_sys_o(CharactersChanceMax, chance);
         generate_step_end(world, e, zox_id(GenerateCharacters), counter);
         uint character_seed = seed->value + seed_shift;
-        byte chance_max = 0;
         entity prefab_character = prefab_character3_npc;
         // add our skeleton prefab
         if (!zox_no_humanoids) {
             // made before the villager, the last villager kind its common one
-            chance_max += spawn_guard_kind(world, e, character_seed + 1);
+            spawn_guard_kind(world, e, character_seed + 1);
             spawn_elder_kind(world, e, character_seed + 2);
             byte chance = 2;
             generate_name(character_seed, character_name);
@@ -155,7 +152,6 @@ void character3_realm_spawn_system(iter* it) {
             generate_name(character_seed, name);
             set_ZoxName(world, e2, name);
             // Links
-            chance_max += chance;
             zox_link(world, e, CharacterLinks, e2);
             character_seed += seed_shift;
             // a ghost (doc/design/ghosts.md): XR's while its body's down, never spawned (a ghost monster: Monster too)
@@ -230,7 +226,6 @@ void character3_realm_spawn_system(iter* it) {
            // set_ZoxName(world, e2, name);
             // Links
             zox_link(world, e, CharacterLinks, e2);
-            chance_max += chance;
             // NOTE: This crashes it
             // ecs_defer_end(world);
             if (is_add_stats) {
@@ -294,7 +289,6 @@ void character3_realm_spawn_system(iter* it) {
             if (!is_characters_instanced) {
                 zox_add(e2, CharacterUnique);
             }
-            chance_max += chance;
             float soul_value = (float)(souls[j]);
             float health = (float)(healths[j]);
             if (is_add_stats) {
@@ -308,19 +302,15 @@ void character3_realm_spawn_system(iter* it) {
         const entity chook = spawn_realm_critter_wfc(world, e, prefab_character, "chicken", "chook", character_seed,
             wfc_chance, 1, 4, (float3) { 0.9f, 0.8f, 0.8f }, (float3) { 1.3f, 1.2f, 1.4f });
         if (chook) {
-            chance_max += wfc_chance;
             if (chicken_loot) {
                 zox_set_link(world, chook, LootLink, chicken_loot);
             }
         }
         character_seed += seed_shift;
         // No shorter than the source: its face on top needs the room.
-        if (spawn_realm_critter_wfc(world, e, prefab_character, "mrpenguin", "pengu", character_seed, wfc_chance, 2, 8,
-            (float3) { 0.9f, 1, 0.8f }, (float3) { 1.3f, 1.25f, 1.4f })) {
-            chance_max += wfc_chance;
-        }
+        spawn_realm_critter_wfc(world, e, prefab_character, "mrpenguin", "pengu", character_seed, wfc_chance, 2, 8,
+            (float3) { 0.9f, 1, 0.8f }, (float3) { 1.3f, 1.25f, 1.4f });
         character_seed += seed_shift;
-        chance->value = chance_max;
         zox_logv("Realm [characters] [X] spawned");
     }
     zox_sys_on_end();

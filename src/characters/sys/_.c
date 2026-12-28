@@ -70,7 +70,6 @@ void zox_systems_zoxel_characters(ecs* world) {
         zoxp_spawn,
         [out] core.GenerateCounter,
         [in] core.Seed,
-        [out] characters3.CharactersChanceMax,
         [none] realms.Realm,
         [none] characters.GenerateCharacters,
         [none] !stats.GenerateStats,
