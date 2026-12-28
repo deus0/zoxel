@@ -25,7 +25,7 @@ void zox_tst_chest_open_setup() {
     zox_disable_vodes = 0;
 }
 
-// a block placed (its tag, its turn) with ground under it, in air near the character (3 blocks clear in
+// a block placed (its tag, its turn) with ground under it and before it, in air near the character (3 blocks clear in
 //  front for a player to stand in), 0 if there's no such air in its chunk column yet
 static inline byte zox_tst_vode_place(ecs* world, entity character, entity tag, byte direction, int3* placed) {
     const entity terrain = zox_get_link(world, character, TerrainLink);
@@ -43,6 +43,12 @@ static inline byte zox_tst_vode_place(ecs* world, entity character, entity tag, 
         }
         const byte value = zox_getv(zox_tst_fplace_block(world, realm, tag), BlockIndex);
         zox_tst_check(zox_tst_place_supported(world, terrain, realm, base, value, direction), "the block wasn't placed");
+        // a floor two blocks before it (zox_tst_chest_stand), 3 by 3: with none they fall out of its reach and its window shuts
+        const byte ground = zox_tst_ground_voxel(world, realm);
+        const int3 front = block_direction_offset(direction, (int3) { 0, 0, 2 });
+        for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) {
+            zox_tst_place_supported(world, terrain, realm, (int3) { base.x + front.x + x, base.y - 1, base.z + front.z + z }, ground, 0);
+        }
         *placed = base;
         return 1;
     }
