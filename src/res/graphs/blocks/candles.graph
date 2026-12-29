@@ -1,0 +1,17 @@
+# three candles of different heights on a small metal dish, each with a wick and a glowing flame
+block candles fill=wax decor=1
+tint wax
+tint dark brightness=0.6
+swatch dish color=metal
+swatch flame color=glow glow=255
+block box voxel=dish position=2,0,2 size=12,1,12 bulge=0      # the dish, round
+block box voxel=wax position=4,1,4 size=2,10,2                # the tall candle
+block box voxel=wax position=7,1,7 size=2,4,2                  # the short candle
+block box voxel=wax position=10,1,10 size=2,7,2                # the middle candle
+block box voxel=dark position=4,11,4 size=1,1,1                # the wicks
+block box voxel=dark position=7,5,7 size=1,1,1
+block box voxel=dark position=10,8,10 size=1,1,1
+block box voxel=flame position=4,12,4 size=1,2,1               # the flames
+block box voxel=flame position=7,6,7 size=1,2,1
+block box voxel=flame position=10,9,10 size=1,2,1
+surface voxel=dish of=metal

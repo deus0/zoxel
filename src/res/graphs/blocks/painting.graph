@@ -1,0 +1,17 @@
+# a painting: it hangs flat at the back, a wooden frame round a small landscape, sky, a hill and a sun, made of thin boxes
+block painting fill=wood decor=1
+tint wood
+swatch sky color=sky
+swatch hill color=grass
+swatch sun color=gold
+block box voxel=wood position=0,0,0 size=16,2,2        # the frame's bottom rail
+block box voxel=wood position=0,14,0 size=16,2,2       # the top
+block box voxel=wood position=0,0,0 size=2,16,2        # the left
+block box voxel=wood position=14,0,0 size=2,16,2       # the right
+block box voxel=sky position=2,2,0 size=12,12,1        # the sky
+block box voxel=hill position=2,2,1 size=12,4,1        # the hill across the bottom
+block box voxel=sun position=9,10,1 size=3,3,1         # the sun above the hill
+surface voxel=wood of=wood
+surface voxel=sky of=cloth
+surface voxel=hill of=cloth
+surface voxel=sun of=cloth

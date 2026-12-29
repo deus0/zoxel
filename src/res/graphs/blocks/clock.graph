@@ -1,0 +1,20 @@
+# a tall clock: a narrow wooden case on a wider foot and head, a pale face with two dark hands on +z, a metal pendulum in a dark opening below
+block clock fill=wood decor=1
+tint wood
+tint dark brightness=0.6
+swatch face color=bone            # the pale face, if bone is a pick
+swatch brass color=metal
+block box voxel=wood position=2,0,4 size=12,2,8        # the foot, wider than the case
+block box voxel=wood position=5,2,4 size=6,12,7        # the narrow case
+block box voxel=wood position=4,14,4 size=8,2,8        # the head, wider again
+block box voxel=face position=5,8,11 size=6,6,1        # the pale face on the front
+block box voxel=dark position=7,10,12 size=1,3,1       # the minute hand, pointing up
+block box voxel=dark position=8,10,12 size=2,1,1       # the hour hand, pointing right
+block box voxel=0 position=6,2,8 size=4,6,4            # the opening for the pendulum
+block box voxel=dark position=6,2,8 size=4,6,1         # its dark back
+block box voxel=brass position=7,2,9 size=2,5,1        # the pendulum rod
+block box voxel=brass position=6,2,9 size=4,2,1        # its bob
+surface voxel=wood of=wood
+surface voxel=dark of=wood
+surface voxel=face of=cloth
+surface voxel=brass of=metal

@@ -1,0 +1,14 @@
+# a chair: a seat 8 up on four legs, a back of slats at -z so it's sat in facing +z
+block chair fill=wood decor=1
+tint wood
+tint dark brightness=0.6
+block box voxel=wood position=2,7,2 size=12,2,12            # the seat
+block box voxel=dark position=2,0,2 size=2,7,2              # the legs
+block box voxel=dark position=12,0,2 size=2,7,2
+block box voxel=dark position=2,0,12 size=2,7,2
+block box voxel=dark position=12,0,12 size=2,7,2
+block box voxel=wood position=2,9,2 size=2,7,2              # the back slats, to the top
+block box voxel=wood position=7,9,2 size=2,7,2
+block box voxel=wood position=12,9,2 size=2,7,2
+surface voxel=wood of=wood
+surface voxel=dark of=wood

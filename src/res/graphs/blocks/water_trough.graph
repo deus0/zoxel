@@ -1,0 +1,12 @@
+# water trough: a long low wooden trough on two feet, water in it a little under the rim
+block water trough fill=wood
+tint wood
+tint dark brightness=0.6
+swatch water color=water
+block box voxel=dark position=2,0,5 size=2,4,6                  # the feet
+block box voxel=dark position=12,0,5 size=2,4,6
+block box voxel=wood position=0,4,4 size=16,6,8                  # the trough
+block box voxel=0 position=1,5,5 size=14,6,6                      # hollow it out
+block box voxel=water position=1,5,5 size=14,4,6                  # the water, filling to under the rim
+surface voxel=wood of=wood
+surface voxel=dark of=wood

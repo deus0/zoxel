@@ -1,0 +1,19 @@
+# a wardrobe: a tall box, two doors on +z with a dark gap between, a knob on each, short feet and a thin top that sticks out
+block wardrobe fill=wood decor=1
+tint wood
+tint dark brightness=0.6
+swatch knob color=metal
+block box voxel=dark position=2,0,2 size=2,2,2               # the feet
+block box voxel=dark position=12,0,2 size=2,2,2
+block box voxel=dark position=2,0,12 size=2,2,2
+block box voxel=dark position=12,0,12 size=2,2,2
+block box voxel=wood position=2,2,2 size=12,12,12             # the body
+block box voxel=dark position=3,3,14 size=10,10,1              # the dark behind the doors, seen in the gap
+block box voxel=wood position=3,3,14 size=4,10,1               # the doors
+block box voxel=wood position=9,3,14 size=4,10,1
+block box voxel=knob position=6,8,15 size=1,1,1                # the knobs, one on each door
+block box voxel=knob position=9,8,15 size=1,1,1
+block box voxel=wood position=1,14,1 size=14,2,14              # the thin top, overhanging
+surface voxel=wood of=wood
+surface voxel=dark of=wood
+surface voxel=knob of=metal

@@ -1,0 +1,10 @@
+# fence: a post at each end and two bars between, in the middle of z, so two beside each other go on as one
+block fence fill=wood
+tint wood
+tint dark brightness=0.6
+block box voxel=dark position=0,0,7 size=2,12,2                   # the posts
+block box voxel=dark position=14,0,7 size=2,12,2
+block box voxel=wood position=0,4,7 size=16,2,2                    # the bars
+block box voxel=wood position=0,9,7 size=16,2,2
+surface voxel=wood of=wood
+surface voxel=dark of=wood

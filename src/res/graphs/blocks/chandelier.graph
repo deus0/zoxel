@@ -1,0 +1,22 @@
+# a chandelier hung from the top by a thin chain, two crossed bars, a candle with a wick and a glowing flame at each end
+block chandelier fill=metal decor=1
+tint metal
+tint dark brightness=0.6
+swatch wax color=wax
+swatch flame color=glow glow=255
+block box voxel=metal position=7,7,7 size=3,9,3        # the chain, from the bars up to y16
+block box voxel=metal position=0,6,7 size=16,1,2       # the bar along x
+block box voxel=metal position=7,6,0 size=2,1,16       # the bar along z
+block box voxel=wax position=1,7,7 size=2,4,2          # the candle at the x bar's left end
+block box voxel=wax position=13,7,7 size=2,4,2         # the candle at the x bar's right end
+block box voxel=wax position=7,7,1 size=2,4,2          # the candle at the z bar's back end
+block box voxel=wax position=7,7,13 size=2,4,2         # the candle at the z bar's front end
+block box voxel=dark position=1,11,7 size=1,1,1        # the wicks
+block box voxel=dark position=13,11,7 size=1,1,1
+block box voxel=dark position=7,11,1 size=1,1,1
+block box voxel=dark position=7,11,13 size=1,1,1
+block box voxel=flame position=1,12,7 size=1,2,1       # the flames
+block box voxel=flame position=13,12,7 size=1,2,1
+block box voxel=flame position=7,12,1 size=1,2,1
+block box voxel=flame position=7,12,13 size=1,2,1
+surface voxel=metal of=metal
