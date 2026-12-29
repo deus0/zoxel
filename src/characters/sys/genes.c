@@ -3,7 +3,7 @@
 //  - a body with any of them at its least or most walks, and stands up to a hit (the engine's tst genes_walk, --game zoxel, reads this list)
 static Genes person_genes(void) {
     const Gene list[] = {
-        { "height", 1.4f, 2, 1.5f, 1.85f, zox_id(HeightFloat), 0 },     // metres, its clothes too
+        { "height", 1.4f, 2, 1.5f, 1.8f, zox_id(HeightFloat), 0 },     // metres, its clothes too
         { "muscle", 0, 1, 0, 1, zox_id(BodyBuild), offsetof(float3, x) },
         { "fat", 0, 1, 0, 1, zox_id(BodyBuild), offsetof(float3, y) },
         { "hunch", 0, 1, 0, 0.25f, zox_id(BodyBuild), offsetof(float3, z) },
