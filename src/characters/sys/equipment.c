@@ -251,6 +251,7 @@ static inline entity spawn_realm_plate(ecs* world, entity realm, lint seed, enti
     char key[48];
     ore_thing_key(world, ore, piece, key, sizeof(key));
     zox_set_persistent_name(world, e, key);
+    thing_made_of(world, e, ore);
     return e;
 }
 
@@ -284,6 +285,7 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
     char helm_key[48];
     ore_thing_key(world, ore, "helm", helm_key, sizeof(helm_key));
     zox_set_persistent_name(world, helm, helm_key);
+    thing_made_of(world, helm, ore);
     spawn_realm_plate(world, realm, seed + 1, ore, "cuirass", zox_slot_armour,
         (byte3) { chest.x + m, chest.y, chest.z + m }, 2, 3, colour, trim);
     spawn_realm_plate(world, realm, seed + 2, ore, "pauldron", zox_slot_shoulder_guard,
@@ -329,6 +331,7 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
             char key[48];
             ore_thing_key(world, ore, "sword", key, sizeof(key));
             zox_set_persistent_name(world, sword, key);
+            thing_made_of(world, sword, ore);
             zox_setv(sword, ItemOffset, sword_grip_offset(20, 6));
             zox_setv(sword, SlotType, zox_slot_held);
             zox_setv(sword, WarmupTime, 0.6f);   // its draw from the back (actions/fun/wield.c)
@@ -390,14 +393,17 @@ static void spawn_realm_suits(ecs* world, entity realm, lint seed) {
         }
         const color coat = zox_getv(dye, Color), under = zox_getv(under_dye, Color);
         ore_thing_name(world, dye, "coat", name, sizeof(name));
-        spawn_realm_chest_cloth(world, realm, name, zox_slot_armour, seed + tier, (garment_colors) { coat, shade_color(coat, 0.6f, 0.8f), gold },
+        const entity tailed = spawn_realm_chest_cloth(world, realm, name, zox_slot_armour, seed + tier, (garment_colors) { coat, shade_color(coat, 0.6f, 0.8f), gold },
             0, sleeve_long, 0, 0, (byte3) { 13, 11, 12 }, suit_builds, builds, &coats);
         ore_thing_name(world, dye, "waistcoat", name, sizeof(name));
-        spawn_realm_chest_cloth(world, realm, name, zox_slot_shirt, seed + 8 + tier, (garment_colors) { under, shade_color(coat, 0.8f, 1), linen },
+        const entity waistcoat = spawn_realm_chest_cloth(world, realm, name, zox_slot_shirt, seed + 8 + tier, (garment_colors) { under, shade_color(coat, 0.8f, 1), linen },
             0, 0, 0, cloth_buttons | cloth_vee, byte3_zero, suit_builds, builds, &waistcoats);
         ore_thing_name(world, dye, "trousers", name, sizeof(name));
         const color cloth = shade_color(coat, 0.6f, 0.4f);
-        spawn_realm_leg_cloth(world, realm, name, seed + 16 + tier, (garment_colors) { cloth, shade_color(cloth, 0.8f, 1), linen }, 1, zoxel_trousers_leg, cloth_round, &trousers);
+        const entity worn = spawn_realm_leg_cloth(world, realm, name, seed + 16 + tier, (garment_colors) { cloth, shade_color(cloth, 0.8f, 1), linen }, 1, zoxel_trousers_leg, cloth_round, &trousers);
+        thing_made_of(world, tailed, dye);
+        thing_made_of(world, waistcoat, under_dye);
+        thing_made_of(world, worn, dye);
     }
     const byte3 foot = body_part_voxels(player_foot_scale, 1);
     spawn_realm_gear(world, realm, seed + 24, "good shoes", zox_slot_shoes, spawn_blueprint_shoe(world, realm, foot, nodegraph_max_depth,

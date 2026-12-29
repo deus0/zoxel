@@ -33,6 +33,11 @@ static inline void ore_thing_name(ecs* world, entity ore, const char* thing, cha
     }
 }
 
+// made of an ore's metal or a dye: as rare as it is, so worth more (the engine's src/items/fun/worth.c), found and dropped less
+static inline void thing_made_of(ecs* world, entity e, entity material) {
+    zox_add_id(e, rarity_tag(rarity_level(world, material)));
+}
+
 void spawn_realm_coins(ecs* world, entity realm, uint seed, byte depth) {
     entity ores[8];
     const byte count = realm_coin_ores(world, realm, ores, realm_coins_max);
@@ -45,6 +50,7 @@ void spawn_realm_coins(ecs* world, entity realm, uint seed, byte depth) {
         ore_thing_key(world, ores[i], "coin", key, sizeof(key));
         const entity coin = spawn_item_coin(world, realm, name, model, depth, i + 1);
         zox_set_persistent_name(world, coin, key);
+        thing_made_of(world, coin, ores[i]);
     }
 }
 

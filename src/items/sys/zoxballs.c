@@ -24,6 +24,7 @@ static void spawn_realm_zoxball(ecs* world, entity realm, entity ore, byte rarit
     const entity e = spawn_realm_item_zoxball(world, realm, name, metal, glow, realm_zoxball_powers[tier], depth);
     snprintf(key, sizeof(key), tier ? "zoxball_%i" : "zoxball", tier + 1);
     zox_set_persistent_name(world, e, key);
+    zox_add_id(e, rarity_tag(rarity));
 }
 
 void spawn_realm_zoxballs(ecs* world, entity realm, uint seed, byte depth) {

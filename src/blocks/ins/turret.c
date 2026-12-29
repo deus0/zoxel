@@ -42,6 +42,7 @@ static entity spawn_zoxel_block_turret(ecs* world, entity realm, const ore_metal
     // its icon its head from the side: its barrel shows
     zox_setv(e, BlockLightPass, 1);
     zox_setv(e, BlockHealth, float2_multiply_float(turret_block_health, times));
+    zox_add_id(e, rarity_tag(metal->rarity));
     link_hit_sound(world, e, realm, &hit_sound_stone);
     block_set_turret(world, e, head_model, spawn_zoxel_turret_skill(world, e, name, magic, times), turret_range * times,
         float2_multiply_float(turret_motor, times));
