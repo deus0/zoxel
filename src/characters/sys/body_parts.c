@@ -373,7 +373,7 @@ void bodys_realm_spawn_system(iter* it) {
             const entity finger = spawn_blueprint_finger(world, finger_size, blueprint_depth, skin_color, bone_color,
                 (uint) body_seed + spawn_count * 7919u);
             spawn_realm_blueprint_item(world, hand.x, 1, model_depth, finger, "finger", seed + 1,
-                byte2_single(octree_size(model_depth)), zox_slot_lhand);
+                byte2_single(octree_size(model_depth)), zox_slot_lhand, 0, NULL);
         }
         float3 skin_hsv2 = (float3) {
             frand_range(0, 360),
