@@ -70,6 +70,7 @@ static byte spawn_guard_kind(ecs* world, entity realm, uint seed) {
     gene_narrow(&genes, "muscle", 0.6f, 1);
     gene_narrow(&genes, "fat", 0, 0.5f);
     gene_narrow(&genes, "hunch", 0, 0);
+    gene_narrow(&genes, "nose length", 1.5f, 3);    // a longer one stands out of its helm
     kind_genes(world, e, &genes);
     link_hit_sound(world, e, realm, &hit_sound_flesh);
     fill_character_base_stats(world, e, realm, 8, 24, 0);     // its town raises it (npcs/sys/spawn.c)
@@ -94,6 +95,8 @@ static void spawn_elder_kind(ecs* world, entity realm, uint seed) {
     gene_narrow(&genes, "hunch", 1, 1);
     gene_narrow(&genes, "arms", 1, 1);
     gene_narrow(&genes, "skin shade", 0.72f, 0.72f);
+    gene_narrow(&genes, "eye colour", 0, 0);
+    person_genes_plain_face(&genes);
     kind_genes(world, e, &genes);
     zox_add(e, LeansOnHeld);
     zox_setv(e, Stroll, villager_stroll);
@@ -131,6 +134,7 @@ static void spawn_merchant_kinds(ecs* world, entity realm, uint seed) {
         gene_narrow(&genes, "muscle", 0, 0.3f);
         gene_narrow(&genes, "fat", 0.7f, 1);
         gene_narrow(&genes, "hunch", 0, 0.1f);
+        person_genes_plain_face(&genes);        // its monocle sits on an eye
         kind_genes(world, e, &genes);
         zox_setv(e, Stroll, villager_stroll);
         for (byte j = 0; j < 3; j++) {

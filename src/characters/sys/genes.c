@@ -7,12 +7,30 @@ static Genes person_genes(void) {
         { "fat", 0, 1, 0, 1, zox_id(BodyBuild), offsetof(float3, y) },
         { "hunch", 0, 1, 0, 0.25f, zox_id(BodyBuild), offsetof(float3, z) },
         { "arms", 0.8f, 1.2f, 0.9f, 1.1f, zox_id(ArmReach), 0 },
-        { "skin shade", 0.5f, 1.5f, 0.7f, 1.15f, zox_id(SkinShade), 0 }
+        { "skin shade", 0.5f, 1.5f, 0.7f, 1.15f, zox_id(SkinShade), 0 },
+        // a face, in its head's blueprint's voxels (parts' Face), two of them one of its model's
+        { "eye size", 1, 6, 2, 5, zox_id(Face), offsetof(Face, eye_size) },
+        { "eye gap", 0, 6, 1.5f, 5, zox_id(Face), offsetof(Face, eye_gap) },
+        { "eye height", 10, 20, 13, 17, zox_id(Face), offsetof(Face, eye_height) },
+        { "eye colour", -180, 180, -130, 130, zox_id(Face), offsetof(Face, eye_turn) },      // its own hue is opposite skin, all the way round would be skin again
+        { "nose length", 0, 8, 3, 6.5f, zox_id(Face), offsetof(Face, nose_length) },
+        { "nose width", 1, 8, 2, 6, zox_id(Face), offsetof(Face, nose_width) },
+        { "ears", 0, 3, 0, 3, zox_id(Face), offsetof(Face, ears) }
     };
     Genes genes = { 0 };
     initialize_Genes(&genes, sizeof(list) / sizeof(*list));
     memcpy(genes.value, list, sizeof(list));
     return genes;
+}
+
+// the face its realm's head has: what's cut for it fits (a monocle, an elder's look)
+static void person_genes_plain_face(Genes* genes) {
+    const Face face = head_face_plain(byte3_scale3f(byte3_single(32), player_head_scale));
+    gene_narrow(genes, "eye size", face.eye_size, face.eye_size);
+    gene_narrow(genes, "eye gap", face.eye_gap, face.eye_gap);
+    gene_narrow(genes, "eye height", face.eye_height, face.eye_height);
+    gene_narrow(genes, "nose length", 0, 0);
+    gene_narrow(genes, "ears", 0, 0);
 }
 
 // a kind's genes, no longer its caller's
