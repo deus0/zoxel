@@ -5,6 +5,7 @@
 #include "body_parts.c"
 #include "equipment.c"
 #include "jelly.c"
+#include "genes.c"
 #include "characters.c"
 
 void zox_systems_zoxel_characters(ecs* world) {

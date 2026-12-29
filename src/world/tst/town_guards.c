@@ -44,7 +44,7 @@ void zox_tst_town_guards_check(ecs* world) {
         return;
     }
     zox_tst_check(zox_has(zox_tst_guards_npc, Villager), "the guard isn't a villager");
-    // muscular, not heavy (its kind's BodyBuildRange, the game's data)
+    // muscular, not heavy (its kind's genes, the game's data)
     const float3 build = zox_has(zox_tst_guards_npc, BodyBuild) ? zox_getv(zox_tst_guards_npc, BodyBuild) : float3_zero;
     zox_tst_check(build.x >= 0.6f && build.y <= 0.5f, "the guard's build is [%.2f %.2f], not muscular", build.x, build.y);
     zox_tst_check(zox_tst_guards_dressed(world, zox_tst_guards_npc), "the guard's sword isn't on its back");

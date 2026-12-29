@@ -66,7 +66,11 @@ static byte spawn_guard_kind(ecs* world, entity realm, uint seed) {
     zox_setv(e, Stroll, villager_stroll);
     kind_wears_tagged(world, realm, e, zox_id(Plate));
     kind_wears_tagged(world, realm, e, zox_id(Sword));  // on its back
-    zox_setv(e, BodyBuildRange, ((float4) { 0.6f, 1, 0, 0.5f }));    // muscular, not heavy
+    Genes genes = person_genes();       // muscular, not heavy, upright
+    gene_narrow(&genes, "muscle", 0.6f, 1);
+    gene_narrow(&genes, "fat", 0, 0.5f);
+    gene_narrow(&genes, "hunch", 0, 0);
+    kind_genes(world, e, &genes);
     link_hit_sound(world, e, realm, &hit_sound_flesh);
     fill_character_base_stats(world, e, realm, 8, 24, 0);     // its town raises it (npcs/sys/spawn.c)
     zox_link(world, realm, CharacterLinks, e);
@@ -83,12 +87,17 @@ static void spawn_elder_kind(ecs* world, entity realm, uint seed) {
     }
     zox_add(e, Villager);
     zox_add(e, Elder);
-    zox_setv(e, BodyBuildRange, ((float4) { 0.1f, 0.4f, 0.1f, 0.5f }));
-    zox_setv(e, BodyHunch, 1);
+    Genes genes = person_genes();       // all of a look: old
+    gene_narrow(&genes, "height", 1.7f, 1.7f);
+    gene_narrow(&genes, "muscle", 0.1f, 0.4f);
+    gene_narrow(&genes, "fat", 0.1f, 0.5f);
+    gene_narrow(&genes, "hunch", 1, 1);
+    gene_narrow(&genes, "arms", 1, 1);
+    gene_narrow(&genes, "skin shade", 0.72f, 0.72f);
+    kind_genes(world, e, &genes);
     zox_add(e, LeansOnHeld);
     zox_setv(e, Stroll, villager_stroll);
     zox_setv(e, WalkStride, 0.75f);
-    zox_setv(e, SkinShade, 0.72f);
     for (byte i = 0; i < sizeof(wears) / sizeof(*wears); i++) {
         kind_wears(world, realm, e, wears[i]);
     }
@@ -118,7 +127,11 @@ static void spawn_merchant_kinds(ecs* world, entity realm, uint seed) {
         zox_add(e, Villager);
         zox_add(e, Merchant);
         zox_add_id(e, rarity_tag(tier));
-        zox_setv(e, BodyBuildRange, ((float4) { 0, 0.3f, 0.7f, 1 }));
+        Genes genes = person_genes();
+        gene_narrow(&genes, "muscle", 0, 0.3f);
+        gene_narrow(&genes, "fat", 0.7f, 1);
+        gene_narrow(&genes, "hunch", 0, 0.1f);
+        kind_genes(world, e, &genes);
         zox_setv(e, Stroll, villager_stroll);
         for (byte j = 0; j < 3; j++) {
             char name[64];
@@ -174,6 +187,8 @@ void character3_realm_spawn_system(iter* it) {
                 continue;
             }
             zox_add(e2, Villager);
+            Genes genes = person_genes();
+            kind_genes(world, e2, &genes);
             zox_setv(e2, Stroll, villager_stroll);
             link_hit_sound(world, e2, e, &hit_sound_flesh);
             if (is_add_stats) {
@@ -190,6 +205,12 @@ void character3_realm_spawn_system(iter* it) {
             const entity ghost = spawn_character3_meta_ghost(world, prefab_character3_skeleton_npc, e, character_seed,
                 "ghost", ghost_alpha, realm_color(world, e, (theme_pick) theme_pick_ghost));
             link_hit_sound(world, ghost, e, &hit_sound_ghost);   // an airy hollow breath, no grunt
+            Genes shades = person_genes();      // any build, else as anyone
+            gene_narrow(&shades, "height", 1.7f, 1.7f);
+            gene_narrow(&shades, "hunch", 0, 0);
+            gene_narrow(&shades, "arms", 1, 1);
+            gene_narrow(&shades, "skin shade", 1, 1);
+            kind_genes(world, ghost, &shades);
             zox_link(world, e, CharacterLinks, ghost);
             character_seed += seed_shift;
         }
