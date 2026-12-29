@@ -40,3 +40,5 @@
     - Loot Chests
     - Unlockable Content
     - Unique Play Styles
+- Sword Art Online, Ghost in the Shell, Neon Genesis Evangelion, Trigun - Art
+    - what each gives is in the engine's art design (https://github.com/deus0/zox/blob/master/doc/design/art.md)

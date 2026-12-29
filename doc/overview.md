@@ -23,6 +23,8 @@ Hyperlight Drifter.
   steer them, muscles move them, and they find their own way, so no two do the same thing the same way.
 - **Cube worlds**: a world is a six sided cube, or endless as an option of its realm (decided 2026-12-22, not built: worlds
   are flat and endless now).
+- **An old world beneath** (2026-12-30): under the bright young world people live in lies an ancient one, and the deeper you dig the older it gets. Ruins, ships and
+  machines show through here and there, and nobody explains them ([history.md](https://github.com/deus0/zox/blob/master/doc/design/history.md#the-old-world-beneath)).
 - **Everything generated**: terrain, characters, their body parts, voices, songs. Every seed a new world.
 - **An alien place**: a world that feels foreign. Npcs babble their own languages (the dialogue is a
   translator), only major cities share a common tongue (see [ideas.md](https://github.com/deus0/zox/blob/master/doc/todo/ideas.md#future)).
