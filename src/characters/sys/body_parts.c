@@ -31,21 +31,21 @@ static entity zoxel_gear_slot(ecs* world, entity part, byte type, byte anchor, i
 // a hand's held slot (doc/design/parts.md Held): on the back what it holds hangs blade down, its grip between the shoulders
 //  (the chest's top)
 static void zoxel_held_slot(ecs* world, entity hand) {
-    const int3 up = { 0, (int) (octree_size(body_limb_depth()) * player_chest_scale.y) / 2, 0 };
+    const int3 up = { 0, (int) (body_blueprint_length() * player_chest_scale.y) / 2, 0 };
     const entity e = zoxel_gear_slot(world, hand, zox_slot_held, body_anchor_back, up, zox_id(HeldSlot));
     zox_add(e, SlotOnBack);
     zox_add(e, SlotFlipped);
 }
 
-// how far a hat sits down over the head's top, in body voxels
+// how far a hat sits down over the head's top, in blueprint voxels
 static inline byte zoxel_hat_offset() {
-    return octree_size(body_limb_depth()) / 5;
+    return body_blueprint_length() / 5;
 }
 
 static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) {
     const byte shoulder_y = body_shoulder_offset_y();
-    const byte shoulder_dig = body_shoulder_dig();
-    const byte thigh_offset = octree_size(body_limb_depth()) / 4;
+    const byte shoulder_dig = body_shoulder_dig;
+    const byte thigh_offset = body_blueprint_length() / 4;
     const byte hat_offset = zoxel_hat_offset();
     const entity head = 0, hips = 0, thigh = 0, calf = 0, foot = 0, shoulder = 0, bicep = 0, forearm = 0, hand = 0;
     switch (slot_type) {
@@ -69,7 +69,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
             case zox_slot_hips:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 2, 0 });
                 zoxel_gear_slot(world, item, zox_slot_shorts, body_anchor_over,
-                    (int3) { 0, -gear_blueprint_to_body(zox_shorts_leg), 0 }, zox_id(ShortsSlot));
+                    (int3) { 0, -zox_shorts_leg, 0 }, zox_id(ShortsSlot));
                 spawn_part_slot_definition(world, item, thigh, zox_slot_lthigh, body_anchor_bottom,
                     (int3) { thigh_offset, 1, 0 }, 0, part_side_left);
                 spawn_part_slot_definition(world, item, thigh, zox_slot_rthigh, body_anchor_bottom,

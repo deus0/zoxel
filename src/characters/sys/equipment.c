@@ -48,7 +48,7 @@ entity spawn_realm_model_item_filename(
         texture,
         name,
         slot);
-    zox_setv(e2, MaxRenderDepth, model_depth);
+    zox_setv(e2, PartCoarser, 1);
     return e2;
 }
 
@@ -130,10 +130,10 @@ static entity spawn_realm_chest_cloth(ecs* world, entity realm, const char* name
     const byte3 chest_nsize = byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), player_chest_scale);
     // the shoulders, where they sit on it (character_body_spawn_system): centred, then up and dug in
     const byte3 shoulder_size = body_part_voxels((float3) { 0.6f, 0.4f, 0.4f }, 1);
-    const byte dig = body_to_gear_blueprint(body_shoulder_dig());
+    const byte dig = body_shoulder_dig;
     // the upper arm hangs under the shoulder's tip: centred on it, its PartOffset out
     const byte3 bicep_size = body_part_voxels((float3) { 0.36f, 0.52f, 0.36f }, 1);
-    const int arm_x = (shoulder_size.x - bicep_size.x) / 2 - body_to_gear_blueprint(1);
+    const int arm_x = (shoulder_size.x - bicep_size.x) / 2 - 1;
     const byte drop = sleeve == sleeve_long ? bicep_size.y + body_part_voxels(player_forearm_scale, 1).y - 1 : bicep_size.y / 3;
     // a blueprint a build, fitted to it alone (gear_builds_spawn): the body wears its build's
     entity blueprints[builds_count];
@@ -146,7 +146,7 @@ static entity spawn_realm_chest_cloth(ecs* world, entity realm, const char* name
         get_chest_blobs(chest_nsize, builds[b], blobs);
         const byte chest_width = 2 * blobs[2].radius.x + 1;
         const byte chest_height = blobs[1].center.y + blobs[1].radius.y + 1;
-        const byte shoulder_y = body_to_gear_blueprint(body_shoulder_offset_y()) + (chest_height - shoulder_size.y) / 2;
+        const byte shoulder_y = body_shoulder_offset_y() + (chest_height - shoulder_size.y) / 2;
         // out past the chest to the shoulder's tip (capped, the shirt fits in its blueprint)
         const byte max_reach = (octree_size(nodegraph_max_depth) - chest_width - 2 * margin) / 2;
         const byte reach = !sleeve ? 0 : shoulder_size.x - dig < max_reach ? shoulder_size.x - dig : max_reach;
@@ -190,7 +190,7 @@ static entity spawn_realm_leg_cloth(ecs* world, entity realm, const char* name, 
     const byte3 hips_size = body_part_voxels((float3) { 0.92f, 0.4f, 0.6f }, 1);
     const byte3 thigh_size = body_part_voxels((float3) { 0.42f, 0.76f, 0.42f }, 1);
     // the thighs' corners in the hips (bottom anchor, their PartOffset), a leg's corner is its thigh's in the shorts
-    const byte thigh_offset = body_to_gear_blueprint(octree_size(body_limb_depth()) / 4);
+    const byte thigh_offset = body_blueprint_length() / 4;
     const byte thigh_x = (hips_size.x - thigh_size.x) / 2;
     const byte2 legs_x = { thigh_x - thigh_offset, thigh_x + thigh_offset };
     const color all[] = { colors.cloth, colors.trim };
@@ -277,7 +277,7 @@ void spawn_realm_plate_set(ecs* world, entity realm, entity ore, lint seed) {
     const entity helm = spawn_realm_gear(world, realm, seed, helm_name, zox_slot_hat, spawn_blueprint_plate_open(world,
         (byte3) { head.x + m, helm_down + 2, head.z + m }, 2, 1, nodegraph_max_depth, colour, trim,
         (byte2) { head.x - 4, helm_down - 3 })).x;
-    zox_setv(helm, ItemOffset, ((int3) { 0, body_to_gear_blueprint(zoxel_hat_offset()) - helm_down, 0 }));
+    zox_setv(helm, ItemOffset, ((int3) { 0, zoxel_hat_offset() - helm_down, 0 }));
     zox_add(helm, Plate);
     char helm_key[48];
     ore_thing_key(world, ore, "helm", helm_key, sizeof(helm_key));
@@ -324,6 +324,7 @@ void spawn_realm_swords(ecs* world, entity realm, lint seed) {
             // worn on the back, its skill (slash) on the action bar draws it into the hand, held by its grip
             const entity sword = spawn_item_model(world, prefab_item_active, realm, name, model, depth);
             zox_add(sword, Sword);
+            zox_setv(sword, PartCoarser, 0);
             zox_add(sword, EquipItem);  // put back on by hand (the gear window)
             char key[48];
             ore_thing_key(world, ore, "sword", key, sizeof(key));
@@ -351,7 +352,7 @@ static void spawn_realm_elder_gear(ecs* world, entity realm, lint seed) {
     const byte down = head.y + hood_under;
     const entity hood = spawn_realm_gear(world, realm, seed, "hood", zox_slot_hat, spawn_blueprint_hood(world,
         (byte3) { head.x, down + 2, head.z + 1 + hood_back }, (byte2) { head.x - 5, head.y - 4 }, hood_under + 3, nodegraph_max_depth, cloth, trim)).x;
-    zox_setv(hood, ItemOffset, ((int3) { 0, body_to_gear_blueprint(zoxel_hat_offset()) - down, -hood_back / 2 }));
+    zox_setv(hood, ItemOffset, ((int3) { 0, zoxel_hat_offset() - down, -hood_back / 2 }));
     const color wood = color_rgb_to_color(hsv_to_color_rgb(realm_worn_wood_hsv(world, realm)));
     const entity cane = spawn_realm_gear(world, realm, seed + 1, "cane", zox_slot_held,
         spawn_blueprint_cane(world, zoxel_cane_length, nodegraph_max_depth, wood, ore_trim_color(wood))).x;
