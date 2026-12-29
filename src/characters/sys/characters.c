@@ -266,7 +266,10 @@ void character3_realm_spawn_system(iter* it) {
             // ecs_defer_begin(world);
             character_seed += seed_shift;
         }
-        spawn_realm_jelly(world, e, prefab_character, character_seed);
+        const entity jelly = spawn_realm_jelly(world, e, prefab_character, character_seed);
+        if (is_add_stats) {
+            fill_character_base_stats(world, jelly, e, 1, 6, 0);
+        }
         character_seed += seed_shift;
         const entity chicken_head = child_named(world, e, zox_id(Head), "chicken head");
         // what a chicken drops, a cube one (chook) too

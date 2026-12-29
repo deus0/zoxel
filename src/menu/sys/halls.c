@@ -2,6 +2,31 @@
 //  - its chunks aren't Savers: voxels there as they spawn, then lit, their only step
 //  - the walker, one of its people, goes round the halls (ai's route); the menu's camera is on its head, till they go (eve/_.c)
 //    A headset's camera isn't touched: it stays where the menu put it, the walker passing by
+
+// the menu realm's kind of a tag
+static entity menu_kind(ecs* world, entity realm, entity tag) {
+    entity found = 0;
+    zox_each_link(world, realm, CharacterLinks, kind) {
+        found = zox_has_id(kind, tag) ? kind : found;
+    }
+    return found;
+}
+
+// the walker's pal, a jelly: it floats after a spot ahead of them, out of step with their walk by its own strokes
+static void spawn_menu_jelly(ecs* world, entity realm, entity halls, entity walker, float3 position, float4 rotation) {
+    const float3 off = { menu_jelly_spot.x, menu_jelly_spot.y, menu_jelly_spot.z * (is_camera_positive_z ? 1 : -1) };
+    const entity spot = zox_new();
+    zox_set_parent(world, spot, walker);
+    zox_setv(spot, LocalPosition3D, off);
+    zox_setv(spot, Position3D, position);
+    zox_setv(spot, Rotation3D, rotation);
+    const entity e = spawn_character3_npc(world, menu_kind(world, realm, zox_id(CharacterJelly)), realm, halls, 0, 0, 0,
+        float3_add(position, float4_rotate_float3(rotation, off)), rotation, NULL);
+    float_begin(world, e, menu_jelly_height);
+    follow_target(world, e, spot, 0);
+    zox_remove(e, Jumper);
+}
+
 static void spawn_menu_walker(ecs* world, entity realm, entity halls) {
     entity places[menu_route_length];
     for (byte i = 0; i < menu_route_length; i++) {
@@ -12,12 +37,13 @@ static void spawn_menu_walker(ecs* world, entity realm, entity halls) {
     for (byte i = 0; i < menu_route_length; i++) {
         zox_link(world, places[i], RouteNext, places[(i + 1) % menu_route_length]);
     }
-    const entity kind = zox_get_link(world, realm, CharacterLinks);
+    const entity kind = menu_kind(world, realm, zox_id(Villager));
     float3 position = menu_route_position(0);
     position.y += 0.5f;
     position.z = main_menu_camera_position.z;   // in the camera's hall, walking its way
-    const entity e = spawn_character3_npc(world, kind, realm, halls, 0, 0, 0, position,
-        quaternion_from_euler((float3) { 0, M_PI, 0 }), NULL);
+    const float4 rotation = quaternion_from_euler((float3) { 0, M_PI, 0 });
+    const entity e = spawn_character3_npc(world, kind, realm, halls, 0, 0, 0, position, rotation, NULL);
+    spawn_menu_jelly(world, realm, halls, e, position, rotation);
     follow_target(world, e, places[0], default_npc_follow_distance);
     zox_setv(e, Stroll, menu_walker_stroll);
     zox_remove(e, Jumper);      // no hops: the camera bobs with it

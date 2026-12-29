@@ -19,6 +19,8 @@ eyes. Other games keep their own menus.
   moved by the same forces as any npc and looks around as it goes (`npc_look_around`). In 2D the menu is seen from its head:
   the camera a child of it as a player's is (`seat_camera_on_character`), let go before the realm goes (`camera_detach`).
   Any character can be watched through so.
+- **Its jelly** is the walker's pal (`spawn_menu_jelly`): it floats after a spot `menu_jelly_spot` ahead of them, a child of the walker, by its own
+  strokes, so it falls back and catches up. Ahead as the menu is seen by the walker's eyes: behind them it was never seen
 - **A headset stays still**: the rig is where every menu puts it, in the middle of one hall a metre off the nearer wall,
   the panels ahead. The walker is drawn and passes by, as past a ghost.
 - **When**: made as the start or main menu opens with no game on, deleted once a game's load has faded the screen, made

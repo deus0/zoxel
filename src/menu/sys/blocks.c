@@ -1,4 +1,4 @@
-// the menu realm's blocks, in the order of fun's enum (their BlockIndex), its walker's kind and clothes, and its halls, no chunks yet: a chunk3
+// the menu realm's blocks, in the order of fun's enum (their BlockIndex), its walker's kind and clothes, its jelly's, and its halls, no chunks yet: a chunk3
 //  parent, no terrain, so nothing streams
 void menu_blocks_spawn_system(iter* it) {
     zox_sys_on_begin();
@@ -30,6 +30,7 @@ void menu_blocks_spawn_system(iter* it) {
         zox_add(walker, Villager);      // dressed as one
         spawn_realm_clothes(world, e);
         zox_link(world, e, CharacterLinks, walker);
+        spawn_realm_jelly(world, e, prefab_character3_npc, seed->value);
         const entity halls = spawn_chunk3_parent_textured(world, prefab_chunk3_parent, e, e, tilemap, menu_chunk_depth, menu_block_scale);
         zox_link(world, e, TerrainLink, halls);
     }

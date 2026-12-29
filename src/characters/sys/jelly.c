@@ -5,7 +5,7 @@
 #define jelly_depth 7               // its cube 2 metres a side, its voxels a block's: its bell a quarter of it
 #define jelly_core_depth 4          // a quarter of a metre
 #define jelly_looks 4
-#define jelly_alpha 0.42f           // its gel's: clearly see through
+#define jelly_alpha 0.5f           // its gel's: clearly see through
 #define jelly_height 1.1f           // metres over the ground its bell floats, its strands just off it
 
 static entity spawn_model_graph_jelly(ecs* world, entity realm) {
@@ -44,8 +44,8 @@ static entity spawn_model_jelly_core(ecs* world, entity realm, color fill, lint 
     return e;
 }
 
-// a realm's kind of them, it spawns nowhere by itself
-static entity spawn_realm_jelly(ecs* world, entity realm, entity prefab, lint seed) {
+// a realm's kind of them, it spawns nowhere by itself: the main menu has one (menu/sys/halls.c)
+entity spawn_realm_jelly(ecs* world, entity realm, entity prefab, lint seed) {
     // its strands lighter than its bell, on the way to another of the realm's hues
     const color gel = realm_color(world, realm, (theme_pick) theme_pick_magic);
     const color trails = color_mix(gel, realm_color(world, realm, (theme_pick) theme_pick_ore), 0.6f);
@@ -73,7 +73,6 @@ static entity spawn_realm_jelly(ecs* world, entity realm, entity prefab, lint se
     zox_set_parent(world, material, realm);
     zox_link(world, e, MaterialLink, material);
     link_hit_sound(world, e, realm, &hit_sound_slime);
-    fill_character_base_stats(world, e, realm, 1, 6, 0);
     zox_link(world, realm, CharacterLinks, e);
     return e;
 }
