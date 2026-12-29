@@ -279,6 +279,7 @@ static void trees_view_launch(iter* it) {
         }
         zox_set(e, TreesView, { view });
         zox_add(e, ViewTrees);
+        zox_enable(zox_id(trees_view_system));
     }
 }
 
@@ -289,6 +290,7 @@ static void trees_view_register(ecs* world) {
         [out] TreesView,
         [none] ViewTrees
     );
+    zox_disable(zox_id(trees_view_system));     // off till its launch argument asks for it
     const entity e = zox_new();
     zox_set_name(e, "trees_view");
     zox_add(e, TreesView);
