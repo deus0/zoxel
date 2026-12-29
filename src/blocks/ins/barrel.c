@@ -14,8 +14,7 @@ entity spawn_block_graph_barrel(ecs* world) {
     block_graph_round(world, &last, 1, (byte3) { 1, 2, 1 }, (byte3) { 14, 2, 14 }, 0, barrel_hoop);
     block_graph_round(world, &last, 1, (byte3) { 1, 12, 1 }, (byte3) { 14, 2, 14 }, 0, barrel_hoop);
     block_graph_round(world, &last, 1, (byte3) { 2, 1, 2 }, (byte3) { 12, 13, 12 }, 2, 0);
-    block_graph_round(world, &last, 1, (byte3) { 4, 15, 4 }, (byte3) { 8, 1, 8 }, 0, 0);
-    block_graph_round(world, &last, 1, (byte3) { 4, 14, 4 }, (byte3) { 8, 1, 8 }, 0, barrel_wood);
+    block_graph_round(world, &last, 1, (byte3) { 4, 15, 4 }, (byte3) { 8, 1, 8 }, 0, 0);    // down to the lid
     block_graph_surface(world, &last, barrel_wood, surface_staves);
     block_graph_surface(world, &last, barrel_hoop, surface_metal);
     block_graph_node(world, &last, zox_id(ModelEndNode));
