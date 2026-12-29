@@ -1,0 +1,15 @@
+# a stove: an iron box on short feet, a door with a glowing slit on +z, a round pipe going up from its back to the top
+block stove fill=steel decor=1
+tint steel
+tint dark brightness=0.6
+swatch embers color=glow glow=255
+block box voxel=steel position=2,0,2 size=2,2,2          # the feet
+block box voxel=steel position=12,0,2 size=2,2,2
+block box voxel=steel position=2,0,12 size=2,2,2
+block box voxel=steel position=12,0,12 size=2,2,2
+block box voxel=steel position=1,2,1 size=14,12,14       # the body
+block box voxel=dark position=4,3,14 size=8,8,2          # the door on +z
+block box voxel=embers position=6,6,15 size=4,2,1        # its glowing slit
+block box voxel=steel position=6,0,0 size=4,16,4 bulge=0 # the pipe, round, its back to the top
+surface voxel=steel of=metal
+surface voxel=dark of=metal

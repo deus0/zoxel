@@ -1,0 +1,15 @@
+# a fireplace: a stone surround with an open mouth on +z, logs and glowing embers in it, a wooden shelf on top
+block fireplace fill=stone decor=1
+tint stone
+tint wood
+tint log brightness=0.6
+swatch embers color=glow glow=255
+block box voxel=stone position=0,0,0 size=3,14,16        # the left side
+block box voxel=stone position=13,0,0 size=3,14,16       # the right side
+block box voxel=stone position=3,0,0 size=10,14,4        # the back
+block box voxel=log position=4,0,6 size=8,2,3            # the logs in the mouth
+block box voxel=log position=5,2,8 size=6,2,2
+block box voxel=embers position=4,0,10 size=8,1,4        # the embers, glowing
+block box voxel=wood position=0,14,0 size=16,2,16        # the shelf on top
+surface voxel=stone of=clay
+surface voxel=log of=wood

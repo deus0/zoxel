@@ -1,0 +1,23 @@
+# dried herbs hung to dry: a wooden bar near the top, four bunches hanging from it, each tied with string
+block herbs fill=wood sound=wood
+tint wood
+swatch leaf color=plant
+swatch moss color=grass
+swatch dry color=wax
+swatch pale color=bone
+swatch string color=linen
+block box voxel=wood position=0,14,7 size=16,2,2         # the bar, side to side at the top
+block box voxel=leaf position=2,5,7 size=2,9,2           # bunch one, short
+block box voxel=moss position=6,2,7 size=2,12,2          # bunch two, long
+block box voxel=dry position=9,7,7 size=2,7,2            # bunch three, shortest
+block box voxel=pale position=13,3,7 size=2,11,2         # bunch four, long
+block box voxel=string position=2,12,6 size=2,1,4        # the ties
+block box voxel=string position=6,12,6 size=2,1,4
+block box voxel=string position=9,12,6 size=2,1,4
+block box voxel=string position=13,12,6 size=2,1,4
+surface voxel=wood of=wood
+surface voxel=leaf of=straw
+surface voxel=moss of=straw
+surface voxel=dry of=straw
+surface voxel=pale of=straw
+surface voxel=string of=straw
