@@ -6,6 +6,7 @@
 #define jelly_core_depth 4          // a quarter of a metre
 #define jelly_looks 4
 #define jelly_alpha 0.42f           // its gel's: clearly see through
+#define jelly_height 1.1f           // metres over the ground its bell floats, its strands just off it
 
 static entity spawn_model_graph_jelly(ecs* world, entity realm) {
     const BellLook bell = { .size = { 0.12f, 0.15f }, .lobes = { 6, 10 }, .height = 0.95f, .skirt = 0.55f, .rim = 0.82f, .rough = 0.2f, .wall = 1.2f };
@@ -65,6 +66,7 @@ static entity spawn_realm_jelly(ecs* world, entity realm, entity prefab, lint se
     const entity e = spawn_character3_meta(world, prefab, realm, seed, "jelly", 0);
     zox_add(e, CharacterJelly);
     zox_add(e, SkeletonOwner);
+    float_begin(world, e, jelly_height);
     zox_set_link(world, e, ModelLink, looks);
     zox_link(world, e, CoreLink, spawn_model_jelly_core(world, realm, realm_color(world, realm, (theme_pick) theme_pick_glow), seed));
     const entity material = spawn_vox_material_see_through(world, jelly_alpha);
