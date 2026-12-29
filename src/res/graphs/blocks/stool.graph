@@ -1,5 +1,5 @@
 # a stool: a round seat on four legs, a bar between them on each side
-block stool fill=wood tag=BlockStool
+block stool fill=wood tag=BlockStool decor=1
 tint wood
 tint dark brightness=0.6
 block box voxel=wood position=2,9,2 size=12,3,12 bulge=0        # the seat, round

@@ -34,7 +34,9 @@ static const block_pick pot_plant_picks[] = { { "soil", theme_pick_soil }, { "le
 
 entity spawn_zoxel_block_pot_plant(ecs* world, entity realm, lint realm_seed) {
     const lint seed = home_block_seed(realm_seed, 4);
-    return spawn_home_block(world, realm, seed, "pot plant", block_graph_pot_plant,
+    const entity e = spawn_home_block(world, realm, seed, "pot plant", block_graph_pot_plant,
         vary_color(realm_color(world, realm, (theme_pick) theme_pick_clay), seed, 0.5f), zox_id(BlockPotPlant),
         block_picks(pot_plant_picks));
+    zox_add(e, BlockDecor);
+    return e;
 }

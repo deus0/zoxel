@@ -38,7 +38,9 @@ static const block_pick bookshelf_picks[] = { { "cloth", theme_pick_cloth }, { "
 
 entity spawn_zoxel_block_bookshelf(ecs* world, entity realm, lint realm_seed) {
     const lint seed = home_block_seed(realm_seed, 5);
-    return spawn_home_block(world, realm, seed, "bookshelf", block_graph_bookshelf,
+    const entity e = spawn_home_block(world, realm, seed, "bookshelf", block_graph_bookshelf,
         vary_color(realm_color(world, realm, (theme_pick) theme_pick_wood), seed, 0.5f), zox_id(BlockBookshelf),
         block_picks(bookshelf_picks));
+    zox_add(e, BlockDecor);
+    return e;
 }
