@@ -1,5 +1,6 @@
 // a person's genes (doc/plans/genetics.md): name, what least and most of it are, the part of that people are born with, what it changes
 //  - a kind narrows it (gene_narrow). Least and most are one for all people, so any two could have a child
+//  - a body with any of them at its least or most walks, and stands up to a hit (the engine's tst genes_walk, --game zoxel, reads this list)
 static Genes person_genes(void) {
     const Gene list[] = {
         { "height", 1.4f, 2, 1.5f, 1.85f, zox_id(HeightFloat), 0 },     // metres, its clothes too
