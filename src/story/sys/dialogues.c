@@ -14,6 +14,10 @@ void spawn_quest_dialogues(ecs* world, entity realm) {
     }
 }
 
+// its merchants': greeting, the offer of what's in hand (the ware and its price), paid, too few coins, said no to
+static const char* const merchant_lines[5] = { "Come in, come in! See something you like, bring it over.", "A fine choice! That's %s.",
+    "Pleasure doing business. It's yours!", "Your purse is a little light for that, my friend. Back it goes.", "No trouble. I'll put it back for you." };
+
 void dialogue_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     zox_sys_world();
@@ -24,6 +28,7 @@ void dialogue_realm_spawn_system(iter* it) {
         zox_sys_o(GenerateCounter, counter);
         generate_step_end(world, e, zox_id(GenerateDialogues), counter);
         spawn_quest_dialogues(world, e);
+        spawn_ware_dialogue(world, e, merchant_lines);
         {
             byte texts_count = 2;
             char* texts[] = {
