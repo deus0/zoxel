@@ -19,6 +19,8 @@ Hyperlight Drifter.
 
 - **A living world**: npcs aren't props. They have voices, needs, affection and hostility, clans and
   families. A world that runs without you, that you step into.
+- **More alive than a game usually is** (2026-12-29): creatures move and choose as living things do, not by a script everyone can see through. Small brains
+  steer them, muscles move them, and they find their own way, so no two do the same thing the same way.
 - **Cube worlds**: a world is a six sided cube, or endless as an option of its realm (decided 2026-12-22, not built: worlds
   are flat and endless now).
 - **Everything generated**: terrain, characters, their body parts, voices, songs. Every seed a new world.
