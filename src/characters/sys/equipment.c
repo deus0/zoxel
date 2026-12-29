@@ -31,9 +31,6 @@ entity spawn_realm_model_item_filename(
         zox_log("Model [%s] has no Vox Model", vox_name);
         return 0;
     }
-    // clone model
-    entity model = zox_ins(world, model_base);
-    zox_set_parent(world, model, realm);
     // Spawn Texture
     short length = octree_size(model_depth);
     entity texture = spawn_texture_from_vox(
@@ -47,7 +44,7 @@ entity spawn_realm_model_item_filename(
     entity e2 = spawn_realm_item_equip(
         world,
         realm,
-        model,
+        model_base,     // its file's own: a copy has no meshes, dropped it was a cube
         texture,
         name,
         slot);
