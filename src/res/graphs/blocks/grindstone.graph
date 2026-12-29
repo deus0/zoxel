@@ -1,0 +1,17 @@
+# a grindstone: a round stone wheel standing upright, thin across x, stepped from boxes, in a wooden stand with a crank on one side
+block grindstone fill=stone
+tint stone
+tint dark brightness=0.6
+swatch steel color=steel
+swatch wood color=wood
+block box voxel=wood position=2,0,4 size=12,2,8                      # the stand's base, on the floor
+block box voxel=dark position=4,2,6 size=2,8,4                        # the stand's two posts
+block box voxel=dark position=10,2,6 size=2,8,4
+block box voxel=stone position=6,4,4 size=4,8,8 bulge=0                # the wheel, stepped from boxes
+block box voxel=stone position=6,2,6 size=4,12,4 bulge=0
+block box voxel=stone position=6,6,2 size=4,4,12 bulge=0
+block box voxel=steel position=12,7,7 size=1,6,2                        # the crank on one side
+block box voxel=steel position=12,13,6 size=1,2,4
+surface voxel=stone of=clay
+surface voxel=wood of=wood
+surface voxel=steel of=metal

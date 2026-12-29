@@ -1,0 +1,11 @@
+# a smithy's forge: a stone hearth with glowing coals in a hollow at its top, a tall stone back to the top
+block forge fill=stone
+tint stone
+tint dark brightness=0.6
+swatch coals color=glow glow=255
+block box voxel=stone position=2,0,2 size=12,10,12 bulge=0        # the hearth, 10 high
+block box voxel=0 position=4,8,4 size=8,3,8 bulge=0                # the hollow in its top
+block box voxel=coals position=5,8,5 size=6,2,6 bulge=0             # the glowing coals, flush with the rim
+block box voxel=dark position=2,0,0 size=12,16,2                    # the stone back, to the top
+surface voxel=stone of=clay
+surface voxel=dark of=clay

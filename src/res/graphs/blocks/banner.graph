@@ -1,0 +1,13 @@
+# a banner: hangs flat at the back (-z), two deep, from a wooden bar at the top, a sign in a darker colour, its lower end cut in two points
+block banner fill=cloth
+tint cloth
+tint sign brightness=0.6
+swatch bar color=wood
+block box voxel=bar position=0,14,0 size=16,2,2        # the wooden bar at the top
+block box voxel=cloth position=2,2,0 size=12,12,2      # the hanging cloth
+block box voxel=sign position=6,6,0 size=4,4,2         # the sign in the middle
+block box voxel=cloth position=3,0,0 size=2,2,2        # the two points at the lower end
+block box voxel=cloth position=11,0,0 size=2,2,2
+surface voxel=cloth of=cloth
+surface voxel=sign of=cloth
+surface voxel=bar of=wood

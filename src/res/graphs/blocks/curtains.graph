@@ -1,0 +1,15 @@
+# curtains: at the back (-z), a metal rail at the top, a woven cloth down each side in folds of thin and thick strips, open in the middle
+block curtains fill=cloth
+tint cloth
+tint fold brightness=0.6
+swatch rail color=metal
+block box voxel=rail position=0,14,0 size=16,2,2       # the rail across the top
+block box voxel=fold position=1,0,0 size=2,14,2        # the left curtain, thin thick thin
+block box voxel=cloth position=3,0,0 size=3,14,2
+block box voxel=fold position=6,0,0 size=2,14,2
+block box voxel=fold position=8,0,0 size=2,14,2        # the right curtain, thin thick thin
+block box voxel=cloth position=10,0,0 size=3,14,2
+block box voxel=fold position=13,0,0 size=2,14,2
+surface voxel=cloth of=straw
+surface voxel=fold of=straw
+surface voxel=rail of=metal

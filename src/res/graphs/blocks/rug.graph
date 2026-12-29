@@ -1,0 +1,13 @@
+# a rug: woven, flat on the floor, one high, a border in a darker colour and a cross pattern in the middle
+block rug fill=cloth decor=1
+tint cloth
+tint border brightness=0.6
+block box voxel=border position=0,0,0 size=16,1,2      # the border, front and back
+block box voxel=border position=0,0,14 size=16,1,2
+block box voxel=border position=0,0,2 size=2,1,12
+block box voxel=border position=14,0,2 size=2,1,12
+block box voxel=cloth position=2,0,2 size=12,1,12      # the field inside the border
+block box voxel=border position=7,0,4 size=2,1,8       # the pattern, a cross across the middle
+block box voxel=border position=4,0,7 size=8,1,2
+surface voxel=cloth of=cloth
+surface voxel=border of=straw

@@ -1,0 +1,18 @@
+# a bellows: two wooden boards, the top one tilted by steps down to the front, dark cloth folds between them, a metal nozzle to +z and two handles to -z
+block bellows fill=wood
+tint wood
+tint dark brightness=0.5
+swatch metal color=metal
+block box voxel=wood position=2,0,2 size=12,2,12                    # the bottom board, on the floor
+block box voxel=wood position=2,8,2 size=12,2,4                      # the top board, its back step highest
+block box voxel=wood position=2,7,6 size=12,2,4                      # its middle step
+block box voxel=wood position=2,6,10 size=12,2,6                      # its front step, lowest
+block box voxel=dark position=3,2,2 size=10,6,4                      # the cloth folds between the boards, dark
+block box voxel=dark position=3,2,6 size=10,5,4
+block box voxel=dark position=3,2,10 size=10,4,6
+block box voxel=metal position=7,2,10 size=2,3,6                      # the nozzle, out the front +z
+block box voxel=wood position=5,8,0 size=1,2,2                        # the two handles, to -z
+block box voxel=wood position=10,8,0 size=1,2,2
+surface voxel=wood of=wood
+surface voxel=dark of=cloth
+surface voxel=metal of=metal
