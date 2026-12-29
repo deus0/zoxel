@@ -2,6 +2,7 @@
 #define torch_wood 1
 #define torch_ember 2
 #define torch_flame 3
+#define torch_metal 4
 #define torch_light 245
 
 static inline entity torch_graph_begin(ecs* world, entity realm, const char* name, entity* last) {
@@ -10,14 +11,18 @@ static inline entity torch_graph_begin(ecs* world, entity realm, const char* nam
     block_graph_node(world, last, zox_id(ModelTintNode));
     block_graph_swatch(world, graph, last, "ember", 0);
     block_graph_swatch(world, graph, last, "flame", 255);
+    block_graph_swatch(world, graph, last, "metal", 0);
     return graph;
 }
 
-// its head: embers round a flame, its low back corner at
+// its head: a metal band round the stick's end, embers in it round a flame, its low back corner at: all of it round, as smooth
+//  as Block Res is fine
 static inline void torch_graph_head(ecs* world, entity* last, byte3 at) {
-    block_graph_box(world, last, 1, at, (byte3) { 4, 2, 4 }, torch_ember);
-    block_graph_box(world, last, 1, (byte3) { at.x + 1, at.y + 1, at.z + 1 }, (byte3) { 2, 3, 2 }, torch_flame);
+    block_graph_round(world, last, 1, at, (byte3) { 4, 2, 4 }, 0, torch_metal);
+    block_graph_round(world, last, 1, (byte3) { at.x, at.y + 1, at.z }, (byte3) { 4, 2, 4 }, 0, torch_ember);
+    block_graph_round(world, last, 1, (byte3) { at.x + 1, at.y + 2, at.z + 1 }, (byte3) { 2, 3, 2 }, 0, torch_flame);
     block_graph_surface(world, last, torch_wood, surface_wood);
+    block_graph_surface(world, last, torch_metal, surface_metal);
     block_graph_node(world, last, zox_id(ModelEndNode));
 }
 
@@ -25,23 +30,21 @@ static inline void torch_graph_head(ecs* world, entity* last, byte3 at) {
 entity spawn_block_graph_torch(ecs* world, entity realm) {
     entity last;
     const entity graph = torch_graph_begin(world, realm, "block torch", &last);
-    block_graph_box(world, &last, 1, (byte3) { 7, 0, 7 }, (byte3) { 2, 10, 2 }, torch_wood);
+    block_graph_round(world, &last, 1, (byte3) { 7, 0, 7 }, (byte3) { 2, 10, 2 }, 0, torch_wood);
     torch_graph_head(world, &last, (byte3) { 6, 9, 6 });
     return graph;
 }
 
-// one on a block's side: its stick leans out from the voxel's back, a step out every three up
+// one on a block's side: its stick leans out from the voxel's back, one out every three up
 entity spawn_block_graph_torch_mounted(ecs* world, entity realm) {
     entity last;
     const entity graph = torch_graph_begin(world, realm, "block torch mounted", &last);
-    for (byte i = 0; i < 4; i++) {
-        block_graph_box(world, &last, 1, (byte3) { 7, 3 + 2 * i, i }, (byte3) { 2, 3, 2 }, torch_wood);
-    }
+    block_graph_leaning(world, &last, 1, (byte3) { 7, 3, 0 }, (byte3) { 2, 9, 5 }, 3, torch_wood);
     torch_graph_head(world, &last, (byte3) { 6, 11, 3 });
     return graph;
 }
 
-static const block_pick torch_picks[] = { { "ember", theme_pick_shadow }, { "flame", theme_pick_glow } };
+static const block_pick torch_picks[] = { { "ember", theme_pick_shadow }, { "flame", theme_pick_glow }, { "metal", theme_pick_metal } };
 
 // one of a torch's two blocks, its wood the realm's, its flames the realm's glow: walked through
 static inline entity spawn_torch_block(ecs* world, entity realm, lint seed, const char* name, entity graph, entity tag,
@@ -60,9 +63,9 @@ static inline entity spawn_torch_block(ecs* world, entity realm, lint seed, cons
 entity spawn_zoxel_block_torch(ecs* world, entity realm, lint realm_seed) {
     const lint seed = seed_of(realm_seed, "torch", 0);
     const entity e = spawn_torch_block(world, realm, seed, "torch", spawn_block_graph_torch(world, realm),
-        zox_id(BlockTorch), (float3) { 0, 5.0f / 16, 0 });
+        zox_id(BlockTorch), (float3) { 0, 6.0f / 16, 0 });
     const entity mounted = spawn_torch_block(world, realm, seed, "torch mounted", spawn_block_graph_torch_mounted(world, realm),
-        zox_id(BlockTorchMounted), (float3) { 0, 7.0f / 16, -3.0f / 16 });
+        zox_id(BlockTorchMounted), (float3) { 0, 8.0f / 16, -3.0f / 16 });
     zox_add(mounted, BlockMounted);
     zox_link(world, e, BlockSideLink, mounted);
     return e;
