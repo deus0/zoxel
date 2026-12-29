@@ -1,0 +1,20 @@
+# a shop's, on the wall at its back: a board in a frame, a gold coin on it with a hole through its middle
+block shop sign fill=wood tag=BlockShopSign
+tint wood
+tint dark brightness=0.55
+swatch coin color=gold
+swatch rim color=metal
+block box voxel=wood position=1,1,0 size=14,14,2        # the board
+block box voxel=dark position=0,0,0 size=16,2,3         # its frame
+block box voxel=dark position=0,14,0 size=16,2,3
+block box voxel=dark position=0,2,0 size=2,12,3
+block box voxel=dark position=14,2,0 size=2,12,3
+block box voxel=coin position=5,3,2 size=6,10,2         # the coin
+block box voxel=coin position=4,4,2 size=8,8,2
+block box voxel=coin position=3,5,2 size=10,6,2
+block box voxel=rim position=7,6,3 size=2,4,1           # its hole
+block box voxel=rim position=6,7,3 size=4,2,1
+surface voxel=wood of=wood
+surface voxel=dark of=wood
+surface voxel=coin of=metal
+surface voxel=rim of=metal

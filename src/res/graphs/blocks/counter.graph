@@ -1,0 +1,14 @@
+# a shop's, side by side in a row, its front +z: panels between posts, a thick top past them
+block counter fill=wood tag=BlockCounter
+tint wood
+tint dark brightness=0.55
+swatch top color=cut_wood
+block box voxel=wood position=0,0,3 size=16,13,10       # the body
+block box voxel=dark position=0,0,2 size=16,2,12        # its foot
+block box voxel=dark position=0,2,13 size=2,11,1        # posts either side of the panel
+block box voxel=dark position=14,2,13 size=2,11,1
+block box voxel=dark position=2,11,13 size=12,2,1
+block box voxel=top position=0,13,1 size=16,3,15        # the top
+surface voxel=wood of=wood
+surface voxel=dark of=wood
+surface voxel=top of=wood

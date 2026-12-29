@@ -1,0 +1,18 @@
+# a shop's, a ware lies on it: a foot, a post, a round top under a cloth of the realm's dye with a linen edge
+block display stand fill=wood tag=BlockDisplayStand
+tint wood
+tint dark brightness=0.6
+swatch dye color=dye
+swatch linen color=linen
+block box voxel=dark position=3,0,3 size=10,2,10        # the foot
+block box voxel=wood position=5,2,5 size=6,8,6          # the post
+block box voxel=wood position=1,10,1 size=14,2,14       # the top
+block box voxel=linen position=1,8,1 size=14,1,14       # the cloth hung over it, its hem
+block box voxel=dye position=1,9,1 size=14,3,14
+block box voxel=0 position=2,8,2 size=12,2,12           # nothing under it but the post
+block box voxel=wood position=5,8,5 size=6,2,6
+block box voxel=linen position=4,11,4 size=8,1,8        # where the ware lies
+surface voxel=wood of=wood
+surface voxel=dark of=wood
+surface voxel=dye of=cloth
+surface voxel=linen of=cloth

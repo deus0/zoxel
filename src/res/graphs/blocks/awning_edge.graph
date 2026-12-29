@@ -1,0 +1,21 @@
+# the low edge of an awning, a wooden rail under it and a scalloped hem hung from it
+block awning edge fill=dye sound=wood tag=BlockAwningEdge
+tint dye
+swatch linen color=linen
+swatch wood color=wood
+block box voxel=dye position=0,5,0 size=8,3,3
+block box voxel=linen position=8,5,0 size=8,3,3
+block box voxel=dye position=0,4,3 size=8,3,3
+block box voxel=linen position=8,4,3 size=8,3,3
+block box voxel=dye position=0,3,6 size=8,3,3
+block box voxel=linen position=8,3,6 size=8,3,3
+block box voxel=dye position=0,2,9 size=8,3,2
+block box voxel=linen position=8,2,9 size=8,3,2
+block box voxel=wood position=0,1,9 size=16,1,1         # the rail
+block box voxel=dye position=0,1,11 size=8,4,2          # the hem
+block box voxel=linen position=8,1,11 size=8,4,2
+block box voxel=dye position=2,0,11 size=4,1,2          # its scallops
+block box voxel=linen position=10,0,11 size=4,1,2
+surface voxel=wood of=wood
+surface voxel=dye of=cloth
+surface voxel=linen of=cloth

@@ -1,0 +1,14 @@
+# striped cloth sloping down from a wall at its back, a stripe of the realm's dye and one of linen a block
+block awning fill=dye sound=wood tag=BlockAwning
+tint dye
+swatch linen color=linen
+block box voxel=dye position=0,13,0 size=8,3,4
+block box voxel=linen position=8,13,0 size=8,3,4
+block box voxel=dye position=0,11,4 size=8,3,4
+block box voxel=linen position=8,11,4 size=8,3,4
+block box voxel=dye position=0,9,8 size=8,3,4
+block box voxel=linen position=8,9,8 size=8,3,4
+block box voxel=dye position=0,7,12 size=8,3,4
+block box voxel=linen position=8,7,12 size=8,3,4
+surface voxel=dye of=cloth
+surface voxel=linen of=cloth

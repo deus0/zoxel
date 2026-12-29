@@ -1,0 +1,8 @@
+# a shop's, open to the street: a thin frame round nothing, its front +z. One over another makes a tall one
+block shop window fill=wood tag=BlockShopWindow
+tint wood brightness=0.6
+block box voxel=wood position=0,0,6 size=1,16,4         # its sides
+block box voxel=wood position=15,0,6 size=1,16,4
+block box voxel=wood position=1,15,6 size=14,1,4        # its top
+block box voxel=wood position=1,0,6 size=14,1,4         # its sill
+surface voxel=wood of=wood

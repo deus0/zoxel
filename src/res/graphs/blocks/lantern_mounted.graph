@@ -1,0 +1,16 @@
+# a lantern hung from a bracket on the wall at its back, lit
+block mounted lantern fill=metal sound=stone light=245 tag=BlockLanternMounted
+tint metal
+swatch glow color=glow glow=255
+block box voxel=metal position=6,8,0 size=4,8,1         # its plate
+block box voxel=metal position=7,13,1 size=2,2,8        # the bracket
+block box voxel=metal position=7,12,7 size=2,1,2        # its chain
+block box voxel=glow position=5,5,5 size=6,5,6          # the glass, a bar at each corner
+block box voxel=metal position=5,5,5 size=1,5,1
+block box voxel=metal position=10,5,5 size=1,5,1
+block box voxel=metal position=5,5,10 size=1,5,1
+block box voxel=metal position=10,5,10 size=1,5,1
+block box voxel=metal position=4,10,4 size=8,1,8        # its cap
+block box voxel=metal position=6,11,6 size=4,1,4
+block box voxel=metal position=4,4,4 size=8,1,8         # its foot
+surface voxel=metal of=metal

@@ -1,0 +1,26 @@
+# a shop's register, stood on its counter, its keys at its front +z
+block till fill=metal sound=stone tag=BlockTill
+tint metal
+swatch gold color=gold
+swatch dark color=wood
+swatch paper color=linen
+block box voxel=dark position=2,0,3 size=12,4,11        # the drawer, its knob
+block box voxel=gold position=7,1,14 size=2,2,1
+block box voxel=metal position=3,4,4 size=10,3,9        # the body, up in steps to its back
+block box voxel=metal position=3,7,4 size=10,3,6
+block box voxel=metal position=3,10,4 size=10,4,3
+block box voxel=gold position=2,14,3 size=12,1,5        # its crown
+block box voxel=paper position=5,11,7 size=6,2,1        # the price
+block box voxel=gold position=4,7,11 size=2,1,1         # keys
+block box voxel=gold position=7,7,11 size=2,1,1
+block box voxel=gold position=10,7,11 size=2,1,1
+block box voxel=gold position=4,10,8 size=2,1,1
+block box voxel=gold position=7,10,8 size=2,1,1
+block box voxel=gold position=10,10,8 size=2,1,1
+block box voxel=metal position=13,6,7 size=2,1,1        # the handle
+block box voxel=metal position=14,6,7 size=1,5,1
+block box voxel=gold position=13,11,6 size=3,2,3
+surface voxel=metal of=metal
+surface voxel=gold of=metal
+surface voxel=dark of=wood
+surface voxel=paper of=cloth

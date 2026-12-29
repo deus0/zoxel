@@ -1,0 +1,13 @@
+# a shop's, a wall at its back, one over another or side by side: two boards for wares, a lip along each
+block display shelf fill=wood tag=BlockDisplayShelf
+tint wood
+tint dark brightness=0.6
+block box voxel=dark position=0,0,0 size=16,16,1        # its back
+block box voxel=wood position=0,0,1 size=1,16,9         # its sides
+block box voxel=wood position=15,0,1 size=1,16,9
+block box voxel=wood position=1,0,1 size=14,1,9         # the boards
+block box voxel=wood position=1,8,1 size=14,1,9
+block box voxel=dark position=1,1,9 size=14,1,1         # their lips
+block box voxel=dark position=1,9,9 size=14,1,1
+surface voxel=wood of=wood
+surface voxel=dark of=wood
