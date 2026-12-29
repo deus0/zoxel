@@ -126,6 +126,7 @@ static void spawn_merchant_kinds(ecs* world, entity realm, uint seed) {
             kind_wears(world, realm, e, name);
         }
         kind_wears(world, realm, e, "good shoes");
+        kind_wears(world, realm, e, "monocle");
         set_ZoxName(world, e, names[i]);
         link_hit_sound(world, e, realm, &hit_sound_flesh);
         fill_character_base_stats(world, e, realm, 4, 14, 0);

@@ -371,11 +371,28 @@ static void spawn_realm_suits(ecs* world, entity realm, lint seed) {
             0, 0, 0, cloth_buttons | cloth_vee, byte3_zero, suit_builds, builds);
         ore_thing_name(world, dye, "trousers", name, sizeof(name));
         const color cloth = shade_color(coat, 0.6f, 0.4f);
-        spawn_realm_leg_cloth(world, realm, name, seed + 16 + tier, (garment_colors) { cloth, shade_color(cloth, 0.8f, 1), linen }, 1, zoxel_trousers_leg, 0);
+        spawn_realm_leg_cloth(world, realm, name, seed + 16 + tier, (garment_colors) { cloth, shade_color(cloth, 0.8f, 1), linen }, 1, zoxel_trousers_leg, cloth_round);
     }
     const byte3 foot = body_part_voxels(player_foot_scale, 1);
     spawn_realm_gear(world, realm, seed + 24, "good shoes", zox_slot_shoes, spawn_blueprint_shoe(world, realm, foot, nodegraph_max_depth,
         shade_color(leather, 1, 0.5f), gold, 1, foot.y + 1));
+}
+
+// eyewear of the realm's gold, fitted to a head's eyes: a monocle over one, its chain down by the jaw, and glasses
+static void spawn_realm_eyewear(ecs* world, entity realm, lint seed) {
+    const byte3 head = body_part_voxels(player_head_scale, 1);
+    const byte3 eyes = head_eyes(byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), player_head_scale));
+    const byte3 eye = { eyes.x / 2, eyes.y / 2, eyes.z / 2 };
+    const byte rim = eyewear_rim(eye), chain = 5, arms = head.z / 2;
+    const color gold = realm_color(world, realm, (theme_pick) theme_pick_gold);
+    for (byte lenses = 1; lenses <= 2; lenses++) {
+        const entity e = spawn_realm_gear(world, realm, seed + lenses, lenses == 1 ? "monocle" : "glasses", zox_slot_face,
+            spawn_blueprint_eyewear(world, eye, lenses, chain, arms, nodegraph_max_depth, gold, ore_trim_color(gold))).x;
+        // from the face's middle to the eyes: across to one's, up, back over the ears
+        const byte down = lenses == 1 ? chain : 0;
+        zox_setv(e, ItemOffset, ((int3) { lenses == 1 ? eye.x + (eye.z + 1) / 2 : 0, eye.y - down - (head.y - rim - down) / 2,
+            lenses == 1 ? 0 : -arms }));
+    }
 }
 
 // a head to swap for one's own (the Head slot, a hat over it), made from the head item, so after the body parts
@@ -462,6 +479,7 @@ void equips_realm_spawn_system(iter* it) {
         spawn_realm_swords(world, e, zox_getv(e, Seed) * 7121);
         spawn_realm_elder_gear(world, e, zox_getv(e, Seed) * 6143);
         spawn_realm_suits(world, e, zox_getv(e, Seed) * 5393);
+        spawn_realm_eyewear(world, e, zox_getv(e, Seed) * 5407);
         zox_logv("Realm [bodys] [X] spawned.");
     }
     zox_sys_on_end();

@@ -64,6 +64,7 @@ static void zoxel_body_part_definition(ecs* world, entity item, byte slot_type) 
             case zox_slot_head:
                 part_item_attachment(world, item, body_anchor_top, int3_zero);
                 zoxel_gear_slot(world, item, zox_slot_hat, body_anchor_top, (int3) { 0, -hat_offset, 0 }, zox_id(HatSlot));
+                zoxel_gear_slot(world, item, zox_slot_face, body_anchor_forward, int3_zero, zox_id(FaceSlot));
                 break;
             case zox_slot_hips:
                 part_item_attachment(world, item, body_anchor_bottom, (int3) { 0, 2, 0 });
