@@ -27,11 +27,9 @@
 #include "lantern_post.c"
 #include "beehive.c"
 #include "cauldron.c"
-#include "weapon_rack.c"
 #include "sign.c"
 #include "torch.c"
 #include "turret.c"
-#include "clay_pot.c"
 #include "dungeon_wall.c"
 #include "dungeon_floor.c"
 #include "dungeon_ceiling.c"
@@ -79,7 +77,6 @@ void spawn_zoxel_block_graphs(ecs* world) {
     block_graph_lantern_post = spawn_block_graph_lantern_post(world);
     block_graph_beehive = spawn_block_graph_beehive(world);
     block_graph_cauldron = spawn_block_graph_cauldron(world);
-    block_graph_weapon_rack = spawn_block_graph_weapon_rack(world);
     block_graph_ice = spawn_block_graph_ice(world);
     byte glow;
     block_graph_mossy_stone = spawn_block_graph_mossy(world, 0, "block mossy stone", block_motif(&motifs_stone, motif_slabs, 1, &glow));

@@ -1,0 +1,15 @@
+# a stool: a round seat on four legs, a bar between them on each side
+block stool fill=wood
+tint wood
+tint dark brightness=0.6
+block box voxel=wood position=2,9,2 size=12,3,12 bulge=0        # the seat, round
+block box voxel=dark position=4,0,4 size=2,9,2                  # the legs
+block box voxel=dark position=10,0,4 size=2,9,2
+block box voxel=dark position=4,0,10 size=2,9,2
+block box voxel=dark position=10,0,10 size=2,9,2
+block box voxel=wood position=6,4,4 size=4,1,2                  # the bars
+block box voxel=wood position=6,4,10 size=4,1,2
+block box voxel=wood position=4,4,6 size=2,1,4
+block box voxel=wood position=10,4,6 size=2,1,4
+surface voxel=wood of=wood
+surface voxel=dark of=wood

@@ -27,10 +27,8 @@ static inline entity spawn_home_block(ecs* world, entity realm, lint seed, const
         zox_set_parent(world, glass, model);    // goes with its model (it outlived its realm)
         set_new_vox_lods_materials(world, model, max_depth, ids, furniture_colors, glass, NULL);
     }
-    const entity e = spawn_realm_block_model(world, realm, seed, name, fill, 1, max_depth, model, model, direction_front);
+    const entity e = spawn_realm_block_graph(world, realm, seed, name, fill, model);
     zox_add_id(e, tag);
-    zox_add(e, BlockFacing);
-    zox_setv(e, BlockLightPass, 1);
     link_hit_sound(world, e, realm, &hit_sound_wood);
     return e;
 }

@@ -50,14 +50,13 @@ void blocks_realm_spawn_system(iter* it) {
         spawn_zoxel_block_lantern_post(world, e, s);
         spawn_zoxel_block_beehive(world, e, s);
         spawn_zoxel_block_cauldron(world, e, s);
-        spawn_zoxel_block_weapon_rack(world, e, s);
         spawn_zoxel_block_families(world, e, s);
         spawn_zoxel_block_sign(world, e, s);
-        spawn_zoxel_block_clay_pot(world, e, s);
         spawn_zoxel_block_torch(world, e, s);
         spawn_zoxel_block_dungeon_floor(world, e, s);
         spawn_zoxel_block_dungeon_ceiling(world, e, s);
         spawn_zoxel_block_turrets(world, e, metals, metals_count);
+        spawn_realm_graph_blocks(world, e, s);      // a file each (res/graphs/blocks)
         zox_add(e, BlocksDirty);
         if (dbg_log) {
             zox_log("Realm [%s] Spawning [Blocks]", zox_get_name(e));

@@ -1,0 +1,31 @@
+# a home's, its front +z: a base, two posts at its back and two bars between them, three swords stood in front of the
+#  bars, the middle one taller so the crossguards don't run together
+block weapon rack fill=wood tag=BlockWeaponRack
+tint wood
+tint dark brightness=0.6
+swatch steel color=steel        # the blades
+swatch hilt color=metal
+block box voxel=dark position=0,0,2 size=16,2,9         # the base
+block box voxel=wood position=1,2,3 size=2,14,3         # the posts
+block box voxel=wood position=13,2,3 size=2,14,3
+block box voxel=dark position=3,5,4 size=10,2,2         # the bars
+block box voxel=dark position=3,12,4 size=10,2,2
+# a sword: its blade, crossguard, grip and pommel
+block box voxel=steel position=4,2,7 size=2,7,1
+block box voxel=hilt position=3,9,6 size=4,1,3
+block box voxel=dark position=4,10,7 size=2,2,1
+block box voxel=hilt position=4,12,7 size=2,1,1
+# a sword: its blade, crossguard, grip and pommel
+block box voxel=steel position=7,2,7 size=2,9,1
+block box voxel=hilt position=6,11,6 size=4,1,3
+block box voxel=dark position=7,12,7 size=2,2,1
+block box voxel=hilt position=7,14,7 size=2,1,1
+# a sword: its blade, crossguard, grip and pommel
+block box voxel=steel position=10,2,7 size=2,7,1
+block box voxel=hilt position=9,9,6 size=4,1,3
+block box voxel=dark position=10,10,7 size=2,2,1
+block box voxel=hilt position=10,12,7 size=2,1,1
+surface voxel=wood of=wood
+surface voxel=dark of=wood
+surface voxel=steel of=metal
+surface voxel=hilt of=metal

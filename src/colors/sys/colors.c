@@ -58,6 +58,31 @@ typedef struct {
 #define theme_pick_sky { &zox_id(ColorSplit), &zox_id(ColorLight), &zox_id(ColorMuted) }
 #define theme_pick_ghost { &zox_id(ColorTriadic), &zox_id(ColorLight), &zox_id(ColorMuted) }   // a ghost's streams
 
+// the same by name, for what a file says (block color=wood: res/graphs), a pick an entity
+void spawn_zoxel_color_picks(ecs* world) {
+    const struct { const char* name; theme_pick pick; } picks[] = {
+        { "soil", theme_pick_soil }, { "grass", theme_pick_grass }, { "sand", theme_pick_sand },
+        { "snow", theme_pick_snow }, { "gravel", theme_pick_gravel }, { "clay", theme_pick_clay },
+        { "sandstone", theme_pick_sandstone }, { "basalt", theme_pick_basalt }, { "peat", theme_pick_peat },
+        { "limestone", theme_pick_limestone }, { "slate", theme_pick_slate }, { "granite", theme_pick_granite },
+        { "loam", theme_pick_loam }, { "mud", theme_pick_mud }, { "red_sand", theme_pick_red_sand },
+        { "stone", theme_pick_stone }, { "obsidian", theme_pick_obsidian }, { "wood", theme_pick_wood },
+        { "brick", theme_pick_brick }, { "mortar", theme_pick_mortar }, { "road", theme_pick_road },
+        { "plant", theme_pick_plant }, { "petal", theme_pick_petal }, { "metal", theme_pick_metal },
+        { "water", theme_pick_water }, { "oil", theme_pick_oil }, { "glow", theme_pick_glow },
+        { "magic", theme_pick_magic }, { "ore", theme_pick_ore }, { "steel", theme_pick_steel },
+        { "gold", theme_pick_gold }, { "glass", theme_pick_glass }, { "linen", theme_pick_linen },
+        { "cotton", theme_pick_cotton }, { "cut_wood", theme_pick_cut_wood }, { "wax", theme_pick_wax },
+        { "shadow", theme_pick_shadow }, { "bone", theme_pick_bone }, { "cloth", theme_pick_cloth },
+        { "leather", theme_pick_leather }, { "dye", theme_pick_dye }, { "health", theme_pick_health },
+        { "energy", theme_pick_energy }, { "mana", theme_pick_mana }, { "soul", theme_pick_soul },
+        { "sky", theme_pick_sky }, { "ghost", theme_pick_ghost },
+    };
+    for (size_t i = 0; i < sizeof(picks) / sizeof(*picks); i++) {
+        spawn_color_pick(world, picks[i].name, *picks[i].pick.harmony, *picks[i].pick.lightness, *picks[i].pick.chroma);
+    }
+}
+
 // the realm's colour for a material (theme_pick_soil..), white if it has no theme (or the game's, its owner)
 static inline color realm_color(ecs* world, entity realm, const theme_pick pick) {
     return find_color(world, realm, *pick.harmony, *pick.lightness, *pick.chroma, color_white);

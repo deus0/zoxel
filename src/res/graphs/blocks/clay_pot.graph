@@ -1,0 +1,12 @@
+# a home's and a dungeon's jar, hollow so it can be smashed open: a foot, a belly with a band round it, a neck and a lip
+block clay pot fill=clay sound=clay smash=clay health=3,5 tag=BlockClayPot
+tint clay
+tint band brightness=0.6
+block box voxel=clay position=2,0,2 size=12,11,12 bulge=3       # the belly
+block box voxel=band position=2,5,2 size=12,2,12 bulge=0
+block box voxel=clay position=5,10,5 size=6,3,6 bulge=0         # the neck
+block box voxel=clay position=4,13,4 size=8,1,8 bulge=0         # the lip
+block box voxel=0 position=3,1,3 size=10,9,10 bulge=3           # its inside
+block box voxel=0 position=6,9,6 size=4,5,4 bulge=0             # its mouth
+surface voxel=clay of=clay
+surface voxel=band of=clay
