@@ -15,19 +15,17 @@ enum { trees_page_row, trees_page_front, trees_page_corner, trees_page_sway };
 static const char* const trees_page_names[] = { "trees", "front", "corner", "sway" };
 
 typedef struct {
-    int voxels, seen, nodes;
+    int voxels, seen;
     int3 lower, upper;              // its voxels', upper past the last
 } TreeCount;
 
-static void tree_count(const VoxelNode* node, int3 at, int size, TreeCount* count) {
-    count->nodes++;
-    if (has_children_VoxelNode(node)) {
-        const VoxelNode* kids = get_children_VoxelNode(node);
+static void tree_count(VoxelNode node, int3 at, int size, TreeCount* count) {
+    if (octree_is_open(node)) {
         for (byte i = 0; i < octree_length; i++) {
             const int3 kid = octree_child_position_int3(at, i);
-            tree_count(&kids[i], kid, size / 2, count);
+            tree_count(octree_child(node, i), kid, size / 2, count);
         }
-    } else if (node->value) {
+    } else if (octree_value(node)) {
         const int3 lower = int3_scale(at, size), upper = int3_add(lower, int3_single(size));
         count->voxels += size * size * size;
         count->lower = int3_min_each(count->lower, lower);
@@ -50,7 +48,7 @@ static void tree_blocks_box(const TreeCount* count, float3* lower, float3* upper
 
 static TreeCount tree_counted(ecs* world, entity model) {
     TreeCount count = { .lower = int3_single(octree_size(tree_depth)) };
-    tree_count(zox_get(model, VoxelNode), int3_zero, octree_size(tree_depth), &count);
+    tree_count(*zox_get(model, VoxelNode), int3_zero, octree_size(tree_depth), &count);
     return count;
 }
 
@@ -107,7 +105,7 @@ static void trees_view_tree(ecs* world, trees_view* view, int index, int cells, 
     if (view->page == trees_page_row) {
         const int vertices = mesh_index_count(world, mesh) / 6 * 4;
         zox_log("[trees] seed [%i] [%s] blocks, [%i] voxels, [%i] vertices, octree [%i] KB, limbs [%i]", view->seeds[index],
-            size, count.voxels, vertices, count.nodes * (int) sizeof(VoxelNode) / 1024,
+            size, count.voxels, vertices, (int) count_bytes_VoxelNode(zox_get(model, VoxelNode)) / 1024,
             zox_get(model, ModelLimbs)->length);
     }
 }
