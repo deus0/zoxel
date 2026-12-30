@@ -21,6 +21,9 @@ static inline void torch_graph_head(ecs* world, entity* last, byte3 at) {
     block_graph_round(world, last, 1, at, (byte3) { 4, 2, 4 }, 0, torch_metal);
     block_graph_round(world, last, 1, (byte3) { at.x, at.y + 1, at.z }, (byte3) { 4, 2, 4 }, 0, torch_ember);
     block_graph_round(world, last, 1, (byte3) { at.x + 1, at.y + 2, at.z + 1 }, (byte3) { 2, 3, 2 }, 0, torch_flame);
+}
+
+static inline void torch_graph_end(ecs* world, entity* last) {
     block_graph_surface(world, last, torch_wood, surface_wood);
     block_graph_surface(world, last, torch_metal, surface_metal);
     block_graph_node(world, last, zox_id(ModelEndNode));
@@ -32,15 +35,21 @@ entity spawn_block_graph_torch(ecs* world, entity realm) {
     const entity graph = torch_graph_begin(world, realm, "block torch", &last);
     block_graph_round(world, &last, 1, (byte3) { 7, 0, 7 }, (byte3) { 2, 10, 2 }, 0, torch_wood);
     torch_graph_head(world, &last, (byte3) { 6, 9, 6 });
+    torch_graph_end(world, &last);
     return graph;
 }
 
-// one on a block's side: its stick leans out from the voxel's back, one out every three up
+// one on a block's side: it leans out from the voxel's back, one out every three up, its head with its stick, a bracket on
+//  the wall holding it
 entity spawn_block_graph_torch_mounted(ecs* world, entity realm) {
     entity last;
     const entity graph = torch_graph_begin(world, realm, "block torch mounted", &last);
+    block_graph_box(world, &last, 1, (byte3) { 6, 3, 0 }, (byte3) { 4, 3, 1 }, torch_metal);
     block_graph_leaning(world, &last, 1, (byte3) { 7, 3, 0 }, (byte3) { 2, 9, 5 }, 3, torch_wood);
-    torch_graph_head(world, &last, (byte3) { 6, 11, 3 });
+    block_graph_leaning(world, &last, 1, (byte3) { 6, 9, 1 }, (byte3) { 4, 3, 5 }, 1, torch_metal);
+    block_graph_leaning(world, &last, 1, (byte3) { 6, 10, 1 }, (byte3) { 4, 3, 5 }, 1, torch_ember);
+    block_graph_leaning(world, &last, 1, (byte3) { 7, 12, 3 }, (byte3) { 2, 3, 3 }, 1, torch_flame);
+    torch_graph_end(world, &last);
     return graph;
 }
 
@@ -65,7 +74,7 @@ entity spawn_zoxel_block_torch(ecs* world, entity realm, lint realm_seed) {
     const entity e = spawn_torch_block(world, realm, seed, "torch", spawn_block_graph_torch(world, realm),
         zox_id(BlockTorch), (float3) { 0, 6.0f / 16, 0 });
     const entity mounted = spawn_torch_block(world, realm, seed, "torch mounted", spawn_block_graph_torch_mounted(world, realm),
-        zox_id(BlockTorchMounted), (float3) { 0, 8.0f / 16, -3.0f / 16 });
+        zox_id(BlockTorchMounted), (float3) { 0, 7.0f / 16, -3.5f / 16 });
     zox_add(mounted, BlockMounted);
     zox_link(world, e, BlockSideLink, mounted);
     return e;
