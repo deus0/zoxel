@@ -1,7 +1,6 @@
 #define zoxel_shirt_variants 5
 #define zoxel_shorts_variants 3
 #define zoxel_cane_length 30    // in the gear's blueprint voxels, its hand to the ground
-#define zoxel_trousers_leg 24   // trousers', to the shoes
 #define zoxel_skirt_leg 12      // a robe's skirt's, how far below the hips: to about the knees
 
 
@@ -106,27 +105,11 @@ static inline entity2 spawn_realm_gear(ecs* world, entity realm, lint seed, cons
     return spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, slot_type, blueprint, 0, NULL);
 }
 
-// a garment's models, one a build, for the same one in other colours to take their shape: made by the first, its count set
-#define garment_models_max 5
-typedef struct {
-    entity value[garment_models_max];
-    byte count;
-} garment_models;
-
-#define sleeve_short 1      // round the top of the arm
-#define sleeve_long 2       // down to the wrist
-
-// a garment over the chest from a blueprint, in a slot (a shirt's, a coat's over it): margin its looseness, sleeve one of
-//  sleeve_short.. (0 none), marks what's drawn on it (cloth_buttons..), tails a coat's (wide, long, deep; 0 none)
-//  - models (NULL its own alone): the first garment's kept there, the next in its shape (garment_models)
+// a garment over the chest from a blueprint, in a slot (a shirt's, a coat's over it): margin its looseness, sleeve 1 round the
+//  top of the arm (0 none), marks what's drawn on it (cloth_buttons..)
 static entity spawn_realm_chest_cloth(ecs* world, entity realm, const char* name, byte slot_type, lint seed,
-    garment_colors colors, byte margin, byte sleeve, byte ripped, byte marks, byte3 tails, const float3* builds, byte builds_count, garment_models* models)
+    garment_colors colors, byte margin, byte sleeve, byte ripped, byte marks, const float3* builds, byte builds_count)
 {
-    garment_models own = { 0 };
-    models = models ? models : &own;
-    const byte shaped = models->count;
-    const color all[] = { colors.cloth, colors.trim, colors.accent };
-    const entity recolour = shaped ? spawn_blueprint_recolour(world, all, 3) : 0;
     const byte3 chest_nsize = byte3_scale3f(byte3_single(octree_size(nodegraph_max_depth)), player_chest_scale);
     // the shoulders, where they sit on it (character_body_spawn_system): centred, then up and dug in
     const byte3 shoulder_size = body_part_voxels((float3) { 0.6f, 0.4f, 0.4f }, 1);
@@ -134,14 +117,10 @@ static entity spawn_realm_chest_cloth(ecs* world, entity realm, const char* name
     // the upper arm hangs under the shoulder's tip: centred on it, its PartOffset out
     const byte3 bicep_size = body_part_voxels((float3) { 0.36f, 0.52f, 0.36f }, 1);
     const int arm_x = (shoulder_size.x - bicep_size.x) / 2 - 1;
-    const byte drop = sleeve == sleeve_long ? bicep_size.y + body_part_voxels(player_forearm_scale, 1).y - 1 : bicep_size.y / 3;
+    const byte drop = bicep_size.y / 3;
     // a blueprint a build, fitted to it alone (gear_builds_spawn): the body wears its build's
     entity blueprints[builds_count];
     for (byte b = 0; b < builds_count; b++) {
-        if (shaped) {
-            blueprints[b] = recolour;
-            continue;
-        }
         chest_blob blobs[chest_blobs_count];
         get_chest_blobs(chest_nsize, builds[b], blobs);
         const byte chest_width = 2 * blobs[2].radius.x + 1;
@@ -151,16 +130,11 @@ static entity spawn_realm_chest_cloth(ecs* world, entity realm, const char* name
         const byte max_reach = (octree_size(nodegraph_max_depth) - chest_width - 2 * margin) / 2;
         const byte reach = !sleeve ? 0 : shoulder_size.x - dig < max_reach ? shoulder_size.x - dig : max_reach;
         blueprints[b] = spawn_blueprint_shirt(world, chest_nsize, shoulder_size, shoulder_y, nodegraph_max_depth,
-            colors.cloth, colors.trim, colors.accent, margin, tails, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped, marks,
+            colors.cloth, colors.trim, margin, reach, arm_x > 0 ? arm_x : 0, bicep_size.x, drop, ripped, marks,
             &builds[b], 1);
     }
-    const entity2 item = spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, slot_type, blueprints[0],
-        models->value[0], shaped ? NULL : &models->value[0]);
-    gear_builds_spawn(world, item.y, realm, blueprints, body_parts_depth(), seed, builds, builds_count, models->value, shaped);
-    models->count = builds_count;
-    if (tails.y) {
-        zox_setv(item.x, ItemOffset, ((int3) { 0, -tails.y, 0 }));
-    }
+    const entity2 item = spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, slot_type, blueprints[0], 0, NULL);
+    gear_builds_spawn(world, item.y, realm, blueprints, body_parts_depth(), seed, builds, builds_count);
     return item.x;
 }
 
@@ -168,7 +142,7 @@ static entity spawn_realm_chest_cloth(ecs* world, entity realm, const char* name
 entity spawn_realm_shirt_rips(ecs* world, entity realm, const char* name, lint seed_shift, byte margin, byte sleeve, byte ripped, byte marks) {
     const lint seed = zox_getv(realm, Seed) * seed_shift;
     const entity shirt = spawn_realm_chest_cloth(world, realm, name, zox_slot_shirt, seed, realm_cloth_colors(world, realm, seed, marks),
-        margin, sleeve, ripped, marks, byte3_zero, zoxel_body_builds, zoxel_body_builds_count, NULL);
+        margin, sleeve, ripped, marks, zoxel_body_builds, zoxel_body_builds_count);
     if (!(marks & cloth_draped)) {      // a robe is its kind's alone (WearLinks), not for anyone to wear
         zox_add(shirt, Shirt);
     }
@@ -185,7 +159,7 @@ entity spawn_realm_shirt(ecs* world, entity realm, const char* name, lint seed_s
 // legwear over the hips, a leg down over each thigh (the shorts slot's PartOffset is zox_shorts_leg's, longer ones moved
 //  down by the rest)
 static entity spawn_realm_leg_cloth(ecs* world, entity realm, const char* name, lint seed, garment_colors colors, byte margin,
-    byte leg, byte marks, garment_models* models)
+    byte leg, byte marks)
 {
     const byte3 hips_size = body_part_voxels((float3) { 0.92f, 0.4f, 0.6f }, 1);
     const byte3 thigh_size = body_part_voxels((float3) { 0.42f, 0.76f, 0.42f }, 1);
@@ -193,15 +167,9 @@ static entity spawn_realm_leg_cloth(ecs* world, entity realm, const char* name, 
     const byte thigh_offset = body_blueprint_length() / 4;
     const byte thigh_x = (hips_size.x - thigh_size.x) / 2;
     const byte2 legs_x = { thigh_x - thigh_offset, thigh_x + thigh_offset };
-    const color all[] = { colors.cloth, colors.trim };
-    const byte shaped = models && models->count;
-    const entity blueprint = shaped ? spawn_blueprint_recolour(world, all, 2) : spawn_blueprint_shorts(world, hips_size, thigh_size, legs_x, nodegraph_max_depth,
+    const entity blueprint = spawn_blueprint_shorts(world, hips_size, thigh_size, legs_x, nodegraph_max_depth,
         colors.cloth, colors.trim, margin, leg, marks);
-    const entity e = spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, zox_slot_shorts, blueprint,
-        shaped ? models->value[0] : 0, models && !shaped ? &models->value[0] : NULL).x;
-    if (models) {
-        models->count = 1;
-    }
+    const entity e = spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, zox_slot_shorts, blueprint, 0, NULL).x;
     if (leg != zox_shorts_leg) {
         zox_setv(e, ItemOffset, ((int3) { 0, zox_shorts_leg - leg, 0 }));
     }
@@ -213,7 +181,7 @@ entity spawn_realm_shorts(ecs* world, entity realm, const char* name, lint seed_
     const lint seed = zox_getv(realm, Seed) * seed_shift;
     const byte draped = (marks & cloth_draped) != 0;
     const entity shorts = spawn_realm_leg_cloth(world, realm, name, seed, realm_cloth_colors(world, realm, seed, marks), margin,
-        draped ? zoxel_skirt_leg : zox_shorts_leg, marks, NULL);
+        draped ? zoxel_skirt_leg : zox_shorts_leg, marks);
     zox_add_id(shorts, draped ? zox_id(Skirt) : zox_id(Shorts));
     return shorts;
 }
@@ -365,48 +333,7 @@ static void spawn_realm_elder_gear(ecs* world, entity realm, lint seed) {
         ore_trim_color(wood), wood, 1, foot.y));
 }
 
-// a merchant's suits (doc/design/shops.md), one a dye from the middling to the best, named by it: a tailed coat of the dye
-//  over a waistcoat of the one under it, trousers a dark shade of the coat's; good shoes with any. Each shape's made once, the other dyes its voxels in their colours
-#define suit_worst_dye 2
-static const float3 suit_builds[] = { body_build_middle, { 0, 1, 0 } };     // well fed
-
-static color shade_color(color c, float lightness, float chroma) {
-    float3 lch = color_rgb_to_oklch(color_to_color_rgb(c));
-    lch.x *= lightness;
-    lch.y *= chroma;
-    return color_rgb_to_color(oklch_to_color_rgb(lch));
-}
-
-static void spawn_realm_suits(ecs* world, entity realm, lint seed) {
-    const byte builds = sizeof(suit_builds) / sizeof(float3);
-    const color linen = realm_color(world, realm, (theme_pick) theme_pick_linen);
-    const color gold = realm_color(world, realm, (theme_pick) theme_pick_gold);
-    const color leather = realm_color(world, realm, (theme_pick) theme_pick_leather);
-    char name[64];
-    garment_models coats = { 0 }, waistcoats = { 0 }, trousers = { 0 };
-    for (byte tier = suit_worst_dye; tier < 5; tier++) {
-        const entity dye = find_dye(world, realm, tier), under_dye = find_dye(world, realm, tier - 1);
-        if (!dye || !under_dye) {
-            continue;
-        }
-        const color coat = zox_getv(dye, Color), under = zox_getv(under_dye, Color);
-        ore_thing_name(world, dye, "coat", name, sizeof(name));
-        const entity tailed = spawn_realm_chest_cloth(world, realm, name, zox_slot_armour, seed + tier, (garment_colors) { coat, shade_color(coat, 0.6f, 0.8f), gold },
-            0, sleeve_long, 0, 0, (byte3) { 13, 11, 12 }, suit_builds, builds, &coats);
-        ore_thing_name(world, dye, "waistcoat", name, sizeof(name));
-        const entity waistcoat = spawn_realm_chest_cloth(world, realm, name, zox_slot_shirt, seed + 8 + tier, (garment_colors) { under, shade_color(coat, 0.8f, 1), linen },
-            0, 0, 0, cloth_buttons | cloth_vee, byte3_zero, suit_builds, builds, &waistcoats);
-        ore_thing_name(world, dye, "trousers", name, sizeof(name));
-        const color cloth = shade_color(coat, 0.6f, 0.4f);
-        const entity worn = spawn_realm_leg_cloth(world, realm, name, seed + 16 + tier, (garment_colors) { cloth, shade_color(cloth, 0.8f, 1), linen }, 1, zoxel_trousers_leg, cloth_round, &trousers);
-        thing_made_of(world, tailed, dye);
-        thing_made_of(world, waistcoat, under_dye);
-        thing_made_of(world, worn, dye);
-    }
-    const byte3 foot = body_part_voxels(player_foot_scale, 1);
-    spawn_realm_gear(world, realm, seed + 24, "good shoes", zox_slot_shoes, spawn_blueprint_shoe(world, realm, foot, nodegraph_max_depth,
-        shade_color(leather, 1, 0.5f), gold, 1, foot.y + 1));
-}
+#include "suits.c"
 
 // eyewear of the realm's gold, fitted to a head's eyes: a monocle over one, its chain down by the jaw, and glasses
 static void spawn_realm_eyewear(ecs* world, entity realm, lint seed) {
