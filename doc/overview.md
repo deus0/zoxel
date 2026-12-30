@@ -2,6 +2,9 @@
 
 Zoxel blends favourite games together, and tries to elevate the craft of each.
 
+At its core is one idea: **infinite seeds, infinite worlds**. A seed is all it takes, and out of it grows a whole world to live in, its lands, people, creatures, history and
+songs, that nobody has seen before.
+
 ## The Blend
 
 | Game | What Zoxel takes from it |
@@ -25,7 +28,7 @@ Hyperlight Drifter.
   are flat and endless now).
 - **An old world beneath** (2026-12-30): under the bright young world people live in lies an ancient one, and the deeper you dig the older it gets. Ruins, ships and
   machines show through here and there, and nobody explains them ([history.md](https://github.com/deus0/zox/blob/master/doc/design/history.md#the-old-world-beneath)).
-- **Everything generated**: terrain, characters, their body parts, voices, songs. Every seed a new world.
+- **Everything generated**: terrain, characters, their body parts, voices, songs. The same shape and style run through all of it, so every world is new and still zoxel's.
 - **An alien place**: a world that feels foreign. Npcs babble their own languages (the dialogue is a
   translator), only major cities share a common tongue (see [ideas.md](https://github.com/deus0/zox/blob/master/doc/todo/ideas.md#future)).
 - **Craft in the details**: sound and feel matter, Hollow Knight like instruments, songs composed like
