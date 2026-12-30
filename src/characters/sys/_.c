@@ -86,7 +86,7 @@ void zox_systems_zoxel_characters(ecs* world) {
         [in] characters.GenerateCharacter,
         [in] core.Seed,
         [out] parts.BodyDirty,
-        [none] ai.Npc,
+        [none] ai.Npc || [none] npcs.NpcMade,     // one of ours, or a copy of another's in a room: that has no brain
         [none] characters.Villager,
         [none] !saves.Loaded     // one its journal restored wears what it had
     );
