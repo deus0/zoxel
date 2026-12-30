@@ -1,0 +1,9 @@
+# no sleeves, a wide band over its hem
+item banded vest slot=shirt fill=cloth
+tint cloth
+tint fold brightness=0.75
+colors trim color=leather
+wear voxel=cloth shade=fold chest=1 hips=0.7
+part open voxel=0 of=chest from=0.38,0.7,0.5 to=0.62,1.1,2 taper=1
+edge band voxel=trim of=hips tall=4
+edge hem voxel=cloth of=hips

@@ -1,0 +1,9 @@
+# to the knee, tied at the waist
+item shorts slot=shorts fill=cloth
+tint cloth
+tint fold brightness=0.75
+colors trim color=leather
+wear voxel=cloth shade=fold chest=0.12 hips=1 legs=0.45 fall=0.9
+edge waistband voxel=trim of=hips end=high
+part string voxel=trim of=hips from=0.46,0.5,0.5 to=0.54,1,2
+edge hems voxel=trim of=legs

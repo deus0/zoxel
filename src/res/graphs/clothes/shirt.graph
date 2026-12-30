@@ -1,0 +1,10 @@
+# a shirt: short sleeves, buttons down its front, a hem and cuffs
+item shirt slot=shirt fill=cloth
+tint cloth
+tint fold brightness=0.75
+colors trim color=leather
+wear voxel=cloth shade=fold chest=1 hips=0.6 arms=0.45
+part buttons voxel=trim of=chest from=0.48,0,0.5 to=0.52,0.95,2
+part collar voxel=trim of=chest from=0.34,0.98,0.2 to=0.66,1.06,0.8 fill=1
+edge hem voxel=trim of=hips
+edge cuffs voxel=trim of=arms
