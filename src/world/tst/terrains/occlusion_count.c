@@ -57,12 +57,12 @@ static inline void zox_occ_joins(ecs* world, entity chunk, byte depth, link_tabl
         memset(joins, 0x3f, zox_occ_dirs);
         return;
     }
-    const VoxelNode* node = zox_get(chunk, VoxelNode);
+    const chunk_voxels voxels = chunk_voxels_of(world, chunk);
     const int l = octree_size(depth);
     const int n = l * l * l;
     for (int i = 0; i < n; i++) {
         const int x = i % l, y = (i / l) % l, z = i / (l * l);
-        const byte v = getv_VoxelNode(node, depth, (byte3) { x, y, z });
+        const ushort v = chunk_voxel(voxels, depth, (byte3) { x, y, z });
         label[i] = link_table_get(solidity, v) == 1 ? -1 : 0;    // -1 solid, 0 open and unvisited
     }
     short patch = 0;

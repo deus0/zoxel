@@ -151,17 +151,14 @@ static uint menu_vines_joins(int3 p) {
     return block_joins(around);
 }
 
-// a chunk's voxels, to be collapsed once copied
-static VoxelNode menu_chunk_voxels(int3 chunk) {
+// a new chunk's voxels
+static void menu_chunk_voxels(chunk_voxels voxels, int3 chunk) {
     const int length = octree_size(menu_chunk_depth);
-    VoxelNode voxels;
-    create_VoxelNode(&voxels);
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const int3 p = { chunk.x * length + x, chunk.y * length + y, chunk.z * length + z };
-        set_VoxelNode(&voxels, menu_chunk_depth, (byte3) { x, y, z }, menu_block_at(p));
+        set_chunk_voxel(voxels, menu_chunk_depth, (byte3) { x, y, z }, menu_block_at(p), 0);
     }
-    optimize_reduce_VoxelNode(&voxels);
-    return voxels;
+    optimize_reduce_VoxelNode(voxels.tree);
 }
 
 // a route's place, in the world: the middle of its block's floor

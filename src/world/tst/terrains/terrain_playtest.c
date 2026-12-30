@@ -90,7 +90,7 @@ byte zox_tst_terrain_playtest_ready(ecs* world) {
         const byte3 p = {block.x - cp.x*size, block.y - cp.y*size, block.z - cp.z*size};
         if (zox_valid(chunk) && zox_has(chunk, VoxelNode) && zox_has(chunk, LightOctree)) {
             zox_log("[tst] surface camera [%f %f %f] voxel [%i] sky light [%i] busy [%i]",
-                eye.x, eye.y, eye.z, getv_VoxelNode(zox_get(chunk, VoxelNode), depth, p),
+                eye.x, eye.y, eye.z, chunk_voxel(chunk_voxels_of(world, chunk), depth, p),
                 getv_LightOctree(zox_get(chunk, LightOctree), depth, p), zox_tst_terrain_busy(world, terrain));
         }
         zox_tst_tp_photo("surface.bmp");

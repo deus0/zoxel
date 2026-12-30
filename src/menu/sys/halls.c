@@ -71,9 +71,13 @@ void menu_halls_spawn_system(iter* it) {
         for (int x = min.x; x <= max.x; x++) for (int y = min.y; y <= max.y; y++) for (int z = min.z; z <= max.z; z++) {
             const int3 position = { x, y, z };
             const entity chunk = spawn_chunk3_parent_chunk(world, prefab_chunk_lit, halls, position, menu_chunk_depth);
-            VoxelNode voxels = menu_chunk_voxels(position);
-            zox_set_ptr(chunk, VoxelNode, voxels);
-            collapse_VoxelNode(&voxels);
+            VoxelNode tree = { NULL };
+            ChunkBlocks blocks = { 0 };
+            menu_chunk_voxels((chunk_voxels) { &tree, &blocks }, position);
+            zox_set_ptr(chunk, VoxelNode, tree);
+            zox_set_ptr(chunk, ChunkBlocks, blocks);
+            collapse_VoxelNode(&tree);
+            dispose_ChunkBlocks(&blocks);
             zox_setv(chunk, ChunkEntities, 0);
             BlockDatas datas = menu_chunk_datas(world, position, zox_get(e, BlockLinks));
             zox_set_ptr(chunk, BlockDatas, datas);
