@@ -1,0 +1,18 @@
+# a sack of grain: fat and round at the bottom, tied near its top, the cloth gathered over the tie, a few grains by it on the floor
+block sack fill=linen
+tint burlap brightness=0.75
+swatch string color=wood
+swatch grain color=sand
+block box voxel=burlap position=1,0,1 size=14,3,14 bulge=0      # its bottom, spread by the weight
+block box voxel=burlap position=1,2,1 size=14,6,14 bulge=1      # the body, widest low down
+block box voxel=burlap position=3,7,3 size=10,3,10 bulge=1      # narrowing to the neck
+block box voxel=burlap position=5,10,5 size=6,2,6 bulge=0
+block box voxel=string position=5,11,5 size=6,1,6 bulge=0       # the tie
+block box voxel=burlap position=5,12,5 size=6,1,6 bulge=0       # the gathered cloth over it, opening out
+block box voxel=burlap position=4,13,4 size=8,1,8 bulge=0
+block box voxel=grain position=0,0,2 size=1,1,1
+block box voxel=grain position=14,0,13 size=1,1,1
+block box voxel=grain position=13,0,15 size=1,1,1
+surface voxel=burlap of=cloth
+surface voxel=string of=straw
+surface voxel=grain of=straw
