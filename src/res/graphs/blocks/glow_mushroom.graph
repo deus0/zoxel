@@ -1,0 +1,15 @@
+# one big glow mushroom, as high as the block: a thick pale stem wider at the foot, a wide round cap with glowing gills under it and spots on top
+block glow_mushroom fill=bone
+tint stem
+tint cap brightness=0.8
+swatch gill color=glow glow=255
+swatch spot color=snow
+block box voxel=stem position=5,0,5 size=6,2,6 bulge=0          # the foot, wider than the stem
+block box voxel=stem position=6,0,6 size=4,9,4 bulge=0          # the stem up to the cap
+block box voxel=gill position=4,9,4 size=8,1,8 bulge=0          # the gills glow under the cap
+block box voxel=cap position=3,10,3 size=10,2,10 bulge=0 # the wide round cap
+block box voxel=cap position=4,12,4 size=8,1,8 bulge=0   # and its top
+block box voxel=spot position=5,13,6 size=2,1,2          # spots on top
+block box voxel=spot position=8,13,8 size=2,1,2
+surface voxel=stem of=clay
+surface voxel=cap of=clay

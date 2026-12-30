@@ -1,0 +1,11 @@
+# shelf mushrooms on a wall at the back (-z): three flat half-round shelves one over the other, each a bit to a side, the lower side of each glowing
+block shelf_mushrooms fill=bone
+tint shelf
+swatch glow color=glow glow=255
+block box voxel=shelf position=2,2,0 size=10,1,5 bulge=0   # the low shelf
+block box voxel=glow position=3,1,0 size=8,1,4
+block box voxel=shelf position=4,6,0 size=10,1,5 bulge=0   # the middle shelf, a bit to a side
+block box voxel=glow position=5,5,0 size=8,1,4
+block box voxel=shelf position=6,10,0 size=10,1,5 bulge=0  # the high shelf, a bit further
+block box voxel=glow position=7,9,0 size=8,1,4
+surface voxel=shelf of=clay
