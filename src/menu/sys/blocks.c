@@ -1,4 +1,4 @@
-// the menu realm's blocks, in the order of fun's enum (their BlockIndex), its walker's kind and clothes, its jelly's, and its halls, no chunks yet: a chunk3
+// the menu realm's blocks, in the order of fun's enum (their places in it), its walker's kind and clothes, its jelly's, and its halls, no chunks yet: a chunk3
 //  parent, no terrain, so nothing streams
 void menu_blocks_spawn_system(iter* it) {
     zox_sys_on_begin();

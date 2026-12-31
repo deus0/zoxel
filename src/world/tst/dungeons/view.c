@@ -210,7 +210,7 @@ void zox_tst_dungeon_view_check(ecs* world) {
     const entity realm = zox_get_link(world, character, RealmLink);
     // its chests in the terrain (the chest block, its direction in its block data), the player beside the first
     const entity chest_block = zox_get_child_by_id(world, realm, zox_id(BlockChest));
-    const int chest_id = zox_valid(chest_block) ? zox_getv(chest_block, BlockIndex) : -2;
+    const entity chest_id = zox_valid(chest_block) ? chest_block : -2;
     int chests = 0, chests_placed = 0, chests_unloaded = 0;
     entity found[zox_children_capacity];
     const uint found_count = zox_get_children_by_id(world, zox_tst_dview_dungeon, found, zox_children_capacity, zox_id(DungeonChest));

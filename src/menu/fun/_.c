@@ -12,7 +12,7 @@ static const int3 menu_chunks_max = { 0, 0, 0 };
 static const int3 menu_halls_min = { -28, -3, -15 };     // their air's corners
 static const int3 menu_halls_max = { 1, 2, 14 };
 
-// its blocks' BlockIndex, in the order they're spawned (sys/blocks.c)
+// its blocks, by their places in its realm's from 1, the order they're spawned in (sys/blocks.c)
 enum { menu_wall = 1, menu_floor, menu_ceiling, menu_glow, menu_torch_stood, menu_torch, menu_mossy, menu_vines, menu_debris,
     menu_skull, menu_bones };
 
@@ -152,11 +152,12 @@ static uint menu_vines_joins(int3 p) {
 }
 
 // a new chunk's voxels
-static void menu_chunk_voxels(chunk_voxels voxels, int3 chunk) {
+static void menu_chunk_voxels(chunk_voxels voxels, int3 chunk, const BlockLinks* blocks) {
     const int length = octree_size(menu_chunk_depth);
     for (int x = 0; x < length; x++) for (int y = 0; y < length; y++) for (int z = 0; z < length; z++) {
         const int3 p = { chunk.x * length + x, chunk.y * length + y, chunk.z * length + z };
-        set_chunk_voxel(voxels, menu_chunk_depth, (byte3) { x, y, z }, menu_block_at(p), 0);
+        const byte block = menu_block_at(p);
+        set_chunk_voxel(voxels, menu_chunk_depth, (byte3) { x, y, z }, block ? blocks->value[block - 1] : 0, 0);
     }
     optimize_reduce_VoxelNode(voxels.tree);
 }

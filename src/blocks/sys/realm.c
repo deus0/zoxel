@@ -1,5 +1,5 @@
 // a realm's blocks, a file each (blocks/ins), its natural ones in families (families.c); in this order, a new one last: a block's
-//  index is its place (saves remap a moved one, chunks3/io/sys/block_table.c)
+//  index is its place (a saved chunk goes by IDs)
 void blocks_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte dbg_log = 0;
@@ -13,7 +13,7 @@ void blocks_realm_spawn_system(iter* it) {
         zox_sys_i(Seed, seed);
         generate_step_end(world, e, zox_id(GenerateBlocks), counter);
         if (zox_get(e, BlockLinks)->length) {
-            continue;   // generated again: it keeps its blocks, twice as many wouldn't fit a BlockIndex
+            continue;   // generated again: it keeps its blocks
         }
         // each block's seed its own, from the realm's and its role (seed_of, doc/engine/seeds.md): one added or
         //  moved changes no other's

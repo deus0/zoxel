@@ -49,7 +49,7 @@ static inline int zox_occ_index(const zox_occ_land* land, int3 p) {
 }
 
 // a chunk's open voxels flooded: each patch touching sides joins them all; an unmade chunk joins every side (shown)
-static inline void zox_occ_joins(ecs* world, entity chunk, byte depth, link_table* solidity, byte joins[zox_occ_dirs],
+static inline void zox_occ_joins(ecs* world, entity chunk, byte depth, entity_table* solidity, byte joins[zox_occ_dirs],
     short* label, short* queue)
 {
     memset(joins, 0, zox_occ_dirs);
@@ -62,8 +62,8 @@ static inline void zox_occ_joins(ecs* world, entity chunk, byte depth, link_tabl
     const int n = l * l * l;
     for (int i = 0; i < n; i++) {
         const int x = i % l, y = (i / l) % l, z = i / (l * l);
-        const ushort v = chunk_voxel(voxels, depth, (byte3) { x, y, z });
-        label[i] = link_table_get(solidity, v) == 1 ? -1 : 0;    // -1 solid, 0 open and unvisited
+        const entity v = chunk_voxel(voxels, depth, (byte3) { x, y, z });
+        label[i] = entity_table_get(solidity, v) == 1 ? -1 : 0;    // -1 solid, 0 open and unvisited
     }
     short patch = 0;
     for (int s = 0; s < n; s++) {
@@ -250,8 +250,8 @@ static inline void zox_occ_measure(ecs* world, const char* where) {
         land.at[q.x + land.size.x * (q.y + land.size.y * q.z)] = i;
     }
     // each chunk's joins
-    link_table solidity = { 0 };
-    block_table(solidity, zox_get_link(world, local_terrain, BlockManagerLink), block_solidity_of);
+    entity_table solidity = { 0 };
+    entity_table_of(&solidity, world, block_solidity_of);
     land.joins = malloc(zox_occ_dirs * land.count);
     land.visited = malloc(land.count);
     short* label = malloc(sizeof(short) * l * l * l);

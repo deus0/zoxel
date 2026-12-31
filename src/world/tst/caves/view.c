@@ -85,7 +85,7 @@ byte zox_tst_cave_view_ready(ecs* world) {
             const entity chunk = int3_hashmap_get(zox_get(terrain, ChunkLinks)->value, chunk_position);
             if (zox_valid(chunk) && zox_valid(glow)) {
                 VoxelNodeQueue* queue = zox_getm(chunk, VoxelNodeQueue);
-                a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = zox_getv(glow, BlockIndex),
+                a_VoxelNodeQueue(queue, (VoxelNodeUpdate) { .value = glow,
                     .position = int3_to_byte3(int3_sub(stone, int3_scale(chunk_position, 16))) });
             }
         }

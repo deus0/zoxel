@@ -1,7 +1,7 @@
 // The realm's natural blocks in families, a biome takes one of each (biomes/fun/pick.c): many grounds, stones, sands and
 //  trees, each its own seed, colour and the climate it suits, those spread over all a world has
 //  - a ground is its soil and what grows on it, a tree its wood, leaves and itself: picked as one (BlockFamilyLink)
-//  - a realm has 255 blocks at most (BlockIndex), these are about 135
+//  - a realm has as many blocks as it likes, 255 of them with pictures on their faces (TilemapIndex): these are about 135
 #define zoxel_grounds 14
 #define zoxel_stones 12
 #define zoxel_sands 8
