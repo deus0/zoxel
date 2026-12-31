@@ -29,11 +29,10 @@ entity spawn_realm_model_item_filename(
         return 0;
     }
     // Spawn Texture
-    short length = octree_size(model_depth);
     entity texture = spawn_texture_from_vox(
         world,
         vox,
-        byte2_single(length),
+        model_icon_size(model_depth),
         direction_front);
     zox_set_unique_name(texture, vox_name);
     zox_set_parent(world, texture, realm);
