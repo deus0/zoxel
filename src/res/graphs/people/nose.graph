@@ -1,0 +1,5 @@
+# a person's nose, only a hint: a low bridge to a small point. Its inputs: at how high its point is, push how far out, size, wide, high
+model nose
+feature on=head at=0.215 push=0.375 size=0.1 wide=1 high=1
+strand on=head at=1.6,0.08 push=-1,0.32 width=0.26,0.32,0.15 blend=0.05
+strand on=head at=-0.12,-0.12 aside=0.12,0.2 push=-0.15,-0.25 width=0.24,0.2 blend=0.05

@@ -1,0 +1,6 @@
+# the edges of a skin, strokes on it: run before the skin, after all that's under it. high under 0 presses in
+model folds
+stroke on=chest onto=upper_arm at=0.901,0 aside=0.08,-0.25 push=0.3,0.2 bow=0,0.05,0.02 width=0.09 high=0.014 firm=0.2
+# between her chest and under it
+stroke on=chest at=0.513,0.4 push=0.7 width=0.15,0.15 high=0 bust=-0.025 firm=0
+stroke on=chest at=0.395,0.475 aside=0.187,0.95 push=0.6,0.3 bow=0,0,-0.1 width=0.13,0.14,0.1 high=0 bust=-0.03 firm=0.2

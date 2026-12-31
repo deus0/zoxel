@@ -1,0 +1,14 @@
+# a person's skin over all that's under it, and the shape of a face: its features come after. Run after their fat
+model flesh
+# the shape of a face over its skull: a round brow, a dip at the eyes, the cheek out again and low, in to a small sharp chin, flat under it back to the neck
+strand on=head at=0.6,0.5 aside=0.1,0.12 push=0.17,0.19 width=0.14 blend=0.08
+strand on=head at=0.42,0.42 aside=0.14,0.15 push=0.07 width=0.125 flat=0.85 blend=0.03
+strand on=head at=0.44,0.31 aside=0.24,0.18 push=0.07,0.13 width=0.085,0.085 blend=0.06
+strand on=head at=0.24,0.19 aside=0.17,0.11 push=0.115,0.175 width=0.108,0.092 blend=0.08
+strand on=head at=0.3,0.25 aside=0.125,0.08 push=0.145,0.15 width=0.116,0.098 flat=0.9 blend=0.06
+strand on=head at=0.24,0.17 push=0.16,0.19 width=0.115,0.08 blend=0.06
+strand on=head at=0.25,0.09 aside=0.15,0.025 push=0.05,0.2 width=0.065,0.058,0.04 blend=0.05 jaw=0.01,0.015 jaw_width=0.05
+strand on=head at=0.12,0.035 push=0.23,0.28 width=0.055,0.032 blend=0.1 jaw_width=0.2 jaw_at=0,-0.01
+strand on=head at=0.2,0.14 push=-0.05,0.1 width=0.12,0.08 flat=0.6 blend=0.05
+strand on=head at=0.47,0.46 aside=0.05,0.2 push=0.18,0.13 width=0.05,0.05 blend=0.08
+strand on=head at=0.25,0.05 aside=0.2,0.02 push=-0.03,0.23 bow=0.02,0.02,-0.035 width=0.04,0.042,0.03 blend=0.02 jaw=0.02,0.01

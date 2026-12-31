@@ -1,0 +1,95 @@
+# a person's bones: a woman's as they are (eve_bones.graph), any other's by the skeleton's pins on a line that runs this (adam_bones.graph). Lengths in heads
+#  - from a woman's to a man's, each by itself: jaw, hips and hips_tall, shoulders, frame and arm_frame
+#  - a pin's least and most, hers then his. Any draw of them is a person, the two hardly meet in shoulders, hips and jaw
+#    tall 0.841 to 0.895, 0.95 to 1.004
+#    heads 6.5 to 7, 6.3 to 6.9
+#    legs 0.575 to 0.6, 0.56 to 0.59
+#    neck 0.2 to 0.25, 0.23 to 0.28
+#    shoulders 0.91 to 0.99, 1.14 to 1.3
+#    hips 0.65 to 0.72, 0.35 to 0.42
+#    hips_tall 0 to 0.3, 0.75 to 1
+#    ribs 0.41 to 0.52, 0.83 to 0.93
+#    waist 0.42 to 0.58, 1.16 to 1.3
+#    jaw 0 to 0.3, 0.6 to 1
+#    frame 0.81 to 0.92, 0.92 to 1.06
+#    arm_frame 0.84 to 0.95, 0.84 to 0.98
+#    leg_frame 0.95 to 1.1, 0.95 to 1.1
+#    muscle 0.2 to 0.5, 0.35 to 0.9
+#    muscle_high 0 to 0.3, 0.45 to 0.85
+#    fat 0.12 to 0.6, 0.04 to 0.5
+#    fat_low 0.7 to 0.95, 0.05 to 0.25
+#    bust 0.6 to 1.1, 0 to 0
+model bones
+swatch bone color=236,224,198
+tone bone_dark of=bone light=-0.42 turn=-10 more=0.3
+skeleton tall=0.868 heads=7.2 legs=0.56 leg_frame=1.07 knee=0.529 ankle=0.3 neck=0.3 shoulders=1 slope=0.13 hips=0.715 waist=0.4 arms=0.27 elbow=0.52 hand=0.67 foot=0.64 frame=0.917 arch=0.165 arms_out=24 elbow_bend=14 stance=0.395 toes_out=12 muscle=0.38 muscle_high=0.1 fat=0.32 fat_low=0.85 jaw=0 sway=1.5 ribs=0.587 arm_frame=0.9 bust=1
+# its skull: a big round cranium, a short flat face under it, cheekbones, brows, a jaw of its own, its teeth, then its wide low sockets and its nose cut out
+flesh on=head from=0.53 to=0.634 width=0.379,0.382,0.385,0.387,0.387,0.385 depth=0.446,0.452,0.456,0.459,0.46,0.459 push=-0.082,-0.082,-0.082,-0.082,-0.082,-0.081 round=1 blend=0.1
+flesh on=head from=0.245 to=0.56 width=0.095,0.14,0.185,0.232,0.28,0.318 depth=0.12,0.145,0.17,0.186,0.194,0.2 push=0.155,0.145,0.125,0.105,0.1,0.11 round=0.5 blend=0.15
+strand on=head at=0.34,0.4 aside=0.19,0.29 push=0.2,-0.02 bow=0.03,0.04,0 width=0.06,0.05,0.04 blend=0.07 jaw_at=0.015,0.02 jaw_push=0.015,0
+strand on=head at=0.56,0.53 aside=0.055,0.305 push=0.29,0.14 bow=0.03,0.05,0 width=0.03 blend=0.05 jaw_at=0.02,0.005 jaw_push=-0.01,0 jaw_width=0.15
+strand on=head at=0.38,0.2 aside=0.265,0.145 push=0,0.05 width=0.06,0.065,0.055 flat=0.5 blend=0.035 jaw=0.005,0.05 jaw_at=0.02,-0.05 jaw_push=-0.01 jaw_width=0.08
+strand on=head at=0.2,0.06 aside=0.145,0.03 push=0.05,0.17 bow=0.02,0.035,0 width=0.055,0.052,0.045 flat=0.62 blend=0.045 jaw=0.05,0.04 jaw_at=-0.05,-0.01 jaw_push=-0.01,0.022 jaw_width=0.13
+strand on=head at=0.058,0.058 aside=-0.025,0.025 push=0.195 width=0.046 blend=0.045 jaw=0.04 jaw_at=-0.003 jaw_push=0.007 jaw_width=0.17
+strand on=head at=0.215,0.215 aside=-0.12,0.12 push=0.145 bow=0,0.125,0 width=0.034 blend=0.03 jaw=0.015 jaw_at=0.01 jaw_push=0.02
+strand on=head at=0.137,0.137 aside=-0.115,0.115 push=0.12 bow=0,0.107,0 width=0.036 blend=0.04 jaw=0.02 jaw_at=0.005 jaw_push=0.025
+strand on=head at=0.375,0.395 aside=0.17,0.15 push=0.46,0.125 width=0.146,0.138,0.09 flat=0.95 hole=1 jaw=-0.005 jaw_at=0.035,0.025
+strand on=head at=0.285,0.32 push=0.44,0.245 width=0.042,0.034 hole=1 jaw_at=0.025,0.03
+# its spine, an S: neck, chest, the small of its back, sacrum
+strand on=neck at=0,1 push=-0.05,0.03 bow=0,0.03,0 width=0.095,0.085 beads=5 blend=0
+strand on=chest at=0.176,1 push=-0.24,-0.12 bow=0,-0.11,0 width=0.08,0.075 beads=8 blend=0
+strand on=hips onto=chest at=1.093,0.176 push=-0.2,-0.24 bow=0,0.1,0 width=0.092,0.085 beads=5 blend=0
+strand on=hips at=1.128,0.581 push=-0.22,-0.34 bow=0,-0.05,0 width=0.12,0.09,0.03 flat=0.5 blend=0.03
+# its rib cage: an egg, narrow at its top and widest low, each rib down to the front, open under the breastbone
+strand on=chest at=0.975,0.876 aside=0.05,0.05 push=-0.14,0.15 bow=0.16,0,0 width=0.042 blend=0
+strand on=chest at=0.868,0.703 aside=0.05,0.05 push=-0.26,0.2 bow=0.3,0,0 width=0.042 blend=0
+strand on=chest at=0.736,0.522 aside=0.05,0.05 push=-0.33,0.42 bow=0.37,0,0 width=0.042 blend=0
+strand on=chest at=0.596,0.341 aside=0.05,0.13 push=-0.35,0.47 bow=0.37,0,0 width=0.042 blend=0
+strand on=chest at=0.473,0.225 aside=0.05,0.2 push=-0.35,0.41 bow=0.33,0,0 width=0.042 blend=0
+strand on=chest at=0.341,0.159 aside=0.05,0.3 push=-0.32,0.18 bow=0.2,0,0 width=0.042 blend=0
+strand on=chest at=0.489,0.176 aside=0.02,0.29 push=0.43,0.18 bow=0,0.05,0.08 width=0.042 blend=0
+strand on=chest at=0.918,0.456 push=0.07,0.52 bow=0,0,0 width=0.066,0.05,0.045 flat=0.55 blend=0.01
+# its shoulders: collarbones in an S, up a little to their outer end, blades flat on the cage
+strand on=chest onto=upper_arm at=0.885,-0.04 aside=0.05,-0.3 push=0.21,0.11 bow=0,0.06,0.01 width=0.046,0.042 blend=0.01
+strand on=upper_arm at=-0.04,-0.04 aside=-0.3,-0.05 push=0.13,-0.02 bow=0,-0.05,0 width=0.04,0.044 blend=0.02
+strand on=chest onto=upper_arm at=0.786,-0.03 aside=0.17,-0.05 push=-0.33,-0.05 bow=0,-0.03,0 width=0.038,0.044 blend=0.02
+strand on=chest at=0.885,0.489 aside=0.16,0.2 push=-0.27,-0.38 width=0.04 blend=0.02
+strand on=chest onto=upper_arm at=0.489,0.05 aside=0.2,-0.07 push=-0.38,-0.07 width=0.04 blend=0.02
+strand on=chest at=0.819,0.588 aside=0.27,0.23 push=-0.28,-0.355 width=0.13,0.06 flat=0.25 blend=0.02
+# its pelvis: a bowl, two wings to the sacrum, the seat bones under, joined in front
+strand on=hips at=0.632,0.769 aside=0.42,0.12 push=0.17,-0.26 bow=0.12,0.02,0.1 width=0.05,0.046,0.055 blend=0.03 hips_at=0.28,0.16
+strand on=hips at=0.598,0.7 aside=0.44,0.42 push=0,-0.1 width=0.1,0.165,0.2 flat=0.23 blend=0.06 hips_at=0,0.2
+strand on=hips at=0.615,0.649 aside=0.44,0.45 push=0.05,0.13 width=0.08,0.12 flat=0.34 blend=0.06 hips_at=0,0.22
+strand on=hips at=0.7,0.547 aside=0.41,0.03 push=0.02,0.19 bow=0,0.06,0 width=0.06,0.044,0.06 blend=0.03
+strand on=hips at=0.666,0.324 aside=0.46,0.3 push=-0.06,-0.12 width=0.06,0.05,0.056 blend=0.03
+strand on=hips at=0.324,0.512 aside=0.3,0.03 push=-0.12,0.17 width=0.044 blend=0.03
+# an arm: one bone, then two, a wrist and five fingers, a thumb in front
+strand on=upper_arm at=0.02,0.02 aside=-0.05,-0.01 width=0.085 blend=0.03
+strand on=upper_arm at=0.02,0.98 aside=0.02,0 bow=0.01,0.01,0 width=0.07,0.046,0.042,0.042,0.05,0.07 blend=0.02
+strand on=upper_arm at=0.99,0.99 aside=-0.05,0.05 width=0.05 blend=0.02
+strand on=forearm at=0,0.98 push=-0.06,-0.055 bow=0,-0.02,0 width=0.058,0.044,0.04,0.04 blend=0.005
+strand on=forearm at=0.05,1 push=0.055,0.055 bow=0.02,0.03,0 width=0.044,0.04,0.042,0.052 blend=0.005
+strand on=hand at=0.02,0.14 width=0.08,0.09 flat=0.6 blend=0.01
+strand on=hand at=0.12,0.88 push=0.11,0.34 aside=0,-0.07 bow=0.02,0,0 width=0.032,0.02 beads=4 blend=0
+strand on=hand at=0.12,0.95 push=0.04,0.12 aside=0,-0.08 bow=0.02,0,0 width=0.032,0.02 beads=4 blend=0
+strand on=hand at=0.12,0.9 push=-0.035,-0.11 aside=0,-0.09 bow=0.02,0,0 width=0.032,0.02 beads=4 blend=0
+strand on=hand at=0.12,0.8 push=-0.105,-0.33 aside=0,-0.09 bow=0.02,0,0 width=0.03,0.018 beads=4 blend=0
+strand on=hand at=0.08,0.55 push=0.11,0.46 aside=-0.02,-0.08 bow=0,0.03,0 width=0.036,0.024 beads=3 blend=0
+# a leg: a thigh bone from its joint out and in again to the knee, a kneecap, two bones, a heel, an arch and toes
+strand on=thigh at=-0.188,-0.188 aside=-0.02,0 width=0.095 blend=0.02
+strand on=thigh at=-0.188,-0.117 aside=0,0.13 width=0.06,0.075 blend=0.03
+strand on=thigh at=-0.128,0.952 aside=0.12,0 bow=-0.04,0.08,0 width=0.08,0.058,0.052,0.052,0.06,0.085 blend=0.03
+strand on=thigh at=0.976,0.976 aside=-0.065,0.065 push=-0.01 width=0.075 blend=0.03
+strand on=thigh at=0.964,0.988 push=0.125,0.125 width=0.058 flat=0.55 blend=0
+strand on=shin at=0.04,0.04 aside=-0.06,0.06 width=0.07 blend=0.02
+strand on=shin at=0.04,0.98 aside=-0.02,-0.02 push=0.02,0 bow=0.01,0,0 width=0.085,0.056,0.046,0.042,0.042,0.054 blend=0.01
+strand on=shin at=0.08,1.05 aside=0.11,0.07 push=-0.04,-0.02 bow=0.01,-0.01,0 width=0.05,0.038,0.036,0.046 blend=0
+strand on=foot at=0.06,0.3 push=0.09,0.16 width=0.08,0.07 blend=0.03
+strand on=foot at=0.28,0.5 push=0.17,0.15 width=0.075,0.06 blend=0.03
+strand on=shin onto=foot at=0.96,0.3 push=0,0.2 width=0.07,0.085 blend=0.02
+strand on=foot at=0.45,0.98 aside=-0.045,-0.085 push=0.15,0.04 width=0.058,0.06 beads=3 blend=0.005
+strand on=foot at=0.45,0.98 aside=-0.02,-0.025 push=0.15,0.03 width=0.046,0.042 beads=3 blend=0.005
+strand on=foot at=0.45,0.95 aside=0.01,0.02 push=0.14,0.03 width=0.046,0.042 beads=3 blend=0.005
+strand on=foot at=0.44,0.9 aside=0.035,0.085 push=0.12,0.035 width=0.05,0.052 beads=3 blend=0.005
+strand on=foot at=0.42,0.88 aside=0.055,0.135 push=0.1,0.035 width=0.05,0.052 beads=3 blend=0.005
+skin voxel=bone shade=bone_dark

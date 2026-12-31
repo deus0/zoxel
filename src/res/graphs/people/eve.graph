@@ -1,0 +1,12 @@
+# Eve, a woman: her bones, muscles on them, then fat, the parts of a face, and a skin over all of it
+model eve
+graph file=eve_bones
+graph file=muscles
+graph file=fat
+graph file=flesh
+graph file=eyes
+graph file=nose
+graph file=lips
+graph file=ears wide=0.85
+graph file=folds
+graph file=skin crease=0 soft=0.25 wrap=0 flat=0 keep=1 face=0.03

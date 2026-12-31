@@ -1,0 +1,92 @@
+# a person's muscles, run after their bones: each a strand from where it starts to where it ends, tendon at both
+model muscles
+swatch muscle color=176,74,64
+tone muscle_dark of=muscle light=-0.36 turn=-8 more=0.1
+tone under of=muscle light=-0.2 turn=-6 more=0.06
+tone under_dark of=muscle light=-0.46 turn=-10 more=0.1
+swatch tendon color=226,204,182
+tone tendon_dark of=tendon light=-0.24 turn=-8 more=0.12
+# the head and neck: jaws, neck in front, at its side and behind, the hood of the shoulders from the skull to their ends
+strand on=head at=0.36,0.18 aside=0.25,0.165 push=0.12,0.06 bow=0,0.01,0 width=0.05,0.06,0.04 flat=0.4 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.4 muscle_high=0.6 jaw=0,0.045 jaw_at=0.02,-0.04 ends=0,0 group=face
+strand on=chest onto=head at=0.951,0.27 aside=0.04,0.16 push=0.2,-0.06 width=0.022,0.028,0.028,0.032 flat=0.8 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.5 muscle_high=0.8 ends=0,0 group=neck
+strand on=chest onto=head at=0.835,0.3 aside=0.06,0.07 push=-0.08,-0.03 width=0.04,0.028,0.028,0.04 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.4 muscle_high=0.5 ends=0,0 group=neck
+strand on=chest onto=head at=0.852,0.26 push=0,-0.07 width=0.06,0.05,0.05,0.068 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=neck
+strand on=chest onto=head at=0.85,0.28 aside=0.09,0.06 push=-0.28,-0.075 bow=0,0.03,0 width=0.062,0.05,0.042,0.05 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.5 muscle_high=0.8 ends=0,0 group=neck
+strand on=head onto=upper_arm at=0.3,-0.08 aside=0.04,0.02 push=-0.1,-0.04 bow=-0.15,0.02,-0.14 width=0.05,0.062,0.105,0.105,0.045 flat=0.8 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.5 muscle_high=0.6 ends=0,0 group=back
+# its back: a kite from the neck to the middle, the blades' under it, a wide V from the armpits to the small of the back, a pale sheet below
+strand on=chest at=0.835,0.052 aside=0.13,0.2 push=-0.16,-0.17 bow=0.04,-0.05,0 width=0.08,0.13,0.13,0.09 flat=0.3 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=back
+strand on=chest onto=upper_arm at=0.99,0 aside=0.06,-0.16 push=-0.14,0 bow=0,0,0.05 width=0.12,0.14,0.14,0.09 flat=0.5 blend=0 color=under shade=under_dark tendon=tendon muscle=0.4 muscle_high=0.5 ends=0,0 group=back
+strand on=chest at=1.02,0.86 aside=0.04,0.5 push=0.06,0.08 bow=0.03,0.02,0 width=0.1,0.12,0.12,0.09 flat=0.7 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=chest
+strand on=chest at=0.81,0.79 aside=0.01,0.55 push=0.23,0.12 bow=-0.015,0.05,0 width=0.08,0.09,0.09,0.08 flat=0.8 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=chest
+strand on=chest onto=upper_arm at=0.736,-0.06 aside=0.05,-0.08 push=-0.25,-0.05 bow=0.015,-0.07,-0.03 width=0.15,0.17,0.11,0.045 flat=0.42 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.85 muscle_high=1.05 ends=0,0.08 group=back
+strand on=chest onto=upper_arm at=0.505,-0.02 aside=0.2,-0.07 push=-0.27,-0.05 bow=0.05,-0.05,0 width=0.09,0.12,0.09,0.035 flat=0.6 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.85 muscle_high=1.05 ends=0,0.05 group=back
+strand on=hips onto=upper_arm at=1.333,0.06 aside=0.18,-0.1 push=-0.17,0 bow=-0.12,-0.03,-0.1 width=0.09,0.11,0.1,0.04 flat=0.42 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.85 muscle_high=0.8 ends=0,0.05 group=back
+strand on=chest onto=upper_arm at=0.42,0.06 aside=0.24,-0.1 push=-0.27,0.02 width=0.06,0.06,0.08,0.035 flat=0.32 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.85 muscle_high=0.8 ends=0,0.05 group=back
+strand on=hips onto=chest at=0.692,0.753 aside=0.2,0.19 push=-0.3,-0.3 bow=0,0.17,0 width=0.05,0.072,0.066,0.045 flat=0.9 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.9 muscle_high=1 ends=0,0 group=back
+strand on=hips onto=chest at=0.777,0.423 push=-0.28,-0.2 bow=0,0.12,0 width=0.02,0.055,0.065,0.045,0.02 flat=0.3 blend=0 color=tendon shade=tendon_dark tendon=tendon muscle=0.6 muscle_high=0.8 ends=0,0 group=back
+strand on=chest onto=neck at=0.423,0.45 push=-0.24,-0.07 bow=0,-0.06,0 width=0.03,0.045,0.06,0.055,0.03 flat=0.5 blend=0 color=tendon shade=tendon_dark tendon=tendon muscle=0.3 muscle_high=0.3 ends=0,0 group=back
+# its chest: two fans to the arm bone under the shoulder, the lower one's edge round
+strand on=chest at=0.835,0.135 aside=0.2,0.3 push=-0.03,0.14 bow=0.12,0.05,0 width=0.1,0.16,0.17,0.12 flat=0.3 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=chest
+strand on=chest at=0.794,-0.03 aside=0.24,0.31 push=-0.03,-0.04 bow=0.133,0,0 width=0.08,0.13,0.13,0.1 flat=0.3 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=chest
+strand on=chest onto=upper_arm at=0.85,0.08 aside=0.11,-0.02 push=0.05,-0.05 bow=0.05,0.015,0.02 width=0.2,0.155,0.08,0.04 flat=0.4 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.8 muscle_high=1.35 ends=0,0.06 group=chest
+strand on=chest onto=upper_arm at=0.613,0.12 aside=0.13,-0.04 push=0.46,-0.06 bow=0.08,0.08,-0.08 width=0.175,0.16,0.105,0.045 flat=0.42 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.8 muscle_high=1.35 ends=0,0.06 group=chest
+strand on=chest at=0.95,0.456 push=0.18,0.49 width=0.03,0.04,0.034,0.03 flat=1 blend=0 color=tendon shade=tendon_dark tendon=tendon muscle=0.5 muscle_high=0.9 ends=0,0 group=chest
+# its belly: two columns cut across and a pale line between, slants from the ribs forward over the hip bones to it
+strand on=hips onto=chest at=0.35,0.612 aside=0.05,0.14 push=0.19,0.41 bow=0.03,0.08,0 width=0.07,0.105,0.12,0.12,0.09 flat=0.6 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.8 muscle_high=1.1 beads=4 ends=0,0 group=belly
+strand on=hips onto=chest at=0.606,0.835 push=0.15,0.255 bow=0,-0.04,0 width=0.008,0.008,0.008,0.008 flat=3.4 blend=0 color=tendon shade=tendon_dark tendon=tendon muscle=0.3 muscle_high=0.9 ends=0,0
+strand on=chest at=0.176,0.217 aside=0,0.16 push=0.31,0.28 width=0.004,0.004 flat=1 blend=0 color=tendon shade=tendon_dark tendon=tendon muscle=0.8 muscle_high=1.2 ends=0,0 group=belly
+strand on=chest at=-0.088,-0.063 aside=0,0.14 push=0.25,0.225 width=0.004,0.004 flat=1 blend=0 color=tendon shade=tendon_dark tendon=tendon muscle=0.8 muscle_high=1.2 ends=0,0 group=belly
+strand on=chest at=-0.352,-0.343 aside=0,0.12 push=0.2,0.18 width=0.004,0.004 flat=1 blend=0 color=tendon shade=tendon_dark tendon=tendon muscle=0.8 muscle_high=1.2 ends=0,0 group=belly
+strand on=chest onto=hips at=0.423,0.632 aside=0.36,0.34 push=0.29,0.05 bow=0.03,0.05,0 width=0.11,0.1,0.1,0.11 flat=0.3 blend=0 color=under shade=under_dark tendon=tendon muscle=0.5 muscle_high=0.6 ends=0,0 group=belly
+strand on=chest at=0.604,0.242 aside=0.24,0.2 push=-0.08,0.2 bow=0.02,0.05,0 width=0.08,0.1,0.11,0.09 flat=0.22 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.9 muscle_high=1 ends=0,0 group=belly
+strand on=chest onto=hips at=0.423,0.735 aside=0.23,0.44 push=-0.06,0.1 bow=-0.03,0.06,0 width=0.09,0.1,0.1,0.065 flat=0.4 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.7 muscle_high=0.9 hips_at=0,0.2 ends=0,0 group=belly
+strand on=chest onto=hips at=0.242,0.606 aside=0.26,0.42 push=-0.04,0.12 bow=-0.2,0.06,0 width=0.06,0.085,0.085,0.075 flat=0.5 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.7 muscle_high=0.9 hips_at=0,0.25 ends=0,0 group=belly
+strand on=chest onto=hips at=0.25,0.871 aside=0.26,0.45 push=-0.15,0.1 bow=-0.2,0.03,0 width=0.05,0.075,0.07,0.055 flat=0.5 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.7 muscle_high=0.9 hips_at=0,0.26 ends=0,0 group=belly
+strand on=chest onto=hips at=0.2,0.905 aside=0.24,0.44 push=-0.18,0 bow=-0.18,0,0 width=0.05,0.08,0.08,0.06 flat=0.48 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.7 muscle_high=0.9 hips_at=0,0.2 ends=0,0 group=belly
+strand on=hips at=0.632,0.769 aside=0.42,0.14 push=0.1,-0.26 bow=0.12,0.02,0.1 width=0.04,0.05,0.064,0.062 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.2 muscle_high=0.3 hips_at=0.28,0.16 ends=0,0
+strand on=waist at=-0.7,1.3 aside=0.17,0.13 push=-0.05,-0.05 width=0.09,0.09,0.09,0.1 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0
+strand on=hips at=0.95,0.36 aside=0.44,0.05 push=-0.02,0.1 bow=0.01,0.02,0 width=0.06,0.075,0.065,0.035 flat=0.5 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.6 muscle_high=0.8 hips_at=0.1,0 ends=0,0.05 group=side
+strand on=hips at=1.05,0.62 aside=0.28,0.1 push=-0.03,0.03 bow=0.02,0.02,0 width=0.06,0.1,0.09,0.05 flat=0.35 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=side
+# an arm: a cap over the shoulder whose point ends between the two before the bone and behind, a forearm fullest under the elbow
+strand on=upper_arm at=-0.01,0.5 aside=-0.04,0.03 push=-0.03,0 bow=0.03,0,0 width=0.07,0.095,0.09,0.06,0.022 flat=0.7 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.95 muscle_high=1.4 ends=0,0.08 group=shoulder
+strand on=upper_arm onto=forearm at=0.05,0.1 push=0.05,0.03 bow=0,0.06,0 width=0.035,0.055,0.078,0.06,0.022 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.1 muscle_high=1.5 ends=0,0.08 group=arm_front
+strand on=upper_arm onto=forearm at=0.08,-0.01 aside=0.02,0 push=-0.05,-0.065 bow=0.02,-0.055,0 width=0.04,0.074,0.074,0.042,0.024 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.1 muscle_high=1.5 ends=0,0.16 group=arm_back
+strand on=upper_arm onto=forearm at=0.86,0.96 aside=-0.05,-0.015 push=0.01,0.03 bow=-0.025,0.02,0 width=0.042,0.084,0.055,0.022,0.013 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1 muscle_high=1.1 ends=0,0.2 group=forearm
+strand on=upper_arm onto=forearm at=0.72,0.92 aside=0.045,0.025 push=0.02,0.04 bow=0.03,0.025,0 width=0.038,0.08,0.052,0.021,0.013 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1 muscle_high=1.1 ends=0,0.16 group=forearm
+strand on=upper_arm onto=forearm at=0.86,0.95 aside=0.05,0.035 push=-0.03,-0.02 bow=0.03,-0.025,0 width=0.042,0.084,0.055,0.022,0.013 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1 muscle_high=1.1 ends=0,0.2 group=forearm
+strand on=forearm at=0.03,0.9 aside=0.03,0.02 push=-0.07,-0.05 bow=0.01,-0.025,0 width=0.038,0.072,0.047,0.021,0.013 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1 muscle_high=1.1 ends=0,0.2 group=forearm
+strand on=forearm at=0.03,0.9 aside=0.05,0.035 push=0.03,0.02 bow=0.015,0,0 width=0.036,0.066,0.043,0.02,0.013 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=1 muscle_high=1.1 ends=0,0.2 group=forearm
+strand on=hand at=0.04,0.42 aside=-0.03,-0.04 push=0.13,0.28 bow=0,0.03,0 width=0.035,0.06,0.03 flat=0.8 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.3 muscle_high=0.5 ends=0,0 group=hand
+# a hip and a leg, each its own full form with a valley to the next: the hip's two, the seat's two, the strap across to the inside of the knee
+strand on=hips onto=thigh at=0.9,0.465 aside=0.4,0.06 push=0.02,0.03 bow=0.15,0.02,-0.1 width=0.03,0.05,0.054,0.04,0.025 flat=0.8 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.8 muscle_high=0.7 ends=0,0.1 group=hip
+strand on=hips onto=thigh at=1.08,0.03 aside=0.35,0.22 push=-0.13,-0.02 bow=0.09,-0.02,0 width=0.06,0.13,0.12,0.05 flat=0.42 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1 muscle_high=0.9 ends=0.05,0.05 group=hip
+strand on=hips onto=thigh at=1.08,-0.02 aside=0.18,0.21 push=-0.2,-0.05 bow=0.08,-0.09,0 width=0.1,0.16,0.14,0.07 flat=0.5 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.05 muscle_high=0.95 ends=0.03,0.05 group=seat
+strand on=hips onto=thigh at=0.8,0.04 aside=0.12,0.17 push=-0.23,-0.06 bow=0.05,-0.14,0 width=0.11,0.16,0.13,0.05 flat=0.55 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.05 muscle_high=0.95 ends=0.03,0.05 group=seat
+strand on=hips onto=thigh at=0.52,0.06 aside=0.12,0.14 push=-0.19,-0.06 bow=0.03,-0.1,0 width=0.07,0.11,0.08,0.03 flat=0.55 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.05 muscle_high=0.95 ends=0.03,0.05 group=seat
+strand on=hips onto=shin at=0.98,0.05 aside=0.45,-0.08 push=0,0.038 bow=-0.14,0.215,0 width=0.03,0.05,0.052,0.042,0.0225 flat=0.8 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.7 muscle_high=0.7 ends=0,0.08 group=thigh_inner
+# the front of a thigh: one down its middle, one outside fullest above its half, one inside that's a drop over the knee
+strand on=hips onto=thigh at=0.9,0.941 aside=0.42,0.02 push=0.02,0.08 bow=0.02,0.21,0 width=0.035,0.075,0.086,0.066,0.027 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.1 muscle_high=0.95 ends=0.04,0.1 group=thigh_front
+strand on=thigh at=-0.164,1 aside=0.1,0.07 push=0.095,0.043 bow=0.03,0.015,0 width=0.06,0.118,0.098,0.08,0.066 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.1 muscle_high=0.95 ends=0,0.08 group=thigh_front
+strand on=thigh at=0.287,1 aside=-0.035,-0.07 push=0.115,0.032 bow=-0.04,0.025,0 width=0.027,0.054,0.0855,0.0828,0.036 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.05 muscle_high=0.95 ends=0,0.05 group=thigh_front
+# its inside high and to a point, two behind that part over the knee
+strand on=hips onto=thigh at=0.5,0.691 aside=0.215,0 push=0.09,0.048 bow=0.05,0.035,0 width=0.03,0.075,0.085,0.05,0.027 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1 muscle_high=0.85 ends=0.05,0 group=thigh_inner
+strand on=hips onto=thigh at=0.6,0.45 aside=0.2,0.09 push=0.1,0.077 bow=0.06,0.065,0 width=0.03,0.05,0.06,0.045 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.8 muscle_high=0.7 ends=0.05,0.05 group=thigh_inner
+strand on=hips onto=shin at=0.393,0.08 aside=0.4,0.1 push=-0.1,-0.062 bow=0.05,-0.085,0 width=0.05,0.105,0.1,0.055,0.04 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.1 muscle_high=0.95 ends=0,0.14 group=thigh_back
+strand on=hips onto=shin at=0.393,0.08 aside=0.33,-0.04 push=-0.06,-0.052 bow=-0.02,-0.1,0 width=0.05,0.095,0.095,0.055,0.04 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.1 muscle_high=0.95 ends=0,0.14 group=thigh_back
+# a calf in two heads, the inner one lower and bigger, to one pale tendon at half its way, and what lies along the shin's outside
+strand on=thigh onto=shin at=0.952,0.68 aside=0.065,0.02 push=-0.05,-0.075 bow=0.08,-0.125,0 width=0.035,0.076,0.092,0.062,0.03,0.018 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.15 muscle_high=1 ends=0,0.2 group=calf_back
+strand on=thigh onto=shin at=0.952,0.72 aside=-0.04,-0.005 push=-0.05,-0.08 bow=-0.035,-0.135,0 width=0.035,0.08,0.096,0.062,0.03,0.018 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=1.15 muscle_high=1 ends=0,0.2 group=calf_back
+strand on=shin at=0.08,0.95 aside=0.015,0 push=-0.03,-0.055 bow=0,-0.03,0 width=0.06,0.078,0.07,0.05,0.036,0.026 flat=0.8 blend=0 color=under shade=under_dark tendon=tendon muscle=0.9 muscle_high=0.8 ends=0,0 group=calf_back
+strand on=shin onto=foot at=0.36,0.05 push=-0.14,0.04 bow=0,-0.02,0 width=0.02,0.054,0.054,0.048,0.042 flat=0.7 blend=0 color=tendon shade=tendon_dark tendon=tendon muscle=0.2 muscle_high=0.3 ends=0,0 group=calf_back
+strand on=shin onto=foot at=0.04,0.32 aside=0.06,0 push=0.02,0.17 bow=0.04,0.01,0 width=0.03,0.045,0.04,0.026,0.018 flat=1 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.8 muscle_high=0.7 ends=0,0.22 group=calf_front
+strand on=foot at=0.3,0.78 aside=0.02,0.01 push=0.2,0.09 bow=0,0.03,0 width=0.05,0.09,0.09,0.06 flat=0.35 blend=0 color=muscle shade=muscle_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=foot
+# the deep ones, which fill what's between the others: down a trunk, round a thigh bone and over the knee, behind a shin, in a neck, a palm and a sole
+strand on=hips onto=chest at=0.649,0.753 push=-0.06,-0.08 width=0.2,0.1,0.13 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.2 muscle_high=0.2 ends=0,0
+strand on=hips at=0.777,0.606 push=-0.13,-0.17 bow=0.02,0,0 width=0.16,0.18,0.14 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.3 ends=0,0 group=seat
+strand on=thigh at=-0.128,1 aside=0.025,0 push=0.045,0.002 bow=-0.01,0,0 width=0.099,0.09,0.081,0.09 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.2 muscle_high=0.3 ends=0,0 group=thigh_front
+strand on=shin at=-0.06,0.98 aside=0.015,0 push=0,-0.03 bow=0,-0.04,0 width=0.105,0.1,0.088,0.066,0.049,0.042 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.2 muscle_high=0.2 ends=0,0 group=calf_back
+strand on=shin at=0.6,1 push=-0.075,-0.08 width=0.066,0.06,0.054 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.2 muscle_high=0.2 ends=0,0 group=calf_back
+strand on=upper_arm at=0,0.95 width=0.075,0.06,0.055 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.3 muscle_high=0.4 ends=0,0 group=arm_front
+strand on=neck at=0.05,1 push=-0.02,0.01 width=0.054,0.046,0.052 flat=1 blend=0 color=under shade=under_dark tendon=tendon muscle=0.2 muscle_high=0.4 ends=0,0
+strand on=hand at=0.05,0.46 width=0.07,0.1 flat=0.45 blend=0 color=under shade=under_dark tendon=tendon muscle=0.1 muscle_high=0.1 ends=0,0 group=hand
+strand on=foot at=0.04,0.95 push=0.12,0.05 width=0.095,0.09,0.11,0.13,0.115 flat=0.5 blend=0 color=under shade=under_dark tendon=tendon muscle=0.1 muscle_high=0.1 ends=0,0 group=foot

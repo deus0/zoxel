@@ -1,0 +1,41 @@
+# a person's fat, run after their muscles: soft and low on a woman, on a man first at his belly and flanks. fat is a high one's, fat_low a low one's
+model fat
+swatch fat color=238,196,110
+tone fat_dark of=fat light=-0.2 turn=-8 more=0.15
+# one thin layer over all of a body,
+pad on=chest at=0.505 push=0 wide=1.2 long=1.5 fat=0.05 fat_low=0 thick=0.002 firm=0.9
+pad on=hips at=0.991 push=0 wide=1.5 long=1.3 fat=0.05 fat_low=0.02 thick=0.008 firm=0.9
+pad on=thigh at=0.406 aside=0.3 wide=0.6 long=1.75 fat=0.01 fat_low=0.02 thick=0.015 firm=0.9
+pad on=shin at=0.5 push=0 wide=0.8 long=1.6 fat=0.05 fat_low=0.05 thick=0.01 firm=0.9
+pad on=upper_arm at=0.5 push=0 wide=0.6 long=1 fat=0.05 fat_low=0.05 thick=0.01 firm=0.9
+pad on=forearm at=0.45 push=0 wide=0.5 long=0.9 fat=0.04 fat_low=0.04 thick=0.008 firm=0.9
+pad on=neck at=0.5 push=0 wide=0.6 long=0.7 fat=0.03 fat_low=0 thick=0.006 firm=0.9
+# then thick by place: the trunk, the top
+pad on=chest at=0.423 push=0 wide=0.9 long=1 fat=0.08 fat_low=0
+pad on=shin at=0.35 push=-0.06 wide=0.8 long=1.15 fat=0.08 fat_low=0.1 thick=0.026
+# a knee, as deep as it's wide
+pad on=shin at=0.02 push=0 wide=0.42 long=0.42 thick=0.045 fat=0 fat_low=0 firm=0.3
+pad on=upper_arm at=0.4 push=0 wide=0.55 long=0.75 fat=0.12 fat_low=0.09 hang=0.1
+# a man's belly and flanks first
+pad on=hips at=1.205 push=0.24 wide=0.75 long=1 fat=0.42 fat_low=0.08 hang=0.5
+pad on=hips at=1.333 aside=0.46 push=-0.02 wide=0.5 long=0.78 fat=0.3 fat_low=0.1 hang=0.3
+# round the hips, then each by its place:
+pad on=hips at=0.3 aside=0.53 push=-0.02 wide=0.55 long=0.95 fat=0.05 fat_low=0.35
+pad on=hips at=1.1 push=-0.2 wide=1.3 long=0.49 fat=0.08 fat_low=0.01 hang=0.1
+pad on=hips at=0.85 aside=0.4 push=-0.3 wide=0.42 long=0.42 fat=0.04 fat_low=0.15 firm=0.2
+pad on=hips at=0.5 aside=0.34 push=-0.42 wide=0.46 long=0.54 fat=0.35 fat_low=1.08 hang=0.45 firm=0.9
+pad on=hips at=0.46 push=0.24 wide=0.5 long=0.55 fat=0.03 fat_low=0.08 hang=0.4 firm=0.4
+pad on=hips at=0.35 push=-0.5 wide=0.14 long=0.42 fat=0 fat_low=0 thick=-0.05
+pad on=thigh at=0.406 aside=0.2 push=-0.02 wide=0.6 long=1.5 fat=0.08 fat_low=0.1
+pad on=thigh at=0.24 aside=0.33 push=0.03 wide=0.45 long=0.95 fat=0.03 fat_low=0.38
+pad on=thigh at=0.36 aside=0.32 push=-0.1 wide=0.36 long=0.7 fat=0.05 fat_low=0.2
+pad on=thigh at=0.18 aside=0.2 push=0.2 wide=0.48 long=1 fat=0.19 fat_low=0.5
+pad on=thigh at=0.22 aside=0.14 push=-0.24 wide=0.5 long=0.85 fat=0.08 fat_low=0.36
+pad on=thigh at=0.5 aside=-0.13 push=-0.1 wide=0.38 long=0.75 fat=0.02 fat_low=0.35
+# the front of her thighs filled in and
+pad on=chest at=0.42 aside=0.41 push=0.66 wide=0.33 long=0.27 fat=0.02 fat_low=0.05 hang=0.25 bust=0.26 firm=0.35 group=bust
+pad on=chest at=0.44 aside=0.32 push=0.6 wide=0.5 long=0.42 fat=0 fat_low=0 bust=0.09 firm=0 group=bust
+pad on=hips at=0.95 aside=0.47 push=-0.08 wide=0.55 long=0.78 fat=0.04 fat_low=0.5
+pad on=upper_arm at=0.45 push=-0.08 wide=0.3 long=0.64 fat=0.06 fat_low=0.08 hang=0.2
+pad on=head at=0.21 aside=0.165 push=0.19 wide=0.3 long=0.24 fat=0.06 fat_low=0.2
+pad on=head at=0.08 push=0.08 wide=0.32 long=0.24 fat=0.16 fat_low=0.12

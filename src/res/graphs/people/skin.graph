@@ -1,0 +1,9 @@
+# a person's skin, over all that is under it: the last of their files. It fills what lies between fat and muscle and settles the fat's own ridges, less at a chest and a seat
+model skin
+swatch skin color=226,216,194
+tone skin_dark of=skin light=-0.1 turn=-8 more=0.3
+smooth on=chest at=0.6 aside=0 push=0.8 wide=1.2 long=0.8 much=-1.4
+smooth on=hips at=0.4 aside=0 push=-0.7 wide=1.2 long=0.7 much=-0.8
+smooth on=foot at=0.5 push=0 wide=1.2 long=1.5 much=-0.7
+smooth on=forearm at=0.7 push=0 wide=1 long=1.2 much=-1.2
+skin voxel=skin shade=skin_dark soft=0.08 thick=0.014 even=1 wrap=1 crease=0.015 crease_wide=0.07 face=0.1 flat=1

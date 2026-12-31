@@ -1,0 +1,8 @@
+# a person's lips: a thin line, its corners a little up, the lower lip only a soft shape
+model lips
+swatch lip color=206,140,128
+tone lip_dark of=lip light=-0.2 more=0.08
+feature on=head at=0.15 push=0.305 size=0.15 wide=1 high=1 tilt=0
+strand on=head at=0.12,0.08 aside=0,0.2 push=0.13,-0.1 width=0.13,0.06 blend=0.04
+strand on=head at=-0.2,-0.14 aside=0,0.18 push=0.06,-0.12 width=0.15,0.07 blend=0.04
+mark voxel=lip_dark on=head at=0 width=0.66 height=0.07 curve=-0.05

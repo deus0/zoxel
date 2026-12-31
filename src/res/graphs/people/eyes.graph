@@ -1,0 +1,33 @@
+# a person's eyes, run before their skin. Its inputs: at how high its middle is, aside how far apart, size, wide, high, tilt up to the outside
+model eyes
+swatch eye_white color=236,236,240
+tone eye_shade of=eye_white light=-0.2 more=0.05
+swatch iris color=78,122,178
+tone iris_dark of=iris light=-0.34 more=0.1
+tone iris_light of=iris light=0.24
+swatch eye_dark color=26,30,48
+swatch lash color=46,26,30
+swatch fold color=168,120,104
+swatch lid color=222,150,126
+swatch brow color=142,98,72
+feature on=head at=0.345 aside=0.178 push=0.33 size=0.21 wide=1.04 high=0.78 tilt=0.02
+# its socket, open below into the cheek
+strand on=head at=-0.06,-0.06 aside=-0.2,0.28 push=-0.1,-0.28 width=0.42,0.38 hole=1 blend=0.02
+# the eye, a piece of its own set back in there and nearly flat, curving gently out, smaller than its socket
+strand on=head at=-0.08,-0.08 aside=-0.16,0.24 push=-0.34,-0.54 bow=0,0,0.07 width=0.38,0.35 flat=0.5 blend=0
+# the upper lid, a ledge out over the eye, so there's a shadow under it
+strand on=head at=0.34,0.28 aside=-0.46,0.58 push=0,-0.3 bow=0,0.1,0.28 width=0.05,0.1,0.05 blend=0.03
+# its white, shaded under the lid. The iris: a dark rim, dark above and light below, a pupil, one light
+mark voxel=eye_white on=head at=-0.04 aside=-0.02 width=0.96 height=0.84
+mark voxel=eye_shade on=head at=0.24 aside=-0.02 width=0.96 height=0.3
+mark voxel=iris_dark on=head at=0 aside=-0.03 width=0.6 height=0.84
+mark voxel=iris on=head at=-0.09 aside=-0.03 width=0.48 height=0.62
+mark voxel=iris_light on=head at=-0.32 aside=-0.03 width=0.36 height=0.24
+mark voxel=eye_dark on=head at=0.04 aside=-0.03 width=0.26 height=0.44
+mark voxel=eye_white on=head at=0.12 aside=0.12 width=0.2 height=0.2
+# the lashes: over the lid's edge and down its outer side. Then the lower lid's soft line, and the brow
+mark voxel=lash on=head at=0.28 aside=0.03 width=0.92 height=0.25 curve=0.15
+mark voxel=lash on=head at=0.1 aside=0.43 width=0.14 height=0.34
+mark voxel=lid on=head at=-0.5 aside=0.12 width=0.44 height=0.06 curve=-0.06
+mark voxel=fold on=head at=0.58 aside=0.04 width=0.66 height=0.05 curve=0.14 tilt=0
+mark voxel=brow on=head at=1.05 aside=0.04 width=0.9 height=0.07 curve=0.1

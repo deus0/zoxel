@@ -1,0 +1,11 @@
+# a round ear of the main race, from the brow to the nose behind the middle. A race's ears are its own file. Its inputs: at how high its middle is, push how far
+#  forward, aside how far out, size how tall, wide how far it stands off the skull, lean how far back its top is, tilt its top out
+model ears
+feature on=head at=0.36 aside=0.335 push=-0.1 size=0.21 wide=1 high=1 tilt=0 lean=0.25
+# a thin plate, a rim from its front over the top and down behind, a lobe, a small bump before the hollow, and the hollow
+strand on=head at=0.16,-0.2 aside=0.08,0.04 push=-0.05,0 width=0.24,0.2 flat=0.5 blend=0.01
+strand on=head at=0.14,0.12 aside=0.1,0.36 push=0.26,-0.34 bow=0.14,0,0.36 width=0.08,0.085,0.085 blend=0.005
+strand on=head at=0.12,-0.4 aside=0.36,0.16 push=-0.34,0.06 bow=0.04,-0.12,0 width=0.085,0.08,0.09 blend=0.005
+strand on=head at=-0.36,-0.42 aside=0.12 push=0.05,0.08 width=0.12 flat=0.7 blend=0.01
+strand on=head at=0,-0.1 aside=0.16,0.16 push=0.27,0.25 width=0.075 blend=0.01
+strand on=head at=0.2,-0.16 aside=0.27,0.2 push=-0.03,0.04 width=0.22,0.18 hole=1

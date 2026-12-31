@@ -1,0 +1,12 @@
+# Adam, a man: his bones, muscles on them, then fat, the parts of a face, and a skin over all of it
+model adam
+graph file=adam_bones
+graph file=muscles
+graph file=fat
+graph file=flesh
+graph file=eyes at=0.35 aside=0.185 size=0.185 high=0.62 tilt=0.14
+graph file=nose push=0.38 size=0.12
+graph file=lips size=0.17
+graph file=ears size=0.22 wide=0.75
+graph file=folds
+graph file=skin
