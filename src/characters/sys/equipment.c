@@ -424,12 +424,19 @@ void character_npc_equips_system(iter* it) {
         if (!zox_valid(realm) || !zox_valid(chest_slot)) {
             continue;
         }
+        // people grown whole: half in a vest and shorts, half bare, so their bodies are seen as well as how clothes sit on them
+        const entity kind = zox_get_prefab(world, e);
+        const byte grown = zox_valid(kind) && zox_get_link(world, kind, BodySetLink);
+        if (grown && seed_range((uint) seed->value + 0x51F15EEDu, 0, 2)) {
+            continue;
+        }
         // what anyone may wear, not a kind's own (a robe)
         entity_array_d* shirts = zox_children_collect(world, realm, zox_id(Shirt));
         entity_array_d* pants = zox_children_collect(world, realm, zox_id(Shorts));
         const byte shirt_index = seed_range((uint) seed->value, 0, shirts->size);
         const byte shorts_index = seed_range((uint) seed->value + 0x9E3779B9u, 0, pants->size);
-        const entity shirt = find_slot_type_index(world, shirts->data, shirts->size, zox_slot_shirt, shirt_index);
+        const entity shirt = grown ? child_named(world, realm, zox_id(Shirt), shirt_index % 2 ? "striped vest" : "banded vest") :
+            find_slot_type_index(world, shirts->data, shirts->size, zox_slot_shirt, shirt_index);
         const entity shorts = find_slot_type_index(world, pants->data, pants->size, zox_slot_shorts, shorts_index);
         byte body_updated = equip_item(world, e, chest_slot, zox_id(ShirtSlot), shirt);
         body_updated |= equip_item(world, e, chest_slot, zox_id(ShortsSlot), shorts);

@@ -151,12 +151,33 @@ static void spawn_merchant_kinds(ecs* world, entity realm, uint seed) {
     }
 }
 
+#define zoxel_person_chance 1    // each of the people: a common villager is 2, a guard 1
+// a kind for each of the realm's people (spawn_people_bodies), by its name: villagers met as often as a guard, or summoned
+static void spawn_people_kinds(ecs* world, entity realm, uint seed) {
+    entity_array_d* sets = zox_children_collect(world, realm, zox_id(BodySet));
+    for (size_t i = 0; i < sets->size; i++) {
+        const entity e = spawn_character3_meta(world, prefab_character3_skeleton_npc, realm, seed + i, zox_getv(sets->data[i], ZoxName), zoxel_person_chance);
+        if (!e) {
+            continue;
+        }
+        zox_add(e, Villager);
+        zox_link(world, e, BodySetLink, sets->data[i]);
+        people_clothes_slots(world, sets->data[i]);
+        zox_setv(e, Stroll, villager_stroll);
+        set_ZoxName(world, e, zox_getv(sets->data[i], ZoxName));
+        link_hit_sound(world, e, realm, &hit_sound_flesh);
+        fill_character_base_stats(world, e, realm, 4, 14, 0);
+        zox_link(world, realm, CharacterLinks, e);
+    }
+    dispose_entity_array_d(sets);
+}
+
 #define ghost_alpha 0.3f   // a ghost's body: faint
 
 void character3_realm_spawn_system(iter* it) {
     zox_sys_on_begin();
     byte is_add_stats = 1;
-    byte character_depth = block_model_depth();
+    byte character_depth = body_parts_depth();
     uint seed_shift = 36936;
     char character_name[64];
     // uint inner_seed_shift = 33;
@@ -177,6 +198,7 @@ void character3_realm_spawn_system(iter* it) {
             spawn_guard_kind(world, e, character_seed + 1);
             spawn_elder_kind(world, e, character_seed + 2);
             spawn_merchant_kinds(world, e, character_seed + 3);
+            spawn_people_kinds(world, e, character_seed + 6);
             byte chance = 2;
             generate_name(character_seed, character_name);
             entity e2 = spawn_character3_meta(

@@ -155,6 +155,31 @@ static entity2 spawn_zoxel_body_part(ecs* world, entity realm, lint seed, byte m
     return item;
 }
 
+// people whose whole body is one graph (res/graphs/people/<name>.graph), cut into its parts: a name is all one takes, its kind by it too (spawn_people_kinds)
+static const char* const zoxel_people[] = { "eve", "adam" };
+
+static void spawn_people_bodies(ecs* world, entity realm, lint seed) {
+    for (byte i = 0; i < sizeof(zoxel_people) / sizeof(*zoxel_people); i++) {
+        char path[64];
+        snprintf(path, sizeof(path), "people/%s.graph", zoxel_people[i]);
+        const entity graph = find_graph_file(world, path);
+        if (graph) {
+            spawn_body_set(world, realm, zoxel_people[i], graph, seed_of(seed, zoxel_people[i], 0));
+        } else {
+            zox_loge("[people] no graph [%s]", path);
+        }
+    }
+}
+
+// where a grown body's clothes go: they're made round whoever wears them, so it needs no more
+static void people_clothes_slots(ecs* world, entity set) {
+    entity_array_d* items = zox_children_collect(world, set, zox_id(Item));
+    const entity chest = find_slot_type(world, items->data, items->size, zox_slot_core), hips = find_slot_type(world, items->data, items->size, zox_slot_hips);
+    dispose_entity_array_d(items);
+    zoxel_gear_slot(world, chest, zox_slot_shirt, body_anchor_over, int3_zero, zox_id(ShirtSlot));
+    zoxel_gear_slot(world, hips, zox_slot_shorts, body_anchor_over, int3_zero, zox_id(ShortsSlot));
+}
+
 // NOTE: Confusing AF atm, nodegraphs use a set size, 32 atm, however the vox models spawn at any size, and fill gets scaled to those
 //      - so we have two sizes created per model
 // color skin_color = (color) { 200, 155, 133, 255 };
@@ -173,10 +198,10 @@ void bodys_realm_spawn_system(iter* it) {
         generate_step_end(world, e, zox_id(GenerateBodies), counter);
         lint spawn_count = 0;
         // byte variants = 1;
-        byte max_part_depth = body_limb_depth() + 2;
+        byte max_part_depth = body_whole_depth();
         byte blueprint_depth = nodegraph_max_depth;
         short blueprint_length = octree_size(blueprint_depth);
-        if (max_part_depth >= model_lods_max_length) {
+        if (max_part_depth > model_lods_max_length) {     // (its deepest model is one less)
             zox_logw("[bodys_realm_spawn_system] Does not support depth [%i] max is [%i]",
                 max_part_depth,
                 model_lods_max_length);
@@ -435,6 +460,7 @@ void bodys_realm_spawn_system(iter* it) {
                 dbg_log);
             zox_add(e2.x, Head);
         }
+        spawn_people_bodies(world, e, seed->value);
         zox_logv("At [%f] Realm [bodys] [X] spawned.", zox_current_time);
     }
     zox_sys_on_end();
