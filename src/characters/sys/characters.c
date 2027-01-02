@@ -163,6 +163,9 @@ static void spawn_people_kinds(ecs* world, entity realm, uint seed) {
         zox_add(e, Villager);
         zox_link(world, e, BodySetLink, sets->data[i]);
         people_clothes_slots(world, sets->data[i]);
+        if (sets->data[i] == child_named(world, realm, zox_id(BodySet), "eve")) {
+            kind_wears(world, realm, e, "skirt");
+        }
         zox_setv(e, Stroll, villager_stroll);
         set_ZoxName(world, e, zox_getv(sets->data[i], ZoxName));
         link_hit_sound(world, e, realm, &hit_sound_flesh);

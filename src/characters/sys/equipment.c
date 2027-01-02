@@ -1,5 +1,4 @@
 #define zoxel_cane_length 30    // in the gear's blueprint voxels, its hand to the ground
-#define zoxel_skirt_leg 12      // a robe's skirt's, how far below the hips: to about the knees
 
 
 // NOTE: Something disposes of Model when Realm Dies
@@ -87,7 +86,18 @@ static inline entity2 spawn_realm_gear(ecs* world, entity realm, lint seed, cons
     return spawn_realm_item_equip_blueprint(world, realm, seed, body_parts_depth(), name, slot_type, blueprint, 0, NULL);
 }
 
-// an elder's robe: its top a blueprint a build, fitted to it alone (gear_builds_spawn), its skirt over the hips to about the knees
+// a skirt from the file called that, its kind's alone (WearLinks): not one of the shorts anyone is made in
+static void spawn_realm_skirt(ecs* world, entity realm, lint seed, const char* name, color cloth, color trim) {
+    const entity graph = find_item_graph(world, name);
+    if (!graph) {
+        zox_loge("no file for a [%s]", name);
+        return;
+    }
+    const GraphColor colors[] = { { "trim", trim } };
+    spawn_realm_cloth(world, realm, seed, name, zox_slot_shorts, graph, &cloth, colors, 1, 0, NULL);
+}
+
+// an elder's robe: its top a blueprint a build, fitted to it alone (gear_builds_spawn), its skirt a cloth file
 //  - its kind's alone (WearLinks), not for anyone to wear
 static void spawn_realm_robe(ecs* world, entity realm, lint seed, color cloth, color trim) {
     const byte margin = 1;
@@ -95,7 +105,6 @@ static void spawn_realm_robe(ecs* world, entity realm, lint seed, color cloth, c
     // the shoulders, where they sit on it (character_body_spawn_system): centred, then up and dug in
     const byte3 shoulder_size = body_part_voxels((float3) { 0.6f, 0.4f, 0.4f }, 1);
     const byte3 bicep_size = body_part_voxels((float3) { 0.36f, 0.52f, 0.36f }, 1);
-    const byte3 hips_size = body_part_voxels((float3) { 0.92f, 0.4f, 0.6f }, 1);
     entity blueprints[zoxel_body_builds_count];
     for (byte b = 0; b < zoxel_body_builds_count; b++) {
         chest_blob blobs[chest_blobs_count];
@@ -110,10 +119,7 @@ static void spawn_realm_robe(ecs* world, entity realm, lint seed, color cloth, c
     }
     const entity2 robe = spawn_realm_gear(world, realm, seed, "robe", zox_slot_shirt, blueprints[0]);
     gear_builds_spawn(world, robe.y, realm, blueprints, body_parts_depth(), seed, zoxel_body_builds, zoxel_body_builds_count);
-    const entity skirt = spawn_realm_gear(world, realm, seed, "robe skirt", zox_slot_shorts,
-        spawn_blueprint_skirt(world, hips_size, nodegraph_max_depth, cloth, trim, margin, zoxel_skirt_leg)).x;
-    zox_setv(skirt, ItemOffset, ((int3) { 0, zox_shorts_leg - zoxel_skirt_leg, 0 }));
-    zox_add(skirt, Skirt);
+    spawn_realm_skirt(world, realm, seed, "robe skirt", cloth, trim);
 }
 
 // realm shoes: one shoe, worn on each foot, its toe as tall as the foot, its heel a voxel up the ankle
@@ -318,6 +324,10 @@ void spawn_realm_clothes(ecs* world, entity realm) {
         }
     }
     free(graphs);
+    const lint seed = seed_of(realm_seed, "skirt", 0);
+    color cloth, trim;
+    realm_gear_colors(realm_seed, seed, &cloth, &trim);
+    spawn_realm_skirt(world, realm, seed, "skirt", cloth, trim);
     spawn_realm_shoes(world, realm, "shoes", 7789, 1);
 }
 

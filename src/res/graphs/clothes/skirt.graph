@@ -1,0 +1,10 @@
+# an everyday one, to the knee, full round the hem, in panels that swing. Only for who wears it always (WearLinks), so it has no slot
+item skirt fill=cloth
+tint cloth
+tint fold brightness=0.75
+tint thread brightness=0.85
+colors trim color=leather
+wear voxel=cloth shade=fold hips=1 legs=0.48 loose=1 fall=1 stiff=0.3 flare=4 joined=1 weave=twill thread=thread
+edge waistband voxel=trim of=hips end=high
+edge hem voxel=trim of=hips stitch=trim
+hang pieces=8 bones=2

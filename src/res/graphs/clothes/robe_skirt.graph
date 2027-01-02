@@ -1,0 +1,10 @@
+# an elder's, belted, round both legs to below the knees, in panels that swing
+item robe skirt fill=cloth
+tint cloth
+tint fold brightness=0.75
+tint thread brightness=0.85
+colors trim color=leather
+wear voxel=cloth shade=fold hips=1 legs=0.55 loose=1.5 fall=1 stiff=0.2 folds=1 joined=1 weave=rib thread=thread
+edge belt voxel=trim of=hips end=high
+edge hem voxel=trim of=hips stitch=trim
+hang pieces=8 bones=2
