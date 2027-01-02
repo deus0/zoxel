@@ -1,11 +1,13 @@
-# long hair: two thin closed rows, then many narrow locks with a ridge each down the back and from the crown, a lock before each ear, a fringe with gaps swept aside
+# a woman's long hair: broad locks down her back to a point each, their ends waved, shorter ones over them from the crown, a long lock before each ear, a fringe with gaps
 model hair_long
 swatch hair color=226,184,96
+tone hair_dark of=hair light=-0.07 turn=-5 more=0.04
+tone hair_light of=hair light=0.05 turn=3
 cover voxel=hair shade=hair on=head from=0.14 dip=-0.58
-hair color=hair light=hair shade=hair locks=9 fan=105 high=0.15 length=2.6 width=0.46 radius=0.06 curl=2 part=0 vary=0.04 seed=1
-hair color=hair light=hair shade=hair locks=13 fan=230 high=0.5 length=0.95 width=0.3 radius=0.06 curl=4 part=0 vary=0.05 seed=3
-hair color=hair light=hair shade=hair locks=17 fan=115 high=0.6 length=3.1 width=0.22 radius=0.18 curl=24 part=0 vary=0.2 seed=21
-hair color=hair light=hair shade=hair locks=16 fan=125 high=0.97 length=3.1 width=0.19 radius=0.2 curl=30 part=0 vary=0.3 seed=22
-hair color=hair light=hair shade=hair locks=22 fan=240 high=0.98 length=1.7 width=0.14 radius=0.2 curl=26 part=0 vary=0.35 seed=6
-hair color=hair light=hair shade=hair over=1 locks=2 fan=138 high=0.8 length=1.9 width=0.15 radius=0.16 curl=14 part=0 vary=0.1 seed=4
-hair color=hair light=hair shade=hair over=1 locks=15 fan=125 high=0.9 length=1.15 width=0.13 radius=0.16 curl=14 part=0 sweep=0.2 vary=0.45 seed=5
+hair color=hair light=hair_light shade=hair_dark locks=7 fan=90 high=0.1 length=3 width=0.25 radius=0.22 curl=26 vary=0.3 seed=1
+hair color=hair light=hair_light shade=hair_dark locks=8 fan=105 high=0.45 length=3 width=0.26 radius=0.24 curl=34 vary=0.4 seed=3
+hair color=hair light=hair_light shade=hair_dark locks=8 fan=125 high=0.75 length=2.6 width=0.27 radius=0.26 curl=34 vary=0.45 seed=21
+hair color=hair light=hair_light shade=hair_dark locks=9 fan=250 high=0.93 length=1.25 width=0.28 radius=0.26 curl=14 lift=-0.3 vary=0.45 seed=6
+hair color=hair light=hair_light shade=hair_dark locks=2 fan=184 high=0.85 length=1.9 width=0.36 radius=0.2 curl=16 vary=0.1 seed=8
+hair color=hair light=hair_light shade=hair_dark over=1 locks=2 fan=140 high=0.6 length=1.7 width=0.17 radius=0.16 curl=14 vary=0.1 seed=4
+hair color=hair light=hair_light shade=hair_dark over=1 locks=8 fan=118 high=0.9 length=1.05 width=0.23 radius=0.18 curl=6 sweep=0.2 vary=0.45 seed=5

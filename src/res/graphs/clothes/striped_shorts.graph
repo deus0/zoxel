@@ -2,8 +2,9 @@
 item striped shorts slot=shorts fill=cloth
 tint cloth
 tint fold brightness=0.75
+tint thread brightness=0.8
 colors trim color=leather
-wear voxel=cloth shade=fold chest=0.12 hips=1 legs=0.5 loose=2
+wear voxel=cloth shade=fold hips=1 legs=0.45 fall=0.5 weave=twill thread=thread
 part stripe voxel=trim of=legs from=-0.5,0,0.4 to=0.08,2,0.6
 part stripe voxel=trim of=legs from=0.92,0,0.4 to=1.5,2,0.6
 edge waistband voxel=trim of=hips end=high

@@ -2,8 +2,9 @@
 item banded vest slot=shirt fill=cloth
 tint cloth
 tint fold brightness=0.75
+tint thread brightness=0.8
 colors trim color=leather
-wear voxel=cloth shade=fold chest=1 hips=0.7
+wear voxel=cloth shade=fold chest=1 hips=0.7 loose=0.5 fall=0.3 weave=knit thread=thread
 part open voxel=0 of=chest from=0.38,0.7,0.5 to=0.62,1.1,2 taper=1
 edge band voxel=trim of=hips tall=4
 edge hem voxel=cloth of=hips

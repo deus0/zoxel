@@ -1,0 +1,4 @@
+# Adam as he stands in the game: his body, then his hair over it
+model adam_haired
+graph file=adam
+graph file=hair_short

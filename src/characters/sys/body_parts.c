@@ -155,13 +155,13 @@ static entity2 spawn_zoxel_body_part(ecs* world, entity realm, lint seed, byte m
     return item;
 }
 
-// people whose whole body is one graph (res/graphs/people/<name>.graph), cut into its parts: a name is all one takes, its kind by it too (spawn_people_kinds)
+// people whose whole body, hair on it, is one graph (res/graphs/people/<name>_haired.graph), cut into its parts: a name is all one takes, its kind by it too (spawn_people_kinds)
 static const char* const zoxel_people[] = { "eve", "adam" };
 
 static void spawn_people_bodies(ecs* world, entity realm, lint seed) {
     for (byte i = 0; i < sizeof(zoxel_people) / sizeof(*zoxel_people); i++) {
         char path[64];
-        snprintf(path, sizeof(path), "people/%s.graph", zoxel_people[i]);
+        snprintf(path, sizeof(path), "people/%s_haired.graph", zoxel_people[i]);
         const entity graph = find_graph_file(world, path);
         if (graph) {
             spawn_body_set(world, realm, zoxel_people[i], graph, seed_of(seed, zoxel_people[i], 0));

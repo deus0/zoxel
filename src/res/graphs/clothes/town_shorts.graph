@@ -2,9 +2,10 @@
 item town shorts slot=shorts fill=cloth
 tint cloth
 tint fold brightness=0.75
+tint thread brightness=0.8
 colors trim color=leather
-wear voxel=cloth shade=fold chest=0.12 hips=1 legs=0.6 fall=0.9 stiff=0.4
+wear voxel=cloth shade=fold hips=1 legs=0.55 loose=0.5 fall=0.6 stiff=0.4 weave=twill thread=thread
 part pocket voxel=trim of=hips from=0.1,0.2,0.5 to=0.26,0.5,2
 part pocket voxel=trim of=hips from=0.74,0.2,0.5 to=0.9,0.5,2
 edge waistband voxel=trim of=hips end=high
-edge turnups voxel=trim of=legs tall=2
+edge turnups voxel=trim of=legs tall=2 stitch=trim

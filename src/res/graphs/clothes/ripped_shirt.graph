@@ -3,7 +3,7 @@ item ripped shirt slot=shirt fill=cloth
 tint cloth
 tint fold brightness=0.75
 colors trim color=leather
-wear voxel=cloth shade=fold chest=1 hips=0.5 arms=0.4 stiff=0.1
+wear voxel=cloth shade=fold chest=1 hips=0.5 arms=0.4 loose=0.5 fall=0.3 stiff=0.1
 part tear voxel=0 of=chest from=0.2,0.35,0.5 to=0.36,0.55,2 taper=1
 part tear voxel=0 of=chest from=0.6,0.1,0.5 to=0.72,0.35,2 taper=-1
 part tear voxel=0 of=hips from=0.35,-1,0.5 to=0.55,0.8,2 taper=-1

@@ -2,8 +2,9 @@
 item shorts slot=shorts fill=cloth
 tint cloth
 tint fold brightness=0.75
+tint thread brightness=0.8
 colors trim color=leather
-wear voxel=cloth shade=fold chest=0.12 hips=1 legs=0.45 fall=0.9
+wear voxel=cloth shade=fold hips=1 legs=0.4 loose=0.5 fall=0.5 weave=twill thread=thread
 edge waistband voxel=trim of=hips end=high
 part string voxel=trim of=hips from=0.46,0.5,0.5 to=0.54,1,2
-edge hems voxel=trim of=legs
+edge hems voxel=trim of=legs stitch=trim

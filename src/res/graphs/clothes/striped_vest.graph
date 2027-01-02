@@ -2,9 +2,10 @@
 item striped vest slot=shirt fill=cloth
 tint cloth
 tint fold brightness=0.75
+tint thread brightness=0.8
 colors trim color=leather
-wear voxel=cloth shade=fold chest=1 hips=0.6
+wear voxel=cloth shade=fold chest=1 hips=0.6 loose=0.5 fall=0.3 weave=knit thread=thread
 part stripe voxel=trim of=chest from=0.26,-1,0.5 to=0.34,0.95,2
 part stripe voxel=trim of=chest from=0.66,-1,0.5 to=0.74,0.95,2
 part collar voxel=trim of=chest from=0.34,0.98,0.2 to=0.66,1.02,0.8
-edge hem voxel=trim of=hips
+edge hem voxel=trim of=hips stitch=trim

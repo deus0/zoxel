@@ -2,8 +2,9 @@
 item coat fill=dye
 tint cloth
 tint fold brightness=0.75
+tint thread brightness=0.8
 colors trim color=leather
-wear voxel=cloth shade=fold chest=1 hips=1 legs=0.5 loose=2 fall=0.95 stiff=0.5 joined=1
+wear voxel=cloth shade=fold chest=1 hips=1 legs=0.5 loose=2 fall=0.95 stiff=0.5 joined=1 weave=twill thread=thread
 part collar voxel=trim of=chest from=0.27,0.98,0.05 to=0.73,1.1,0.95 fill=1
 part lapels voxel=trim of=chest from=0.03,0.28,0.5 to=0.97,1.2,2 taper=0.5
 part open voxel=0 of=chest from=0.21,0.28,0.5 to=0.79,1.2,2 taper=0.65
@@ -11,5 +12,5 @@ part open voxel=0 of=chest from=0.25,-0.1,0.5 to=0.75,0.3,2 taper=-0.6
 part away voxel=0 of=hips from=0.12,0,0.6 to=0.88,1.1,2 taper=-0.35
 part away voxel=0 of=legs from=-0.2,0.4,0.55 to=1.2,1,3 taper=-0.25
 part slit voxel=0 of=legs from=0.47,0.4,-1 to=0.53,0.95,0.5
-wear sleeves voxel=cloth shade=fold arms=1 fall=0.8 stiff=0.4
+wear sleeves voxel=cloth shade=fold arms=1 fall=0.8 stiff=0.4 weave=twill thread=thread
 edge cuffs voxel=trim of=arms tall=2

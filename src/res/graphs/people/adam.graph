@@ -3,10 +3,11 @@ model adam
 graph file=adam_bones
 graph file=muscles
 graph file=fat
+graph file=chest_man
 graph file=flesh
 graph file=eyes at=0.35 aside=0.185 size=0.185 high=0.62 tilt=0.14
 graph file=nose push=0.38 size=0.12
 graph file=lips size=0.17
 graph file=ears size=0.22 wide=0.75
 graph file=folds
-graph file=skin
+graph file=skin crease=0 soft=0.15 wrap=0 flat=0 keep=1 face=0.03

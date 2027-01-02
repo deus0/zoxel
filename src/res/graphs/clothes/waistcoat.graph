@@ -2,11 +2,12 @@
 item waistcoat fill=dye
 tint cloth
 tint fold brightness=0.75
+tint thread brightness=0.8
 colors trim color=leather
 colors shirt color=linen
-wear voxel=cloth shade=fold chest=1 hips=0.35 fall=0.9 stiff=0.5
+wear voxel=cloth shade=fold chest=1 hips=0.35 fall=0.9 stiff=0.5 weave=rib thread=thread
 part shirt voxel=shirt of=chest from=0.26,0.5,0.5 to=0.74,1.2,2 taper=1
 part collar voxel=shirt of=chest from=0.33,0.98,0.15 to=0.67,1.1,0.85 fill=1
 part cravat voxel=trim of=chest from=0.44,0.5,0.5 to=0.56,1.05,2 taper=-0.5
 part buttons voxel=trim of=chest from=0.48,0,0.5 to=0.52,0.5,2
-edge hem voxel=trim of=hips
+edge hem voxel=trim of=hips stitch=trim

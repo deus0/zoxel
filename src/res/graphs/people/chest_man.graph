@@ -1,0 +1,8 @@
+# a man's chest, run after his fat: two broad plates from the breastbone to under the shoulder, their lower edge round and low at the fifth rib, flat between them,
+#  the sides under his arms wide to the waist, and the edges his skin shows of them
+model chest_man
+strand on=chest onto=upper_arm at=0.72,0.1 aside=0.16,-0.03 push=0.4,0.02 bow=0.06,0.1,0 width=0.19,0.2,0.13,0.05 flat=0.38 blend=0.05 group=chest
+strand on=chest onto=upper_arm at=0.46,0.16 aside=0.19,-0.05 push=0.47,0 bow=0.1,0.1,-0.1 width=0.14,0.17,0.12,0.045 flat=0.42 blend=0.05 group=chest
+strand on=chest at=0.02,0.62 aside=0.4,0.5 push=-0.14,-0.16 bow=0.06,0,0 width=0.08,0.14,0.15,0.1 flat=0.6 blend=0.05 group=side
+stroke on=chest at=0.85,0.3 push=0.6 width=0.06,0.06 high=-0.02 firm=0.1
+stroke on=chest onto=upper_arm at=0.27,0.32 aside=0.12,-0.1 push=0.6,0.1 bow=0.12,0.1,-0.14 width=0.07,0.08,0.06 high=-0.016 firm=0.2

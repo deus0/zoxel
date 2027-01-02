@@ -3,8 +3,8 @@ item loose shirt slot=shirt fill=cloth
 tint cloth
 tint fold brightness=0.75
 colors trim color=leather
-wear voxel=cloth shade=fold chest=1 hips=0.8 arms=0.95 loose=2 stiff=0.1
+wear voxel=cloth shade=fold chest=1 hips=0.8 arms=0.95 loose=1.2 fall=0.4 stiff=0.1
 part open voxel=0 of=chest from=0.38,0.65,0.5 to=0.62,1.1,2 taper=1
 part pocket voxel=trim of=chest from=0.64,0.5,0.5 to=0.8,0.65,2
-edge hem voxel=trim of=hips
-edge cuffs voxel=trim of=arms tall=2 hold=1
+edge hem voxel=trim of=hips stitch=trim
+edge cuffs voxel=trim of=arms tall=2 hold=1 stitch=trim

@@ -1,0 +1,4 @@
+# Eve as she stands in the game: her body, then her hair over it
+model eve_haired
+graph file=eve
+graph file=hair_long
