@@ -5,9 +5,13 @@ game := zoxel
 .DEFAULT_GOAL := run
 .PHONY: link
 
+# the engine this commit is made for: brought when it isn't there, or is from before a pull. One on a branch, or further on, is being worked on
+engine := $(shell git rev-parse --verify --quiet :zox)
+
 # src is where the engine looks for a game
 link:
-	@ $(if $(wildcard zox/makefile),,git submodule update --init zox)
+	@ if [ -n "$(engine)" ] && ! { [ -e zox/.git ] && { git -C zox symbolic-ref --quiet HEAD || git -C zox merge-base --is-ancestor $(engine) HEAD; }; } > /dev/null 2>&1; then \
+		echo "-> The engine at [$(engine)]"; git submodule update --init zox; fi
 	@ $(MAKE) -C zox game=$(game) link
 
 # or the rule under it would make it
